@@ -21,7 +21,7 @@ public class DoubleFieldSource : FieldCacheSource
 
     public override SortField GetSortField(bool reverse)
     {
-        return new SortField(field, SortField.Type.DOUBLE, reverse);
+        return new SortField(field, SortFieldType.DOUBLE, reverse);
     }
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)

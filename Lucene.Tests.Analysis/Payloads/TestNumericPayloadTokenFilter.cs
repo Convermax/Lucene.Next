@@ -12,9 +12,9 @@ public class TestNumericPayloadTokenFilter : BaseTokenStreamTestCase
         input.SetReader(new StringReader(test));
         NumericPayloadTokenFilter nptf = new NumericPayloadTokenFilter(new WordTokenFilter(input), 3, "D");
         bool seenDogs = false;
-        CharTermAttribute termAtt = nptf.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        TypeAttribute typeAtt = nptf.GetAttribute<TypeAttribute>(typeof(TypeAttribute));
-        PayloadAttribute payloadAtt = nptf.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        ICharTermAttribute termAtt = nptf.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ITypeAttribute typeAtt = nptf.GetAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        IPayloadAttribute payloadAtt = nptf.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         nptf.Reset();
         while (nptf.IncrementToken())
         {
@@ -40,12 +40,12 @@ public class TestNumericPayloadTokenFilter : BaseTokenStreamTestCase
 
     private sealed class WordTokenFilter : TokenFilter
     {
-        private readonly CharTermAttribute termAtt;
-        private readonly TypeAttribute typeAtt;
+        private readonly ICharTermAttribute termAtt;
+        private readonly ITypeAttribute typeAtt;
         internal WordTokenFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         }
 
         public override bool IncrementToken()

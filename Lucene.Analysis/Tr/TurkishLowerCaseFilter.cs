@@ -18,14 +18,14 @@ public sealed class TurkishLowerCaseFilter : TokenFilter
     private const int LATIN_SMALL_LETTER_I = 'i';
     private const int LATIN_SMALL_LETTER_DOTLESS_I = 'ı';
     private const int COMBINING_DOT_ABOVE = '̇';
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     /// <summary>
     /// Create a new TurkishLowerCaseFilter, that normalizes Turkish token text to lower case.
     /// </summary>
     /// <param name = "in">TokenStream to filter</param>
     public TurkishLowerCaseFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

@@ -43,7 +43,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
         int MAX_DOCS = DocIdSetIterator.NO_MORE_DOCS - 1;
         var bulkScorer = new AnonymousBulkScorer(MAX_DOCS);
         var scorer = new TimeLimitingBulkScorer(bulkScorer, new QueryTimeoutImpl(-1).ShouldExit);
-        scorer.Score(DummyCollector(), new Bits.MatchAllBits(int.MaxValue), 0, MAX_DOCS);
+        scorer.Score(DummyCollector(), new IBits.MatchAllBits(int.MaxValue), 0, MAX_DOCS);
     }
 
     private sealed class AnonymousBulkScorer : BulkScorer
@@ -51,7 +51,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
         internal int expectedInterval = TimeLimitingBulkScorer.INTERVAL;
         internal int lastMax = 0;
         internal int lastInterval = 0;
-        public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+        public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
         {
             var difference = max - min;
             // the rate shouldn't overflow - only increase or remain equal
@@ -113,7 +113,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
         }
     }
 
-    private static LeafCollector DummyCollector()
+    private static ILeafCollector DummyCollector()
     {
         return new AnonymousSimpleCollector();
     }

@@ -1,6 +1,5 @@
 using Lucene.Index;
 using Lucene.Search.Similarities;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
@@ -119,16 +118,16 @@ internal sealed class BooleanWeight : Weight
         }
     }
 
-    public override Matches Matches(LeafReaderContext context, int doc)
+    public override IMatches Matches(LeafReaderContext context, int doc)
     {
         int minShouldMatch = query.GetMinimumNumberShouldMatch();
-        IList<Matches> matches = new List<Matches>();
+        IList<IMatches> matches = new List<IMatches>();
         int shouldMatchCount = 0;
         foreach (WeightedBooleanClause wc in weightedClauses)
         {
             Weight w = wc.weight;
             BooleanClause bc = wc.clause;
-            Matches m = w.Matches(context, doc);
+            IMatches m = w.Matches(context, doc);
             if (bc.IsProhibited())
             {
                 if (m != null)
@@ -260,7 +259,7 @@ internal sealed class BooleanWeight : Weight
     /// Return the number of matches of optional clauses, or -1 if unknown, or 0 if there are no
     /// optional clauses.
     /// </summary>
-    private int OptCount(LeafReaderContext context, BooleanClause.Occur occur)
+    private int OptCount(LeafReaderContext context, Occur occur)
     {
         int numDocs = context.Reader().NumDocs();
         int optCount = 0;
@@ -331,8 +330,8 @@ internal sealed class BooleanWeight : Weight
     public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
     {
         int minShouldMatch = query.GetMinimumNumberShouldMatch();
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> scorers = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> scorers = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             scorers.Put(occur, new List<ScorerSupplier>());
         }

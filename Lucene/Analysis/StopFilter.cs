@@ -8,7 +8,7 @@ namespace Lucene.Analysis;
 public class StopFilter : FilteringTokenFilter
 {
     private readonly CharArraySet stopWords;
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     /// <summary>
     /// Constructs a filter which removes words from the input TokenStream that are named in the Set.
     /// </summary>
@@ -17,7 +17,7 @@ public class StopFilter : FilteringTokenFilter
     /// <seealso cref="MakeStopSet(string[])"/>
     public StopFilter(TokenStream @in, CharArraySet stopWords) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         this.stopWords = Objects.RequireNonNull(stopWords, "stopWords");
     }
 

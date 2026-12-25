@@ -15,7 +15,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
     private int numDocs;
     private IList<string> terms;
     private Directory dir;
-    private readonly Sort sort = new Sort(new SortField("ndv1", SortField.Type.LONG));
+    private readonly Sort sort = new Sort(new SortField("ndv1", SortFieldType.LONG));
     private RandomIndexWriter iw;
     private IndexReader reader;
     private static readonly int FORCE_MERGE_MAX_SEGMENT_COUNT = 5;
@@ -121,7 +121,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
                     int numDocs = 0;
                     foreach (LeafReaderContextPartition partition in slice.partitions)
                     {
-                        Bits liveDocs = partition.ctx.Reader().GetLiveDocs();
+                        IBits liveDocs = partition.ctx.Reader().GetLiveDocs();
                         int maxDoc = Math.Min(partition.maxDocId, partition.ctx.Reader().MaxDoc());
                         for (int doc = partition.minDocId; doc < maxDoc; ++doc)
                         {
@@ -163,14 +163,14 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
                 TopDocs td1 = searcher.Search(query, manager1);
                 TopDocs td2 = searcher.Search(query, manager2);
-                AssertNotEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td1.totalHits.relation);
+                AssertNotEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, td1.totalHits.relation);
                 if (paging == false && maxSliceSize > numHits && query is MatchAllDocsQuery)
                 {
                     // Make sure that we sometimes early terminate
-                    AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td2.totalHits.relation);
+                    AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, td2.totalHits.relation);
                 }
 
-                if (td2.totalHits.relation == TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO)
+                if (td2.totalHits.relation == TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO)
                 {
                     AssertTrue(td2.totalHits.value >= td1.scoreDocs.Length);
                     AssertTrue(td2.totalHits.value <= reader.MaxDoc());
@@ -193,36 +193,36 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
         AssertTrue(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(SortField.FIELD_DOC), null));
 
-        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG)), null));
+        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortFieldType.LONG)), null));
 
-        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG)), new Sort(new SortField("b", SortField.Type.LONG))));
+        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortFieldType.LONG)), new Sort(new SortField("b", SortFieldType.LONG))));
 
-        AssertTrue(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(SortField.FIELD_DOC), new Sort(new SortField("b", SortField.Type.LONG))));
+        AssertTrue(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(SortField.FIELD_DOC), new Sort(new SortField("b", SortFieldType.LONG))));
 
-        AssertTrue(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(SortField.FIELD_DOC), new Sort(new SortField("b", SortField.Type.LONG), SortField.FIELD_DOC)));
+        AssertTrue(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(SortField.FIELD_DOC), new Sort(new SortField("b", SortFieldType.LONG), SortField.FIELD_DOC)));
 
-        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG)), new Sort(SortField.FIELD_DOC)));
+        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortFieldType.LONG)), new Sort(SortField.FIELD_DOC)));
 
-        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG), SortField.FIELD_DOC), new Sort(SortField.FIELD_DOC)));
+        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortFieldType.LONG), SortField.FIELD_DOC), new Sort(SortField.FIELD_DOC)));
     }
 
     public virtual void TestCanEarlyTerminateOnPrefix()
     {
-        AssertTrue(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG)), new Sort(new SortField("a", SortField.Type.LONG))));
+        AssertTrue(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortFieldType.LONG)), new Sort(new SortField("a", SortFieldType.LONG))));
 
-        AssertTrue(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG), new SortField("b", SortField.Type.STRING)), new Sort(new SortField("a", SortField.Type.LONG), new SortField("b", SortField.Type.STRING))));
+        AssertTrue(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortFieldType.LONG), new SortField("b", SortFieldType.STRING)), new Sort(new SortField("a", SortFieldType.LONG), new SortField("b", SortFieldType.STRING))));
 
-        AssertTrue(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG)), new Sort(new SortField("a", SortField.Type.LONG), new SortField("b", SortField.Type.STRING))));
+        AssertTrue(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortFieldType.LONG)), new Sort(new SortField("a", SortFieldType.LONG), new SortField("b", SortFieldType.STRING))));
 
-        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG, true)), null));
+        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortFieldType.LONG, true)), null));
 
-        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG, true)), new Sort(new SortField("a", SortField.Type.LONG, false))));
+        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortFieldType.LONG, true)), new Sort(new SortField("a", SortFieldType.LONG, false))));
 
-        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG), new SortField("b", SortField.Type.STRING)), new Sort(new SortField("a", SortField.Type.LONG))));
+        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortFieldType.LONG), new SortField("b", SortFieldType.STRING)), new Sort(new SortField("a", SortFieldType.LONG))));
 
-        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG), new SortField("b", SortField.Type.STRING)), new Sort(new SortField("a", SortField.Type.LONG), new SortField("c", SortField.Type.STRING))));
+        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortFieldType.LONG), new SortField("b", SortFieldType.STRING)), new Sort(new SortField("a", SortFieldType.LONG), new SortField("c", SortFieldType.STRING))));
 
-        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortField.Type.LONG), new SortField("b", SortField.Type.STRING)), new Sort(new SortField("c", SortField.Type.LONG), new SortField("b", SortField.Type.STRING))));
+        AssertFalse(FieldValueHitQueue<FieldValueHitQueue.Entry>.CanEarlyTerminate(new Sort(new SortField("a", SortFieldType.LONG), new SortField("b", SortFieldType.STRING)), new Sort(new SortField("c", SortFieldType.LONG), new SortField("b", SortFieldType.STRING))));
     }
 
     /// <summary>
@@ -235,7 +235,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
     /// </summary>
     public virtual void TestMultiReaderWithDifferentIndexSorts()
     {
-        Sort ascSort = new Sort(new SortField("ndv", SortField.Type.LONG));
+        Sort ascSort = new Sort(new SortField("ndv", SortFieldType.LONG));
 
         // Index A: sorted ndv ASC, many docs with a moderate value (50). Under an ASC search sort this
         // leaf is prefix-sorted, so its leaf comparator is the early-terminating one.
@@ -258,7 +258,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         // wrongly treated as prefix-sorted, collection terminates in docid order after the threshold
         // and never reaches the trailing value 1 -- the true top result is dropped.
         Directory dirB = NewDirectory();
-        IndexWriterConfig iwcB = NewIndexWriterConfig().SetIndexSort(new Sort(new SortField("ndv", SortField.Type.LONG, true)));
+        IndexWriterConfig iwcB = NewIndexWriterConfig().SetIndexSort(new Sort(new SortField("ndv", SortFieldType.LONG, true)));
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), dirB, iwcB))
         {
             for (int i = 0; i < 20; i++)
@@ -350,14 +350,14 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
     public virtual void TestEffectiveIndexSortSkipsConstantLeadingField()
     {
-        Sort indexSort = new Sort(new SortField("a", SortField.Type.LONG), new SortField("b", SortField.Type.LONG));
-        Sort searchSort = new Sort(new SortField("b", SortField.Type.LONG));
+        Sort indexSort = new Sort(new SortField("a", SortFieldType.LONG), new SortField("b", SortFieldType.LONG));
+        Sort searchSort = new Sort(new SortField("b", SortFieldType.LONG));
         int numDocs = 500;
 
         // "a" is constant, so docs are really ordered by "b" and we can stop early
         Directory constant = IndexAB(indexSort, _ => 7, numDocs);
         TopFieldDocs td = Search(constant, searchSort, 5, null);
-        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
+        AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
         AssertTrue(td.totalHits.value < numDocs);
         for (int i = 0; i < 5; i++)
         {
@@ -378,12 +378,12 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
     public virtual void TestWithoutPruningStillEarlyTerminatesOnIndexSort()
     {
-        Sort indexSort = new Sort(new SortField("b", SortField.Type.LONG));
-        Sort searchSort = new Sort(SortField.WithoutPruning(new SortField("b", SortField.Type.LONG)));
+        Sort indexSort = new Sort(new SortField("b", SortFieldType.LONG));
+        Sort searchSort = new Sort(SortField.WithoutPruning(new SortField("b", SortFieldType.LONG)));
         int numDocs = 500;
         Directory d = IndexAB(indexSort, i => i, numDocs);
         TopFieldDocs td = Search(d, searchSort, 5, null);
-        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
+        AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
         AssertTrue(td.totalHits.value < numDocs);
         for (int i = 0; i < 5; i++)
         {
@@ -395,7 +395,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
     public virtual void TestNoIndexSortEarlyTerminationWithBlocks()
     {
-        Sort indexSort = new Sort(new SortField("b", SortField.Type.LONG));
+        Sort indexSort = new Sort(new SortField("b", SortFieldType.LONG));
         int numBlocks = 200;
         Directory d = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(indexSort).SetParentField("parent");
@@ -429,14 +429,14 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
         // doc id order is unaffected by blocks
         td = Search(d, new Sort(SortField.FIELD_DOC), 5, null);
-        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
+        AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
         AssertTrue(td.totalHits.value < numDocs);
         d.Dispose();
     }
 
     public virtual void TestCompetitiveIteratorWithBlocks()
     {
-        Sort indexSort = new Sort(new SortField("b", SortField.Type.LONG));
+        Sort indexSort = new Sort(new SortField("b", SortFieldType.LONG));
         int numBlocks = 200;
         Directory d = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(indexSort).SetParentField("parent").SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
@@ -459,7 +459,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         // the leading docs are children with large values, so index-sort early termination would
         // miss the parents; value-based pruning through the competitive iterator is still correct
         TopFieldDocs td = Search(d, indexSort, 5, null);
-        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
+        AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
         AssertTrue(td.totalHits.value < numBlocks * 3);
         int[] expectedDocs = new int[] { 2, 5, 8, 11, 14 };
         AssertEquals(expectedDocs.Length, td.scoreDocs.Length);
@@ -474,7 +474,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
     public virtual void TestPagingOnIndexSort()
     {
-        Sort sort = new Sort(new SortField("b", SortField.Type.LONG));
+        Sort sort = new Sort(new SortField("b", SortFieldType.LONG));
         int numDocs = 500;
         Directory d = IndexAB(sort, i => i, numDocs);
         FieldDoc after = null;
@@ -497,7 +497,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
     public virtual void TestEarlyTerminationInEverySegment()
     {
-        Sort sort = new Sort(new SortField("b", SortField.Type.LONG));
+        Sort sort = new Sort(new SortField("b", SortFieldType.LONG));
         Directory d = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetIndexSort(sort);
         int numSegments = 4;
@@ -523,7 +523,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
             AssertTrue(leaves >= numSegments);
             IndexSearcher searcher = new IndexSearcher(r);
             TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, new TopFieldCollectorManager(sort, 5, null, 5));
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
+            AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
             // each segment stops shortly after the threshold, rather than only the first one
             AssertTrue(td.totalHits.value < leaves * 20);
             // every segment holds one 0 and one 1 first, so the best 5 are all among those
@@ -544,7 +544,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
     /// </summary>
     public virtual void TestQueueFilledInEarlierSegment()
     {
-        Sort sort = new Sort(new SortField("b", SortField.Type.LONG));
+        Sort sort = new Sort(new SortField("b", SortFieldType.LONG));
         int numHits = 5;
         Directory d = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig().SetIndexSort(sort);

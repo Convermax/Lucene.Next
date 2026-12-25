@@ -26,19 +26,19 @@ namespace Lucene.Search;
 /// </list>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface Collector
+public interface ICollector
 {
     /// <summary>
-    /// Create a new <see cref="LeafCollector">collector</see> to collect the given context.
+    /// Create a new <see cref="ILeafCollector">collector</see> to collect the given context.
     /// </summary>
     /// <param name="context">next atomic reader context</param>
-    LeafCollector GetLeafCollector(LeafReaderContext context);
+    ILeafCollector GetLeafCollector(LeafReaderContext context);
     /// <summary>
     /// Indicates what features are required from the scorer.
     /// </summary>
     ScoreMode ScoreMode();
     /// <summary>
-    /// Set the <see cref="Weight"/> that will be used to produce scorers that will feed <see cref="LeafCollector"/>s. This is typically useful to have access to <see cref="Weight.Count"/> from <c>Collector.GetLeafCollector</c>.
+    /// Set the <see cref="Weight"/> that will be used to produce scorers that will feed <see cref="ILeafCollector"/>s. This is typically useful to have access to <see cref="Weight.Count"/> from <c>Collector.GetLeafCollector</c>.
     /// </summary>
     void SetWeight(Weight weight)
     {

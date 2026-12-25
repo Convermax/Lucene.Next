@@ -17,12 +17,12 @@ using System.Diagnostics;
 namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
 /// <summary>
-/// This builder does nothing. Commonly used for <see cref="QueryNode"/> objects that are built by its
+/// This builder does nothing. Commonly used for <see cref="IQueryNode"/> objects that are built by its
 /// parent's builder.
 /// </summary>
-/// <seealso cref="StandardQueryBuilder"/>
+/// <seealso cref="IStandardQueryBuilder"/>
 /// <seealso cref="QueryTreeBuilder"/>
-public class DummyQueryNodeBuilder : StandardQueryBuilder
+public class DummyQueryNodeBuilder : IStandardQueryBuilder
 {
     /// <summary>
     /// Constructs a <see cref="DummyQueryNodeBuilder"/> object.
@@ -39,7 +39,7 @@ public class DummyQueryNodeBuilder : StandardQueryBuilder
     /// return <c>null</c>
     /// </para>
     /// </summary>
-    public virtual TermQuery Build(QueryNode queryNode)
+    public virtual TermQuery Build(IQueryNode queryNode)
     {
         return null;
     }
@@ -52,7 +52,7 @@ public class DummyQueryNodeBuilder : StandardQueryBuilder
     /// return <c>null</c>
     /// </para>
     /// </summary>
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }
@@ -65,7 +65,7 @@ public class DummyQueryNodeBuilder : StandardQueryBuilder
     /// return <c>null</c>
     /// </para>
     /// </summary>
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

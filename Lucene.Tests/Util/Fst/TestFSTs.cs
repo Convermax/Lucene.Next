@@ -328,7 +328,7 @@ public class TestFSTs : LuceneTestCase
         IndexReader r = DirectoryReader.Open(writer);
         writer.Dispose();
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler.Builder<Long> builder = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs);
+        FSTCompiler.Builder<Long> builder = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs);
         double suffixRAMLimitMB;
         if (Random().NextInt(10) == 4)
         {
@@ -531,7 +531,7 @@ public class TestFSTs : LuceneTestCase
             this.wordsFileIn = wordsFileIn;
             this.inputMode = inputMode;
             this.outputs = outputs;
-            fstCompiler = new FSTCompiler.Builder<T>(inputMode == 0 ? FST.INPUT_TYPE.BYTE1 : FST.INPUT_TYPE.BYTE4, outputs).AllowFixedLengthArcs(!noArcArrays).Build();
+            fstCompiler = new FSTCompiler.Builder<T>(inputMode == 0 ? FST.InputType.BYTE1 : FST.InputType.BYTE4, outputs).AllowFixedLengthArcs(!noArcArrays).Build();
         }
 
         protected abstract T GetOutput(IntsRef input, int ord);
@@ -819,7 +819,7 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestSingleString()
     {
         Outputs<object> outputs = NoOutputs.GetSingleton();
-        FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST.InputType.BYTE1, outputs).Build();
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("foobar"), new IntsRefBuilder()), outputs.GetNoOutput());
         BytesRefFSTEnum<object> fstEnum = new BytesRefFSTEnum<object>(FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()));
         AssertNull(fstEnum.SeekFloor(NewBytesRef("foo")));
@@ -830,7 +830,7 @@ public class TestFSTs : LuceneTestCase
     {
         string str = "foobar";
         Outputs<object> outputs = NoOutputs.GetSingleton();
-        FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST.InputType.BYTE1, outputs).Build();
         IntsRefBuilder ints = new IntsRefBuilder();
         for (int i = 0; i < 10; i++)
         {
@@ -860,7 +860,7 @@ public class TestFSTs : LuceneTestCase
         // final size:
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
         // Build an FST mapping BytesRef -> Long
-        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs).Build();
         BytesRef a = NewBytesRef("a");
         BytesRef b = NewBytesRef("b");
         BytesRef c = NewBytesRef("c");
@@ -897,7 +897,7 @@ public class TestFSTs : LuceneTestCase
                 JavaSystem.Out.Println("TEST: cycle=" + cycle);
             }
 
-            RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE));
+            RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE));
             Document doc = new Document();
             Field idField = NewStringField("id", "", Field.Store.NO);
             doc.Add(idField);
@@ -1058,7 +1058,7 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestRandomTermLookup()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE));
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE));
         Document doc = new Document();
         Field f = NewStringField("field", "", Field.Store.NO);
         doc.Add(f);
@@ -1138,7 +1138,7 @@ public class TestFSTs : LuceneTestCase
         {
             NoOutputs outputs = NoOutputs.GetSingleton();
             object nothing = outputs.GetNoOutput();
-            FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+            FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST.InputType.BYTE1, outputs).Build();
             int line = 0;
             BytesRefBuilder term = new BytesRefBuilder();
             IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
@@ -1201,7 +1201,7 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestFinalOutputOnEndState()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE4, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE4, outputs).Build();
         fstCompiler.Add(Util.ToUTF32(CharBuffer.Wrap("slat"), new IntsRefBuilder()), 10L);
         fstCompiler.Add(Util.ToUTF32(CharBuffer.Wrap("st"), new IntsRefBuilder()), 17L);
         FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
@@ -1216,7 +1216,7 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestInternalFinalState()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs).Build();
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("stat"), new IntsRefBuilder()), outputs.GetNoOutput());
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("station"), new IntsRefBuilder()), outputs.GetNoOutput());
         FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
@@ -1236,7 +1236,7 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestSaveDifferentMetaOut()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs).Build();
         // first build the FST from scratch
         IntsRefBuilder scratch = new IntsRefBuilder();
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22L);
@@ -1272,7 +1272,7 @@ public class TestFSTs : LuceneTestCase
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
         long nothing = outputs.GetNoOutput();
-        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs).Build();
         FSTCompiler<Long>.UnCompiledNode<Long> rootNode = new FSTCompiler<Long>.UnCompiledNode<Long>(fstCompiler, 0);
         // Add final stop node
         {
@@ -1337,7 +1337,7 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestShortestPaths()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22L);
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7L);
@@ -1357,7 +1357,7 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestRejectNoLimits()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), 22L);
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), 7L);
@@ -1432,7 +1432,7 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestShortestPathsWFST()
     {
         PairOutputs<Long, Long> outputs = new PairOutputs<Long, Long>(PositiveIntOutputs.GetSingleton(), PositiveIntOutputs.GetSingleton());
-        FSTCompiler<PairOutputs<Long, Long>.Pair<Long, Long>> fstCompiler = new FSTCompiler<PairOutputs<Long, Long>.Pair<Long, Long>>.Builder<PairOutputs<Long, Long>.Pair<Long, Long>>(FST<PairOutputs<Long, Long>.Pair<Long, Long>>.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<PairOutputs<Long, Long>.Pair<Long, Long>> fstCompiler = new FSTCompiler<PairOutputs<Long, Long>.Pair<Long, Long>>.Builder<PairOutputs<Long, Long>.Pair<Long, Long>>(FST<PairOutputs<Long, Long>.Pair<Long, Long>>.InputType.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aab"), scratch), outputs.NewPair(22L, 57L));
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("aac"), scratch), outputs.NewPair(7L, 36L));
@@ -1465,7 +1465,7 @@ public class TestFSTs : LuceneTestCase
         TreeMap<string, long> slowCompleter = new TreeMap<string, long>();
         TreeSet<string> allPrefixes = new TreeSet<string>();
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         for (int i = 0; i < numWords; i++)
         {
@@ -1577,7 +1577,7 @@ public class TestFSTs : LuceneTestCase
         TreeMap<string, TwoLongs> slowCompleter = new TreeMap<string, TwoLongs>();
         TreeSet<string> allPrefixes = new TreeSet<string>();
         PairOutputs<Long, Long> outputs = new PairOutputs<Long, Long>(PositiveIntOutputs.GetSingleton(), PositiveIntOutputs.GetSingleton());
-        FSTCompiler<PairOutputs<Long, Long>.Pair<Long, Long>> fstCompiler = new FSTCompiler.Builder<PairOutputs<Long, Long>.Pair<Long, Long>>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<PairOutputs<Long, Long>.Pair<Long, Long>> fstCompiler = new FSTCompiler.Builder<PairOutputs<Long, Long>.Pair<Long, Long>>(FST.InputType.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         Random random = Random();
         for (int i = 0; i < numWords; i++)
@@ -1660,7 +1660,7 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestLargeOutputsOnArrayArcs()
     {
         ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
-        FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.BYTE1, outputs).Build();
         byte[] bytes = new byte[300];
         IntsRefBuilder input = new IntsRefBuilder();
         input.Append(0);
@@ -1709,7 +1709,7 @@ public class TestFSTs : LuceneTestCase
         IList<BytesRef> termsList = new List<BytesRef>(terms);
         Collections.Sort(termsList);
         ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
-        FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.BYTE1, outputs).Build();
         IntsRefBuilder input = new IntsRefBuilder();
         foreach (BytesRef term in termsList)
         {
@@ -1739,7 +1739,7 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestSimpleDepth()
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs).Build();
         BytesRef ab = NewBytesRef("ab");
         BytesRef ac = NewBytesRef("ac");
         BytesRef bd = NewBytesRef("bd");

@@ -2,7 +2,6 @@ using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 
@@ -238,7 +237,7 @@ public class TestIndexWriterMerging : LuceneTestCase
     // merging a segment with >= 20 (maxMergeDocs) docs
     private class MyMergeScheduler : MergeScheduler
     {
-        public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+        public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
         {
             lock (this)
             {
@@ -389,7 +388,7 @@ public class TestIndexWriterMerging : LuceneTestCase
 
     private sealed class AnonymousConcurrentMergeScheduler : ConcurrentMergeScheduler
     {
-        protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override void DoMerge(IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             try
             {

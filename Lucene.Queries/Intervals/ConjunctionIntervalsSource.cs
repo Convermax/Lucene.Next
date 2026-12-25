@@ -16,7 +16,7 @@ internal abstract class ConjunctionIntervalsSource : IntervalsSource
     public override void Visit(string field, QueryVisitor visitor)
     {
         Query parent = new IntervalQuery(field, this);
-        QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.MUST, parent);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.MUST, parent);
         foreach (IntervalsSource source in subSources)
         {
             source.Visit(field, v);
@@ -45,17 +45,17 @@ internal abstract class ConjunctionIntervalsSource : IntervalsSource
     /// Create matches iterator from an advanced and validated interval iterator and a list of matches
     /// iterator of all the sub-sources
     /// </summary>
-    protected virtual IntervalMatchesIterator CreateMatchesIterator(IntervalIterator it, IReadOnlyList<IntervalMatchesIterator> subs)
+    protected virtual IIntervalMatchesIterator CreateMatchesIterator(IntervalIterator it, IReadOnlyList<IIntervalMatchesIterator> subs)
     {
         return new ConjunctionMatchesIterator(it, subs);
     }
 
-    public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
+    public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        List<IntervalMatchesIterator> subs = new List<IntervalMatchesIterator>();
+        List<IIntervalMatchesIterator> subs = new List<IIntervalMatchesIterator>();
         foreach (IntervalsSource source in subSources)
         {
-            IntervalMatchesIterator mi = source.Matches(field, ctx, doc);
+            IIntervalMatchesIterator mi = source.Matches(field, ctx, doc);
             if (mi == null)
             {
                 return null;

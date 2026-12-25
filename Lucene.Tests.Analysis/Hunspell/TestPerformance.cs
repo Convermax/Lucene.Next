@@ -101,7 +101,7 @@ public class TestPerformance : LuceneTestCase
             Measure("Stemming " + code, words.Count, (blackHole) => StemWords(words, stemmer, blackHole));
             Measure("Multi-threaded stemming " + code, words.Count, (blackHole) =>
             {
-                IList<Future<JavaVoid>> futures = new List<Future<JavaVoid>>();
+                IList<IFuture<JavaVoid>> futures = new List<IFuture<JavaVoid>>();
                 for (int i = 0; i < cpus; i++)
                 {
                     Stemmer localStemmer = new Stemmer(dictionary);
@@ -110,7 +110,7 @@ public class TestPerformance : LuceneTestCase
 
                 try
                 {
-                    foreach (Future<object> future in futures)
+                    foreach (IFuture<object> future in futures)
                     {
                         future.Get();
                     }
@@ -166,7 +166,7 @@ public class TestPerformance : LuceneTestCase
         JavaSystem.Out.Println();
     }
 
-    private static FragmentChecker.FragmentChecker FragmentChecker(Dictionary dictionary, string langCode)
+    private static IFragmentChecker.FragmentChecker FragmentChecker(Dictionary dictionary, string langCode)
     {
         long started = JavaSystem.NanoTime();
         var trigram = NGramFragmentChecker.FromAllSimpleWords(3, dictionary, () =>

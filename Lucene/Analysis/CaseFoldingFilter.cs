@@ -10,7 +10,7 @@ namespace Lucene.Analysis;
 /// <remarks>Since: 10.6.0</remarks>
 public class CaseFoldingFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
 
     /// <summary>
     /// Create a new CaseFoldingFilter.
@@ -18,7 +18,7 @@ public class CaseFoldingFilter : TokenFilter
     /// <param name = "in">TokenStream to filter</param>
     public CaseFoldingFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public sealed override bool IncrementToken()

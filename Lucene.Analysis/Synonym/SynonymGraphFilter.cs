@@ -24,11 +24,11 @@ namespace Lucene.Analysis.Synonym;
 public sealed class SynonymGraphFilter : TokenFilter
 {
     public static readonly string TYPE_SYNONYM = "SYNONYM";
-    private readonly CharTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncrAtt;
-    private readonly PositionLengthAttribute posLenAtt;
-    private readonly TypeAttribute typeAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IPositionIncrementAttribute posIncrAtt;
+    private readonly IPositionLengthAttribute posLenAtt;
+    private readonly ITypeAttribute typeAtt;
+    private readonly IOffsetAttribute offsetAtt;
     private readonly SynonymMap synonyms;
     private readonly bool ignoreCase;
     private readonly FST<BytesRef> fst;
@@ -64,7 +64,7 @@ public sealed class SynonymGraphFilter : TokenFilter
         }
     }
 
-    internal class BufferedInputToken : RollingBuffer.Resettable
+    internal class BufferedInputToken : RollingBuffer.IResettable
     {
         internal readonly CharsRefBuilder term = new CharsRefBuilder();
         internal AttributeSource.State state;
@@ -97,11 +97,11 @@ public sealed class SynonymGraphFilter : TokenFilter
     ///     create the <see cref="SynonymMap"/></param>
     public SynonymGraphFilter(TokenStream input, SynonymMap synonyms, bool ignoreCase) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         this.synonyms = synonyms;
         this.fst = synonyms.fst;
         if (fst == null)

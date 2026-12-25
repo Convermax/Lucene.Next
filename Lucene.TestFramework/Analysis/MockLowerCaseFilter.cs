@@ -5,13 +5,13 @@ namespace Lucene.Tests.Analysis;
 
 public sealed class MockLowerCaseFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     /// <summary>
     /// Sole constructor.
     /// </summary>
     public MockLowerCaseFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

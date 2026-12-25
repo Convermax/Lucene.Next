@@ -7,7 +7,7 @@ namespace Lucene.Index;
 /// <summary>
 /// Reads/Writes a named SortField from a segment info file, used to record index sorts
 /// </summary>
-public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.NamedSPI
+public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.INamedSPI
 {
     private class Holder
     {
@@ -64,7 +64,7 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.Name
     /// </summary>
     public static void Write(SortField sf, DataOutput output)
     {
-        IndexSorter sorter = sf.GetIndexSorter();
+        IIndexSorter sorter = sf.GetIndexSorter();
         if (sorter == null)
         {
             throw new ArgumentException("Cannot serialize sort field " + sf);

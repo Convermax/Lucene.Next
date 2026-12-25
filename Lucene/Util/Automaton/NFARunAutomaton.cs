@@ -13,7 +13,7 @@ namespace Lucene.Util.Automaton;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
+public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
 {
     /// <summary>
     /// state ordinal of "no such state"
@@ -304,7 +304,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
         return automaton.Equals(other.automaton);
     }
 
-    private class DState : Accountable
+    private class DState : IAccountable
     {
         private readonly int[] nfaStates;
         // this field is lazily init'd when first time caller wants to add a new transition

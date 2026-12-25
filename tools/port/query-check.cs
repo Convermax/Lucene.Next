@@ -59,19 +59,19 @@ for (int seed = 1; seed <= seeds; seed++)
         string a = W(), b = W(), c = W(); int lo = r.Next(1000), hi = lo + r.Next(400);
         BooleanQuery.Builder B() => new BooleanQuery.Builder();
         Same("term", T(a), x => x.w.Contains(a));
-        Same("must", B().Add(T(a), BooleanClause.Occur.MUST).Add(T(b), BooleanClause.Occur.MUST).Add(T(c), BooleanClause.Occur.MUST).Build(), x => x.w.Contains(a) && x.w.Contains(b) && x.w.Contains(c));
-        Same("filter", B().Add(T(a), BooleanClause.Occur.FILTER).Add(T(b), BooleanClause.Occur.FILTER).Add(T(c), BooleanClause.Occur.FILTER).Build(), x => x.w.Contains(a) && x.w.Contains(b) && x.w.Contains(c));
-        Same("should", B().Add(T(a), BooleanClause.Occur.SHOULD).Add(T(b), BooleanClause.Occur.SHOULD).Add(T(c), BooleanClause.Occur.SHOULD).Build(), x => x.w.Contains(a) || x.w.Contains(b) || x.w.Contains(c));
-        Same("must+not", B().Add(T(a), BooleanClause.Occur.MUST).Add(T(b), BooleanClause.Occur.MUST_NOT).Build(), x => x.w.Contains(a) && !x.w.Contains(b));
-        if (a != b && b != c && a != c) Same("minShouldMatch", B().Add(T(a), BooleanClause.Occur.SHOULD).Add(T(b), BooleanClause.Occur.SHOULD).Add(T(c), BooleanClause.Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), x => new[] { a, b, c }.Count(z => x.w.Contains(z)) >= 2);
+        Same("must", B().Add(T(a), Occur.MUST).Add(T(b), Occur.MUST).Add(T(c), Occur.MUST).Build(), x => x.w.Contains(a) && x.w.Contains(b) && x.w.Contains(c));
+        Same("filter", B().Add(T(a), Occur.FILTER).Add(T(b), Occur.FILTER).Add(T(c), Occur.FILTER).Build(), x => x.w.Contains(a) && x.w.Contains(b) && x.w.Contains(c));
+        Same("should", B().Add(T(a), Occur.SHOULD).Add(T(b), Occur.SHOULD).Add(T(c), Occur.SHOULD).Build(), x => x.w.Contains(a) || x.w.Contains(b) || x.w.Contains(c));
+        Same("must+not", B().Add(T(a), Occur.MUST).Add(T(b), Occur.MUST_NOT).Build(), x => x.w.Contains(a) && !x.w.Contains(b));
+        if (a != b && b != c && a != c) Same("minShouldMatch", B().Add(T(a), Occur.SHOULD).Add(T(b), Occur.SHOULD).Add(T(c), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), x => new[] { a, b, c }.Count(z => x.w.Contains(z)) >= 2);
         bool Phrase(string[] w, params string[] p) => Enumerable.Range(0, Math.Max(0, w.Length - p.Length + 1)).Any(i => p.Select((z, j) => w[i + j] == z).All(z => z));
         Same("phrase", new PhraseQuery("t", a, b), x => Phrase(x.w, a, b)); Same("phrase3", new PhraseQuery("t", a, b, c), x => Phrase(x.w, a, b, c));
-        Same("phrase+filter", B().Add(new PhraseQuery("t", a, b), BooleanClause.Occur.FILTER).Add(T(c), BooleanClause.Occur.FILTER).Add(IntPoint.NewRangeQuery("p", lo, hi), BooleanClause.Occur.FILTER).Build(), x => Phrase(x.w, a, b) && x.w.Contains(c) && x.num >= lo && x.num <= hi);
+        Same("phrase+filter", B().Add(new PhraseQuery("t", a, b), Occur.FILTER).Add(T(c), Occur.FILTER).Add(IntPoint.NewRangeQuery("p", lo, hi), Occur.FILTER).Build(), x => Phrase(x.w, a, b) && x.w.Contains(c) && x.num >= lo && x.num <= hi);
         Same("pointRange", IntPoint.NewRangeQuery("p", lo, hi), x => x.num >= lo && x.num <= hi);
         Same("skipRange", NumericDocValuesField.NewSlowRangeQuery("p", lo, hi), x => x.num >= lo && x.num <= hi);
         Same("dvRange", NumericDocValuesField.NewSlowRangeQuery("q", lo, hi), x => x.num >= lo && x.num <= hi);
-        Same("skipRange+terms", B().Add(NumericDocValuesField.NewSlowRangeQuery("p", lo, hi), BooleanClause.Occur.FILTER).Add(T(a), BooleanClause.Occur.FILTER).Add(T(b), BooleanClause.Occur.MUST).Build(), x => x.num >= lo && x.num <= hi && x.w.Contains(a) && x.w.Contains(b));
-        Guard("sort", () => { var f = s.Search(T(a), 20, new Sort(new SortField("p", SortField.Type.INT))).scoreDocs.Select(h => docs[int.Parse(s.StoredFields().Document(h.doc).Get("id"))].num).ToArray(); var want = Want(x => x.w.Contains(a)).Select(i => docs[i].num).OrderBy(x => x).Take(20).ToArray(); Check("sort", f.SequenceEqual(want), $"seed {seed}"); });
+        Same("skipRange+terms", B().Add(NumericDocValuesField.NewSlowRangeQuery("p", lo, hi), Occur.FILTER).Add(T(a), Occur.FILTER).Add(T(b), Occur.MUST).Build(), x => x.num >= lo && x.num <= hi && x.w.Contains(a) && x.w.Contains(b));
+        Guard("sort", () => { var f = s.Search(T(a), 20, new Sort(new SortField("p", SortFieldType.INT))).scoreDocs.Select(h => docs[int.Parse(s.StoredFields().Document(h.doc).Get("id"))].num).ToArray(); var want = Want(x => x.w.Contains(a)).Select(i => docs[i].num).OrderBy(x => x).Take(20).ToArray(); Check("sort", f.SequenceEqual(want), $"seed {seed}"); });
         // The search is approximate and one may find only four of the ten: their average is what tells a broken graph.
         Guard("knn", () =>
         {

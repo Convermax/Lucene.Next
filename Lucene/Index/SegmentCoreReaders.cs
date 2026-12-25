@@ -152,8 +152,8 @@ internal sealed class SegmentCoreReaders
         }
     }
 
-    private readonly IndexReader.CacheHelper cacheHelper;
-    private sealed class AnonymousCacheHelper : IndexReader.CacheHelper
+    private readonly IndexReader.ICacheHelper cacheHelper;
+    private sealed class AnonymousCacheHelper : IndexReader.ICacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
         public IndexReader.CacheKey GetKey()
@@ -173,7 +173,7 @@ internal sealed class SegmentCoreReaders
         }
     }
 
-    internal IndexReader.CacheHelper GetCacheHelper()
+    internal IndexReader.ICacheHelper GetCacheHelper()
     {
         return cacheHelper;
     }

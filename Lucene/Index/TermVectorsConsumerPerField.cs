@@ -14,9 +14,9 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
     private bool doVectorPositions;
     private bool doVectorOffsets;
     private bool doVectorPayloads;
-    private OffsetAttribute offsetAttribute;
-    private PayloadAttribute payloadAttribute;
-    private TermFrequencyAttribute termFreqAtt;
+    private IOffsetAttribute offsetAttribute;
+    private IPayloadAttribute payloadAttribute;
+    private ITermFrequencyAttribute termFreqAtt;
     private readonly BytesRefBlockPool termBytePool;
     // if enabled, and we actually saw any for this field
     private bool hasPayloads;
@@ -91,7 +91,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
         fieldInfo.SetStoreTermVectors();
     }
 
-    internal override bool Start(IndexableField field, bool first)
+    internal override bool Start(IIndexableField field, bool first)
     {
         base.Start(field, first);
         termFreqAtt = fieldState.termFreqAttribute;

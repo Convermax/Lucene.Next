@@ -5,7 +5,6 @@ using Lucene.Search.Similarities;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
@@ -24,7 +23,7 @@ public class TestBooleanRewrites : LuceneTestCase
         for (int i = 0; i < numLayers; i++)
         {
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
-            bq.Add(actual, Random().NextBoolean() ? BooleanClause.Occur.SHOULD : BooleanClause.Occur.MUST);
+            bq.Add(actual, Random().NextBoolean() ? Occur.SHOULD : Occur.MUST);
             actual = bq.Build();
         }
 
@@ -134,12 +133,12 @@ public class TestBooleanRewrites : LuceneTestCase
         AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(bq2));
 
         // Test Filter BoostQuery+ConstantScoreQuery with MustNot
-        BooleanQuery bq3 = new BooleanQuery.Builder().Add(new BoostQuery(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "bar"))), 2), 5), BooleanClause.Occur.FILTER) /* other terms */ .Add(new TermQuery(new Term("foo", "baz")), BooleanClause.Occur.MUST).Add(new TermQuery(new Term("foo", "bad")), BooleanClause.Occur.SHOULD) /*  */ .Add(new TermQuery(new Term("foo", "bar")), BooleanClause.Occur.MUST_NOT).Build();
+        BooleanQuery bq3 = new BooleanQuery.Builder().Add(new BoostQuery(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "bar"))), 2), 5), Occur.FILTER) /* other terms */ .Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Add(new TermQuery(new Term("foo", "bad")), Occur.SHOULD) /*  */ .Add(new TermQuery(new Term("foo", "bar")), Occur.MUST_NOT).Build();
 
         AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(bq3));
 
         // Test Must BoostQuery+ConstantScoreQuery with MustNot
-        BooleanQuery bq4 = new BooleanQuery.Builder().Add(new BoostQuery(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "bar"))), 2), 5), BooleanClause.Occur.MUST) /* other terms */ .Add(new TermQuery(new Term("foo", "baz")), BooleanClause.Occur.MUST).Add(new TermQuery(new Term("foo", "bad")), BooleanClause.Occur.SHOULD) /*  */ .Add(new TermQuery(new Term("foo", "bar")), BooleanClause.Occur.MUST_NOT).Build();
+        BooleanQuery bq4 = new BooleanQuery.Builder().Add(new BoostQuery(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "bar"))), 2), 5), Occur.MUST) /* other terms */ .Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Add(new TermQuery(new Term("foo", "bad")), Occur.SHOULD) /*  */ .Add(new TermQuery(new Term("foo", "bar")), Occur.MUST_NOT).Build();
 
         AssertEquals(MatchNoDocsQuery.INSTANCE, searcher.Rewrite(bq4));
     }
@@ -322,7 +321,7 @@ public class TestBooleanRewrites : LuceneTestCase
         int numShoulds = 0;
         for (int i = 0; i < numClauses; ++i)
         {
-            BooleanClause.Occur occur = Enum.GetValues<Occur>()[random.NextInt(Enum.GetValues<Occur>().Length)];
+            Occur occur = Enum.GetValues<Occur>()[random.NextInt(Enum.GetValues<Occur>().Length)];
             if (occur == Occur.SHOULD)
             {
                 numShoulds++;

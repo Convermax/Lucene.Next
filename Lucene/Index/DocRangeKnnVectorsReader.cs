@@ -232,17 +232,17 @@ internal sealed class DocRangeKnnVectorsReader : KnnVectorsReader
     }
 
     // Search is not part of a merge; it is left to the reader underneath, over all of its documents.
-    public override void Search(string field, float[] target, KnnCollector collector, AcceptDocs acceptDocs)
+    public override void Search(string field, float[] target, IKnnCollector collector, AcceptDocs acceptDocs)
     {
         @in.Search(field, target, collector, acceptDocs);
     }
 
-    public override void Search(string field, byte[] target, KnnCollector collector, AcceptDocs acceptDocs)
+    public override void Search(string field, byte[] target, IKnnCollector collector, AcceptDocs acceptDocs)
     {
         @in.Search(field, target, collector, acceptDocs);
     }
 
-    public override void Search(string field, short[] target, KnnCollector collector, AcceptDocs acceptDocs)
+    public override void Search(string field, short[] target, IKnnCollector collector, AcceptDocs acceptDocs)
     {
         @in.Search(field, target, collector, acceptDocs);
     }

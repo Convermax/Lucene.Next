@@ -5,11 +5,11 @@ namespace Lucene.Index;
 /// <summary>
 /// a wrapper of IndexWriter MergeContext. Try to cache the <c>NumDeletesToMerge(SegmentCommitInfo)</c> result in merge phase, to avoid duplicate calculation
 /// </summary>
-internal class CachingMergeContext : MergePolicy.MergeContext
+internal class CachingMergeContext : MergePolicy.IMergeContext
 {
-    internal readonly MergePolicy.MergeContext mergeContext;
+    internal readonly MergePolicy.IMergeContext mergeContext;
     internal readonly Dictionary<SegmentCommitInfo, int> cachedNumDeletesToMerge = new Dictionary<SegmentCommitInfo, int>();
-    internal CachingMergeContext(MergePolicy.MergeContext mergeContext)
+    internal CachingMergeContext(MergePolicy.IMergeContext mergeContext)
     {
         this.mergeContext = mergeContext;
     }

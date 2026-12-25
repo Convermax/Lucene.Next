@@ -27,12 +27,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
     internal abstract Field KnnVectorField(string name, T vector, VectorSimilarityFunction similarityFunction);
     internal abstract KnnVectorValues CircularVectorValues(int nDoc);
     internal abstract T GetTargetVector();
-    protected virtual RandomVectorScorerSupplier BuildScorerSupplier(KnnVectorValues vectors)
+    protected virtual IRandomVectorScorerSupplier BuildScorerSupplier(KnnVectorValues vectors)
     {
         return flatVectorScorer.GetRandomVectorScorerSupplier(similarityFunction, vectors);
     }
 
-    protected virtual RandomVectorScorer BuildScorer(KnnVectorValues vectors, T query)
+    protected virtual IRandomVectorScorer BuildScorer(KnnVectorValues vectors, T query)
     {
         KnnVectorValues vectorsCopy = vectors.Copy();
         return GetVectorEncoding() switch
@@ -253,7 +253,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         long seed = Random().NextLong();
         KnnVectorValues vectors = VectorValues(nDoc, dim);
         KnnVectorValues v2 = vectors.Copy(), v3 = vectors.Copy();
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, M, beamWidth, seed);
         HnswGraph hnsw = builder.Build(vectors.Size());
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => builder.AddGraphNode(0));
@@ -315,7 +315,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         long seed = Random().NextLong();
         HnswGraphBuilder.randSeed = seed;
         IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, beamWidth)));
-        IndexWriterConfig iwc2 = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, beamWidth))).SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.LONG)));
+        IndexWriterConfig iwc2 = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, beamWidth))).SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.LONG)));
         using (Directory dir = NewDirectory())
         using (Directory dir2 = NewDirectory())
         {
@@ -451,11 +451,11 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         int nDoc = 100;
         similarityFunction = VectorSimilarityFunction.DOT_PRODUCT;
         KnnVectorValues vectors = CircularVectorValues(nDoc);
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 10, 100, Random().NextInt());
         OnHeapHnswGraph hnsw = builder.Build(vectors.Size());
         // run some searches
-        KnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), 10, hnsw, null, int.MaxValue);
+        IKnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), 10, hnsw, null, int.MaxValue);
         TopDocs topDocs = nn.TopDocs();
         AssertEquals("Number of found results is not equal to [10].", 10, topDocs.scoreDocs.Length);
         int sum = 0;
@@ -484,12 +484,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         int nDoc = 100;
         KnnVectorValues vectors = CircularVectorValues(nDoc);
         similarityFunction = VectorSimilarityFunction.DOT_PRODUCT;
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());
         OnHeapHnswGraph hnsw = builder.Build(vectors.Size());
         // the first 10 docs must not be deleted to ensure the expected recall
-        Bits acceptOrds = CreateRandomAcceptOrds(10, nDoc);
-        KnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), 10, hnsw, acceptOrds, int.MaxValue);
+        IBits acceptOrds = CreateRandomAcceptOrds(10, nDoc);
+        IKnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), 10, hnsw, acceptOrds, int.MaxValue);
         TopDocs nodes = nn.TopDocs();
         AssertEquals("Number of found results is not equal to [10].", 10, nodes.scoreDocs.Length);
         int sum = 0;
@@ -509,7 +509,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         int nDoc = 100;
         KnnVectorValues vectors = CircularVectorValues(nDoc);
         similarityFunction = VectorSimilarityFunction.DOT_PRODUCT;
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());
         OnHeapHnswGraph hnsw = builder.Build(vectors.Size());
         // Only mark a few vectors as accepted
@@ -521,7 +521,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
 
         // Check the search finds all accepted vectors
         int numAccepted = acceptOrds.Cardinality();
-        KnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), numAccepted, hnsw, acceptOrds, int.MaxValue);
+        IKnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), numAccepted, hnsw, acceptOrds, int.MaxValue);
         TopDocs nodes = nn.TopDocs();
         AssertEquals(numAccepted, nodes.scoreDocs.Length);
         foreach (ScoreDoc node in nodes.scoreDocs)
@@ -538,7 +538,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         int beamWidth = Random().NextInt(100) + 16;
         long seed = Random().NextLong();
         KnnVectorValues vectors = VectorValues(nDoc, dim);
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, M, beamWidth, seed);
         HnswGraph graph = builder.Build(vectors.Size());
         IntHashSet j = UpdateGraphsUtils.ComputeJoinSet(graph);
@@ -554,12 +554,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         int beamWidth = 30;
         long seed = Random().NextLong();
         KnnVectorValues initializerVectors = VectorValues(initializerSize, dim);
-        RandomVectorScorerSupplier initialscorerSupplier = BuildScorerSupplier(initializerVectors);
+        IRandomVectorScorerSupplier initialscorerSupplier = BuildScorerSupplier(initializerVectors);
         HnswGraphBuilder initializerBuilder = HnswGraphBuilder.Create(initialscorerSupplier, 10, beamWidth, seed);
         OnHeapHnswGraph initializerGraph = initializerBuilder.Build(initializerVectors.Size());
         KnnVectorValues finalVectorValues = VectorValues(totalSize, dim, initializerVectors, docIdOffset);
         int[] initializerOrdMap = CreateOffsetOrdinalMap(initializerSize, finalVectorValues, docIdOffset);
-        RandomVectorScorerSupplier finalscorerSupplier = BuildScorerSupplier(finalVectorValues);
+        IRandomVectorScorerSupplier finalscorerSupplier = BuildScorerSupplier(finalVectorValues);
         // we cannot call getNodesOnLevel before the graph reaches the size it claimed, so here we
         // create
         // another graph to do the assertion
@@ -579,12 +579,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         int dim = AtLeast(10);
         long seed = Random().NextLong();
         KnnVectorValues initializerVectors = VectorValues(initializerSize, dim);
-        RandomVectorScorerSupplier initialscorerSupplier = BuildScorerSupplier(initializerVectors);
+        IRandomVectorScorerSupplier initialscorerSupplier = BuildScorerSupplier(initializerVectors);
         HnswGraphBuilder initializerBuilder = HnswGraphBuilder.Create(initialscorerSupplier, 10, 30, seed);
         OnHeapHnswGraph initializerGraph = initializerBuilder.Build(initializerVectors.Size());
         KnnVectorValues finalVectorValues = VectorValues(totalSize, dim, initializerVectors.Copy(), docIdOffset);
         int[] initializerOrdMap = CreateOffsetOrdinalMap(initializerSize, finalVectorValues, docIdOffset);
-        RandomVectorScorerSupplier finalscorerSupplier = BuildScorerSupplier(finalVectorValues);
+        IRandomVectorScorerSupplier finalscorerSupplier = BuildScorerSupplier(finalVectorValues);
         HnswGraphBuilder finalBuilder = InitializedHnswGraphBuilder.FromGraph(finalscorerSupplier, 30, seed, initializerGraph, initializerOrdMap, BitSet.Of(DocIdSetIterator.Range(docIdOffset, initializerSize + docIdOffset), totalSize + 1), totalSize);
         AssertGraphInitializedFromGraph(finalBuilder.GetGraph(), initializerGraph, initializerOrdMap);
         // Confirm that the graph is appropriately constructed by checking that the nodes in the old
@@ -674,12 +674,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         int nDoc = 500;
         similarityFunction = VectorSimilarityFunction.DOT_PRODUCT;
         KnnVectorValues vectors = CircularVectorValues(nDoc);
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());
         OnHeapHnswGraph hnsw = builder.Build(vectors.Size());
         int topK = 50;
         int visitedLimit = topK + Random().NextInt(5);
-        KnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), topK, hnsw, CreateRandomAcceptOrds(0, nDoc), visitedLimit);
+        IKnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), topK, hnsw, CreateRandomAcceptOrds(0, nDoc), visitedLimit);
         AssertTrue(nn.EarlyTerminated());
         // The visited count shouldn't exceed the limit
         AssertTrue(nn.VisitedCount() <= visitedLimit);
@@ -702,12 +702,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             minScore = Math.Min(minScore, score);
         }
 
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectorValues);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectorValues);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());
         OnHeapHnswGraph hnsw = builder.Build(numVectors);
         float finalMinScore = MathUtils.NextDown(minScore);
         AbstractKnnCollector collector = new AnonymousAbstractKnnCollector(numVectors, long.MaxValue, KnnSearchStrategy.Hnsw.DEFAULT, finalMinScore);
-        HnswGraphSearcher.Search(BuildScorer(vectorValues, target), collector, hnsw, new Bits.MatchAllBits(numVectors));
+        HnswGraphSearcher.Search(BuildScorer(vectorValues, target), collector, hnsw, new IBits.MatchAllBits(numVectors));
         AssertEquals(numVectors, collector.NumCollected());
     }
 
@@ -744,7 +744,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
 
     public virtual void TestHnswGraphBuilderInvalid()
     {
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(VectorValues(1, 1));
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(VectorValues(1, 1));
         // M must be > 0
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => HnswGraphBuilder.Create(scorerSupplier, 0, 10, 0));
         // beamWidth must be > 0
@@ -753,7 +753,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
 
     public virtual void TestAbortCheckSetAtMostOnce()
     {
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(VectorValues(1, 1));
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(VectorValues(1, 1));
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 10, 10, 0);
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () => builder.SetAbortCheck(null));
         builder.SetAbortCheck(() =>
@@ -773,7 +773,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         int M = RandomIntBetween(4, 96);
         similarityFunction = RandomizedTest.RandomFrom(Enum.GetValues<VectorSimilarityFunction>());
         KnnVectorValues vectors = VectorValues(size, dim);
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, M, M * 2, Random().NextLong());
         OnHeapHnswGraph hnsw = builder.Build(vectors.Size());
         long estimated = RamUsageEstimator.SizeOfObject(hnsw);
@@ -797,7 +797,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         };
         KnnVectorValues vectors = VectorValues(values);
         // First add nodes until everybody gets a full neighbor list
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 2, 10, Random().NextInt());
         // node 0 is added by the builder constructor
         builder.AddGraphNode(0);
@@ -875,7 +875,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         };
         KnnVectorValues vectors = VectorValues(values);
         // First add nodes until everybody gets a full neighbor list
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 1, 10, Random().NextInt());
         builder.AddGraphNode(0);
         builder.AddGraphNode(1);
@@ -926,7 +926,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         };
         KnnVectorValues vectors = VectorValues(values);
         // First add nodes until everybody gets a full neighbor list
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 1, 10, Random().NextInt());
         builder.AddGraphNode(0);
         builder.AddGraphNode(1);
@@ -959,14 +959,14 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         int dim = AtLeast(10);
         KnnVectorValues vectors = VectorValues(size, dim);
         int topK = 5;
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 10, 30, Random().NextLong());
         OnHeapHnswGraph hnsw = builder.Build(vectors.Size());
-        Bits acceptOrds = Random().NextBoolean() ? null : CreateRandomAcceptOrds(0, size);
+        IBits acceptOrds = Random().NextBoolean() ? null : CreateRandomAcceptOrds(0, size);
         int totalMatches = 0;
         for (int i = 0; i < 100; i++)
         {
-            KnnCollector actual;
+            IKnnCollector actual;
             T query = RandomVector(dim);
             actual = HnswGraphSearcher.Search(BuildScorer(vectors, query), 100, hnsw, acceptOrds, int.MaxValue);
             TopDocs topDocs = actual.TopDocs();
@@ -1015,15 +1015,15 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         int size = AtLeast(100);
         int dim = AtLeast(10);
         KnnVectorValues vectors = VectorValues(size, dim);
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 10, 30, Random().NextLong());
         OnHeapHnswGraph hnsw = builder.Build(vectors.Size());
-        Bits acceptOrds = Random().NextBoolean() ? null : CreateRandomAcceptOrds(0, size);
+        IBits acceptOrds = Random().NextBoolean() ? null : CreateRandomAcceptOrds(0, size);
         IList<T> queries = new List<T>();
-        IList<KnnCollector> expects = new List<KnnCollector>();
+        IList<IKnnCollector> expects = new List<IKnnCollector>();
         for (int i = 0; i < 100; i++)
         {
-            KnnCollector expect;
+            IKnnCollector expect;
             T query = RandomVector(dim);
             queries.Add(query);
             expect = HnswGraphSearcher.Search(BuildScorer(vectors, query), 100, hnsw, acceptOrds, int.MaxValue);
@@ -1031,12 +1031,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         }
 
         ExecutorService exec = Executors.NewFixedThreadPool(4, new NamedThreadFactory("onHeapHnswSearch"));
-        IList<Future<KnnCollector>> futures = new List<Future<KnnCollector>>();
+        IList<IFuture<IKnnCollector>> futures = new List<IFuture<IKnnCollector>>();
         foreach (T query in queries)
         {
             futures.Add(exec.Submit(() =>
             {
-                KnnCollector actual;
+                IKnnCollector actual;
                 try
                 {
                     actual = HnswGraphSearcher.Search(BuildScorer(vectors, query), 100, hnsw, acceptOrds, int.MaxValue);
@@ -1050,8 +1050,8 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             }));
         }
 
-        IList<KnnCollector> actuals = new List<KnnCollector>();
-        foreach (Future<KnnCollector> future in futures)
+        IList<IKnnCollector> actuals = new List<IKnnCollector>();
+        foreach (IFuture<IKnnCollector> future in futures)
         {
             actuals.Add(future.Get(10, TimeUnit.SECONDS));
         }
@@ -1087,7 +1087,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         int size = AtLeast(1000);
         int dim = AtLeast(10);
         KnnVectorValues vectors = VectorValues(size, dim);
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         ExecutorService exec = Executors.NewFixedThreadPool(4, new NamedThreadFactory("hnswMerge"));
         TaskExecutor taskExecutor = new TaskExecutor(exec);
         HnswGraphBuilder.randSeed = Random().NextLong();
@@ -1118,15 +1118,15 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
         int size = 64;
         KnnVectorValues vectors = VectorValues(size, 16);
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         OnHeapHnswGraph hnsw = new OnHeapHnswGraph(2, size);
         // reserved for the simulated concurrent insertion
         int otherNode = size - 1;
         int[] inserting = new int[] { -1 };
         int[] promotedLevel = new int[] { -1 };
-        UpdateableRandomVectorScorer @delegate = scorerSupplier.Scorer();
-        UpdateableRandomVectorScorer racingScorer = new AnonymousUpdateableRandomVectorScorer1(inserting, hnsw, promotedLevel, otherNode, @delegate);
-        RandomVectorScorerSupplier racingSupplier = new AnonymousRandomVectorScorerSupplier(racingScorer);
+        IUpdateableRandomVectorScorer @delegate = scorerSupplier.Scorer();
+        IUpdateableRandomVectorScorer racingScorer = new AnonymousUpdateableRandomVectorScorer1(inserting, hnsw, promotedLevel, otherNode, @delegate);
+        IRandomVectorScorerSupplier racingSupplier = new AnonymousRandomVectorScorerSupplier(racingScorer);
         HnswGraphBuilder builder = new HnswGraphBuilder(racingSupplier, 10, Random().NextLong(), hnsw);
         // start from a single level graph, so that every node above level 0 tries to promote itself
         hnsw.AddNode(0, 0);
@@ -1142,7 +1142,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         // the retry linked the node on the new level
         AssertTrue(hnsw.GetNeighbors(promotedLevel[0], node).Size() > 0);
 
-        UpdateableRandomVectorScorer scorer = scorerSupplier.Scorer();
+        IUpdateableRandomVectorScorer scorer = scorerSupplier.Scorer();
         scorer.SetScoringOrdinal(node);
         for (int level = 0; hnsw.NodeExistAtLevel(level, node); level++)
         {
@@ -1155,7 +1155,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousUpdateableRandomVectorScorer1(int[] inserting, OnHeapHnswGraph hnsw, int[] promotedLevel, int otherNode, UpdateableRandomVectorScorer @delegate) : UpdateableRandomVectorScorer
+    private sealed class AnonymousUpdateableRandomVectorScorer1(int[] inserting, OnHeapHnswGraph hnsw, int[] promotedLevel, int otherNode, IUpdateableRandomVectorScorer @delegate) : IUpdateableRandomVectorScorer
     {
         public void SetScoringOrdinal(int ord)
         {
@@ -1188,14 +1188,14 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousRandomVectorScorerSupplier(UpdateableRandomVectorScorer racingScorer) : RandomVectorScorerSupplier
+    private sealed class AnonymousRandomVectorScorerSupplier(IUpdateableRandomVectorScorer racingScorer) : IRandomVectorScorerSupplier
     {
-        public UpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer Scorer()
         {
             return racingScorer;
         }
 
-        public RandomVectorScorerSupplier Copy()
+        public IRandomVectorScorerSupplier Copy()
         {
             throw new NotSupportedException();
         }
@@ -1342,7 +1342,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         MergeState.DocMap[] docMaps = new MergeState.DocMap[reader.Leaves().Count];
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
-            Bits liveDocs = ctx.Reader().GetLiveDocs();
+            IBits liveDocs = ctx.Reader().GetLiveDocs();
             int[] newDocIds = new int[ctx.Reader().MaxDoc()];
             for (int doc = 0; doc < newDocIds.Length; doc++)
             {
@@ -1362,7 +1362,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
 
         KnnVectorValues mergedVectors = VectorValues(liveVectors);
         LongAdder scoreCount = new LongAdder();
-        RandomVectorScorerSupplier scorerSupplier = new CountingScorerSupplier(BuildScorerSupplier(mergedVectors), scoreCount);
+        IRandomVectorScorerSupplier scorerSupplier = new CountingScorerSupplier(BuildScorerSupplier(mergedVectors), scoreCount);
         FieldInfo fieldInfo = reader.Leaves()[0].Reader().GetFieldInfos().FieldInfo(MERGE_FIELD);
         ExecutorService exec = null;
         try
@@ -1535,15 +1535,15 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
     /// <summary>
     /// Counts how many vectors the scorers it creates have scored, across all copies.
     /// </summary>
-    private record CountingScorerSupplier(RandomVectorScorerSupplier @in, LongAdder count) : RandomVectorScorerSupplier
+    private record CountingScorerSupplier(IRandomVectorScorerSupplier @in, LongAdder count) : IRandomVectorScorerSupplier
     {
-        public virtual UpdateableRandomVectorScorer Scorer()
+        public virtual IUpdateableRandomVectorScorer Scorer()
         {
-            UpdateableRandomVectorScorer scorer = @in.Scorer();
+            IUpdateableRandomVectorScorer scorer = @in.Scorer();
             return new AnonymousUpdateableRandomVectorScorer(this, scorer);
         }
 
-        private sealed class AnonymousUpdateableRandomVectorScorer(CountingScorerSupplier pclass, UpdateableRandomVectorScorer scorer) : UpdateableRandomVectorScorer
+        private sealed class AnonymousUpdateableRandomVectorScorer(CountingScorerSupplier pclass, IUpdateableRandomVectorScorer scorer) : IUpdateableRandomVectorScorer
         {
             public void SetScoringOrdinal(int node)
             {
@@ -1572,13 +1572,13 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                 return scorer.OrdToDoc(ord);
             }
 
-            public Bits GetAcceptOrds(Bits acceptDocs)
+            public IBits GetAcceptOrds(IBits acceptDocs)
             {
                 return scorer.GetAcceptOrds(acceptDocs);
             }
         }
 
-        public virtual RandomVectorScorerSupplier Copy()
+        public virtual IRandomVectorScorerSupplier Copy()
         {
             return new CountingScorerSupplier(@in.Copy(), count);
         }
@@ -1594,8 +1594,8 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         HnswGraph graph = HnswGraphBuilder.Create(BuildScorerSupplier(docVectors), 10, 30, Random().NextLong()).Build(size);
         HnswGraph singleLevelGraph = new AnonymousDelegateHnswGraph(graph);
         KnnVectorValues queryVectors = VectorValues(1, dim);
-        RandomVectorScorer queryScorer = BuildScorer(docVectors, VectorValue(queryVectors, 0));
-        KnnCollector collector = new TopKnnCollector(topK, int.MaxValue);
+        IRandomVectorScorer queryScorer = BuildScorer(docVectors, VectorValue(queryVectors, 0));
+        IKnnCollector collector = new TopKnnCollector(topK, int.MaxValue);
         HnswGraphSearcher.Search(queryScorer, collector, singleLevelGraph, null);
         // Check that we visit all nodes
         AssertEquals(graph.Size(), collector.VisitedCount());
@@ -1703,7 +1703,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             return UnitVector2d(ord / (double)size, value);
         }
 
-        public override VectorScorer Scorer(float[] target)
+        public override IVectorScorer Scorer(float[] target)
         {
             throw new NotSupportedException();
         }
@@ -1781,7 +1781,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             return value;
         }
 
-        public override VectorScorer Scorer(short[] target)
+        public override IVectorScorer Scorer(short[] target)
         {
             throw new NotSupportedException();
         }
@@ -1858,7 +1858,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             return bValue;
         }
 
-        public override VectorScorer Scorer(byte[] target)
+        public override IVectorScorer Scorer(byte[] target)
         {
             throw new NotSupportedException();
         }
@@ -1951,7 +1951,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
     /// Generate a random bitset where before startIndex all bits are set, and after startIndex each
     /// entry has a 2/3 probability of being set.
     /// </summary>
-    private static Bits CreateRandomAcceptOrds(int startIndex, int length)
+    private static IBits CreateRandomAcceptOrds(int startIndex, int length)
     {
         FixedBitSet bits = new FixedBitSet(length);
         // all bits are set before startIndex

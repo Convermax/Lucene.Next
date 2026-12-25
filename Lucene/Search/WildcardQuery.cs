@@ -44,7 +44,7 @@ public class WildcardQuery : AutomatonQuery
     /// Constructs a query for terms matching <c>term</c>.
     /// </summary>
     /// <param name="rewriteMethod">the rewrite method to use when building the final query</param>
-    public WildcardQuery(Term term, MultiTermQuery.RewriteMethod rewriteMethod) : base(term, ToAutomaton(term), false, rewriteMethod)
+    public WildcardQuery(Term term, RewriteMethod rewriteMethod) : base(term, ToAutomaton(term), false, rewriteMethod)
     {
     }
 

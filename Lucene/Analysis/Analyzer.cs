@@ -1,6 +1,5 @@
 using System.Text;
 using Lucene.Analysis.TokenAttributes;
-using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Analysis;
@@ -225,7 +224,7 @@ public abstract class Analyzer : IDisposable
             BytesRef term;
             try
             {
-                TermToBytesRefAttribute termAtt = ts.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+                ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
                 ts.Reset();
                 if (ts.IncrementToken() == false)
                 {
@@ -411,66 +410,6 @@ public abstract class Analyzer : IDisposable
     }
 
     /// <summary>
-    /// Strategy defining how TokenStreamComponents are reused per call to <see cref="Lucene.Analysis.Analyzer.TokenStream(string, TextReader)"/>.
-    /// </summary>
-    public abstract class ReuseStrategy
-    {
-        // Explicitly declared so that we have non-empty javadoc
-        /// <summary>
-        /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
-        /// </summary>
-        protected ReuseStrategy()
-        {
-        }
-
-        /// <summary>
-        /// Gets the reusable TokenStreamComponents for the field with the given name.
-        /// </summary>
-        /// <param name="analyzer">Analyzer from which to get the reused components. Use <see cref="GetStoredValue(Analyzer)"/> and <see cref="SetStoredValue(Analyzer, object)"/> to access the
-        ///     data on the Analyzer.</param>
-        /// <param name="fieldName">Name of the field whose reusable TokenStreamComponents are to be retrieved</param>
-        /// <returns>Reusable TokenStreamComponents for the field, or <c>null</c> if there was no
-        ///     previous components for the field</returns>
-        public abstract TokenStreamComponents GetReusableComponents(Analyzer analyzer, string fieldName);
-        /// <summary>
-        /// Stores the given TokenStreamComponents as the reusable components for the field with the give
-        /// name.
-        /// </summary>
-        /// <param name = "fieldName">Name of the field whose TokenStreamComponents are being set</param>
-        /// <param name = "components">TokenStreamComponents which are to be reused for the field</param>
-        public abstract void SetReusableComponents(Analyzer analyzer, string fieldName, TokenStreamComponents components);
-        /// <summary>
-        /// Returns the currently stored value.
-        /// </summary>
-        /// <returns>Currently stored value or <c>null</c> if no value is stored</returns>
-        /// <exception cref="ObjectDisposedException">if the Analyzer is closed.</exception>
-        protected object GetStoredValue(Analyzer analyzer)
-        {
-            if (analyzer.storedValue == null)
-            {
-                throw new ObjectDisposedException("this Analyzer is closed");
-            }
-
-            return analyzer.storedValue.Get();
-        }
-
-        /// <summary>
-        /// Sets the stored value.
-        /// </summary>
-        /// <param name="storedValue">Value to store</param>
-        /// <exception cref="ObjectDisposedException">if the Analyzer is closed.</exception>
-        protected void SetStoredValue(Analyzer analyzer, object storedValue)
-        {
-            if (analyzer.storedValue == null)
-            {
-                throw new ObjectDisposedException("this Analyzer is closed");
-            }
-
-            analyzer.storedValue.Set(storedValue);
-        }
-    }
-
-    /// <summary>
     /// A predefined <see cref="ReuseStrategy"/> that reuses the same components for every field.
     /// </summary>
     public static readonly ReuseStrategy GLOBAL_REUSE_STRATEGY = new AnonymousReuseStrategy();
@@ -518,12 +457,12 @@ public abstract class Analyzer : IDisposable
         private readonly string value;
         private readonly int length;
         private bool used = true;
-        private readonly CharTermAttribute termAttribute;
-        private readonly OffsetAttribute offsetAttribute;
+        private readonly ICharTermAttribute termAttribute;
+        private readonly IOffsetAttribute offsetAttribute;
         internal StringTokenStream(AttributeFactory attributeFactory, string value, int length) : base(attributeFactory)
         {
-            termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
             this.value = value;
             this.length = length;
         }
@@ -552,5 +491,65 @@ public abstract class Analyzer : IDisposable
             base.End();
             offsetAttribute.SetOffset(length, length);
         }
+    }
+}
+
+/// <summary>
+/// Strategy defining how TokenStreamComponents are reused per call to <see cref="Lucene.Analysis.Analyzer.TokenStream(string, TextReader)"/>.
+/// </summary>
+public abstract class ReuseStrategy
+{
+    // Explicitly declared so that we have non-empty javadoc
+    /// <summary>
+    /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
+    /// </summary>
+    protected ReuseStrategy()
+    {
+    }
+
+    /// <summary>
+    /// Gets the reusable TokenStreamComponents for the field with the given name.
+    /// </summary>
+    /// <param name="analyzer">Analyzer from which to get the reused components. Use <see cref="GetStoredValue(Analyzer)"/> and <see cref="SetStoredValue(Analyzer, object)"/> to access the
+    ///     data on the Analyzer.</param>
+    /// <param name="fieldName">Name of the field whose reusable TokenStreamComponents are to be retrieved</param>
+    /// <returns>Reusable TokenStreamComponents for the field, or <c>null</c> if there was no
+    ///     previous components for the field</returns>
+    public abstract Analyzer.TokenStreamComponents GetReusableComponents(Analyzer analyzer, string fieldName);
+    /// <summary>
+    /// Stores the given TokenStreamComponents as the reusable components for the field with the give
+    /// name.
+    /// </summary>
+    /// <param name = "fieldName">Name of the field whose TokenStreamComponents are being set</param>
+    /// <param name = "components">TokenStreamComponents which are to be reused for the field</param>
+    public abstract void SetReusableComponents(Analyzer analyzer, string fieldName, Analyzer.TokenStreamComponents components);
+    /// <summary>
+    /// Returns the currently stored value.
+    /// </summary>
+    /// <returns>Currently stored value or <c>null</c> if no value is stored</returns>
+    /// <exception cref="ObjectDisposedException">if the Analyzer is closed.</exception>
+    protected object GetStoredValue(Analyzer analyzer)
+    {
+        if (analyzer.storedValue == null)
+        {
+            throw new ObjectDisposedException("this Analyzer is closed");
+        }
+
+        return analyzer.storedValue.Get();
+    }
+
+    /// <summary>
+    /// Sets the stored value.
+    /// </summary>
+    /// <param name="storedValue">Value to store</param>
+    /// <exception cref="ObjectDisposedException">if the Analyzer is closed.</exception>
+    protected void SetStoredValue(Analyzer analyzer, object storedValue)
+    {
+        if (analyzer.storedValue == null)
+        {
+            throw new ObjectDisposedException("this Analyzer is closed");
+        }
+
+        analyzer.storedValue.Set(storedValue);
     }
 }

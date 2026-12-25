@@ -426,9 +426,9 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
             return -1;
         }
 
-        public virtual ICollection<Accountable> GetChildResources()
+        public virtual ICollection<IAccountable> GetChildResources()
         {
-            return Collections.EmptyList<Accountable>();
+            return Collections.EmptyList<IAccountable>();
         }
 
         public override void Set(int i)

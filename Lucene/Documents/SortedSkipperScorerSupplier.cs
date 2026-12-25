@@ -197,7 +197,7 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
 
     private sealed class AnonymousBulkScorer : BulkScorer
     {
-        public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+        public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
         {
             return DocIdSetIterator.NO_MORE_DOCS;
         }

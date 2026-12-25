@@ -12,8 +12,8 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
     internal readonly IndexInput @in;
     private OrdsIntersectTermsEnumFrame[] stack;
     private FST.Arc<FSTOrdsOutputs.Output>[] arcs = new FST.Arc<Output>[5];
-    internal readonly ByteRunnable byteRunnable;
-    internal readonly TransitionAccessor transitionAccessor;
+    internal readonly IByteRunnable byteRunnable;
+    internal readonly ITransitionAccessor transitionAccessor;
     private readonly BytesRef commonSuffixRef;
     private OrdsIntersectTermsEnumFrame currentFrame;
     private readonly BytesRef term = new BytesRef();

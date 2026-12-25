@@ -53,7 +53,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
     public override FieldsProducer FieldsProducer(SegmentReadState state)
     {
         FieldsProducer postings = PostingsFormat.ForName("Lucene104").FieldsProducer(state);
-        if (state.context.DoContext() != IOContext.Context.MERGE)
+        if (state.context.DoContext() != UsageContext.MERGE)
         {
             FieldsProducer loadedPostings;
             try
@@ -115,10 +115,10 @@ public sealed class DirectPostingsFormat : PostingsFormat
         }
     }
 
-    private sealed class DirectField : Terms, Accountable
+    private sealed class DirectField : Terms, IAccountable
     {
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(DirectField));
-        private abstract class TermAndSkip : Accountable
+        private abstract class TermAndSkip : IAccountable
         {
             public int[] skips;
             public abstract long RamBytesUsed();
@@ -639,7 +639,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
-            if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
+            if (compiled.type != CompiledAutomaton.AutomatonType.NORMAL)
             {
                 throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
             }
@@ -1005,8 +1005,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         private sealed class DirectIntersectTermsEnum : BaseTermsEnum
         {
-            private readonly ByteRunnable byteRunnable;
-            internal readonly TransitionAccessor transitionAccessor;
+            private readonly IByteRunnable byteRunnable;
+            internal readonly ITransitionAccessor transitionAccessor;
             private readonly BytesRef commonSuffixRef;
             private int termOrd;
             private readonly BytesRef scratch = new BytesRef();

@@ -5,7 +5,7 @@ namespace Lucene.Misc.Index;
 /// <summary>
 /// Base class for docid-reorderers implemented using binary partitioning (BP).
 /// </summary>
-public abstract class AbstractBPReorderer : IndexReorderer
+public abstract class AbstractBPReorderer : IIndexReorderer
 {
     /// <summary>
     /// Minimum size of partitions. The algorithm will stop recursing when reaching partitions below

@@ -36,12 +36,12 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
         return new MinimumShouldMatchIntervalIterator(iterators, minShouldMatch, (_) => true);
     }
 
-    public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
+    public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
         Dictionary<IntervalIterator, CachingMatchesIterator> lookup = new IdentityHashMap<IntervalIterator, CachingMatchesIterator>();
         foreach (IntervalsSource source in sources)
         {
-            IntervalMatchesIterator mi = source.Matches(field, ctx, doc);
+            IIntervalMatchesIterator mi = source.Matches(field, ctx, doc);
             if (mi != null)
             {
                 CachingMatchesIterator cmi = new CachingMatchesIterator(mi);
@@ -71,7 +71,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
     public override void Visit(string field, QueryVisitor visitor)
     {
         Query parent = new IntervalQuery(field, this);
-        QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.SHOULD, parent);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, parent);
         foreach (IntervalsSource source in sources)
         {
             source.Visit(field, v);
@@ -332,7 +332,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
         }
     }
 
-    internal class MinimumMatchesIterator : IntervalMatchesIterator
+    internal class MinimumMatchesIterator : IIntervalMatchesIterator
     {
         internal bool cached = true;
         internal readonly MinimumShouldMatchIntervalIterator iterator;
@@ -398,13 +398,13 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             return iterator.Width();
         }
 
-        public virtual MatchesIterator GetSubMatches()
+        public virtual IMatchesIterator GetSubMatches()
         {
-            IList<MatchesIterator> mis = new List<MatchesIterator>();
+            IList<IMatchesIterator> mis = new List<IMatchesIterator>();
             foreach (IntervalIterator it in iterator.GetCurrentIterators())
             {
                 CachingMatchesIterator cms = lookup[it];
-                MatchesIterator mi = cms.GetSubMatches();
+                IMatchesIterator mi = cms.GetSubMatches();
                 mis.Add(mi == null ? cms : mi);
             }
 

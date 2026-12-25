@@ -9,7 +9,7 @@ namespace Lucene.Util;
 public abstract class AttributeFactory
 {
     /// <summary>
-    /// Returns an <see cref="AttributeImpl"/> for the supplied <see cref="Attribute"/> interface class.
+    /// Returns an <see cref="AttributeImpl"/> for the supplied <see cref="IAttribute"/> interface class.
     /// </summary>
     /// <exception cref="Exception">A wrapper runtime exception thrown if the constructor of
     ///     the attribute class throws a checked exception. Note that attributes should not throw or
@@ -35,13 +35,13 @@ public abstract class AttributeFactory
     //private static readonly MethodType NO_ARG_RETURNING_ATTRIBUTEIMPL = MethodType.GetMethodType(typeof(AttributeImpl));
     /// <summary>
     /// This is the default factory that creates <see cref="AttributeImpl"/>s using the class name of the
-    /// supplied <see cref="Attribute"/> interface class by appending <c>Impl</c> to it.
+    /// supplied <see cref="IAttribute"/> interface class by taking the <c>I</c> off its name.
     /// </summary>
-    public static readonly AttributeFactory DEFAULT_ATTRIBUTE_FACTORY = new DefaultAttributeFactory();
-    private sealed class DefaultAttributeFactory : AttributeFactory
+    public static readonly AttributeFactory DEFAULT_ATTRIBUTE_FACTORY = new ReflectingAttributeFactory();
+    private sealed class ReflectingAttributeFactory : AttributeFactory
     {
         private readonly AnonymousClassValue constructors;
-        internal DefaultAttributeFactory()
+        internal ReflectingAttributeFactory()
         {
             constructors = new AnonymousClassValue(this);
         }
@@ -51,7 +51,7 @@ public abstract class AttributeFactory
             private ConcurrentDictionary<Type, ConstructorInfo> CtorMap = new ConcurrentDictionary<Type, ConstructorInfo>();
             private ConstructorInfo ComputeValue(Type attClass)
             {
-                return FindAttributeImplCtor(this.pclass.FindImplClass(attClass.AsSubclass(typeof(Attribute))));
+                return FindAttributeImplCtor(this.pclass.FindImplClass(attClass.AsSubclass(typeof(IAttribute))));
             }
 
             public ConstructorInfo this[Type type]
@@ -62,8 +62,8 @@ public abstract class AttributeFactory
                 }
             }
 
-            private readonly DefaultAttributeFactory pclass;
-            public AnonymousClassValue(DefaultAttributeFactory pclass)
+            private readonly ReflectingAttributeFactory pclass;
+            public AnonymousClassValue(ReflectingAttributeFactory pclass)
             {
                 this.pclass = pclass;
             }
@@ -78,7 +78,9 @@ public abstract class AttributeFactory
         {
             try
             {
-                return Class.ForName(attClass.GetName() + "Impl", true, attClass.GetClassLoader()).AsSubclass(typeof(AttributeImpl));
+                // ICharTermAttribute is implemented by CharTermAttribute beside it
+                string name = attClass.GetName();
+                return Class.ForName(name.Remove(name.LastIndexOfAny(['.', '+']) + 1, 1), true, attClass.GetClassLoader()).AsSubclass(typeof(AttributeImpl));
             }
             catch (ClassNotFoundException cnfe)
             {

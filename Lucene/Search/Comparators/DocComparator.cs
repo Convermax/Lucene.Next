@@ -31,7 +31,7 @@ public class DocComparator : FieldComparator<int>
         return docIDs[slot1] - docIDs[slot2];
     }
 
-    public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+    public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
         // TODO: can we "map" our docIDs to the current
         // reader? saves having to then subtract on every
@@ -56,7 +56,7 @@ public class DocComparator : FieldComparator<int>
     /// asc and "top" document is set after which search should start, the comparator provides an
     /// iterator that can quickly skip to the desired "top" document.
     /// </summary>
-    private class DocLeafComparator : LeafFieldComparator
+    private class DocLeafComparator : ILeafFieldComparator
     {
         private readonly int docBase;
         private readonly int minDoc;

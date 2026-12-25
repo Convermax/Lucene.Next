@@ -54,7 +54,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
         manager.AddListener(new HandleRefresh(this));
     }
 
-    private class HandleRefresh : ReferenceManager<T>.RefreshListener
+    private class HandleRefresh : ReferenceManager<T>.IRefreshListener
     {
         private long refreshStartGen;
         public virtual void BeforeRefresh()

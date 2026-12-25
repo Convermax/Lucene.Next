@@ -54,7 +54,7 @@ public class TestBlendedTermQuery : LuceneTestCase
 
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        BlendedTermQuery query = new BlendedTermQuery.Builder().SetRewriteMethod(new BlendedTermQuery.DisjunctionMaxRewrite(0F)).Add(new Term("f", "a")).Add(new Term("f", "b")).Build();
+        BlendedTermQuery query = new BlendedTermQuery.Builder().SetRewriteMethod(new BlendedTermQuery.DisjunctionMaxRewriteMethod(0F)).Add(new Term("f", "a")).Add(new Term("f", "b")).Build();
         TopDocs topDocs = searcher.Search(query, 20);
         AssertEquals(11, topDocs.totalHits.value);
         // All docs must have the same score

@@ -824,7 +824,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
                 // BooleanScorerSupplier to use DenseConjunctionBulkScorer.of(), which extracts the set
                 // query's DocValuesBlockRangeIterator as a TwoPhaseIterator — the production code path.
                 Query rangeQuery = SortedDocValuesField.NewSlowRangeQuery("field", new BytesRef("aaa"), new BytesRef("ccc"), true, true);
-                Query q = new BooleanQuery.Builder().Add(setQuery, BooleanClause.Occur.FILTER).Add(rangeQuery, BooleanClause.Occur.FILTER).Build();
+                Query q = new BooleanQuery.Builder().Add(setQuery, Occur.FILTER).Add(rangeQuery, Occur.FILTER).Build();
 
                 IndexSearcher searcher = new IndexSearcher(reader);
                 // Disable cache: the test framework's LRUQueryCache may cache a clause as a plain

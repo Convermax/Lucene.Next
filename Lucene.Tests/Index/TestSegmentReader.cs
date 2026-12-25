@@ -45,8 +45,8 @@ public class TestSegmentReader : LuceneTestCase
         AssertTrue(result != null);
         // There are 2 unstored fields on the document that are not preserved across writing
         AssertTrue(DocHelper.NumFields(result) == DocHelper.NumFields(testDoc) - DocHelper.unstored.Count);
-        IList<IndexableField> fields = result.GetFields();
-        foreach (IndexableField field in fields)
+        IList<IIndexableField> fields = result.GetFields();
+        foreach (IIndexableField field in fields)
         {
             AssertTrue(field != null);
             AssertTrue(DocHelper.nameValues.ContainsKey(field.Name()));
@@ -140,7 +140,7 @@ public class TestSegmentReader : LuceneTestCase
         // test omit norms
         for (int i = 0; i < DocHelper.fields.Length; i++)
         {
-            IndexableField f = DocHelper.fields[i];
+            IIndexableField f = DocHelper.fields[i];
             if (f.FieldType().IndexOptions != IndexOptions.NONE)
             {
                 AssertEquals(reader.GetNormValues(f.Name()) != null, !f.FieldType().OmitNorms);

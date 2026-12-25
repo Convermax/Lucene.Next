@@ -4,7 +4,7 @@ using static Lucene.Tests.Util.LuceneTestCase;
 
 namespace Lucene.Tests.Util;
 
-public sealed class TemporaryFilesSupplier : BeforeAfterCallback
+public sealed class TemporaryFilesSupplier : IBeforeAfterCallback
 {
     private readonly Func<Random> randomSupplier;
     private readonly Func<Type> targetClassSupplier;
@@ -27,7 +27,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// <summary>
     /// Suite failure marker.
     /// </summary>
-    private readonly SuiteFailureState failureMarker;
+    private readonly ISuiteFailureState failureMarker;
     /// <summary>
     /// A queue of paths to be removed after the suite completes.
     /// </summary>
@@ -38,7 +38,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// </summary>
     /// <remarks>@see#registerToCloseAfterSuite(Closeable)</remarks>
     private static readonly ArrayDeque<IDisposable> closeableQueue = new ArrayDeque<IDisposable>();
-    public TemporaryFilesSupplier(SuiteFailureState failureMarker, Func<Random> randomSupplier, Func<Type> targetClassSupplier)
+    public TemporaryFilesSupplier(ISuiteFailureState failureMarker, Func<Random> randomSupplier, Func<Type> targetClassSupplier)
     {
         this.failureMarker = failureMarker;
         this.randomSupplier = randomSupplier;

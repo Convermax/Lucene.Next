@@ -4,13 +4,13 @@ using Lucene.Util.Hnsw;
 namespace Lucene.Codecs.Hnsw;
 
 /// <summary>
-/// Default implementation of <see cref="FlatVectorsScorer"/>.
+/// Default implementation of <see cref="IFlatVectorsScorer"/>.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class DefaultFlatVectorScorer : FlatVectorsScorer
+public class DefaultFlatVectorScorer : IFlatVectorsScorer
 {
     public static readonly DefaultFlatVectorScorer INSTANCE = new DefaultFlatVectorScorer();
-    public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
+    public virtual IRandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
         switch (vectorValues.GetEncoding())
         {
@@ -33,7 +33,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         throw new ArgumentException("vectorValues must be an instance of FloatVectorValues or ByteVectorValues, got a " + vectorValues.GetType().GetName());
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
+    public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
         if (Asserts.Enabled && !(vectorValues is FloatVectorValues))
             throw new InvalidOperationException("vectorValuesisFloatVectorValues");
@@ -45,7 +45,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         return new FloatVectorScorer((FloatVectorValues)vectorValues, target, similarityFunction);
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
+    public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
         if (Asserts.Enabled && !(vectorValues is ByteVectorValues))
             throw new InvalidOperationException("vectorValuesisByteVectorValues");
@@ -57,7 +57,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         return new ByteVectorScorer((ByteVectorValues)vectorValues, target, similarityFunction);
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
+    public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
     {
         if (Asserts.Enabled && !(vectorValues is Float16VectorValues))
             throw new InvalidOperationException("vectorValuesisFloat16VectorValues");
@@ -77,7 +77,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     /// <summary>
     /// RandomVectorScorerSupplier for bytes vector
     /// </summary>
-    private sealed class ByteScoringSupplier : RandomVectorScorerSupplier
+    private sealed class ByteScoringSupplier : IRandomVectorScorerSupplier
     {
         private readonly ByteVectorValues vectors;
         private readonly ByteVectorValues targetVectors;
@@ -89,13 +89,13 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
             this.similarityFunction = similarityFunction;
         }
 
-        public UpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer Scorer()
         {
             byte[] vector = new byte[vectors.Dimension()];
             return new AnonymousAbstractUpdateableRandomVectorScorer(vectors, this, vector);
         }
 
-        private sealed class AnonymousAbstractUpdateableRandomVectorScorer : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
             public override void SetScoringOrdinal(int node)
             {
@@ -116,7 +116,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
             }
         }
 
-        public RandomVectorScorerSupplier Copy()
+        public IRandomVectorScorerSupplier Copy()
         {
             return new ByteScoringSupplier(vectors, similarityFunction);
         }
@@ -130,7 +130,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     /// <summary>
     /// RandomVectorScorerSupplier for Float vector
     /// </summary>
-    private sealed class FloatScoringSupplier : RandomVectorScorerSupplier
+    private sealed class FloatScoringSupplier : IRandomVectorScorerSupplier
     {
         private readonly FloatVectorValues vectors;
         private readonly FloatVectorValues targetVectors;
@@ -142,13 +142,13 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
             this.similarityFunction = similarityFunction;
         }
 
-        public UpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer Scorer()
         {
             float[] vector = new float[vectors.Dimension()];
             return new AnonymousAbstractUpdateableRandomVectorScorer1(vectors, this, vector);
         }
 
-        private sealed class AnonymousAbstractUpdateableRandomVectorScorer1 : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer1 : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
             public override float Score(int node)
             {
@@ -169,7 +169,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
             }
         }
 
-        public RandomVectorScorerSupplier Copy()
+        public IRandomVectorScorerSupplier Copy()
         {
             return new FloatScoringSupplier(vectors, similarityFunction);
         }
@@ -180,7 +180,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         }
     }
 
-    private sealed class Float16ScoringSupplier : RandomVectorScorerSupplier
+    private sealed class Float16ScoringSupplier : IRandomVectorScorerSupplier
     {
         private readonly Float16VectorValues vectors;
         private readonly Float16VectorValues targetVectors;
@@ -193,13 +193,13 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
             this.similarityFunction = similarityFunction;
         }
 
-        public UpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer Scorer()
         {
             short[] vector = new short[vectors.Dimension()];
             return new AnonymousUpdateableRandomVectorScorer2(this, vector);
         }
 
-        private sealed class AnonymousUpdateableRandomVectorScorer2(Float16ScoringSupplier pclass, short[] vector) : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer(pclass.vectors)
+        private sealed class AnonymousUpdateableRandomVectorScorer2(Float16ScoringSupplier pclass, short[] vector) : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer(pclass.vectors)
         {
             public override float Score(int node)
             {
@@ -212,7 +212,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
             }
         }
 
-        public RandomVectorScorerSupplier Copy()
+        public IRandomVectorScorerSupplier Copy()
         {
             return new Float16ScoringSupplier(vectors, similarityFunction);
         }
@@ -224,9 +224,9 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     }
 
     /// <summary>
-    /// A <see cref="RandomVectorScorer"/> for float vectors.
+    /// A <see cref="IRandomVectorScorer"/> for float vectors.
     /// </summary>
-    private class FloatVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
+    private class FloatVectorScorer : IRandomVectorScorer.AbstractRandomVectorScorer
     {
         private readonly FloatVectorValues values;
         private readonly float[] query;
@@ -244,7 +244,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         }
     }
 
-    private class Float16VectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
+    private class Float16VectorScorer : IRandomVectorScorer.AbstractRandomVectorScorer
     {
         private readonly Float16VectorValues values;
         private readonly short[] query;
@@ -264,9 +264,9 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
     }
 
     /// <summary>
-    /// A <see cref="RandomVectorScorer"/> for byte vectors.
+    /// A <see cref="IRandomVectorScorer"/> for byte vectors.
     /// </summary>
-    private class ByteVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
+    private class ByteVectorScorer : IRandomVectorScorer.AbstractRandomVectorScorer
     {
         private readonly ByteVectorValues values;
         private readonly byte[] query;

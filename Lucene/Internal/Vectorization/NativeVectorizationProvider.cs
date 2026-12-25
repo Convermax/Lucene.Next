@@ -22,7 +22,7 @@ namespace Lucene.Internal.Vectorization;
 internal sealed class NativeVectorizationProvider : VectorizationProvider
 {
     private readonly VectorizationProvider delegateVectorUtilProvider = new PanamaVectorizationProvider();
-    private readonly VectorUtilSupport vectorUtilSupport;
+    private readonly IVectorUtilSupport vectorUtilSupport;
     internal NativeVectorizationProvider()
     {
         vectorUtilSupport = new NativeVectorUtilSupport(delegateVectorUtilProvider.GetVectorUtilSupport());
@@ -36,17 +36,17 @@ internal sealed class NativeVectorizationProvider : VectorizationProvider
         log.Info(String.Format(Locale.ENGLISH, "Native vectorization enabled; uses preferredBitSize={0}{1}{2}; strict mode={3}; native library loaded={4};", PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE, Constants.HAS_FAST_VECTOR_FMA ? "; FMA enabled" : "", VectorizationProvider.TESTS_VECTOR_SIZE.IsPresent() ? "; testMode enabled" : "", Constants.NATIVE_STRICT_MODE ? "true" : "false", NativeVectorUtilSupport.IsLibraryLoaded() ? "true, using " + GetType().GetSimpleName() : "false, switching to " + delegateVectorUtilProvider.GetType().GetSimpleName() + "as fallback"));
     }
 
-    public override VectorUtilSupport GetVectorUtilSupport()
+    public override IVectorUtilSupport GetVectorUtilSupport()
     {
         return vectorUtilSupport;
     }
 
-    public override FlatVectorsScorer GetLucene99FlatVectorsScorer()
+    public override IFlatVectorsScorer GetLucene99FlatVectorsScorer()
     {
         return delegateVectorUtilProvider.GetLucene99FlatVectorsScorer();
     }
 
-    public override FlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
+    public override IFlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
     {
         return delegateVectorUtilProvider.GetLucene99ScalarQuantizedVectorsScorer();
     }
@@ -56,12 +56,12 @@ internal sealed class NativeVectorizationProvider : VectorizationProvider
         return delegateVectorUtilProvider.NewPostingDecodingUtil(input);
     }
 
-    public override DocValuesRangeSupport GetDocValuesRangeSupport()
+    public override IDocValuesRangeSupport GetDocValuesRangeSupport()
     {
         return delegateVectorUtilProvider.GetDocValuesRangeSupport();
     }
 
-    public override DocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
+    public override IDocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
     {
         return delegateVectorUtilProvider.GetDocValuesBulkDecodeSupport();
     }

@@ -749,7 +749,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
         // Every document has at most one value: expose the column as a singleton, like the default
         // codec does, so that consumers relying on DocValues.unwrapSingleton() see the same shape.
-        return DocValues.Singleton(SortedNumericSelector.Wrap(multi, SortedNumericSelector.Type.MIN, SortField.Type.LONG));
+        return DocValues.Singleton(SortedNumericSelector.Wrap(multi, SortedNumericSelector.Type.MIN, SortFieldType.LONG));
     }
 
     /// <summary>

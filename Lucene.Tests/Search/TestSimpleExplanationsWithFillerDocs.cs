@@ -86,8 +86,8 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
         if (null != EXTRA)
         {
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
-            builder.Add(new BooleanClause(q, BooleanClause.Occur.MUST));
-            builder.Add(new BooleanClause(new TermQuery(new Term(EXTRA, EXTRA)), BooleanClause.Occur.MUST_NOT));
+            builder.Add(new BooleanClause(q, Occur.MUST));
+            builder.Add(new BooleanClause(new TermQuery(new Term(EXTRA, EXTRA)), Occur.MUST_NOT));
             q = builder.Build();
         }
 

@@ -15,17 +15,17 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         private IList<Token> tokens;
         private int upto;
         private int inputLength;
-        private readonly CharTermAttribute termAtt;
-        private readonly OffsetAttribute offsetAtt;
-        private readonly PositionIncrementAttribute posIncrAtt;
-        private readonly PositionLengthAttribute posLengthAtt;
+        private readonly ICharTermAttribute termAtt;
+        private readonly IOffsetAttribute offsetAtt;
+        private readonly IPositionIncrementAttribute posIncrAtt;
+        private readonly IPositionLengthAttribute posLengthAtt;
 
         public GraphTokenizer()
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-            posLengthAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            posLengthAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
         }
 
         public override void Reset()
@@ -196,12 +196,12 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     private sealed class RemoveATokens : TokenFilter
     {
         private int pendingPosInc;
-        private readonly CharTermAttribute termAtt;
-        private readonly PositionIncrementAttribute posIncAtt;
+        private readonly ICharTermAttribute termAtt;
+        private readonly IPositionIncrementAttribute posIncAtt;
         public RemoveATokens(TokenStream @in) : base(@in)
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         public override void Reset()

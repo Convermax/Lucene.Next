@@ -270,7 +270,7 @@ public class OfflineSorter
     {
         sortInfo = new OfflineSorter.SortInfo(this);
         long startMS = JavaSystem.CurrentTimeMillis();
-        IList<Future<Partition>> segments = new List<Future<Partition>>();
+        IList<IFuture<Partition>> segments = new List<IFuture<Partition>>();
         int[] levelCounts = new int[1];
         // So we can remove any partially written temp files on exception:
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
@@ -378,9 +378,9 @@ public class OfflineSorter
     /// <summary>
     /// Merge the most recent <c>maxTempFile</c> partitions into a new partition.
     /// </summary>
-    internal virtual void MergePartitions(Directory trackingDir, IList<Future<Partition>> segments)
+    internal virtual void MergePartitions(Directory trackingDir, IList<IFuture<Partition>> segments)
     {
-        IList<Future<Partition>> segmentsToMerge;
+        IList<IFuture<Partition>> segmentsToMerge;
         if (segments.Count > maxTempFiles)
         {
             segmentsToMerge = segments.SubList(segments.Count - maxTempFiles, segments.Count);
@@ -391,7 +391,7 @@ public class OfflineSorter
         }
 
         sortInfo.mergeRounds++;
-        MergePartitionsTask task = new MergePartitionsTask(trackingDir, new List<Future<Partition>>(segmentsToMerge), this);
+        MergePartitionsTask task = new MergePartitionsTask(trackingDir, new List<IFuture<Partition>>(segmentsToMerge), this);
         segmentsToMerge.Clear();
         segments.Add(exec.Submit(task.Call));
         sortInfo.tempMergeFiles++;
@@ -402,14 +402,14 @@ public class OfflineSorter
     /// </summary>
     internal class Partition
     {
-        public readonly SortableBytesRefArray buffer;
+        public readonly ISortableBytesRefArray buffer;
         public readonly bool exhausted;
         public readonly long count;
         public readonly string fileName;
         /// <summary>
         /// A partition loaded into memory.
         /// </summary>
-        public Partition(SortableBytesRefArray buffer, bool exhausted)
+        public Partition(ISortableBytesRefArray buffer, bool exhausted)
         {
             this.buffer = buffer;
             this.fileName = null;
@@ -442,7 +442,7 @@ public class OfflineSorter
         try
         {
             long start = JavaSystem.CurrentTimeMillis();
-            SortableBytesRefArray buffer;
+            ISortableBytesRefArray buffer;
             bool exhausted = false;
             if (valueLength != -1)
             {
@@ -617,7 +617,7 @@ public class OfflineSorter
     /// <summary>
     /// Utility class to read length-prefixed byte[] entries from an input. Complementary to <see cref="ByteSequencesWriter"/>.
     /// </summary>
-    public class ByteSequencesReader : BytesRefIterator, IDisposable
+    public class ByteSequencesReader : IBytesRefIterator, IDisposable
     {
         internal readonly string name;
         internal readonly ChecksumIndexInput @in;
@@ -695,7 +695,7 @@ public class OfflineSorter
                 {
                     BytesRef spare;
                     long startMS = JavaSystem.CurrentTimeMillis();
-                    BytesRefIterator iter = part.buffer.GetEnumerator(this.pclass.comparator);
+                    IBytesRefIterator iter = part.buffer.GetEnumerator(this.pclass.comparator);
                     this.pclass.sortInfo.sortTimeMS.AddAndGet(JavaSystem.CurrentTimeMillis() - startMS);
                     int count = 0;
                     while ((spare = iter.Next()) != null)
@@ -723,7 +723,7 @@ public class OfflineSorter
         private readonly OfflineSorter pclass;
     }
 
-    private Partition GetPartition(Future<Partition> future)
+    private Partition GetPartition(IFuture<Partition> future)
     {
         try
         {
@@ -747,8 +747,8 @@ public class OfflineSorter
     private class MergePartitionsTask/* : Callable<Partition>*/
     {
         private readonly Directory dir;
-        private readonly IList<Future<Partition>> segmentsToMerge;
-        public MergePartitionsTask(Directory dir, IList<Future<Partition>> segmentsToMerge, OfflineSorter pclass)
+        private readonly IList<IFuture<Partition>> segmentsToMerge;
+        public MergePartitionsTask(Directory dir, IList<IFuture<Partition>> segmentsToMerge, OfflineSorter pclass)
         {
             this.pclass = pclass;
             this.dir = dir;
@@ -758,7 +758,7 @@ public class OfflineSorter
         public virtual Partition Call()
         {
             long totalCount = 0;
-            foreach (Future<Partition> segment in segmentsToMerge)
+            foreach (IFuture<Partition> segment in segmentsToMerge)
             {
                 totalCount += this.pclass.GetPartition(segment).count;
             }
@@ -834,7 +834,7 @@ public class OfflineSorter
             }
 
             IList<string> toDelete = new List<string>();
-            foreach (Future<Partition> segment in segmentsToMerge)
+            foreach (IFuture<Partition> segment in segmentsToMerge)
             {
                 toDelete.Add(this.pclass.GetPartition(segment).fileName);
             }

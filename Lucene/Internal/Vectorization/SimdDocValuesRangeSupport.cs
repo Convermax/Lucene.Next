@@ -3,7 +3,7 @@ using Lucene.Util;
 
 namespace Lucene.Internal.Vectorization;
 
-internal sealed class SimdDocValuesRangeSupport : DocValuesRangeSupport
+internal sealed class SimdDocValuesRangeSupport : IDocValuesRangeSupport
 {
     internal static readonly SimdDocValuesRangeSupport INSTANCE = new SimdDocValuesRangeSupport();
 

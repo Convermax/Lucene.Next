@@ -395,7 +395,7 @@ public class TestScalarQuantizer : LuceneTestCase
             }
         }
 
-        public override VectorScorer Scorer(float[] target)
+        public override IVectorScorer Scorer(float[] target)
         {
             throw new NotSupportedException();
         }

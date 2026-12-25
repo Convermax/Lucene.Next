@@ -138,7 +138,7 @@ public abstract class RangeFieldQuery : Query
         /// </summary>
         CONTAINS,
         // Use this for crosses queries
-         // /**
+        // /**
         //  * Use this for crosses queries
         //  */
         // CROSSES {
@@ -274,7 +274,7 @@ public abstract class RangeFieldQuery : Query
 
     private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
-        internal DocIdSetBuilder.BulkAdder adder;
+        internal DocIdSetBuilder.IBulkAdder adder;
         public override void Grow(int count)
         {
             adder = result.Grow(count);

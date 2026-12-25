@@ -50,7 +50,7 @@ public class TestAnalyzers : BaseTokenStreamTestCase
 
     internal virtual void VerifyPayload(TokenStream ts)
     {
-        PayloadAttribute payloadAtt = ts.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        IPayloadAttribute payloadAtt = ts.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         ts.Reset();
         for (byte b = 1; ; b++)
         {
@@ -164,8 +164,8 @@ public class TestAnalyzers : BaseTokenStreamTestCase
         string highSurEndingLower = "bogustermboguster\ud801";
         tokenizer.SetReader(new StringReader(highSurEndingUpper));
         AssertTokenStreamContents(filter, new string[] { highSurEndingLower });
-        AssertTrue(filter.HasAttribute(typeof(CharTermAttribute)));
-        char[] termBuffer = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute)).Buffer;
+        AssertTrue(filter.HasAttribute(typeof(ICharTermAttribute)));
+        char[] termBuffer = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute)).Buffer;
         int length = highSurEndingLower.Length;
         AssertEquals('\ud801', termBuffer[length - 1]);
     }
@@ -221,10 +221,10 @@ public class TestAnalyzers : BaseTokenStreamTestCase
 
 internal sealed class PayloadSetter : TokenFilter
 {
-    internal PayloadAttribute payloadAtt;
+    internal IPayloadAttribute payloadAtt;
     public PayloadSetter(TokenStream input) : base(input)
     {
-        payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         p = new BytesRef(data, 0, 1);
     }
 

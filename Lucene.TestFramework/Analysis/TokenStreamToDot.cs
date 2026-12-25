@@ -6,10 +6,10 @@ namespace Lucene.Tests.Analysis;
 public class TokenStreamToDot
 {
     private readonly TokenStream @in;
-    private readonly CharTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncAtt;
-    private readonly PositionLengthAttribute posLengthAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
+    private readonly IPositionLengthAttribute posLengthAtt;
+    private readonly IOffsetAttribute offsetAtt;
     private readonly string inputText;
     protected readonly TextWriter @out;
     /// <summary>
@@ -21,12 +21,12 @@ public class TokenStreamToDot
         this.@in = @in;
         this.@out = @out;
         this.inputText = inputText;
-        termAtt = @in.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posIncAtt = @in.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLengthAtt = @in.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        if (@in.HasAttribute(typeof(OffsetAttribute)))
+        termAtt = @in.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncAtt = @in.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLengthAtt = @in.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        if (@in.HasAttribute(typeof(IOffsetAttribute)))
         {
-            offsetAtt = @in.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            offsetAtt = @in.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         }
         else
         {

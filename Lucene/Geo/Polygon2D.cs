@@ -1,5 +1,5 @@
 using Lucene.Index;
-using static Lucene.Geo.Component2D;
+using static Lucene.Geo.IComponent2D;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
@@ -12,7 +12,7 @@ namespace Lucene.Geo;
 /// Loosely based on the algorithm described in <see href="http://www-ma2.upc.es/geoc/Schirra-pointPolygon.pdf">http://www-ma2.upc.es/geoc/Schirra-pointPolygon.pdf</see>.
 /// </para>
 /// </summary>
-internal sealed class Polygon2D : Component2D
+internal sealed class Polygon2D : IComponent2D
 {
     /// <summary>
     /// minimum Y of this geometry's bounding box area
@@ -33,12 +33,12 @@ internal sealed class Polygon2D : Component2D
     /// <summary>
     /// tree of holes, or null
     /// </summary>
-    internal readonly Component2D holes;
+    internal readonly IComponent2D holes;
     /// <summary>
     /// Edges of the polygon represented as a 2-d interval tree.
     /// </summary>
     internal readonly EdgeTree tree;
-    private Polygon2D(double minX, double maxX, double minY, double maxY, double[] x, double[] y, Component2D holes)
+    private Polygon2D(double minX, double maxX, double minY, double maxY, double[] x, double[] y, IComponent2D holes)
     {
         this.minY = minY;
         this.maxY = maxY;
@@ -48,11 +48,11 @@ internal sealed class Polygon2D : Component2D
         this.tree = EdgeTree.CreateTree(x, y);
     }
 
-    private Polygon2D(XYPolygon polygon, Component2D holes) : this(polygon.minX, polygon.maxX, polygon.minY, polygon.maxY, XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyX()), XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyY()), holes)
+    private Polygon2D(XYPolygon polygon, IComponent2D holes) : this(polygon.minX, polygon.maxX, polygon.minY, polygon.maxY, XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyX()), XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyY()), holes)
     {
     }
 
-    private Polygon2D(Polygon polygon, Component2D holes) : this(polygon.minLon, polygon.maxLon, polygon.minLat, polygon.maxLat, polygon.GetPolyLons(), polygon.GetPolyLats(), holes)
+    private Polygon2D(Polygon polygon, IComponent2D holes) : this(polygon.minLon, polygon.maxLon, polygon.minLat, polygon.maxLat, polygon.GetPolyLons(), polygon.GetPolyLats(), holes)
     {
     }
 
@@ -86,7 +86,7 @@ internal sealed class Polygon2D : Component2D
     /// </summary>
     public bool Contains(double x, double y)
     {
-        if (Component2D.ContainsPoint(x, y, minX, maxX, minY, maxY) && tree.Contains(x, y))
+        if (IComponent2D.ContainsPoint(x, y, minX, maxX, minY, maxY) && tree.Contains(x, y))
         {
             return holes == null || holes.Contains(x, y) == false;
         }
@@ -96,12 +96,12 @@ internal sealed class Polygon2D : Component2D
 
     public PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
     {
-        if (Component2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
+        if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
             return Relation.CELL_OUTSIDE_QUERY;
         }
 
-        if (Component2D.Within(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
+        if (IComponent2D.Within(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -133,7 +133,7 @@ internal sealed class Polygon2D : Component2D
         }
         else if (numCorners == 0)
         {
-            if (Component2D.ContainsPoint(tree.x1, tree.y1, minX, maxX, minY, maxY))
+            if (IComponent2D.ContainsPoint(tree.x1, tree.y1, minX, maxX, minY, maxY))
             {
                 return Relation.CELL_CROSSES_QUERY;
             }
@@ -151,7 +151,7 @@ internal sealed class Polygon2D : Component2D
 
     public bool IntersectsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
     {
-        if (Component2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
+        if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
             return false;
         }
@@ -166,12 +166,12 @@ internal sealed class Polygon2D : Component2D
 
     public bool IntersectsTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, double cX, double cY)
     {
-        if (Component2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
+        if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
             return false;
         }
 
-        if (Contains(aX, aY) || Contains(bX, bY) || Contains(cX, cY) || Component2D.PointInTriangle(minX, maxX, minY, maxY, tree.x1, tree.y1, aX, aY, bX, bY, cX, cY) || tree.CrossesTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, true))
+        if (Contains(aX, aY) || Contains(bX, bY) || Contains(cX, cY) || IComponent2D.PointInTriangle(minX, maxX, minY, maxY, tree.x1, tree.y1, aX, aY, bX, bY, cX, cY) || tree.CrossesTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, true))
         {
             return holes == null || holes.ContainsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY) == false;
         }
@@ -181,7 +181,7 @@ internal sealed class Polygon2D : Component2D
 
     public bool ContainsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
     {
-        if (Component2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
+        if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
             return false;
         }
@@ -196,7 +196,7 @@ internal sealed class Polygon2D : Component2D
 
     public bool ContainsTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, double cX, double cY)
     {
-        if (Component2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
+        if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
             return false;
         }
@@ -216,7 +216,7 @@ internal sealed class Polygon2D : Component2D
 
     public WithinRelation WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
-        if (Component2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
+        if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
             return WithinRelation.DISJOINT;
         }
@@ -236,7 +236,7 @@ internal sealed class Polygon2D : Component2D
 
     public WithinRelation WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
-        if (Component2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
+        if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
             return WithinRelation.DISJOINT;
         }
@@ -296,7 +296,7 @@ internal sealed class Polygon2D : Component2D
         }
 
         // Check if shape is within the triangle
-        if (Component2D.PointInTriangle(minX, maxX, minY, maxY, tree.x1, tree.y1, aX, aY, bX, bY, cX, cY) == true)
+        if (IComponent2D.PointInTriangle(minX, maxX, minY, maxY, tree.x1, tree.y1, aX, aY, bX, bY, cX, cY) == true)
         {
             return WithinRelation.CANDIDATE;
         }
@@ -344,10 +344,10 @@ internal sealed class Polygon2D : Component2D
     /// <summary>
     /// Builds a Polygon2D from LatLon polygon
     /// </summary>
-    internal static Component2D Create(Polygon polygon)
+    internal static IComponent2D Create(Polygon polygon)
     {
         Polygon[] gonHoles = polygon.GetHoles();
-        Component2D holes = null;
+        IComponent2D holes = null;
         if (gonHoles.Length > 0)
         {
             holes = LatLonGeometry.Create(gonHoles);
@@ -359,10 +359,10 @@ internal sealed class Polygon2D : Component2D
     /// <summary>
     /// Builds a Polygon2D from XY polygon
     /// </summary>
-    internal static Component2D Create(XYPolygon polygon)
+    internal static IComponent2D Create(XYPolygon polygon)
     {
         XYPolygon[] gonHoles = polygon.GetHoles();
-        Component2D holes = null;
+        IComponent2D holes = null;
         if (gonHoles.Length > 0)
         {
             holes = XYGeometry.Create(gonHoles);
@@ -371,17 +371,17 @@ internal sealed class Polygon2D : Component2D
         return new Polygon2D(polygon, holes);
     }
 
-    Component2D.WithinRelation Component2D.WithinPoint(double x, double y)
+    IComponent2D.WithinRelation IComponent2D.WithinPoint(double x, double y)
     {
         return WithinPoint(x, y);
     }
 
-    Component2D.WithinRelation Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
+    IComponent2D.WithinRelation IComponent2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         return WithinLine(minX, maxX, minY, maxY, aX, aY, ab, bX, bY);
     }
 
-    Component2D.WithinRelation Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
+    IComponent2D.WithinRelation IComponent2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         return WithinTriangle(minX, maxX, minY, maxY, aX, aY, ab, bX, bY, bc, cX, cY, ca);
     }

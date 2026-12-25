@@ -13,7 +13,7 @@ namespace Lucene.QueryParsers.CharStreams;
 /// not used by the lexer. Hence their implementation won't affect the generated lexer's operation.
 /// </para>
 /// </summary>
-public interface CharStream
+public interface ICharStream
 {
     /// <summary>
     /// Returns the next character from the selected input. The method of selecting the input is the

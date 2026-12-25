@@ -36,15 +36,15 @@ public sealed class ByteWritesTrackingDirectoryWrapper : FilterDirectory
         return trackTempOutput ? CreateByteTrackingOutput(output, ioContext.DoContext()) : output;
     }
 
-    private IndexOutput CreateByteTrackingOutput(IndexOutput output, IOContext.Context context)
+    private IndexOutput CreateByteTrackingOutput(IndexOutput output, UsageContext context)
     {
         switch (context)
         {
-            case IOContext.Context.FLUSH:
+            case UsageContext.FLUSH:
                 return new ByteTrackingIndexOutput(output, flushedBytes);
-            case IOContext.Context.MERGE:
+            case UsageContext.MERGE:
                 return new ByteTrackingIndexOutput(output, mergedBytes);
-            case IOContext.Context.DEFAULT:
+            case UsageContext.DEFAULT:
             default:
                 return output;
         }

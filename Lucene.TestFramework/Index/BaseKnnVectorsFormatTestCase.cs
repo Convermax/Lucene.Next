@@ -291,7 +291,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     private sealed class TestMergeScheduler : MergeScheduler
     {
         internal AtomicReference<Exception> ex = new AtomicReference<Exception>();
-        public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+        public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
         {
             while (true)
             {
@@ -1032,7 +1032,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
             using (IndexReader reader = w.GetReader())
             {
-                Sort sort = new Sort(new SortField("sortkey", SortField.Type.INT));
+                Sort sort = new Sort(new SortField("sortkey", SortFieldType.INT));
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
                     CodecReader codecReader = (CodecReader)ctx.Reader();
@@ -1154,7 +1154,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
-            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.INT)));
+            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.INT)));
         }
 
         string fieldName = "field";
@@ -1206,7 +1206,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                         continue;
                     }
 
-                    VectorScorer scorer = vectorValues.Scorer(vectorToScore);
+                    IVectorScorer scorer = vectorValues.Scorer(vectorToScore);
                     AssertNotNull(scorer);
                     DocIdSetIterator iterator = scorer.GetEnumerator();
                     AssertSame(iterator, scorer.GetEnumerator());
@@ -1223,7 +1223,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     }
 
                     // verify that a new scorer can be obtained after iteration
-                    VectorScorer newScorer = vectorValues.Scorer(vectorToScore);
+                    IVectorScorer newScorer = vectorValues.Scorer(vectorToScore);
                     AssertNotNull(newScorer);
                     AssertNotSame(scorer, newScorer);
                     AssertNotSame(iterator, newScorer.GetEnumerator());
@@ -1237,7 +1237,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
-            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.INT)));
+            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.INT)));
         }
 
         string fieldName = "field";
@@ -1289,7 +1289,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                         continue;
                     }
 
-                    VectorScorer scorer = vectorValues.Scorer(vectorToScore);
+                    IVectorScorer scorer = vectorValues.Scorer(vectorToScore);
                     AssertNotNull(scorer);
                     DocIdSetIterator iterator = scorer.GetEnumerator();
                     AssertSame(iterator, scorer.GetEnumerator());
@@ -1306,7 +1306,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     }
 
                     // verify that a new scorer can be obtained after iteration
-                    VectorScorer newScorer = vectorValues.Scorer(vectorToScore);
+                    IVectorScorer newScorer = vectorValues.Scorer(vectorToScore);
                     AssertNotNull(newScorer);
                     AssertNotSame(scorer, newScorer);
                     AssertNotSame(iterator, newScorer.GetEnumerator());
@@ -1430,7 +1430,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestSortedIndex()
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.INT)));
+        iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.INT)));
         string fieldName = "field";
         using (Directory dir = NewDirectory())
         using (IndexWriter iw = new IndexWriter(dir, iwc))
@@ -1462,7 +1462,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestSortedIndexBytes()
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.INT)));
+        iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.INT)));
         string fieldName = "field";
         using (Directory dir = NewDirectory())
         using (IndexWriter iw = new IndexWriter(dir, iwc))
@@ -1553,7 +1553,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
-            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.INT)));
+            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.INT)));
         }
         // float32, or float16 when the format supports it
         bool float16 = RandomVectorEncoding() == VectorEncoding.FLOAT16;
@@ -1698,7 +1698,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
-            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.INT)));
+            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.INT)));
         }
 
         string fieldName = "field";
@@ -1840,7 +1840,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
-                    Bits liveDocs = ctx.Reader().GetLiveDocs();
+                    IBits liveDocs = ctx.Reader().GetLiveDocs();
                     FloatVectorValues vectorValues = ctx.Reader().GetFloatVectorValues(fieldName);
                     if (vectorValues == null)
                     {
@@ -1851,7 +1851,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     int k = 5 + Random().NextInt(45);
                     int visitedLimit = k + Random().NextInt(5);
                     TopDocs results = ctx.Reader().SearchNearestVectors(fieldName, RandomNormalizedVector(dimension), k, AcceptDocs.FromLiveDocs(liveDocs, ctx.Reader().MaxDoc()), visitedLimit);
-                    AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, results.totalHits.relation);
+                    AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, results.totalHits.relation);
                     int size = Lucene99HnswVectorsReader.EXHAUSTIVE_BULK_SCORE_ORDS;
                     // visit limit is a "best effort" limit given our bulk scoring logic; assert that we are
                     // within
@@ -1861,7 +1861,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     k = vectorValues.Size();
                     visitedLimit = k + 30;
                     results = ctx.Reader().SearchNearestVectors(fieldName, RandomNormalizedVector(dimension), k, AcceptDocs.FromLiveDocs(liveDocs, ctx.Reader().MaxDoc()), visitedLimit);
-                    AssertEquals(TotalHits.Relation.EQUAL_TO, results.totalHits.relation);
+                    AssertEquals(TotalHitsRelation.EQUAL_TO, results.totalHits.relation);
                     AssertTrue(results.totalHits.value <= visitedLimit);
                     AssertOffHeapByteSize(ctx.Reader(), fieldName);
                 }
@@ -1911,7 +1911,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
-                    Bits liveDocs = ctx.Reader().GetLiveDocs();
+                    IBits liveDocs = ctx.Reader().GetLiveDocs();
                     FloatVectorValues vectorValues = ctx.Reader().GetFloatVectorValues(fieldName);
                     if (vectorValues == null)
                     {
@@ -2108,7 +2108,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             MemoryStream output = new MemoryStream();
-            CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS, true, true, output);
+            CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndexLevel.MIN_LEVEL_FOR_INTEGRITY_CHECKS, true, true, output);
             AssertEquals(1, status.segmentInfos.Count);
             CheckIndex.Status.SegmentInfoStatus segStatus = status.segmentInfos[0];
             // total 3 vector values were indexed:
@@ -2533,7 +2533,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader().UnwrapReaderForField(field);
                 FloatVectorValues floatVectorValues = knnVectorsReader.GetFloatVectorValues(field);
                 AssertNotNull(floatVectorValues);
-                VectorScorer scorer = floatVectorValues.Scorer(query);
+                IVectorScorer scorer = floatVectorValues.Scorer(query);
                 AssertNotNull(scorer);
                 DocIdSetIterator iterator = scorer.GetEnumerator();
                 for (int doc = iterator.NextDoc(); doc != NO_MORE_DOCS; doc = iterator.NextDoc())
@@ -2901,7 +2901,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             knnVectorsReader = assertingReader.@delegate;
         }
 
-        if (knnVectorsReader is QuantizedVectorsReader quantReader)
+        if (knnVectorsReader is IQuantizedVectorsReader quantReader)
         {
             return quantReader.GetQuantizedVectorValues(fieldInfo.name) != null;
         }
@@ -2917,7 +2917,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             knnVectorsReader = assertingReader.@delegate;
         }
 
-        if (knnVectorsReader is HnswGraphProvider graphProvider)
+        if (knnVectorsReader is IHnswGraphProvider graphProvider)
         {
             return graphProvider.GetGraph(fieldInfo.name) != null && graphProvider.GetGraph(fieldInfo.name).Size() > 0;
         }
@@ -2946,7 +2946,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousKnnFloatVectorQuery : KnnFloatVectorQuery
     {
-        protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+        protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, IKnnCollectorManager knnCollectorManager)
         {
             return ExactSearch(context, DocIdSetIterator.All(totalDocs), null);
         }

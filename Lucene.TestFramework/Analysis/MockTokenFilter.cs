@@ -16,9 +16,9 @@ public sealed class MockTokenFilter : TokenFilter
     /// </summary>
     public static readonly CharacterRunAutomaton ENGLISH_STOPSET = new CharacterRunAutomaton(Operations.Determinize(Operations.Union(Arrays.AsList(MakeString("a"), MakeString("an"), MakeString("and"), MakeString("are"), MakeString("as"), MakeString("at"), MakeString("be"), MakeString("but"), MakeString("by"), MakeString("for"), MakeString("if"), MakeString("in"), MakeString("into"), MakeString("is"), MakeString("it"), MakeString("no"), MakeString("not"), MakeString("of"), MakeString("on"), MakeString("or"), MakeString("such"), MakeString("that"), MakeString("the"), MakeString("their"), MakeString("then"), MakeString("there"), MakeString("these"), MakeString("they"), MakeString("this"), MakeString("to"), MakeString("was"), MakeString("will"), MakeString("with"))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
     private readonly CharacterRunAutomaton filter;
-    private readonly CharTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncrAtt;
-    private readonly TermFrequencyAttribute termFreqAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IPositionIncrementAttribute posIncrAtt;
+    private readonly ITermFrequencyAttribute termFreqAtt;
     private readonly Func<ICharSequence, int> customTermFreq;
     private int skippedPositions;
     /// <summary>
@@ -31,8 +31,8 @@ public sealed class MockTokenFilter : TokenFilter
         this.filter = filter;
         termFreqAtt = null;
         customTermFreq = null;
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>();
-        termAtt = AddAttribute<CharTermAttribute>();
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     /// <summary>
@@ -45,15 +45,15 @@ public sealed class MockTokenFilter : TokenFilter
     {
         this.filter = filter;
         this.customTermFreq = customTermFreq;
-        termAtt = AddAttribute<CharTermAttribute>();
+        termAtt = AddAttribute<ICharTermAttribute>();
         if (customTermFreq != null)
         {
             posIncrAtt = null;
-            termFreqAtt = AddAttribute<TermFrequencyAttribute>();
+            termFreqAtt = AddAttribute<ITermFrequencyAttribute>();
         }
         else
         {
-            posIncrAtt = AddAttribute<PositionIncrementAttribute>();
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
             termFreqAtt = null;
         }
     }

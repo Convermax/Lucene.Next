@@ -4,13 +4,13 @@ namespace Lucene.Index;
 /// A callback event listener for recording key events happened inside IndexWriter
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface IndexWriterEventListener
+public interface IIndexWriterEventListener
 {
     /// <summary>
     /// A no-op listener that helps to save null checks
     /// </summary>
-    internal static IndexWriterEventListener NO_OP_LISTENER = new AnonymousIndexWriterEventListener();
-    class AnonymousIndexWriterEventListener : IndexWriterEventListener
+    internal static IIndexWriterEventListener NO_OP_LISTENER = new AnonymousIndexWriterEventListener();
+    class AnonymousIndexWriterEventListener : IIndexWriterEventListener
     {
         public virtual void BeginMergeOnFullFlush(MergePolicy.MergeSpecification merge) { }
         public virtual void EndMergeOnFullFlush(MergePolicy.MergeSpecification merge) { }

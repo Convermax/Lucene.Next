@@ -82,7 +82,7 @@ public class TestBayesianScoreQuery : LuceneTestCase
     public virtual void TestMultiTermQueryRankingPreserved()
     {
         // Multi-term BooleanQuery
-        BooleanQuery bm25Query = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "alpha")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("body", "beta")), BooleanClause.Occur.SHOULD).Build();
+        BooleanQuery bm25Query = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "alpha")), Occur.SHOULD).Add(new TermQuery(new Term("body", "beta")), Occur.SHOULD).Build();
         ScoreDoc[] bm25Hits = searcher.Search(bm25Query, 10).scoreDocs;
         // Wrap with BayesianScoreQuery
         BayesianScoreQuery bsq = new BayesianScoreQuery(bm25Query, 0.3F, 8.0F);

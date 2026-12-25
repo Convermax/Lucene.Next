@@ -13,7 +13,7 @@ namespace Lucene.Misc.Search;
 /// to the highest matched document across all collectors.
 /// </para>
 /// </summary>
-public class MemoryAccountingBitsetCollectorManager : CollectorManager<MemoryAccountingBitsetCollector, MemoryAccountingBitsetCollectorManager.Result>
+public class MemoryAccountingBitsetCollectorManager : ICollectorManager<MemoryAccountingBitsetCollector, MemoryAccountingBitsetCollectorManager.Result>
 {
     /// <summary>
     /// <para>

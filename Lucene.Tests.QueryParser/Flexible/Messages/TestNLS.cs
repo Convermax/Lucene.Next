@@ -19,7 +19,7 @@ public class TestNLS : LuceneTestCase
 {
     public virtual void TestMessageLoading()
     {
-        Message invalidSyntax = new MessageImpl(MessagesTestBundle.Q0001E_INVALID_SYNTAX, "XXX");
+        IMessage invalidSyntax = new MessageImpl(MessagesTestBundle.Q0001E_INVALID_SYNTAX, "XXX");
         /*
          * if the default locale is ja, you get ja as a fallback:
          * see ResourceBundle.html#getBundle(java.lang.String, java.util.Locale, java.lang.ClassLoader)
@@ -30,7 +30,7 @@ public class TestNLS : LuceneTestCase
 
     public virtual void TestMessageLoading_ja()
     {
-        Message invalidSyntax = new MessageImpl(MessagesTestBundle.Q0001E_INVALID_SYNTAX, "XXX");
+        IMessage invalidSyntax = new MessageImpl(MessagesTestBundle.Q0001E_INVALID_SYNTAX, "XXX");
         AssertEquals("構文エラー: XXX", invalidSyntax.GetLocalizedMessage(Locale.JAPANESE));
     }
 

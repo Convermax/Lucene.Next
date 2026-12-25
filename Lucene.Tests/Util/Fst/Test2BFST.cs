@@ -22,7 +22,7 @@ public class Test2BFST : LuceneTestCase
                 JavaSystem.Out.Println("\nTEST: ~2.2B nodes; output=NO_OUTPUTS");
                 Outputs<object> outputs = NoOutputs.GetSingleton();
                 object NO_OUTPUT = outputs.GetNoOutput();
-                FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+                FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.InputType.BYTE1, outputs).Build();
                 int count = 0;
                 Random r = new Random(seed);
                 int[] ints2 = new int[200];
@@ -121,7 +121,7 @@ public class Test2BFST : LuceneTestCase
             {
                 JavaSystem.Out.Println("\nTEST: 3 GB size; outputs=bytes");
                 Outputs<BytesRef> outputs = ByteSequenceOutputs.GetSingleton();
-                FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+                FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.BYTE1, outputs).Build();
                 byte[] outputBytes = new byte[20];
                 BytesRef output = new BytesRef(outputBytes);
                 Arrays.Fill(ints, 0);
@@ -212,7 +212,7 @@ public class Test2BFST : LuceneTestCase
             {
                 JavaSystem.Out.Println("\nTEST: 3 GB size; outputs=long");
                 Outputs<Long> outputs = PositiveIntOutputs.GetSingleton();
-                FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+                FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs).Build();
                 Long output = 1;
                 Arrays.Fill(ints, 0);
                 int count = 0;

@@ -284,12 +284,12 @@ public class BM25Similarity : Similarity
             return DoScore(freq, normInverse);
         }
 
-        public override BulkSimScorer AsBulkSimScorer()
+        public override IBulkSimScorer AsBulkSimScorer()
         {
             return new AnonymousBulkSimScorer(this);
         }
 
-        private sealed class AnonymousBulkSimScorer : BulkSimScorer
+        private sealed class AnonymousBulkSimScorer : IBulkSimScorer
         {
             private float[] normInverses = new float[0];
             public void Score(int size, float[] freqs, long[] norms, float[] scores)

@@ -26,7 +26,7 @@ public class TestFieldReuse : BaseTokenStreamTestCase
         AssertTokenStreamContents(ts, new string[] { "beer" }, new int[] { 0 }, new int[] { 4 });
     }
 
-    internal class MyField : IndexableField
+    internal class MyField : IIndexableField
     {
         internal TokenStream lastSeen;
         internal TokenStream lastReturned;
@@ -35,7 +35,7 @@ public class TestFieldReuse : BaseTokenStreamTestCase
             return "foo";
         }
 
-        public virtual IndexableFieldType FieldType()
+        public virtual IIndexableFieldType FieldType()
         {
             return StringField.TYPE_NOT_STORED;
         }

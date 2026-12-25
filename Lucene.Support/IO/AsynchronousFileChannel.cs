@@ -23,11 +23,11 @@ public abstract class AsynchronousFileChannel : IDisposable
 
     public abstract void Lock<A>(long position, long size, bool shared, A? attachment, CompletionHandler<FileLock, A> handler);
 
-    public abstract Future<FileLock> Lock(long position, long size, bool shared);
+    public abstract IFuture<FileLock> Lock(long position, long size, bool shared);
 
     public abstract void Read<A>(ByteBuffer dst, long position, A? attachment, CompletionHandler<int, A> handler);
 
-    public abstract Future<int> Read(ByteBuffer dst, long position);
+    public abstract IFuture<int> Read(ByteBuffer dst, long position);
 
     public abstract AsynchronousFileChannel Truncate(long size);
 
@@ -35,7 +35,7 @@ public abstract class AsynchronousFileChannel : IDisposable
 
     public abstract void Write<A>(ByteBuffer src, long position, A? attachment, CompletionHandler<int, A> handler);
 
-    public abstract Future<int> Write(ByteBuffer src, long position);
+    public abstract IFuture<int> Write(ByteBuffer src, long position);
 }
 
 internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
@@ -63,7 +63,7 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
         throw new NotImplementedException();
     }
 
-    public override Future<FileLock> Lock(long position, long size, bool shared)
+    public override IFuture<FileLock> Lock(long position, long size, bool shared)
     {
         throw new NotImplementedException();
     }
@@ -74,7 +74,7 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
         throw new NotImplementedException();
     }
 
-    public override Future<int> Read(ByteBuffer dst, long position)
+    public override IFuture<int> Read(ByteBuffer dst, long position)
     {
         throw new NotImplementedException();
     }
@@ -111,7 +111,7 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
         throw new NotImplementedException();
     }
 
-    public override Future<int> Write(ByteBuffer src, long position)
+    public override IFuture<int> Write(ByteBuffer src, long position)
     {
         throw new NotImplementedException();
     }

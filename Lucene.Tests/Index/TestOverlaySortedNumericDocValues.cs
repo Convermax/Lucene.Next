@@ -321,7 +321,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
     {
         foreach (SortedNumericSelector.Type type in Enum.GetValues<SortedNumericSelector.Type>())
         {
-            NumericDocValues selected = SortedNumericSelector.Wrap(Overlay(), type, SortField.Type.LONG);
+            NumericDocValues selected = SortedNumericSelector.Wrap(Overlay(), type, SortFieldType.LONG);
             for (int doc = 0; doc < MAX_DOC; doc++)
             {
                 long[] values = Expected(doc);

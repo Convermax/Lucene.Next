@@ -21,8 +21,8 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
     {
         TestGraphTokenizers.GraphTokenizer tok = new TestGraphTokenizers.GraphTokenizer();
         GraphTokenFilter graph = new TestFilter(tok);
-        CharTermAttribute termAtt = graph.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        PositionIncrementAttribute posIncAtt = graph.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        ICharTermAttribute termAtt = graph.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        IPositionIncrementAttribute posIncAtt = graph.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         tok.SetReader(new StringReader("a b/c d e/f:3 g/h i j k"));
         tok.Reset();
         AssertFalse(graph.IncrementGraph());

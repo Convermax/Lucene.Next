@@ -16,7 +16,7 @@ namespace Lucene.Analysis.Miscellaneous;
 /// </summary>
 public sealed class LimitTokenOffsetFilter : TokenFilter
 {
-    private readonly OffsetAttribute offsetAttrib;
+    private readonly IOffsetAttribute offsetAttrib;
     private int maxStartOffset;
     private readonly bool consumeAllTokens;
     // some day we may limit by end offset too but no need right now
@@ -31,7 +31,7 @@ public sealed class LimitTokenOffsetFilter : TokenFilter
 
     public LimitTokenOffsetFilter(TokenStream input, int maxStartOffset, bool consumeAllTokens) : base(input)
     {
-        offsetAttrib = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        offsetAttrib = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         if (maxStartOffset < 0)
         {
             throw new ArgumentException("maxStartOffset must be >= zero");

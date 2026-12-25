@@ -174,7 +174,7 @@ public class TestFSTsMisc : LuceneTestCase
     {
         PositiveIntOutputs _outputs = PositiveIntOutputs.GetSingleton();
         ListOfOutputs<Long> outputs = new ListOfOutputs<Long>(_outputs);
-        FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST.InputType.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         // Add the same input more than once and the outputs
         // are merged:
@@ -201,7 +201,7 @@ public class TestFSTsMisc : LuceneTestCase
     {
         PositiveIntOutputs _outputs = PositiveIntOutputs.GetSingleton();
         ListOfOutputs<Long> outputs = new ListOfOutputs<Long>(_outputs);
-        FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+        FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.InputType.BYTE1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         fstCompiler.Add(scratch.Get(), 0L);
         fstCompiler.Add(scratch.Get(), 1L);

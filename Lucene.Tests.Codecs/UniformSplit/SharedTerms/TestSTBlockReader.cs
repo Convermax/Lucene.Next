@@ -11,7 +11,7 @@ public class TestSTBlockReader : LuceneTestCase
     private static readonly string MOCK_BLOCK_OUTPUT_NAME = "TestSTBlockReader.tmp";
     private FieldInfos fieldInfos;
     private IList<MockSTBlockLine> blockLines;
-    private IndexDictionary.BrowserSupplier supplier;
+    private IIndexDictionary.BrowserSupplier supplier;
     private ByteBuffersDirectory directory;
     public override void SetUp()
     {
@@ -32,21 +32,21 @@ public class TestSTBlockReader : LuceneTestCase
             blockOutput.WriteVInt(5);
         }
 
-        IndexDictionary.Builder builder = new FSTDictionary.Builder();
+        IIndexDictionary.IBuilder builder = new FSTDictionary.Builder();
         builder.Add(new BytesRef("a"), 0);
-        IndexDictionary indexDictionary = builder.Build();
+        IIndexDictionary indexDictionary = builder.Build();
         supplier = new AnonymousBrowserSupplier(indexDictionary).Get;
     }
 
     private sealed class AnonymousBrowserSupplier /*: IndexDictionary.BrowserSupplier*/
     {
-        public IndexDictionary.BrowserInterface Get()
+        public IIndexDictionary.BrowserInterface Get()
         {
             return indexDictionary.Browser();
         }
 
-        private readonly IndexDictionary indexDictionary;
-        public AnonymousBrowserSupplier(IndexDictionary indexDictionary)
+        private readonly IIndexDictionary indexDictionary;
+        public AnonymousBrowserSupplier(IIndexDictionary indexDictionary)
         {
             this.indexDictionary = indexDictionary;
         }
@@ -165,7 +165,7 @@ public class TestSTBlockReader : LuceneTestCase
     private class MockSTBlockReader : STBlockReader
     {
         internal IList<MockSTBlockLine> lines;
-        internal MockSTBlockReader(IndexDictionary.BrowserSupplier supplier, IList<MockSTBlockLine> lines, Directory directory, FieldInfo fieldInfo, FieldInfos fieldInfos) : base(supplier, directory.OpenInput(MOCK_BLOCK_OUTPUT_NAME, IOContext.DEFAULT), GetMockPostingReaderBase(), MockFieldMetadata(fieldInfo, GetLastTermForField(lines, fieldInfo.name)), null, fieldInfos)
+        internal MockSTBlockReader(IIndexDictionary.BrowserSupplier supplier, IList<MockSTBlockLine> lines, Directory directory, FieldInfo fieldInfo, FieldInfos fieldInfos) : base(supplier, directory.OpenInput(MOCK_BLOCK_OUTPUT_NAME, IOContext.DEFAULT), GetMockPostingReaderBase(), MockFieldMetadata(fieldInfo, GetLastTermForField(lines, fieldInfo.name)), null, fieldInfos)
         {
             this.lines = lines;
         }

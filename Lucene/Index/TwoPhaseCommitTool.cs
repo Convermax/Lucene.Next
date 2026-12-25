@@ -4,7 +4,7 @@ namespace Lucene.Index;
 /// A utility for executing 2-phase commit on several objects.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-/// <seealso cref="TwoPhaseCommit"/>
+/// <seealso cref="ITwoPhaseCommit"/>
 public sealed class TwoPhaseCommitTool
 {
     /// <summary>
@@ -15,7 +15,7 @@ public sealed class TwoPhaseCommitTool
     }
 
     /// <summary>
-    /// Thrown by <see cref="TwoPhaseCommitTool.Execute(TwoPhaseCommit[])"/> when an object fails to
+    /// Thrown by <see cref="TwoPhaseCommitTool.Execute(ITwoPhaseCommit[])"/> when an object fails to
     /// prepareCommit().
     /// </summary>
     public class PrepareCommitFailException : IOException
@@ -23,13 +23,13 @@ public sealed class TwoPhaseCommitTool
         /// <summary>
         /// Sole constructor.
         /// </summary>
-        public PrepareCommitFailException(Exception cause, TwoPhaseCommit obj) : base("prepareCommit() failed on " + obj, cause)
+        public PrepareCommitFailException(Exception cause, ITwoPhaseCommit obj) : base("prepareCommit() failed on " + obj, cause)
         {
         }
     }
 
     /// <summary>
-    /// Thrown by <see cref="TwoPhaseCommitTool.Execute(TwoPhaseCommit[])"/> when an object fails to
+    /// Thrown by <see cref="TwoPhaseCommitTool.Execute(ITwoPhaseCommit[])"/> when an object fails to
     /// commit().
     /// </summary>
     public class CommitFailException : IOException
@@ -37,7 +37,7 @@ public sealed class TwoPhaseCommitTool
         /// <summary>
         /// Sole constructor.
         /// </summary>
-        public CommitFailException(Exception cause, TwoPhaseCommit obj) : base("commit() failed on " + obj, cause)
+        public CommitFailException(Exception cause, ITwoPhaseCommit obj) : base("commit() failed on " + obj, cause)
         {
         }
     }
@@ -45,9 +45,9 @@ public sealed class TwoPhaseCommitTool
     /// <summary>
     /// rollback all objects, discarding any exceptions that occur.
     /// </summary>
-    private static void Rollback(params TwoPhaseCommit[] objects)
+    private static void Rollback(params ITwoPhaseCommit[] objects)
     {
-        foreach (TwoPhaseCommit tpc in objects)
+        foreach (ITwoPhaseCommit tpc in objects)
         {
             // ignore any exception that occurs during rollback - we want to ensure
             // all objects are rolled-back.
@@ -81,9 +81,9 @@ public sealed class TwoPhaseCommitTool
     /// </summary>
     /// <exception cref="PrepareCommitFailException">if any of the objects fail to <c>TwoPhaseCommit.PrepareCommit()</c></exception>
     /// <exception cref="CommitFailException">if any of the objects fail to <c>TwoPhaseCommit.Commit()</c></exception>
-    public static void Execute(params TwoPhaseCommit[] objects)
+    public static void Execute(params ITwoPhaseCommit[] objects)
     {
-        TwoPhaseCommit tpc = null;
+        ITwoPhaseCommit tpc = null;
         try
         {
             // first, all should successfully prepareCommit()

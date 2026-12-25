@@ -11,8 +11,8 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
     {
         string test = "The quick|JJ red|JJ fox|NN jumped|VB over the lazy|JJ brown|JJ dogs|NN";
         DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), DelimitedPayloadTokenFilter.DEFAULT_DELIMITER, new IdentityEncoder());
-        CharTermAttribute termAtt = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        PayloadAttribute payAtt = filter.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        IPayloadAttribute payAtt = filter.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         filter.Reset();
         AssertTermEquals("The", filter, termAtt, payAtt, null);
         AssertTermEquals("quick", filter, termAtt, payAtt, "JJ".GetBytes(Encoding.UTF8));
@@ -53,8 +53,8 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
     {
         string test = "The quick|1.0 red|2.0 fox|3.5 jumped|0.5 over the lazy|5 brown|99.3 dogs|83.7";
         DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), '|', new FloatEncoder());
-        CharTermAttribute termAtt = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        PayloadAttribute payAtt = filter.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        IPayloadAttribute payAtt = filter.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         filter.Reset();
         AssertTermEquals("The", filter, termAtt, payAtt, null);
         AssertTermEquals("quick", filter, termAtt, payAtt, PayloadHelper.EncodeFloat(1.0F));
@@ -75,8 +75,8 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
     {
         string test = "The quick|1 red|2 fox|3 jumped over the lazy|5 brown|99 dogs|83";
         DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), '|', new IntegerEncoder());
-        CharTermAttribute termAtt = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        PayloadAttribute payAtt = filter.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        IPayloadAttribute payAtt = filter.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         filter.Reset();
         AssertTermEquals("The", filter, termAtt, payAtt, null);
         AssertTermEquals("quick", filter, termAtt, payAtt, PayloadHelper.EncodeInt(1));
@@ -95,8 +95,8 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
 
     internal virtual void AssertTermEquals(string expected, TokenStream stream, byte[] expectPay)
     {
-        CharTermAttribute termAtt = stream.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        PayloadAttribute payloadAtt = stream.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        ICharTermAttribute termAtt = stream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        IPayloadAttribute payloadAtt = stream.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         AssertTrue(stream.IncrementToken());
         AssertEquals(expected, termAtt.ToString());
         BytesRef payload = payloadAtt.GetPayload();
@@ -114,7 +114,7 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
         }
     }
 
-    internal virtual void AssertTermEquals(string expected, TokenStream stream, CharTermAttribute termAtt, PayloadAttribute payAtt, byte[] expectPay)
+    internal virtual void AssertTermEquals(string expected, TokenStream stream, ICharTermAttribute termAtt, IPayloadAttribute payAtt, byte[] expectPay)
     {
         AssertTrue(stream.IncrementToken());
         AssertEquals(expected, termAtt.ToString());

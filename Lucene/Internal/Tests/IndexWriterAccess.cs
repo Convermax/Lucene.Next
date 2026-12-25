@@ -6,7 +6,7 @@ namespace Lucene.Internal.Tests;
 /// Access to <c>Lucene.Index.IndexWriter</c> internals exposed to the test framework.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public interface IndexWriterAccess
+public interface IIndexWriterAccess
 {
     string SegString(IndexWriter iw);
     int GetSegmentCount(IndexWriter iw);

@@ -15,7 +15,7 @@ internal class BatchScoreBulkScorer : BulkScorer
         this.scorer = scorer;
     }
 
-    public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+    public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         if (collector.CompetitiveIterator() != null)
         {

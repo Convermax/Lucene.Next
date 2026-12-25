@@ -19,7 +19,7 @@ public class AlcoholicMergePolicy : LogMergePolicy
     }
 
     protected internal override // @BlackMagic(level=Voodoo);
- long Size(SegmentCommitInfo info, MergeContext mergeContext)
+ long Size(SegmentCommitInfo info, IMergeContext mergeContext)
     {
         int hourOfDay = calendar.Hour;
         if (hourOfDay < 6 || hourOfDay > 20 || random.NextInt(23) == 5)

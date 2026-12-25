@@ -16,7 +16,7 @@ public class AssertingCollector : FilterCollector
     /// <summary>
     /// Wrap the given collector in order to add assertions.
     /// </summary>
-    public static AssertingCollector Wrap(Collector @in)
+    public static AssertingCollector Wrap(ICollector @in)
     {
         if (@in is AssertingCollector)
         {
@@ -26,11 +26,11 @@ public class AssertingCollector : FilterCollector
         return new AssertingCollector(@in);
     }
 
-    private AssertingCollector(Collector @in) : base(@in)
+    private AssertingCollector(ICollector @in) : base(@in)
     {
     }
 
-    public override LeafCollector GetLeafCollector(LeafReaderContext context)
+    public override ILeafCollector GetLeafCollector(LeafReaderContext context)
     {
         if (Asserts.Enabled && !weightSet)
             throw new InvalidOperationException("Set the weight first");
@@ -39,7 +39,7 @@ public class AssertingCollector : FilterCollector
         previousLeafMaxDoc = context.docBase + context.Reader().MaxDoc();
         if (Asserts.Enabled && !hasFinishedCollectingPreviousLeaf)
             throw new InvalidOperationException("hasFinishedCollectingPreviousLeaf");
-        LeafCollector @in = base.GetLeafCollector(context);
+        ILeafCollector @in = base.GetLeafCollector(context);
         hasFinishedCollectingPreviousLeaf = false;
         int docBase = context.docBase;
         return new AnonymousAssertingLeafCollector(@in, 0, DocIdSetIterator.NO_MORE_DOCS, this, docBase);
@@ -65,7 +65,7 @@ public class AssertingCollector : FilterCollector
 
         private readonly AssertingCollector pclass;
         private readonly int docBase;
-        public AnonymousAssertingLeafCollector(LeafCollector @in, int min, int max, AssertingCollector pclass, int docBase) : base(@in, min, max)
+        public AnonymousAssertingLeafCollector(ILeafCollector @in, int min, int max, AssertingCollector pclass, int docBase) : base(@in, min, max)
         {
             this.pclass = pclass;
             this.docBase = docBase;

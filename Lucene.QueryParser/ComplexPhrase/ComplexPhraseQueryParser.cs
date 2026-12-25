@@ -4,7 +4,6 @@ using Lucene.Index;
 using Lucene.Queries.Spans;
 using Lucene.QueryParsers.Classic;
 using Lucene.Search;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.QueryParsers.ComplexPhrase;
 
@@ -61,7 +60,7 @@ public class ComplexPhraseQueryParser : QueryParser
     {
         if (isPass2ResolvingPhrases)
         {
-            MultiTermQuery.RewriteMethod oldMethod = GetMultiTermRewriteMethod();
+            RewriteMethod oldMethod = GetMultiTermRewriteMethod();
             try
             {
                 // Temporarily force BooleanQuery rewrite so that Parser will
@@ -160,7 +159,7 @@ public class ComplexPhraseQueryParser : QueryParser
 
     protected override Query NewRangeQuery(string field, string part1, string part2, bool startInclusive, bool endInclusive)
     {
-        MultiTermQuery.RewriteMethod originalRewriteMethod = GetMultiTermRewriteMethod();
+        RewriteMethod originalRewriteMethod = GetMultiTermRewriteMethod();
         try
         {
             if (isPass2ResolvingPhrases)
@@ -257,7 +256,7 @@ public class ComplexPhraseQueryParser : QueryParser
                 Query qc = clause.query;
                 // Rewrite this clause e.g one* becomes (one OR onerous)
                 qc = indexSearcher.Rewrite(qc);
-                if (clause.occur.Equals(BooleanClause.Occur.MUST_NOT))
+                if (clause.occur.Equals(Occur.MUST_NOT))
                 {
                     numNegatives++;
                 }
@@ -320,7 +319,7 @@ public class ComplexPhraseQueryParser : QueryParser
             i = 0;
             foreach (BooleanClause clause in bq)
             {
-                if (!clause.occur.Equals(BooleanClause.Occur.MUST_NOT))
+                if (!clause.occur.Equals(Occur.MUST_NOT))
                 {
                     positiveClauses.Add(allSpanClauses[i]);
                 }
@@ -375,7 +374,7 @@ public class ComplexPhraseQueryParser : QueryParser
 
                 // select the list to which we will add these options
                 List<SpanQuery> chosenList = ors;
-                if (clause.occur == BooleanClause.Occur.MUST_NOT)
+                if (clause.occur == Occur.MUST_NOT)
                 {
                     chosenList = nots;
                 }

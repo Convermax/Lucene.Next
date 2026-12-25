@@ -10,8 +10,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
@@ -199,8 +197,8 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         QueryUtils.Check(Random(), phraseQuery, searcher);
         TermQuery termQuery = new TermQuery(new Term("contents", "foobar"));
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(termQuery, BooleanClause.Occur.MUST);
-        booleanQuery.Add(phraseQuery, BooleanClause.Occur.MUST);
+        booleanQuery.Add(termQuery, Occur.MUST);
+        booleanQuery.Add(phraseQuery, Occur.MUST);
         hits = searcher.Search(booleanQuery.Build(), 1000).scoreDocs;
         AssertEquals(1, hits.Length);
         QueryUtils.Check(Random(), termQuery, searcher);
@@ -225,13 +223,13 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         hits = searcher.Search(phraseQuery, 1000).scoreDocs;
         AssertEquals(2, hits.Length);
         booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(termQuery, BooleanClause.Occur.MUST);
-        booleanQuery.Add(phraseQuery, BooleanClause.Occur.MUST);
+        booleanQuery.Add(termQuery, Occur.MUST);
+        booleanQuery.Add(phraseQuery, Occur.MUST);
         hits = searcher.Search(booleanQuery.Build(), 1000).scoreDocs;
         AssertEquals(2, hits.Length);
         booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(phraseQuery, BooleanClause.Occur.MUST);
-        booleanQuery.Add(termQuery, BooleanClause.Occur.MUST);
+        booleanQuery.Add(phraseQuery, Occur.MUST);
+        booleanQuery.Add(termQuery, Occur.MUST);
         hits = searcher.Search(booleanQuery.Build(), 1000).scoreDocs;
         AssertEquals(2, hits.Length);
         QueryUtils.Check(Random(), booleanQuery.Build(), searcher);
@@ -440,7 +438,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     public virtual void TestEmptyPhraseQuery()
     {
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(new PhraseQuery("field", new string[0]), BooleanClause.Occur.MUST);
+        q2.Add(new PhraseQuery("field", new string[0]), Occur.MUST);
         q2.Build().ToString();
     }
 
@@ -530,7 +528,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
 
                     using (TokenStream ts = analyzer.TokenStream("ignore", term))
                     {
-                        CharTermAttribute termAttr = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+                        ICharTermAttribute termAttr = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
                         ts.Reset();
                         while (ts.IncrementToken())
                         {
@@ -691,7 +689,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     {
         DummyImpactsEnum impacts1 = new DummyImpactsEnum(1000);
         DummyImpactsEnum impacts2 = new DummyImpactsEnum(2000);
-        ImpactsSource mergedImpacts = ExactPhraseMatcher.MergeImpacts(new ImpactsEnum[] { impacts1, impacts2 });
+        IImpactsSource mergedImpacts = ExactPhraseMatcher.MergeImpacts(new ImpactsEnum[] { impacts1, impacts2 });
         impacts1.Reset(new Impact[][] { new Impact[] { new Impact(3, 10), new Impact(5, 12), new Impact(8, 13) }, new Impact[] { new Impact(3, 10), new Impact(5, 11), new Impact(8, 13), new Impact(12, 14) } }, new int[] { 110, 945 });
         // Merge with empty impacts
         impacts2.Reset(new Impact[0][], new int[0]);

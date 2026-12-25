@@ -366,12 +366,12 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertFloatReturningProviders((p) => p.RecalculateScalarQuantizationOffset(outputs.GetFirst(), alpha, min, newScale, newAlpha, newMin, newMax));
     }
 
-    protected virtual VectorUtilSupport VectorUtilSupport()
+    protected virtual IVectorUtilSupport VectorUtilSupport()
     {
         return PANAMA_OR_NATIVE_PROVIDER.GetVectorUtilSupport();
     }
 
-    private void AssertFloatReturningProviders(ToDoubleFunction<VectorUtilSupport> func)
+    private void AssertFloatReturningProviders(ToDoubleFunction<IVectorUtilSupport> func)
     {
         double luceneProviderResults = func(LUCENE_PROVIDER.GetVectorUtilSupport());
         double panamaProviderResults = func(VectorUtilSupport());
@@ -379,12 +379,12 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         AssertEquals(luceneProviderResults, panamaProviderResults, delta);
     }
 
-    private void AssertIntReturningProviders(ToIntFunction<VectorUtilSupport> func)
+    private void AssertIntReturningProviders(ToIntFunction<IVectorUtilSupport> func)
     {
         AssertEquals(func(LUCENE_PROVIDER.GetVectorUtilSupport()), func(VectorUtilSupport()));
     }
 
-    private void AssertLongReturningProviders(ToLongFunction<VectorUtilSupport> func)
+    private void AssertLongReturningProviders(ToLongFunction<IVectorUtilSupport> func)
     {
         AssertEquals(func(LUCENE_PROVIDER.GetVectorUtilSupport()), func(VectorUtilSupport()));
     }

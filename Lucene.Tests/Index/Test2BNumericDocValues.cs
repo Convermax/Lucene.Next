@@ -20,7 +20,7 @@ public class Test2BNumericDocValues : LuceneTestCase
             ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec(false)));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec(false)));
         Document doc = new Document();
         NumericDocValuesField dvField = new NumericDocValuesField("dv", 0);
         doc.Add(dvField);

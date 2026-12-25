@@ -21,7 +21,7 @@ namespace Lucene.Util.Fst;
 /// values, and uses <see cref="Lucene.Util.ByteBlockPool"/> to store the actual node content (arcs &amp; outputs).
 /// </para>
 /// </summary>
-internal sealed class FSTSuffixNodeCache<T> : Accountable
+internal sealed class FSTSuffixNodeCache<T> : IAccountable
     where T : class
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(FSTSuffixNodeCache<T>));
@@ -227,7 +227,7 @@ internal sealed class FSTSuffixNodeCache<T> : Accountable
     /// <summary>
     /// Inner class because it needs access to hash function and FST bytes.
     /// </summary>
-    internal class PagedGrowableHash : Accountable
+    internal class PagedGrowableHash : IAccountable
     {
         // storing the FST node address where the position is the masked hash of the node arcs
         internal PagedGrowableWriter fstNodeAddress;

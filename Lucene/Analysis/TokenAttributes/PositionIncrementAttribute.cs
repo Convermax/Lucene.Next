@@ -25,7 +25,7 @@ namespace Lucene.Analysis.TokenAttributes;
 /// </list>
 /// </summary>
 /// <remarks>See <c>Lucene.Index.PostingsEnum</c></remarks>
-public interface PositionIncrementAttribute : Lucene.Util.Attribute
+public interface IPositionIncrementAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
     /// Set the position increment. The default value is one.

@@ -28,7 +28,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
     private readonly CodecReader[] codecReaders;
     private readonly int[] docStarts;
     private readonly FieldInfos fieldInfos;
-    private readonly Bits liveDocs;
+    private readonly IBits liveDocs;
     private SlowCompositeCodecReaderWrapper(IList<CodecReader> codecReaders)
     {
         this.codecReaders = codecReaders.ToArray();
@@ -678,7 +678,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             }
         }
 
-        private sealed class AnonymousPointTree : PointValues.PointTree
+        private sealed class AnonymousPointTree : PointValues.IPointTree
         {
             private IList<PointValuesSub> values;
 
@@ -687,7 +687,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 this.values = values;
             }
 
-            public PointValues.PointTree Clone()
+            public PointValues.IPointTree Clone()
             {
                 return this;
             }
@@ -803,7 +803,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
         private sealed class AnonymousPointValues : PointValues
         {
-            public override PointValues.PointTree GetPointTree()
+            public override PointValues.IPointTree GetPointTree()
             {
                 return new AnonymousPointTree(values);
             }
@@ -1227,23 +1227,23 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             }
         }
 
-        public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }
 
-        public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }
 
-        public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }
     }
 
-    public override CacheHelper GetCoreCacheHelper()
+    public override ICacheHelper GetCoreCacheHelper()
     {
         return null;
     }
@@ -1253,7 +1253,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         return fieldInfos;
     }
 
-    public override Bits GetLiveDocs()
+    public override IBits GetLiveDocs()
     {
         return liveDocs;
     }
@@ -1288,7 +1288,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         return docStarts[docStarts.Length - 1];
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         return null;
     }

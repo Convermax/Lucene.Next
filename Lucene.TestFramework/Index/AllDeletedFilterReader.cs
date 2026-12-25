@@ -5,15 +5,15 @@ namespace Lucene.Tests.Index;
 
 public class AllDeletedFilterReader : FilterLeafReader
 {
-    internal readonly Bits liveDocs;
+    internal readonly IBits liveDocs;
     public AllDeletedFilterReader(LeafReader @in) : base(@in)
     {
-        liveDocs = new Bits.MatchNoBits(@in.MaxDoc());
+        liveDocs = new IBits.MatchNoBits(@in.MaxDoc());
         if (Asserts.Enabled && !(MaxDoc() == 0 || HasDeletions()))
             throw new InvalidOperationException("MaxDoc()==0||HasDeletions()");
     }
 
-    public override Bits GetLiveDocs()
+    public override IBits GetLiveDocs()
     {
         return liveDocs;
     }
@@ -23,12 +23,12 @@ public class AllDeletedFilterReader : FilterLeafReader
         return 0;
     }
 
-    public override CacheHelper GetCoreCacheHelper()
+    public override ICacheHelper GetCoreCacheHelper()
     {
         return @in.GetCoreCacheHelper();
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         return null;
     }

@@ -96,7 +96,7 @@ public sealed class SlowCodecReaderWrapper
             return PointValuesToReader(reader);
         }
 
-        public override Bits GetLiveDocs()
+        public override IBits GetLiveDocs()
         {
             return reader.GetLiveDocs();
         }
@@ -111,12 +111,12 @@ public sealed class SlowCodecReaderWrapper
             return reader.MaxDoc();
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return reader.GetCoreCacheHelper();
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return reader.GetReaderCacheHelper();
         }
@@ -192,17 +192,17 @@ public sealed class SlowCodecReaderWrapper
             return reader.GetFloat16VectorValues(field);
         }
 
-        public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             reader.SearchNearestVectors(field, target, knnCollector, acceptDocs);
         }
 
-        public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             reader.SearchNearestVectors(field, target, knnCollector, acceptDocs);
         }
 
-        public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             reader.SearchNearestVectors(field, target, knnCollector, acceptDocs);
         }

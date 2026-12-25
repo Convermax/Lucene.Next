@@ -12,28 +12,9 @@ namespace Lucene.Store;
 public interface IOContext
 {
     /// <summary>
-    /// Context is an enumerator which specifies the context in which the Directory is being used.
-    /// </summary>
-    public enum Context
-    {
-        /// <summary>
-        /// Context for reads and writes that are associated with a merge.
-        /// </summary>
-        MERGE,
-        /// <summary>
-        /// Context for writes that are associated with a segment flush.
-        /// </summary>
-        FLUSH,
-        /// <summary>
-        /// Default context, can be used for reading or writing.
-        /// </summary>
-        DEFAULT
-    }
-
-    /// <summary>
     /// Implemented by classes that can specify hints on how the file will be used
     /// </summary>
-    public interface FileOpenHint
+    public interface IFileOpenHint
     {
     }
 
@@ -100,9 +81,9 @@ public interface IOContext
             this.copy = copy;
         }
 
-        public Context DoContext()
+        public UsageContext DoContext()
         {
-            return Context.MERGE;
+            return UsageContext.MERGE;
         }
 
         public MergeInfo MergeInfo()
@@ -152,9 +133,9 @@ public interface IOContext
             this.copy = copy;
         }
 
-        public Context DoContext()
+        public UsageContext DoContext()
         {
-            return Context.FLUSH;
+            return UsageContext.FLUSH;
         }
 
         public MergeInfo MergeInfo()
@@ -179,16 +160,16 @@ public interface IOContext
     }
 
     /// <summary>
-    /// The <see cref="Context"/> this context is for
+    /// The <see cref="UsageContext"/> this context is for
     /// </summary>
-    Context DoContext();
+    UsageContext DoContext();
     /// <summary>
-    /// Merge info, or <c>null</c> if <see cref="Context"/> is not <see cref="Context.MERGE"/>, or if it is but
+    /// Merge info, or <c>null</c> if <see cref="UsageContext"/> is not <see cref="UsageContext.MERGE"/>, or if it is but
     /// the caller does not know how large the merge is (see <see cref="Merge()"/>).
     /// </summary>
     MergeInfo MergeInfo();
     /// <summary>
-    /// Flush info, if <see cref="Context"/> is <see cref="Context.FLUSH"/>
+    /// Flush info, if <see cref="UsageContext"/> is <see cref="UsageContext.FLUSH"/>
     /// </summary>
     FlushInfo FlushInfo();
     /// <summary>
@@ -216,7 +197,7 @@ public interface IOContext
     /// Returns an IOContext with the given hints.
     /// </para>
     /// <para>
-    /// The returned context has the same <see cref="Context"/>, <c>MergeInfo()</c>, and <c>FlushInfo()</c> as this context.
+    /// The returned context has the same <see cref="UsageContext"/>, <c>MergeInfo()</c>, and <c>FlushInfo()</c> as this context.
     /// </para>
     /// <para>
     /// This instance is immutable and unaffected by this method call.
@@ -258,4 +239,23 @@ public interface IOContext
         Collections.AddAll(merged, hints);
         return WithHints(merged.ToArray());
     }
+}
+
+/// <summary>
+/// Context is an enumerator which specifies the context in which the Directory is being used.
+/// </summary>
+public enum UsageContext
+{
+    /// <summary>
+    /// Context for reads and writes that are associated with a merge.
+    /// </summary>
+    MERGE,
+    /// <summary>
+    /// Context for writes that are associated with a segment flush.
+    /// </summary>
+    FLUSH,
+    /// <summary>
+    /// Default context, can be used for reading or writing.
+    /// </summary>
+    DEFAULT
 }

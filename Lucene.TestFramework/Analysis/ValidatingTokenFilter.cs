@@ -12,10 +12,10 @@ public sealed class ValidatingTokenFilter : TokenFilter
     // Maps position to the start/end offset:
     private readonly Dictionary<int, int> posToStartOffset = new Dictionary<int, int>();
     private readonly Dictionary<int, int> posToEndOffset = new Dictionary<int, int>();
-    private readonly PositionIncrementAttribute posIncAtt;
-    private readonly PositionLengthAttribute posLenAtt;
-    private readonly OffsetAttribute offsetAtt;
-    private readonly CharTermAttribute termAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
+    private readonly IPositionLengthAttribute posLenAtt;
+    private readonly IOffsetAttribute offsetAtt;
+    private readonly ICharTermAttribute termAtt;
     // record the last MAX_DEBUG_TOKENS tokens seen so they can be dumped on failure
     private readonly ArrayDeque<Token> tokens = new ArrayDeque<Token>();
     private readonly string name;
@@ -26,10 +26,10 @@ public sealed class ValidatingTokenFilter : TokenFilter
     public ValidatingTokenFilter(TokenStream @in, string name) : base(@in)
     {
         this.name = name;
-        posIncAtt = GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLenAtt = GetAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        offsetAtt = GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        termAtt = GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncAtt = GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAtt = GetAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        offsetAtt = GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        termAtt = GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

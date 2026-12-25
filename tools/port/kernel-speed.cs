@@ -39,13 +39,13 @@ internal static class Kernels
         Console.WriteLine($"SIMD: hw={Vector.IsHardwareAccelerated}, byteWidth={Vector<byte>.Count}, Ssse3={Ssse3.IsSupported}, Sse41={Sse41.IsSupported}, Avx2={Avx2.IsSupported}, AvxVnni={AvxVnni.IsSupported}, Avx512F={Avx512F.IsSupported}, Popcnt={Popcnt.IsSupported}, AdvSimd={AdvSimd.IsSupported}");
 
         Assembly lucene = typeof(VectorUtil).Assembly;
-        var defaultVec = (VectorUtilSupport)Activator.CreateInstance(lucene.GetType("Lucene.Internal.Vectorization.DefaultVectorUtilSupport", true)!, nonPublic: true)!;
-        var simdVec = (VectorUtilSupport)Activator.CreateInstance(lucene.GetType("Lucene.Internal.Vectorization.SimdVectorUtilSupport", true)!, nonPublic: true)!;
+        var defaultVec = (IVectorUtilSupport)Activator.CreateInstance(lucene.GetType("Lucene.Internal.Vectorization.DefaultVectorUtilSupport", true)!, nonPublic: true)!;
+        var simdVec = (IVectorUtilSupport)Activator.CreateInstance(lucene.GetType("Lucene.Internal.Vectorization.SimdVectorUtilSupport", true)!, nonPublic: true)!;
         var simdProvider = (VectorizationProvider)Activator.CreateInstance(lucene.GetType("Lucene.Internal.Vectorization.SimdVectorizationProvider", true)!, nonPublic: true)!;
-        var defaultRange = (DocValuesRangeSupport)lucene.GetType("Lucene.Internal.Vectorization.DefaultDocValuesRangeSupport", true)!
+        var defaultRange = (IDocValuesRangeSupport)lucene.GetType("Lucene.Internal.Vectorization.DefaultDocValuesRangeSupport", true)!
             .GetField("INSTANCE", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!.GetValue(null)!;
         var simdRange = simdProvider.GetDocValuesRangeSupport();
-        var defaultBulk = (DocValuesBulkDecodeSupport)lucene.GetType("Lucene.Internal.Vectorization.DefaultDocValuesBulkDecodeSupport", true)!
+        var defaultBulk = (IDocValuesBulkDecodeSupport)lucene.GetType("Lucene.Internal.Vectorization.DefaultDocValuesBulkDecodeSupport", true)!
             .GetField("INSTANCE", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!.GetValue(null)!;
         var simdBulk = simdProvider.GetDocValuesBulkDecodeSupport();
         var xorIntSimd = typeof(VectorUtil).GetMethod("XorBitCountInt", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!
@@ -405,14 +405,14 @@ internal static class Kernels
     }
 
     private static int VerifyBoundaries(
-        VectorUtilSupport def,
-        VectorUtilSupport simd,
+        IVectorUtilSupport def,
+        IVectorUtilSupport simd,
         Func<byte[], byte[], int> xorIntSimd,
         Func<byte[], byte[], int> xorLongSimd,
-        DocValuesRangeSupport defRange,
-        DocValuesRangeSupport simdRange,
-        DocValuesBulkDecodeSupport defBulk,
-        DocValuesBulkDecodeSupport simdBulk,
+        IDocValuesRangeSupport defRange,
+        IDocValuesRangeSupport simdRange,
+        IDocValuesBulkDecodeSupport defBulk,
+        IDocValuesBulkDecodeSupport simdBulk,
         Regex only)
     {
         int failures = 0;

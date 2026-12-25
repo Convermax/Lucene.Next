@@ -1,5 +1,3 @@
-using Lucene.Store;
-
 namespace Lucene.Search;
 
 /// <summary>
@@ -15,7 +13,7 @@ public abstract class ReferenceManager<G> : IDisposable
     private static readonly string REFERENCE_MANAGER_IS_CLOSED_MSG = "this ReferenceManager is closed";
     protected volatile G current;
     private readonly System.Threading.Lock refreshLock = new System.Threading.Lock();
-    private readonly IList<RefreshListener> refreshListeners = new CopyOnWriteArrayList<RefreshListener>();
+    private readonly IList<IRefreshListener> refreshListeners = new CopyOnWriteArrayList<IRefreshListener>();
     private void EnsureOpen()
     {
         if (current == null)
@@ -277,7 +275,7 @@ public abstract class ReferenceManager<G> : IDisposable
 
     private void NotifyRefreshListenersBefore()
     {
-        foreach (RefreshListener refreshListener in refreshListeners)
+        foreach (IRefreshListener refreshListener in refreshListeners)
         {
             refreshListener.BeforeRefresh();
         }
@@ -285,7 +283,7 @@ public abstract class ReferenceManager<G> : IDisposable
 
     private void NotifyRefreshListenersRefreshed(bool didRefresh)
     {
-        foreach (RefreshListener refreshListener in refreshListeners)
+        foreach (IRefreshListener refreshListener in refreshListeners)
         {
             refreshListener.AfterRefresh(didRefresh);
         }
@@ -294,7 +292,7 @@ public abstract class ReferenceManager<G> : IDisposable
     /// <summary>
     /// Adds a listener, to be notified when a reference is refreshed/swapped.
     /// </summary>
-    public virtual void AddListener(RefreshListener listener)
+    public virtual void AddListener(IRefreshListener listener)
     {
         if (listener == null)
         {
@@ -305,9 +303,9 @@ public abstract class ReferenceManager<G> : IDisposable
     }
 
     /// <summary>
-    /// Remove a listener added with <see cref="AddListener(RefreshListener)"/>.
+    /// Remove a listener added with <see cref="AddListener(IRefreshListener)"/>.
     /// </summary>
-    public virtual void RemoveListener(RefreshListener listener)
+    public virtual void RemoveListener(IRefreshListener listener)
     {
         if (listener == null)
         {
@@ -320,7 +318,7 @@ public abstract class ReferenceManager<G> : IDisposable
     /// <summary>
     /// Use to receive notification when a refresh has finished. See <see cref="AddListener"/>.
     /// </summary>
-    public interface RefreshListener
+    public interface IRefreshListener
     {
         /// <summary>
         /// Called right before a refresh attempt starts.

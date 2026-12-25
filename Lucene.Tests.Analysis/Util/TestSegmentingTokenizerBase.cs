@@ -154,16 +154,16 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
     {
         internal int sentenceStart, sentenceEnd;
         internal bool hasSentence;
-        private CharTermAttribute termAtt;
-        private OffsetAttribute offsetAtt;
+        private ICharTermAttribute termAtt;
+        private IOffsetAttribute offsetAtt;
         public WholeSentenceTokenizer() : this(BUFFERMAX)
         {
         }
 
         public WholeSentenceTokenizer(int bufferSize) : base(NewAttributeFactory(), BreakIterator.GetSentenceInstance(Locale.ROOT), bufferSize)
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         }
 
         protected override void SetNextSentence(int sentenceStart, int sentenceEnd)
@@ -199,14 +199,14 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
         internal int sentenceStart, sentenceEnd;
         internal int wordStart, wordEnd;
         internal int posBoost = -1; // initially set to -1 so the first word in the document doesn't get a pos boost
-        private CharTermAttribute termAtt;
-        private OffsetAttribute offsetAtt;
-        private PositionIncrementAttribute posIncAtt;
+        private ICharTermAttribute termAtt;
+        private IOffsetAttribute offsetAtt;
+        private IPositionIncrementAttribute posIncAtt;
         public SentenceAndWordTokenizer() : base(NewAttributeFactory(), BreakIterator.GetSentenceInstance(Locale.ROOT))
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         protected override void SetNextSentence(int sentenceStart, int sentenceEnd)

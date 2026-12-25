@@ -313,7 +313,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             if (success)
             {
                 IndexReader reader = DirectoryReader.Open(dir);
-                Bits delDocs = MultiBits.GetLiveDocs(reader);
+                IBits delDocs = MultiBits.GetLiveDocs(reader);
                 StoredFields storedFields = reader.StoredFields();
                 TermVectors termVectors = reader.TermVectors();
                 for (int j = 0; j < reader.MaxDoc(); j++)

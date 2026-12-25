@@ -192,7 +192,7 @@ public class SearcherLifetimeManager : IDisposable
     /// <summary>
     /// See <see cref="Prune"/>.
     /// </summary>
-    public interface Pruner
+    public interface IPruner
     {
         /// <summary>
         /// Return true if this searcher should be removed.
@@ -206,7 +206,7 @@ public class SearcherLifetimeManager : IDisposable
     /// Simple pruner that drops any searcher older by more than the specified seconds, than the newest
     /// searcher.
     /// </summary>
-    public sealed class PruneByAge : Pruner
+    public sealed class PruneByAge : IPruner
     {
         private readonly double maxAgeSec;
         public PruneByAge(double maxAgeSec)
@@ -227,7 +227,7 @@ public class SearcherLifetimeManager : IDisposable
 
     /// <summary>
     /// <para>
-    /// Calls provided <see cref="Pruner"/> to prune entries. The entries are passed to the Pruner in sorted
+    /// Calls provided <see cref="IPruner"/> to prune entries. The entries are passed to the Pruner in sorted
     /// (newest to oldest IndexSearcher) order.
     /// </para>
     /// <para>
@@ -235,7 +235,7 @@ public class SearcherLifetimeManager : IDisposable
     /// opens new searchers.
     /// </para>
     /// </summary>
-    public virtual void Prune(Pruner pruner)
+    public virtual void Prune(IPruner pruner)
     {
         lock (this)
         {

@@ -6,19 +6,19 @@ namespace Lucene.Internal.Vectorization;
 
 internal sealed class SimdVectorizationProvider : VectorizationProvider
 {
-    private readonly VectorUtilSupport vectorUtilSupport = new SimdVectorUtilSupport();
+    private readonly IVectorUtilSupport vectorUtilSupport = new SimdVectorUtilSupport();
 
-    public override VectorUtilSupport GetVectorUtilSupport()
+    public override IVectorUtilSupport GetVectorUtilSupport()
     {
         return vectorUtilSupport;
     }
 
-    public override FlatVectorsScorer GetLucene99FlatVectorsScorer()
+    public override IFlatVectorsScorer GetLucene99FlatVectorsScorer()
     {
         return DefaultFlatVectorScorer.INSTANCE;
     }
 
-    public override FlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
+    public override IFlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
     {
         return new Lucene99ScalarQuantizedVectorScorer(DefaultFlatVectorScorer.INSTANCE);
     }
@@ -28,12 +28,12 @@ internal sealed class SimdVectorizationProvider : VectorizationProvider
         return new SimdPostingDecodingUtil(input);
     }
 
-    public override DocValuesRangeSupport GetDocValuesRangeSupport()
+    public override IDocValuesRangeSupport GetDocValuesRangeSupport()
     {
         return SimdDocValuesRangeSupport.INSTANCE;
     }
 
-    public override DocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
+    public override IDocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
     {
         return SimdDocValuesBulkDecodeSupport.INSTANCE;
     }

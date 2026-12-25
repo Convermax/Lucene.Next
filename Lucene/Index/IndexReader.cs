@@ -91,7 +91,7 @@ public abstract class IndexReader : IDisposable
     /// </code>
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public interface CacheHelper
+    public interface ICacheHelper
     {
         /// <summary>
         /// Get a key that the resource can be cached on. The given entry can be compared using identity,
@@ -407,7 +407,7 @@ public abstract class IndexReader : IDisposable
 
     /// <summary>
     /// <para>
-    /// Optional method: Return a <see cref="CacheHelper"/> that can be used to cache based on the content of
+    /// Optional method: Return a <see cref="ICacheHelper"/> that can be used to cache based on the content of
     /// this reader. Two readers that have different data or different sets of deleted documents will
     /// be considered different.
     /// </para>
@@ -417,7 +417,7 @@ public abstract class IndexReader : IDisposable
     /// </para>
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public abstract CacheHelper GetReaderCacheHelper();
+    public abstract ICacheHelper GetReaderCacheHelper();
     /// <summary>
     /// Returns the number of documents containing the <c>term</c>. This method returns 0 if the
     /// term or field does not exists. This method does not take into account deleted documents that

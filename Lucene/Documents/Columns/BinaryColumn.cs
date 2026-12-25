@@ -20,7 +20,7 @@ public abstract class BinaryColumn : Column
     /// <summary>
     /// Creates a BinaryColumn with the given field name, type, and density.
     /// </summary>
-    protected BinaryColumn(string name, IndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
+    protected BinaryColumn(string name, IIndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
     {
     }
 
@@ -30,9 +30,9 @@ public abstract class BinaryColumn : Column
     /// <c>Lucene.document.StoredValue.Type.BINARY</c> and <c>Lucene.document.StoredValue.Type.STRING</c> are supported; numeric stored types require
     /// <see cref="LongColumn"/>.
     /// </summary>
-    public virtual StoredValue.Type StoredType()
+    public virtual StoredValueType StoredType()
     {
-        return StoredValue.Type.BINARY;
+        return StoredValueType.BINARY;
     }
 
     /// <summary>

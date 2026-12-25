@@ -3,7 +3,6 @@ using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
@@ -57,7 +56,7 @@ public class TestIndexSearcher : LuceneTestCase
         Sort[] sorts = new Sort[]
         {
             null,
-            new Sort(new SortField("field2", SortField.Type.STRING))
+            new Sort(new SortField("field2", SortFieldType.STRING))
         };
         ScoreDoc[] afters = new ScoreDoc[]
         {
@@ -164,7 +163,7 @@ public class TestIndexSearcher : LuceneTestCase
     {
         IndexSearcher searcher = new IndexSearcher(new MultiReader());
         AssertEquals(IndexSearcher.GetDefaultQueryCache(), searcher.GetQueryCache());
-        QueryCache dummyCache = new AnonymousQueryCache();
+        IQueryCache dummyCache = new AnonymousQueryCache();
         searcher.SetQueryCache(dummyCache);
         AssertEquals(dummyCache, searcher.GetQueryCache());
         IndexSearcher.SetDefaultQueryCache(dummyCache);
@@ -177,9 +176,9 @@ public class TestIndexSearcher : LuceneTestCase
         AssertNull(searcher.GetQueryCache());
     }
 
-    private sealed class AnonymousQueryCache : QueryCache
+    private sealed class AnonymousQueryCache : IQueryCache
     {
-        public Weight DoCache(Weight weight, QueryCachingPolicy policy)
+        public Weight DoCache(Weight weight, IQueryCachingPolicy policy)
         {
             return weight;
         }
@@ -189,7 +188,7 @@ public class TestIndexSearcher : LuceneTestCase
     {
         IndexSearcher searcher = new IndexSearcher(new MultiReader());
         AssertEquals(IndexSearcher.GetDefaultQueryCachingPolicy(), searcher.GetQueryCachingPolicy());
-        QueryCachingPolicy dummyPolicy = new AnonymousQueryCachingPolicy();
+        IQueryCachingPolicy dummyPolicy = new AnonymousQueryCachingPolicy();
         searcher.SetQueryCachingPolicy(dummyPolicy);
         AssertEquals(dummyPolicy, searcher.GetQueryCachingPolicy());
         IndexSearcher.SetDefaultQueryCachingPolicy(dummyPolicy);
@@ -197,7 +196,7 @@ public class TestIndexSearcher : LuceneTestCase
         AssertEquals(dummyPolicy, searcher.GetQueryCachingPolicy());
     }
 
-    private sealed class AnonymousQueryCachingPolicy : QueryCachingPolicy
+    private sealed class AnonymousQueryCachingPolicy : IQueryCachingPolicy
     {
         public bool ShouldCache(Query query)
         {

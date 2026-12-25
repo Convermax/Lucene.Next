@@ -6,7 +6,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Index;
@@ -357,10 +356,10 @@ public class TestDirectoryReader : LuceneTestCase
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
         Document doc2 = reader.StoredFields().Document(reader.MaxDoc() - 1);
-        IndexableField[] fields = doc2.GetFields("bin1");
+        IIndexableField[] fields = doc2.GetFields("bin1");
         AssertNotNull(fields);
         AssertEquals(1, fields.Length);
-        IndexableField b1 = fields[0];
+        IIndexableField b1 = fields[0];
         AssertTrue(b1.BinaryValue() != null);
         BytesRef bytesRef1 = b1.BinaryValue();
         AssertEquals(bin1.Length, bytesRef1.length);
@@ -372,7 +371,7 @@ public class TestDirectoryReader : LuceneTestCase
         fields = doc2.GetFields("bin2");
         AssertNotNull(fields);
         AssertEquals(1, fields.Length);
-        IndexableField b2 = fields[0];
+        IIndexableField b2 = fields[0];
         AssertTrue(b2.BinaryValue() != null);
         BytesRef bytesRef2 = b2.BinaryValue();
         AssertEquals(bin2.Length, bytesRef2.length);
@@ -556,8 +555,8 @@ public class TestDirectoryReader : LuceneTestCase
         }
 
         // check deletions
-        Bits liveDocs1 = MultiBits.GetLiveDocs(index1);
-        Bits liveDocs2 = MultiBits.GetLiveDocs(index2);
+        IBits liveDocs1 = MultiBits.GetLiveDocs(index1);
+        IBits liveDocs2 = MultiBits.GetLiveDocs(index2);
         for (int i = 0; i < index1.MaxDoc(); i++)
         {
             AssertEquals("Doc " + i + " only deleted in one index.", liveDocs1 == null || !liveDocs1[i], liveDocs2 == null || !liveDocs2[i]);
@@ -572,11 +571,11 @@ public class TestDirectoryReader : LuceneTestCase
             {
                 Document doc1 = storedFields1.Document(i);
                 Document doc2 = storedFields2.Document(i);
-                IList<IndexableField> field1 = doc1.GetFields();
-                IList<IndexableField> field2 = doc2.GetFields();
+                IList<IIndexableField> field1 = doc1.GetFields();
+                IList<IIndexableField> field2 = doc2.GetFields();
                 AssertEquals("Different numbers of fields for doc " + i + ".", field1.Count, field2.Count);
-                IEnumerator<IndexableField> itField1 = field1.GetEnumerator();
-                IEnumerator<IndexableField> itField2 = field2.GetEnumerator();
+                IEnumerator<IIndexableField> itField1 = field1.GetEnumerator();
+                IEnumerator<IIndexableField> itField2 = field2.GetEnumerator();
                 while (itField1.MoveNext())
                 {
                     Field curField1 = (Field)itField1.Current;
@@ -1246,7 +1245,7 @@ public class TestDirectoryReader : LuceneTestCase
     {
         private int taskCount = 0;
         private readonly ExecutorService @delegate = Executors.NewFixedThreadPool(2, new NamedThreadFactory("TestDirectoryReader"));
-        public override Future<T> Submit<T>(Func<T> task)
+        public override IFuture<T> Submit<T>(Func<T> task)
         {
             taskCount++;
             if (taskCount == 2)

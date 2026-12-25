@@ -760,7 +760,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         w.Dispose();
         IndexSearcher s = NewSearcher(r);
         int iters = AtLeast(25);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
@@ -846,7 +846,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         w.Dispose();
         IndexSearcher s = NewSearcher(r);
         int iters = AtLeast(25);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
@@ -957,7 +957,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         // We can't wrap with "exotic" readers because points needs to work:
         IndexSearcher s = NewSearcher(r);
         int iters = AtLeast(75);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
@@ -1045,7 +1045,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         // We can't wrap with "exotic" readers because points needs to work:
         IndexSearcher s = NewSearcher(r);
         int iters = AtLeast(75);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
@@ -1057,7 +1057,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             // geometries
             XYGeometry[] geometries = NextGeometry();
             Query query = NewGeometryQuery(FIELD_NAME, geometries);
-            Component2D component2D = XYGeometry.Create(geometries);
+            IComponent2D component2D = XYGeometry.Create(geometries);
             if (VERBOSE)
             {
                 JavaSystem.Out.Println("  query=" + query);
@@ -1137,7 +1137,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         return s.Search(query, FixedBitSetCollector.CreateManager(maxDoc));
     }
 
-    private void BuildError(int docID, bool expected, int id, float[] xs, float[] ys, Query query, Bits liveDocs, Action<StringBuilder> explain)
+    private void BuildError(int docID, bool expected, int id, float[] xs, float[] ys, Query query, IBits liveDocs, Action<StringBuilder> explain)
     {
         StringBuilder b = new StringBuilder();
         if (expected)

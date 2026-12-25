@@ -10,7 +10,7 @@ namespace Lucene.Analysis.Util;
 public sealed class ElisionFilter : TokenFilter
 {
     private readonly CharArraySet articles;
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     /// <summary>
     /// Constructs an elision filter with a Set of stop words
     /// </summary>
@@ -19,11 +19,11 @@ public sealed class ElisionFilter : TokenFilter
     public ElisionFilter(TokenStream input, CharArraySet articles) : base(input)
     {
         this.articles = Objects.RequireNonNull(articles, "articles");
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     /// <summary>
-    /// Increments the <see cref="Lucene.Analysis.TokenStream"/> with a <see cref="CharTermAttribute"/> without elisioned start
+    /// Increments the <see cref="Lucene.Analysis.TokenStream"/> with a <see cref="ICharTermAttribute"/> without elisioned start
     /// </summary>
     public override bool IncrementToken()
     {

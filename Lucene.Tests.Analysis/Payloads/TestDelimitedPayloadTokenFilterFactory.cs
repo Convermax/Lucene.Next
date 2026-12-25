@@ -14,7 +14,7 @@ public class TestDelimitedPayloadTokenFilterFactory : BaseTokenStreamFactoryTest
         stream.Reset();
         while (stream.IncrementToken())
         {
-            PayloadAttribute payAttr = stream.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            IPayloadAttribute payAttr = stream.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
             AssertNotNull(payAttr);
             byte[] payData = payAttr.GetPayload().bytes;
             AssertNotNull(payData);
@@ -35,7 +35,7 @@ public class TestDelimitedPayloadTokenFilterFactory : BaseTokenStreamFactoryTest
         stream.Reset();
         while (stream.IncrementToken())
         {
-            PayloadAttribute payAttr = stream.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            IPayloadAttribute payAttr = stream.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
             AssertNotNull(payAttr);
             byte[] payData = payAttr.GetPayload().bytes;
             AssertNotNull(payData);

@@ -19,7 +19,7 @@ public abstract class ExecutorService : Executor, IDisposable
 
     public abstract IList<Runnable> ShutdownNow();
 
-    public virtual Future<T> Submit<T>(Func<T> call)
+    public virtual IFuture<T> Submit<T>(Func<T> call)
     {
         ArgumentNullException.ThrowIfNull(call);
         if (shut)
@@ -30,7 +30,7 @@ public abstract class ExecutorService : Executor, IDisposable
         return future;
     }
 
-    public Future<JavaVoid> Submit(Action call)
+    public IFuture<JavaVoid> Submit(Action call)
     {
         ArgumentNullException.ThrowIfNull(call);
         return Submit(() =>

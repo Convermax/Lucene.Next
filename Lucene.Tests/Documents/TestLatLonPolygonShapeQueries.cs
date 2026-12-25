@@ -26,18 +26,18 @@ public class TestLatLonPolygonShapeQueries : BaseLatLonShapeTestCase
         {
         }
 
-        public override bool TestComponentQuery(Component2D query, object o)
+        public override bool TestComponentQuery(IComponent2D query, object o)
         {
             Polygon polygon = (Polygon)o;
             if (queryRelation == QueryRelation.CONTAINS)
             {
-                return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", polygon)) == Component2D.WithinRelation.CANDIDATE;
+                return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", polygon)) == IComponent2D.WithinRelation.CANDIDATE;
             }
 
             return TestComponentQuery(query, LatLonShape.CreateIndexableFields("dummy", polygon));
         }
 
-        public virtual Component2D.WithinRelation TestWithinPolygon(Component2D query, Polygon polygon)
+        public virtual IComponent2D.WithinRelation TestWithinPolygon(IComponent2D query, Polygon polygon)
         {
             return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", polygon));
         }

@@ -8,10 +8,10 @@ namespace Lucene.Util.Automaton;
 /// to directly build a binary <see cref="Automaton"/> representation. Users should access this
 /// functionality through <see cref="Automata"/> static methods.
 /// </summary>
-/// <seealso cref="Automata.MakeStringUnion(BytesRefIterator)"/>
-/// <seealso cref="Automata.MakeBinaryStringUnion(BytesRefIterator)"/>
-/// <seealso cref="Automata.MakeStringUnion(BytesRefIterator)"/>
-/// <seealso cref="Automata.MakeBinaryStringUnion(BytesRefIterator)"/>
+/// <seealso cref="Automata.MakeStringUnion(IBytesRefIterator)"/>
+/// <seealso cref="Automata.MakeBinaryStringUnion(IBytesRefIterator)"/>
+/// <seealso cref="Automata.MakeStringUnion(IBytesRefIterator)"/>
+/// <seealso cref="Automata.MakeBinaryStringUnion(IBytesRefIterator)"/>
 internal sealed class StringsToAutomaton
 {
     /// <summary>
@@ -263,7 +263,7 @@ internal sealed class StringsToAutomaton
     /// strings in UTF-8. These strings must be binary-sorted. Creates an <see cref="Automaton"/> with either
     /// UTF-8 codepoints as transition labels or binary (compiled) transition labels based on <c>asBinary</c>.
     /// </summary>
-    internal static Automaton Build(BytesRefIterator input, bool asBinary)
+    internal static Automaton Build(IBytesRefIterator input, bool asBinary)
     {
         StringsToAutomaton builder = new StringsToAutomaton();
         for (BytesRef b = input.Next(); b != null; b = input.Next())

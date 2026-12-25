@@ -2,7 +2,6 @@ using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Index;
 

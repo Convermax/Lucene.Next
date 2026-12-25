@@ -3,9 +3,9 @@ using Lucene.Index;
 namespace Lucene.Search;
 
 /// <summary>
-/// A <see cref="MatchesIterator"/> over a single term's postings list
+/// A <see cref="IMatchesIterator"/> over a single term's postings list
 /// </summary>
-internal class TermMatchesIterator : MatchesIterator
+internal class TermMatchesIterator : IMatchesIterator
 {
     private int upto;
     private int pos;
@@ -52,7 +52,7 @@ internal class TermMatchesIterator : MatchesIterator
         return pe.EndOffset();
     }
 
-    public virtual MatchesIterator GetSubMatches()
+    public virtual IMatchesIterator GetSubMatches()
     {
         return null;
     }

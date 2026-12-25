@@ -8,7 +8,7 @@ namespace Lucene.Tests.Util;
 /// dynamic defaults. This also "fixes" the core count from the master seed so it will always be the
 /// same on reproduce.
 /// </summary>
-internal sealed class SetupAndRestoreCpuCoreCount : BeforeAfterCallback
+internal sealed class SetupAndRestoreCpuCoreCount : IBeforeAfterCallback
 {
     public void Before()
     {

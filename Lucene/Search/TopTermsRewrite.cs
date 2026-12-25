@@ -6,7 +6,7 @@ namespace Lucene.Search;
 /// <summary>
 /// Java's <c>TopTermsRewrite&lt;?&gt;</c>: a rewrite with any kind of builder.
 /// </summary>
-public interface TopTermsRewrite
+public interface ITopTermsRewrite
 {
     /// <summary>
     /// return the maximum priority queue size
@@ -18,7 +18,7 @@ public interface TopTermsRewrite
 /// Base rewrite method for collecting only the top terms via a priority queue.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRewrite
+public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, ITopTermsRewrite
 {
     private readonly int size;
     /// <summary>
@@ -71,10 +71,10 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
 
     private sealed class AnonymousTermCollector : TermCollector
     {
-        private readonly MaxNonCompetitiveBoostAttribute maxBoostAtt;
+        private readonly IMaxNonCompetitiveBoostAttribute maxBoostAtt;
         private readonly Dictionary<BytesRef, ScoreTerm> visitedTerms = new Dictionary<BytesRef, ScoreTerm>();
         private TermsEnum termsEnum;
-        private BoostAttribute boostAtt;
+        private IBoostAttribute boostAtt;
         private ScoreTerm st;
         public override void SetNextEnum(TermsEnum termsEnum)
         {
@@ -84,7 +84,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
             // lazy init the initial ScoreTerm because comparator is not known on ctor:
             if (st == null)
                 st = new ScoreTerm(new TermStates(topReaderContext));
-            boostAtt = termsEnum.Attributes().AddAttribute<BoostAttribute>(typeof(BoostAttribute));
+            boostAtt = termsEnum.Attributes().AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
         }
 
         // for assert:
@@ -96,7 +96,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
         {
             this.stQueue = stQueue;
             this.maxSize = maxSize;
-            maxBoostAtt = attributes.AddAttribute<MaxNonCompetitiveBoostAttribute>(typeof(MaxNonCompetitiveBoostAttribute));
+            maxBoostAtt = attributes.AddAttribute<IMaxNonCompetitiveBoostAttribute>(typeof(IMaxNonCompetitiveBoostAttribute));
         }
 
         private bool CompareToLastTerm(BytesRef t)

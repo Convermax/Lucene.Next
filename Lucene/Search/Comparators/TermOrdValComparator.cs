@@ -134,7 +134,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         return DocValues.GetSorted(context.Reader(), field);
     }
 
-    public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+    public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
         currentReaderGen++;
         return new TermOrdValLeafComparator(this, context, GetSortedDocValues(context, field));
@@ -172,7 +172,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         return val1.CompareTo(val2);
     }
 
-    internal class TermOrdValLeafComparator : LeafFieldComparator
+    internal class TermOrdValLeafComparator : ILeafFieldComparator
     {
         /* Current reader's doc ord/values. */
         internal readonly SortedDocValues termsIndex;

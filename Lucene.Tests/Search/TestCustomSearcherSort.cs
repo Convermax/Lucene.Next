@@ -67,7 +67,7 @@ public class TestCustomSearcherSort : LuceneTestCase
     {
         // log("Run testFieldSortCustomSearcher");
         // define the sort criteria
-        Sort custSort = new Sort(new SortField("publicationDate_", SortField.Type.STRING), SortField.FIELD_SCORE);
+        Sort custSort = new Sort(new SortField("publicationDate_", SortFieldType.STRING), SortField.FIELD_SCORE);
         IndexSearcher searcher = new CustomSearcher(reader, 2);
         // search and check hits
         MatchHits(searcher, custSort);
@@ -80,7 +80,7 @@ public class TestCustomSearcherSort : LuceneTestCase
     {
         // log("Run testFieldSortSingleSearcher");
         // define the sort criteria
-        Sort custSort = new Sort(new SortField("publicationDate_", SortField.Type.STRING), SortField.FIELD_SCORE);
+        Sort custSort = new Sort(new SortField("publicationDate_", SortFieldType.STRING), SortField.FIELD_SCORE);
         IndexSearcher searcher = new CustomSearcher(reader, 2);
         // search and check hits
         MatchHits(searcher, custSort);
@@ -187,16 +187,16 @@ public class TestCustomSearcherSort : LuceneTestCase
         public override TopFieldDocs Search(Query query, int nDocs, Sort sort)
         {
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
-            bq.Add(query, BooleanClause.Occur.MUST);
-            bq.Add(new TermQuery(new Term("mandant", Convert.ToString(switcher))), BooleanClause.Occur.MUST);
+            bq.Add(query, Occur.MUST);
+            bq.Add(new TermQuery(new Term("mandant", Convert.ToString(switcher))), Occur.MUST);
             return base.Search(bq.Build(), nDocs, sort);
         }
 
         public override TopDocs Search(Query query, int nDocs)
         {
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
-            bq.Add(query, BooleanClause.Occur.MUST);
-            bq.Add(new TermQuery(new Term("mandant", Convert.ToString(switcher))), BooleanClause.Occur.MUST);
+            bq.Add(query, Occur.MUST);
+            bq.Add(new TermQuery(new Term("mandant", Convert.ToString(switcher))), Occur.MUST);
             return base.Search(bq.Build(), nDocs);
         }
     }

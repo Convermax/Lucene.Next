@@ -8,8 +8,8 @@ namespace Lucene.Analysis.Miscellaneous;
 /// </summary>
 public sealed class RemoveDuplicatesTokenFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAttribute;
-    private readonly PositionIncrementAttribute posIncAttribute;
+    private readonly ICharTermAttribute termAttribute;
+    private readonly IPositionIncrementAttribute posIncAttribute;
     private readonly CharArraySet previous = new CharArraySet(8, false);
     /// <summary>
     /// Creates a new RemoveDuplicatesTokenFilter
@@ -17,8 +17,8 @@ public sealed class RemoveDuplicatesTokenFilter : TokenFilter
     /// <param name = "in">TokenStream that will be filtered</param>
     public RemoveDuplicatesTokenFilter(TokenStream @in) : base(@in)
     {
-        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posIncAttribute = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncAttribute = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
     }
 
     public override bool IncrementToken()

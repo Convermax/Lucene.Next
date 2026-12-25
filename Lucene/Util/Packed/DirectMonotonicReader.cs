@@ -42,7 +42,7 @@ public sealed class DirectMonotonicReader : LongValues
     /// <summary>
     /// Load metadata from the given <see cref="IndexInput"/>.
     /// </summary>
-    /// <seealso cref="DirectMonotonicReader.GetInstance(Meta, RandomAccessInput)"/>
+    /// <seealso cref="DirectMonotonicReader.GetInstance(Meta, IRandomAccessInput)"/>
     public static Meta LoadMeta(IndexInput metaIn, long numValues, int blockShift)
     {
         bool allValuesZero = true;
@@ -66,7 +66,7 @@ public sealed class DirectMonotonicReader : LongValues
     /// <summary>
     /// Retrieves a non-merging instance from the specified slice.
     /// </summary>
-    public static DirectMonotonicReader GetInstance(Meta meta, RandomAccessInput data)
+    public static DirectMonotonicReader GetInstance(Meta meta, IRandomAccessInput data)
     {
         return GetInstance(meta, data, false);
     }
@@ -74,7 +74,7 @@ public sealed class DirectMonotonicReader : LongValues
     /// <summary>
     /// Retrieves an instance from the specified slice.
     /// </summary>
-    public static DirectMonotonicReader GetInstance(Meta meta, RandomAccessInput data, bool merging)
+    public static DirectMonotonicReader GetInstance(Meta meta, IRandomAccessInput data, bool merging)
     {
         LongValues[] readers = new LongValues[meta.numBlocks];
         for (int i = 0; i < meta.numBlocks; ++i)

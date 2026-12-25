@@ -8,10 +8,10 @@ namespace Lucene.Tests.Util;
 /// policy that randomly caches. The previous defaults are restored afterwards, so this callback can
 /// be nested (suite level and test level).
 /// </summary>
-internal sealed class SetupAndRestoreQueryCache : BeforeAfterCallback
+internal sealed class SetupAndRestoreQueryCache : IBeforeAfterCallback
 {
-    private QueryCache previousCache;
-    private QueryCachingPolicy previousPolicy;
+    private IQueryCache previousCache;
+    private IQueryCachingPolicy previousPolicy;
     private LRUQueryCache cache;
 
     public void Before()

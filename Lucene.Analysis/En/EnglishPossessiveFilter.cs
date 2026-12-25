@@ -7,10 +7,10 @@ namespace Lucene.Analysis.En;
 /// </summary>
 public sealed class EnglishPossessiveFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     public EnglishPossessiveFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

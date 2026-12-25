@@ -5,7 +5,7 @@ namespace Lucene.Misc.Index;
 /// <summary>
 /// Interface for docid-reordering expected by <see cref="BPReorderingMergePolicy"/>.
 /// </summary>
-public interface IndexReorderer
+public interface IIndexReorderer
 {
     /// <summary>
     /// Returns a mapping from old to new docids.

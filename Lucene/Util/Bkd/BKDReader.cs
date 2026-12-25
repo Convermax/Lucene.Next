@@ -120,7 +120,7 @@ public class BKDReader : PointValues
         // count of the last node for unbalanced trees
         int lastLeafNodePointCount = checked((int)(pointCount % config.maxPointsInLeafNode));
         // navigate to last node
-        PointValues.PointTree pointTree = GetPointTree();
+        PointValues.IPointTree pointTree = GetPointTree();
         do
         {
             while (pointTree.MoveToSibling())
@@ -176,12 +176,12 @@ public class BKDReader : PointValues
         }
     }
 
-    public override PointValues.PointTree GetPointTree()
+    public override PointValues.IPointTree GetPointTree()
     {
         return new BKDPointTree(indexIn.Slice("packedIndex", indexStartPointer, numIndexBytes), this.@in.Clone(), config, numLeaves, version, pointCount, minPackedValue, maxPackedValue, isTreeBalanced);
     }
 
-    private class BKDPointTree : PointValues.PointTree
+    private class BKDPointTree : PointValues.IPointTree
     {
         private int nodeID;
         // during clone, the node root can be different to 1
@@ -282,7 +282,7 @@ public class BKDReader : PointValues
             this.docIdsWriter = scratchIterator.docIdsWriter;
         }
 
-        public virtual PointValues.PointTree Clone()
+        public virtual PointValues.IPointTree Clone()
         {
             BKDPointTree index = new BKDPointTree(innerNodes.Clone(), leafNodes.Clone(), config, leafNodeOffset, version, pointCount, nodeID, level, minPackedValue, maxPackedValue, scratchIterator, scratchDataPackedValue, scratchMinIndexPackedValue, scratchMaxIndexPackedValue, commonPrefixLengths, isTreeBalanced);
             index.leafBlockFPStack[index.level] = leafBlockFPStack[level];

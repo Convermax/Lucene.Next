@@ -74,10 +74,10 @@ public class WordFormGenerator
         return new string(affixChars);
     }
 
-    private AffixCondition Condition(int affixId)
+    private IAffixCondition Condition(int affixId)
     {
         int condition = dictionary.GetAffixCondition(affixId);
-        return condition == 0 ? AffixCondition.ALWAYS_TRUE : dictionary.patterns[condition];
+        return condition == 0 ? IAffixCondition.ALWAYS_TRUE : dictionary.patterns[condition];
     }
 
     private string Strip(int affixId)
@@ -97,7 +97,7 @@ public class WordFormGenerator
     public virtual IList<AffixedWord> GetAllWordForms(string root, Runnable checkCanceled)
     {
         IList<AffixedWord> result = new List<AffixedWord>();
-        DictEntries entries = dictionary.LookupEntries(root);
+        IDictEntries entries = dictionary.LookupEntries(root);
         if (entries != null)
         {
             foreach (DictEntry entry in entries)
@@ -354,7 +354,7 @@ public class WordFormGenerator
         return new WordCompressor(this, words, forbidden, checkCanceled).Compress();
     }
 
-    private record AffixEntry(int id, char flag, AffixKind kind, string affix, string strip, AffixCondition condition)
+    private record AffixEntry(int id, char flag, AffixKind kind, string affix, string strip, IAffixCondition condition)
     {
         internal virtual AffixedWord Apply(AffixedWord stem, Dictionary dictionary)
         {

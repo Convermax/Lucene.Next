@@ -97,7 +97,7 @@ public class TestSwappedIndexFiles : LuceneTestCase
             // these confusing errors about open files:
             ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException)), () => DirectoryReader.Open(dirCopy).Dispose());
             // CheckIndex should also fail:
-            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException), typeof(CheckIndex.CheckIndexException)), () => TestUtil.CheckIndex(dirCopy, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null));
+            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException), typeof(CheckIndex.CheckIndexException)), () => TestUtil.CheckIndex(dirCopy, CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null));
         }
     }
 }

@@ -97,8 +97,8 @@ public class TestPositiveScoresOnlyCollector : LuceneTestCase
         writer.Dispose();
         Scorer s = new SimpleScorer();
         TopDocsCollector<ScoreDoc> tdc = new TopScoreDocCollectorManager(scores.Length, null, int.MaxValue).NewCollector();
-        Collector c = new PositiveScoresOnlyCollector(tdc);
-        LeafCollector ac = c.GetLeafCollector(ir.Leaves()[0]);
+        ICollector c = new PositiveScoresOnlyCollector(tdc);
+        ILeafCollector ac = c.GetLeafCollector(ir.Leaves()[0]);
         ac.SetScorer(s);
         while (s.GetEnumerator().NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
         {

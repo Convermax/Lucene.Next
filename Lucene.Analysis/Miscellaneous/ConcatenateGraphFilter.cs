@@ -30,15 +30,15 @@ public sealed class ConcatenateGraphFilter : TokenStream
     public static readonly Rune DEFAULT_TOKEN_SEPARATOR = new Rune(SEP_LABEL);
     public static readonly bool DEFAULT_PRESERVE_SEP = true;
     public static readonly bool DEFAULT_PRESERVE_POSITION_INCREMENTS = true;
-    private readonly BytesRefBuilderTermAttribute bytesAtt;
-    private readonly PositionIncrementAttribute posIncrAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private readonly IBytesRefBuilderTermAttribute bytesAtt;
+    private readonly IPositionIncrementAttribute posIncrAtt;
+    private readonly IOffsetAttribute offsetAtt;
     private readonly TokenStream inputTokenStream;
     private readonly Rune? tokenSeparator;
     private readonly bool preservePositionIncrements;
     private readonly int maxGraphExpansions;
     private LimitedFiniteStringsIterator finiteStrings;
-    private CharTermAttribute charTermAttribute;
+    private ICharTermAttribute charTermAttribute;
     private bool wasReset = false;
     private int endOffset;
     /// <summary>
@@ -70,9 +70,9 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// <exception cref="TooComplexToDeterminizeException">if the tokenStream graph has more than <c>maxGraphExpansions</c> expansions</exception>
     public ConcatenateGraphFilter(TokenStream inputTokenStream, Rune? tokenSeparator, bool preservePositionIncrements, int maxGraphExpansions)
     {
-        bytesAtt = AddAttribute<BytesRefBuilderTermAttribute>(typeof(BytesRefBuilderTermAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        bytesAtt = AddAttribute<IBytesRefBuilderTermAttribute>(typeof(IBytesRefBuilderTermAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         // Don't call the super(input) ctor - this is a true delegate and has a new attribute source
         // since we consume
         // the input stream entirely in the first call to incrementToken
@@ -114,11 +114,11 @@ public sealed class ConcatenateGraphFilter : TokenStream
         base.Reset();
         // we only capture this if we really need it to save the UTF-8 to UTF-16 conversion
         // may return null
-        charTermAttribute = GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        charTermAttribute = GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         // make sure the TermToBytesRefAttribute attribute is implemented by our class, not via
         // CharTermAttribute's
-        if (Asserts.Enabled && !(GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute)) is BytesRefBuilderTermAttributeImpl))
-            throw new InvalidOperationException("GetAttribute(typeof(TermToBytesRefAttribute))isBytesRefBuilderTermAttributeImpl");
+        if (Asserts.Enabled && !(GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute)) is BytesRefBuilderTermAttribute))
+            throw new InvalidOperationException("GetAttribute(typeof(ITermToBytesRefAttribute)) is BytesRefBuilderTermAttribute");
         wasReset = true;
     }
 
@@ -137,7 +137,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
             finiteStrings = new LimitedFiniteStringsIterator(automaton, maxGraphExpansions);
             // note: would be nice to know the startOffset but toAutomaton doesn't capture it.  We'll
             // assume 0
-            endOffset = inputTokenStream.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute)).EndOffset();
+            endOffset = inputTokenStream.GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)).EndOffset();
         }
 
         IntsRef @string = finiteStrings.Next();
@@ -340,7 +340,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// Attribute providing access to the term builder and UTF-16 conversion
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public interface BytesRefBuilderTermAttribute : TermToBytesRefAttribute
+    public interface IBytesRefBuilderTermAttribute : ITermToBytesRefAttribute
     {
         /// <summary>
         /// Returns the builder from which the term is derived.
@@ -353,10 +353,10 @@ public sealed class ConcatenateGraphFilter : TokenStream
     }
 
     /// <summary>
-    /// Implementation of <see cref="BytesRefBuilderTermAttribute"/>
+    /// Implementation of <see cref="IBytesRefBuilderTermAttribute"/>
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public sealed class BytesRefBuilderTermAttributeImpl : AttributeImpl, BytesRefBuilderTermAttribute, TermToBytesRefAttribute
+    public sealed class BytesRefBuilderTermAttribute : AttributeImpl, IBytesRefBuilderTermAttribute, ITermToBytesRefAttribute
     {
         /*required*/
         private readonly BytesRefBuilder bytes = new BytesRefBuilder();
@@ -364,7 +364,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
         /// <summary>
         /// Sole constructor no-op
         /// </summary>
-        public BytesRefBuilderTermAttributeImpl()
+        public BytesRefBuilderTermAttribute()
         {
         }
 
@@ -385,20 +385,20 @@ public sealed class ConcatenateGraphFilter : TokenStream
 
         public override void CopyTo(AttributeImpl target)
         {
-            BytesRefBuilderTermAttributeImpl other = (BytesRefBuilderTermAttributeImpl)target;
+            BytesRefBuilderTermAttribute other = (BytesRefBuilderTermAttribute)target;
             other.bytes.CopyBytes(bytes);
         }
 
         public override AttributeImpl Clone()
         {
-            BytesRefBuilderTermAttributeImpl other = new BytesRefBuilderTermAttributeImpl();
+            BytesRefBuilderTermAttribute other = new BytesRefBuilderTermAttribute();
             CopyTo(other);
             return other;
         }
 
         public override void ReflectWith(AttributeReflector reflector)
         {
-            reflector(typeof(TermToBytesRefAttribute), "bytes", GetBytesRef());
+            reflector(typeof(ITermToBytesRefAttribute), "bytes", GetBytesRef());
         }
 
         public ICharSequence ToUTF16()

@@ -50,8 +50,8 @@ public class TestQPHelper : LuceneTestCase
 
     public sealed class QPTestFilter : TokenFilter
     {
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+        private readonly ICharTermAttribute termAtt = AddAttribute(typeof(ICharTermAttribute));
+        private readonly IOffsetAttribute offsetAtt = AddAttribute(typeof(IOffsetAttribute));
         /// <summary>
         /// Filter which discards the token 'stop' and which expands the token 'phrase' into 'phrase1
         /// phrase2'
@@ -123,12 +123,12 @@ public class TestQPHelper : LuceneTestCase
 
         private class QPTestParserQueryNodeProcessor : QueryNodeProcessorImpl
         {
-            protected override QueryNode PostProcessNode(QueryNode node)
+            protected override IQueryNode PostProcessNode(IQueryNode node)
             {
                 return node;
             }
 
-            protected override QueryNode PreProcessNode(QueryNode node)
+            protected override IQueryNode PreProcessNode(IQueryNode node)
             {
                 if (node is WildcardQueryNode || node is FuzzyQueryNode)
                 {
@@ -138,7 +138,7 @@ public class TestQPHelper : LuceneTestCase
                 return node;
             }
 
-            protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+            protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
             {
                 return children;
             }
@@ -294,7 +294,7 @@ public class TestQPHelper : LuceneTestCase
     // individual CJK chars as terms, like StandardAnalyzer
     private class SimpleCJKTokenizer : Tokenizer
     {
-        private CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
+        private ICharTermAttribute termAtt = AddAttribute(typeof(ICharTermAttribute));
         public SimpleCJKTokenizer() : base()
         {
         }
@@ -323,15 +323,15 @@ public class TestQPHelper : LuceneTestCase
         // individual CJK chars as terms
         SimpleCJKAnalyzer analyzer = new SimpleCJKAnalyzer();
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "中")), BooleanClause.Occur.SHOULD);
-        expected.Add(new TermQuery(new Term("field", "国")), BooleanClause.Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "中")), Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "国")), Occur.SHOULD);
         AssertEquals(expected.Build(), GetQuery("中国", analyzer));
         expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "中")), BooleanClause.Occur.MUST);
+        expected.Add(new TermQuery(new Term("field", "中")), Occur.MUST);
         BooleanQuery.Builder inner = new BooleanQuery.Builder();
-        inner.Add(new TermQuery(new Term("field", "中")), BooleanClause.Occur.SHOULD);
-        inner.Add(new TermQuery(new Term("field", "国")), BooleanClause.Occur.SHOULD);
-        expected.Add(inner.Build(), BooleanClause.Occur.MUST);
+        inner.Add(new TermQuery(new Term("field", "中")), Occur.SHOULD);
+        inner.Add(new TermQuery(new Term("field", "国")), Occur.SHOULD);
+        expected.Add(inner.Build(), Occur.MUST);
         AssertEquals(expected.Build(), GetQuery("中 AND 中国", new SimpleCJKAnalyzer()));
     }
 
@@ -340,8 +340,8 @@ public class TestQPHelper : LuceneTestCase
         // individual CJK chars as terms
         SimpleCJKAnalyzer analyzer = new SimpleCJKAnalyzer();
         BooleanQuery.Builder expectedB = new BooleanQuery.Builder();
-        expectedB.Add(new TermQuery(new Term("field", "中")), BooleanClause.Occur.SHOULD);
-        expectedB.Add(new TermQuery(new Term("field", "国")), BooleanClause.Occur.SHOULD);
+        expectedB.Add(new TermQuery(new Term("field", "中")), Occur.SHOULD);
+        expectedB.Add(new TermQuery(new Term("field", "国")), Occur.SHOULD);
         Query expected = expectedB.Build();
         expected = new BoostQuery(expected, 0.5F);
         AssertEquals(expected, GetQuery("中国^0.5", analyzer));
@@ -1017,8 +1017,8 @@ public class TestQPHelper : LuceneTestCase
     private class CannedTokenizer : Tokenizer
     {
         private int upto = 0;
-        private readonly PositionIncrementAttribute posIncr = AddAttribute(typeof(PositionIncrementAttribute));
-        private readonly CharTermAttribute term = AddAttribute(typeof(CharTermAttribute));
+        private readonly IPositionIncrementAttribute posIncr = AddAttribute(typeof(IPositionIncrementAttribute));
+        private readonly ICharTermAttribute term = AddAttribute(typeof(ICharTermAttribute));
         public CannedTokenizer() : base()
         {
         }
@@ -1100,8 +1100,8 @@ public class TestQPHelper : LuceneTestCase
         parser.SetDefaultOperator(StandardQueryConfigHandler.Operator.AND);
         parser.SetAnalyzer(new MockAnalyzer(Random()));
         BooleanQuery.Builder exp = new BooleanQuery.Builder();
-        exp.Add(new BooleanClause(new RegexpQuery(new Term("b", "ab.+")), BooleanClause.Occur.SHOULD)); // TODO spezification? was "MUST"
-        exp.Add(new BooleanClause(new RegexpQuery(new Term("t", "ab.+")), BooleanClause.Occur.SHOULD)); // TODO spezification? was "MUST"
+        exp.Add(new BooleanClause(new RegexpQuery(new Term("b", "ab.+")), Occur.SHOULD)); // TODO spezification? was "MUST"
+        exp.Add(new BooleanClause(new RegexpQuery(new Term("t", "ab.+")), Occur.SHOULD)); // TODO spezification? was "MUST"
         AssertEquals(exp.Build(), parser.Parse("/ab.+/", null));
         RegexpQuery regexpQueryexp = new RegexpQuery(new Term("test", "[abc]?[0-9]"));
         AssertEquals(regexpQueryexp, parser.Parse("test:/[abc]?[0-9]/", null));

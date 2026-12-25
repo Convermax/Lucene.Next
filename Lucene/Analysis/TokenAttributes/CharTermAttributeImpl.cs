@@ -4,9 +4,9 @@ using Lucene.Util;
 namespace Lucene.Analysis.TokenAttributes;
 
 /// <summary>
-/// Default implementation of <see cref="CharTermAttribute"/>.
+/// Default implementation of <see cref="ICharTermAttribute"/>.
 /// </summary>
-public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToBytesRefAttribute
+public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytesRefAttribute
 {
     private static readonly int MIN_BUFFER_SIZE = 10;
     private char[] termBuffer = new char[ArrayUtil.Oversize(MIN_BUFFER_SIZE, sizeof(char))];
@@ -23,7 +23,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
     /// <summary>
     /// Initialize this attribute with empty term text
     /// </summary>
-    public CharTermAttributeImpl()
+    public CharTermAttribute()
     {
     }
 
@@ -60,14 +60,14 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         }
     }
 
-    public virtual CharTermAttribute SetLength(int length)
+    public virtual ICharTermAttribute SetLength(int length)
     {
         Objects.CheckFromIndexSize(0, length, termBuffer.Length);
         termLength = length;
         return this;
     }
 
-    public virtual CharTermAttribute SetEmpty()
+    public virtual ICharTermAttribute SetEmpty()
     {
         termLength = 0;
         return this;
@@ -97,14 +97,14 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         return new string(termBuffer, start, end - start);
     }
 
-    public virtual CharTermAttribute Append(ICharSequence csq)
+    public virtual ICharTermAttribute Append(ICharSequence csq)
     {
         if (csq == null)
             return AppendNull();
         return Append(csq, 0, csq.Length);
     }
 
-    public virtual CharTermAttribute Append(ICharSequence csq, int start, int end)
+    public virtual ICharTermAttribute Append(ICharSequence csq, int start, int end)
     {
         if (csq == null)
             csq = CharBuffer.Wrap("null");
@@ -126,9 +126,9 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
                 ((StringBuilder)(csq)).GetChars(start, end, termBuffer, termLength);
             }
             else*/
-            if (csq is CharTermAttribute)
+            if (csq is ICharTermAttribute)
             {
-                Array.Copy(((CharTermAttribute)csq).Buffer, start, termBuffer, termLength, len);
+                Array.Copy(((ICharTermAttribute)csq).Buffer, start, termBuffer, termLength, len);
             }
             else if (csq is CharBuffer)
             {
@@ -157,13 +157,13 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         }
     }
 
-    public virtual CharTermAttribute Append(char c)
+    public virtual ICharTermAttribute Append(char c)
     {
         ResizeBuffer(termLength + 1)[termLength++] = c;
         return this;
     }
 
-    public virtual CharTermAttribute Append(string s)
+    public virtual ICharTermAttribute Append(string s)
     {
         if (s == null)
             return AppendNull();
@@ -173,7 +173,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         return this;
     }
 
-    public virtual CharTermAttribute Append(StringBuilder s)
+    public virtual ICharTermAttribute Append(StringBuilder s)
     {
         if (s == null)
             return AppendNull();
@@ -183,7 +183,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         return this;
     }
 
-    public virtual CharTermAttribute Append(CharTermAttribute ta)
+    public virtual ICharTermAttribute Append(ICharTermAttribute ta)
     {
         if (ta == null)
             return AppendNull();
@@ -193,7 +193,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         return this;
     }
 
-    private CharTermAttribute AppendNull()
+    private ICharTermAttribute AppendNull()
     {
         ResizeBuffer(termLength + 4);
         termBuffer[termLength++] = 'n';
@@ -215,9 +215,9 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         termLength = 0;
     }
 
-    public override CharTermAttributeImpl Clone()
+    public override CharTermAttribute Clone()
     {
-        CharTermAttributeImpl t = (CharTermAttributeImpl)base.Clone();
+        CharTermAttribute t = (CharTermAttribute)base.Clone();
         // Do a deep clone
         t.termBuffer = new char[this.termLength];
         Array.Copy(this.termBuffer, 0, t.termBuffer, 0, this.termLength);
@@ -232,7 +232,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
             return true;
         }
 
-        if (other is CharTermAttributeImpl o)
+        if (other is CharTermAttribute o)
         {
             if (termLength != o.termLength)
                 return false;
@@ -260,13 +260,13 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector(typeof(CharTermAttribute), "term", ToString());
-        reflector(typeof(TermToBytesRefAttribute), "bytes", GetBytesRef());
+        reflector(typeof(ICharTermAttribute), "term", ToString());
+        reflector(typeof(ITermToBytesRefAttribute), "bytes", GetBytesRef());
     }
 
     public override void CopyTo(AttributeImpl target)
     {
-        CharTermAttribute t = (CharTermAttribute)target;
+        ICharTermAttribute t = (ICharTermAttribute)target;
         t.CopyBuffer(termBuffer, 0, termLength);
     }
 

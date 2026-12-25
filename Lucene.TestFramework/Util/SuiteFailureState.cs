@@ -1,6 +1,6 @@
 namespace Lucene.Tests.Util;
 
-public interface SuiteFailureState
+public interface ISuiteFailureState
 {
     bool WasSuccessful();
 }

@@ -24,7 +24,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
 
         private class MyMergeThread : ConcurrentMergeScheduler.MergeThread
         {
-            public MyMergeThread(MyMergeScheduler pclass, MergeSource mergeSource, MergePolicy.OneMerge merge) : base(pclass, mergeSource, merge)
+            public MyMergeThread(MyMergeScheduler pclass, IMergeSource mergeSource, MergePolicy.OneMerge merge) : base(pclass, mergeSource, merge)
             {
                 this.pclass = pclass;
                 this.pclass.pclass.mergeThreadCreated = true;
@@ -33,7 +33,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
             private readonly MyMergeScheduler pclass;
         }
 
-        protected override MergeThread GetMergeThread(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override MergeThread GetMergeThread(IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             MergeThread thread = new MyMergeThread(this, mergeSource, merge);
             thread.SetDaemon(true);
@@ -50,7 +50,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
             }
         }
 
-        protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override void DoMerge(IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             this.pclass.mergeCalled = true;
             base.DoMerge(mergeSource, merge);
@@ -139,7 +139,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
 
     private class ReportingMergeScheduler : MergeScheduler
     {
-        public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+        public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
         {
             MergePolicy.OneMerge merge;
             while ((merge = mergeSource.GetNextMerge()) != null)

@@ -32,7 +32,7 @@ namespace Lucene.Store;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class NRTCachingDirectory : FilterDirectory, Accountable
+public class NRTCachingDirectory : FilterDirectory, IAccountable
 {
     private readonly AtomicBoolean closed = new AtomicBoolean(false);
     /// <summary>

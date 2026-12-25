@@ -13,7 +13,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
 {
     /// <summary>
     /// <para>
-    /// A rewrite method that first translates each term into <see cref="Lucene.Search.BooleanClause.Occur.SHOULD"/> clause
+    /// A rewrite method that first translates each term into <see cref="Lucene.Search.Occur.SHOULD"/> clause
     /// in a BooleanQuery, and keeps the scores as computed by the query. Note that typically such
     /// scores are meaningless to the user, and require non-trivial CPU to compute, so it's almost
     /// always better to use <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/> or <see cref="MultiTermQuery.CONSTANT_SCORE_REWRITE"/> instead.
@@ -39,7 +39,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
         protected override void AddClause(BooleanQuery.Builder topLevel, Term term, int docCount, float boost, TermStates states)
         {
             TermQuery tq = new TermQuery(term, states);
-            topLevel.Add(new BoostQuery(tq, boost), BooleanClause.Occur.SHOULD);
+            topLevel.Add(new BoostQuery(tq, boost), Occur.SHOULD);
         }
 
         // Kept in the stack trace of the exception, as in Java, whose traces show inlined methods too.
@@ -61,8 +61,8 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     /// of terms exceeds <see cref="IndexSearcher.GetMaxClauseCount"/>.
     /// </para>
     /// </summary>
-    public static readonly MultiTermQuery.RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = new AnonymousRewriteMethod();
-    private sealed class AnonymousRewriteMethod : MultiTermQuery.RewriteMethod
+    public static readonly RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = new AnonymousRewriteMethod();
+    private sealed class AnonymousRewriteMethod : RewriteMethod
     {
         public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {
@@ -107,7 +107,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
         internal readonly TermFreqBoostByteStart array = new TermFreqBoostByteStart(16);
         internal readonly BytesRefHash terms;
         internal TermsEnum termsEnum;
-        private BoostAttribute boostAtt;
+        private IBoostAttribute boostAtt;
         private readonly ScoringRewrite<B> pclass;
 
         public ParallelArraysTermCollector(ScoringRewrite<B> pclass)
@@ -119,7 +119,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
         public override void SetNextEnum(TermsEnum termsEnum)
         {
             this.termsEnum = termsEnum;
-            this.boostAtt = termsEnum.Attributes().AddAttribute<BoostAttribute>(typeof(BoostAttribute));
+            this.boostAtt = termsEnum.Attributes().AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
         }
 
         public override bool Collect(BytesRef bytes)

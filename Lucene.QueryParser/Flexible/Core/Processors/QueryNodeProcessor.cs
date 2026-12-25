@@ -17,7 +17,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Processors;
 
 /// <summary>
 /// <para>
-/// A <see cref="QueryNodeProcessor"/> is an interface for classes that process a <see cref="QueryNode"/> tree.
+/// A <see cref="IQueryNodeProcessor"/> is an interface for classes that process a <see cref="IQueryNode"/> tree.
 /// </para>
 /// <para>
 /// The implementor of this class should perform some operation on a query node tree and return
@@ -33,10 +33,10 @@ namespace Lucene.QueryParsers.Flexible.Core.Processors;
 /// before <c>QueryNodeProcessor.Process(QueryNode)</c> is invoked.
 /// </para>
 /// </summary>
-/// <seealso cref="QueryNode"/>
-/// <seealso cref="QueryNodeProcessor"/>
+/// <seealso cref="IQueryNode"/>
+/// <seealso cref="IQueryNodeProcessor"/>
 /// <seealso cref="QueryConfigHandler"/>
-public interface QueryNodeProcessor
+public interface IQueryNodeProcessor
 {
     /// <summary>
     /// Processes a query node tree. It may return the same or another query tree. I should never
@@ -44,7 +44,7 @@ public interface QueryNodeProcessor
     /// </summary>
     /// <param name="queryTree">tree root node</param>
     /// <returns>the processed query tree</returns>
-    QueryNode Process(QueryNode queryTree);
+    IQueryNode Process(IQueryNode queryTree);
     /// <summary>
     /// Sets the <see cref="QueryConfigHandler"/> associated to the query tree.
     /// </summary>

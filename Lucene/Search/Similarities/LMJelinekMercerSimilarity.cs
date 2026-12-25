@@ -28,14 +28,14 @@ public class LMJelinekMercerSimilarity : LMSimilarity
     /// <summary>
     /// Instantiates with the specified collectionModel and λ parameter.
     /// </summary>
-    public LMJelinekMercerSimilarity(CollectionModel collectionModel, float lambda) : this(collectionModel, true, lambda)
+    public LMJelinekMercerSimilarity(ICollectionModel collectionModel, float lambda) : this(collectionModel, true, lambda)
     {
     }
 
     /// <summary>
     /// Instantiates with the specified collectionModel and parameters.
     /// </summary>
-    public LMJelinekMercerSimilarity(CollectionModel collectionModel, bool discountOverlaps, float lambda) : base(collectionModel, discountOverlaps)
+    public LMJelinekMercerSimilarity(ICollectionModel collectionModel, bool discountOverlaps, float lambda) : base(collectionModel, discountOverlaps)
     {
         if (float.IsNaN(lambda) || lambda <= 0 || lambda > 1)
         {

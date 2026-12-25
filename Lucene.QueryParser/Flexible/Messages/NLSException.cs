@@ -23,10 +23,10 @@ namespace Lucene.QueryParsers.Flexible.Messages;
 /// This Interface should be implemented by all exceptions that require translation
 /// </para>
 /// </summary>
-public interface NLSException
+public interface INLSException
 {
     /// <summary>
     /// </summary>
     /// <returns>a instance of a class that implements the Message interface</returns>
-    Message GetMessageObject();
+    IMessage GetMessageObject();
 }

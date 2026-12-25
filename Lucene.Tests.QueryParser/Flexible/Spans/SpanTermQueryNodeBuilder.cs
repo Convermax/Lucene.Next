@@ -19,20 +19,20 @@ using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Flexible.Spans;
 
-public class SpanTermQueryNodeBuilder : StandardQueryBuilder
+public class SpanTermQueryNodeBuilder : IStandardQueryBuilder
 {
-    public virtual SpanTermQuery Build(QueryNode node)
+    public virtual SpanTermQuery Build(IQueryNode node)
     {
         FieldQueryNode fieldQueryNode = (FieldQueryNode)(node);
         return new SpanTermQuery(new Term(fieldQueryNode.GetFieldAsString(), fieldQueryNode.GetTextAsString()));
     }
 
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

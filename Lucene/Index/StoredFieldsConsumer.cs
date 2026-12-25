@@ -13,7 +13,7 @@ internal class StoredFieldsConsumer
     internal StoredFieldsWriter writer;
     // this accountable either holds the writer or one that returns null.
     // it's cleaner than checking if the writer is null all over the place
-    internal Accountable accountable = Accountable.NULL_ACCOUNTABLE;
+    internal IAccountable accountable = IAccountable.NULL_ACCOUNTABLE;
     private int lastDoc;
     internal StoredFieldsConsumer(Codec codec, Directory directory, SegmentInfo info)
     {
@@ -52,25 +52,25 @@ internal class StoredFieldsConsumer
     {
         switch (value.GetType())
         {
-            case StoredValue.Type.INTEGER:
+            case StoredValueType.INTEGER:
                 writer.WriteField(info, value.GetIntValue());
                 break;
-            case StoredValue.Type.LONG:
+            case StoredValueType.LONG:
                 writer.WriteField(info, value.GetLongValue());
                 break;
-            case StoredValue.Type.FLOAT:
+            case StoredValueType.FLOAT:
                 writer.WriteField(info, value.GetFloatValue());
                 break;
-            case StoredValue.Type.DOUBLE:
+            case StoredValueType.DOUBLE:
                 writer.WriteField(info, value.GetDoubleValue());
                 break;
-            case StoredValue.Type.BINARY:
+            case StoredValueType.BINARY:
                 writer.WriteField(info, value.GetBinaryValue());
                 break;
-            case StoredValue.Type.DATA_INPUT:
+            case StoredValueType.DATA_INPUT:
                 writer.WriteField(info, value.GetDataInputValue());
                 break;
-            case StoredValue.Type.STRING:
+            case StoredValueType.STRING:
                 writer.WriteField(info, value.GetStringValue());
                 break;
             default:

@@ -77,7 +77,7 @@ public class TestRegexpRandom2 : LuceneTestCase
             automaton = Operations.Determinize(re.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         }
 
-        protected override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+        protected internal override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
             return new SimpleAutomatonTermsEnum(this, terms.GetEnumerator());
         }

@@ -182,9 +182,9 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 // when a document has several values.
                 if (numericValues != null && primarySortField != null && primarySortField.GetField().Equals(this.pclass.field))
                 {
-                    SortField.Type sortFieldType = GetSortFieldType(primarySortField);
+                    SortFieldType sortFieldType = GetSortFieldType(primarySortField);
                     // The index sort optimization is only supported for Type.INT and Type.LONG
-                    if (sortFieldType == SortField.Type.INT || sortFieldType == SortField.Type.LONG)
+                    if (sortFieldType == SortFieldType.INT || sortFieldType == SortFieldType.LONG)
                     {
                         object missingValue = primarySortField.GetMissingValue();
                         long missingLongValue = missingValue == null ? 0L : Convert.ToInt64(missingValue, CultureInfo.InvariantCulture);
@@ -229,7 +229,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// <c>allowEqual</c>) <c>value</c>, and return the next greater value on this block. Upon
     /// returning, the <c>pointTree</c> must be on the leaf node where the value was found.
     /// </summary>
-    private static ValueAndDoc FindNextValue(PointValues.PointTree pointTree, byte[] value, bool allowEqual, ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
+    private static ValueAndDoc FindNextValue(PointValues.IPointTree pointTree, byte[] value, bool allowEqual, ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
     {
         int cmp = comparator(pointTree.GetMaxPackedValue(), 0, value, 0);
         if (cmp < 0 || (cmp == 0 && allowEqual == false))
@@ -327,7 +327,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// its first doc ID or last doc ID depending on <c>lastDoc</c>. This method returns -1 if there
     /// is no greater value in the dataset.
     /// </summary>
-    private static int NextDoc(PointValues.PointTree pointTree, byte[] value, bool allowEqual, ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
+    private static int NextDoc(PointValues.IPointTree pointTree, byte[] value, bool allowEqual, ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
     {
         ValueAndDoc vd = FindNextValue(pointTree, value, allowEqual, comparator, lastDoc);
         if (vd == null)
@@ -355,16 +355,16 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     /// <summary>
     /// Compute the last doc ID that matches the given value and is stored on a leaf node that compares
-    /// greater than the current leaf node that the provided <see cref="PointTree"/> is positioned on. This
+    /// greater than the current leaf node that the provided <see cref="IPointTree"/> is positioned on. This
     /// returns -1 if no other leaf node contains the provided <c>value</c>.
     /// </summary>
-    private static int LastDoc(PointValues.PointTree pointTree, byte[] value, ArrayUtil.ByteArrayComparator comparator)
+    private static int LastDoc(PointValues.IPointTree pointTree, byte[] value, ArrayUtil.ByteArrayComparator comparator)
     {
         // Create a stack of nodes that may contain value that we'll use to search for the last leaf
         // node that contains `value`.
         // While the logic looks a bit complicated due to the fact that the PointTree API doesn't allow
         // moving back to previous siblings, this effectively performs a binary search.
-        ArrayDeque<PointValues.PointTree> stack = new ArrayDeque<PointTree>();
+        ArrayDeque<PointValues.IPointTree> stack = new ArrayDeque<IPointTree>();
         while (true)
         {
             // Move to the next node
@@ -390,7 +390,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         while (stack.IsEmpty() == false)
         {
-            PointValues.PointTree next = stack.Pop();
+            PointValues.IPointTree next = stack.Pop();
             if (next.MoveToChild() == false)
             {
                 int[] lastDoc = new[]
@@ -611,9 +611,9 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             SortField primarySortField = Sort.GetPrimarySortField(context.Reader());
             if (primarySortField != null && primarySortField.GetField().Equals(field))
             {
-                SortField.Type sortFieldType = GetSortFieldType(primarySortField);
+                SortFieldType sortFieldType = GetSortFieldType(primarySortField);
                 // The index sort optimization is only supported for Type.INT and Type.LONG
-                if (sortFieldType == SortField.Type.INT || sortFieldType == SortField.Type.LONG)
+                if (sortFieldType == SortFieldType.INT || sortFieldType == SortFieldType.LONG)
                 {
                     return GetDocIdSetIterator(primarySortField, sortFieldType, context, numericValues);
                 }
@@ -639,7 +639,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// no value.
     /// </para>
     /// </summary>
-    private IteratorAndCount GetDocIdSetIterator(SortField sortField, SortField.Type sortFieldType, LeafReaderContext context, DocIdSetIterator @delegate)
+    private IteratorAndCount GetDocIdSetIterator(SortField sortField, SortFieldType sortFieldType, LeafReaderContext context, DocIdSetIterator @delegate)
     {
         long lower = sortField.GetReverse() ? upperValue : lowerValue;
         long upper = sortField.GetReverse() ? lowerValue : upperValue;
@@ -709,10 +709,10 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// </summary>
     private delegate int ValueComparator(int docID);
 
-    private static ValueComparator LoadComparator(SortField sortField, SortField.Type type, long topValue, LeafReaderContext context)
+    private static ValueComparator LoadComparator(SortField sortField, SortFieldType type, long topValue, LeafReaderContext context)
     {
         FieldComparator fieldComparator = (FieldComparator)sortField.GetComparator(1, Pruning.NONE);
-        if (type == SortField.Type.INT)
+        if (type == SortFieldType.INT)
         {
             fieldComparator.SetTopValue((int)topValue);
         }
@@ -722,7 +722,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             fieldComparator.SetTopValue(topValue);
         }
 
-        LeafFieldComparator leafFieldComparator = fieldComparator.GetLeafComparator(context);
+        ILeafFieldComparator leafFieldComparator = fieldComparator.GetLeafComparator(context);
         int direction = sortField.GetReverse() ? -1 : 1;
         return (doc) =>
         {
@@ -731,7 +731,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         };
     }
 
-    private static SortField.Type GetSortFieldType(SortField sortField)
+    private static SortFieldType GetSortFieldType(SortField sortField)
     {
         // We expect the sortField to be SortedNumericSortField
         if (sortField is SortedNumericSortField snsf)

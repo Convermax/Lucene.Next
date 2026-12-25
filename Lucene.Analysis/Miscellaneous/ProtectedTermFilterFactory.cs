@@ -171,7 +171,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
         return new ProtectedTermFilter(protectedTerms, input, inner);
     }
 
-    protected override void DoInform(ResourceLoader loader)
+    protected override void DoInform(IResourceLoader loader)
     {
         protectedTerms = GetWordSet(loader, termFiles, ignoreCase);
     }

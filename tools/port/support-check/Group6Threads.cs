@@ -140,15 +140,15 @@ internal static class Group6Threads
         try
         {
             var both = new CountDownLatch(2);
-            Future<bool> p1 = @fixed.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.SECONDS); });
-            Future<bool> p2 = @fixed.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.SECONDS); });
+            IFuture<bool> p1 = @fixed.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.SECONDS); });
+            IFuture<bool> p2 = @fixed.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.SECONDS); });
             @out.Line("fixed.parallel", p1.Get() && p2.Get());
-            Future<int> ok = @fixed.Submit(() => 123);
+            IFuture<int> ok = @fixed.Submit(() => 123);
             @out.Line("fixed.submitVal", ok.Get());
-            Future<JavaVoid> voidF = @fixed.Submit(() => { });
+            IFuture<JavaVoid> voidF = @fixed.Submit(() => { });
             voidF.Get();
             @out.Line("fixed.submitAct", true);
-            Future<int> errF = @fixed.Submit<int>(() => throw new ArgumentException("x"));
+            IFuture<int> errF = @fixed.Submit<int>(() => throw new ArgumentException("x"));
             string errFTag;
             try { errF.Get(); errFTag = "OK"; } catch (Exception t) { errFTag = CauseTag(t); }
             @out.Line("fixed.submitErr", errFTag);
@@ -167,8 +167,8 @@ internal static class Group6Threads
         try
         {
             var both = new CountDownLatch(2);
-            Future<bool> c1 = cached.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.SECONDS); });
-            Future<bool> c2 = cached.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.SECONDS); });
+            IFuture<bool> c1 = cached.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.SECONDS); });
+            IFuture<bool> c2 = cached.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.SECONDS); });
             @out.Line("cached.parallel", c1.Get() && c2.Get());
             cached.Shutdown();
             @out.Line("cached.await", cached.AwaitTermination(5, TimeUnit.SECONDS));

@@ -6,7 +6,7 @@ namespace Lucene.Index;
 /// A wrapper for <see cref="MergePolicy"/> instances.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class FilterMergePolicy : MergePolicy, Unwrappable<MergePolicy>
+public class FilterMergePolicy : MergePolicy, IUnwrappable<MergePolicy>
 {
     /// <summary>
     /// The wrapped <see cref="MergePolicy"/>.
@@ -21,7 +21,7 @@ public class FilterMergePolicy : MergePolicy, Unwrappable<MergePolicy>
         this.@in = @in;
     }
 
-    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         return @in.FindMerges(mergeTrigger, segmentInfos, mergeContext);
     }
@@ -31,22 +31,22 @@ public class FilterMergePolicy : MergePolicy, Unwrappable<MergePolicy>
         return @in.FindMerges(readers);
     }
 
-    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, IMergeContext mergeContext)
     {
         return @in.FindForcedMerges(segmentInfos, maxSegmentCount, segmentsToMerge, mergeContext);
     }
 
-    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         return @in.FindForcedDeletesMerges(segmentInfos, mergeContext);
     }
 
-    public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         return @in.FindFullFlushMerges(mergeTrigger, segmentInfos, mergeContext);
     }
 
-    protected internal override long Size(SegmentCommitInfo info, MergeContext context)
+    protected internal override long Size(SegmentCommitInfo info, IMergeContext context)
     {
         return @in.Size(info, context);
     }

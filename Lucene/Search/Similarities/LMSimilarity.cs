@@ -6,7 +6,7 @@ namespace Lucene.Search.Similarities;
 /// <list type="bullet">
 /// <item><description><see cref="Lucene.Search.Similarities.LMSimilarity.LMStats"/>, which defines a new statistic, the probability that the collection
 ///       language model generates the current term;</description></item>
-/// <item><description><see cref="Lucene.Search.Similarities.LMSimilarity.CollectionModel"/>, which is a strategy interface for object that compute the
+/// <item><description><see cref="Lucene.Search.Similarities.LMSimilarity.ICollectionModel"/>, which is a strategy interface for object that compute the
 ///       collection language model <c>p(w|C)</c>;</description></item>
 /// <item><description><see cref="Lucene.Search.Similarities.LMSimilarity.DefaultCollectionModel"/>, an implementation of the former, that computes the term
 ///       probability as the number of occurrences of the term in the collection, divided by the
@@ -19,18 +19,18 @@ public abstract class LMSimilarity : SimilarityBase
     /// <summary>
     /// The collection model.
     /// </summary>
-    protected readonly CollectionModel collectionModel;
+    protected readonly ICollectionModel collectionModel;
     /// <summary>
     /// Creates a new instance with the specified collection language model.
     /// </summary>
-    public LMSimilarity(CollectionModel collectionModel) : this(collectionModel, true)
+    public LMSimilarity(ICollectionModel collectionModel) : this(collectionModel, true)
     {
     }
 
     /// <summary>
     /// Creates a new instance with the specified collection language model and discountOverlaps.
     /// </summary>
-    public LMSimilarity(CollectionModel collectionModel, bool discountOverlaps) : base(discountOverlaps)
+    public LMSimilarity(ICollectionModel collectionModel, bool discountOverlaps) : base(discountOverlaps)
     {
         this.collectionModel = collectionModel;
     }
@@ -127,7 +127,7 @@ public abstract class LMSimilarity : SimilarityBase
     /// <summary>
     /// A strategy for computing the collection language model.
     /// </summary>
-    public interface CollectionModel
+    public interface ICollectionModel
     {
         /// <summary>
         /// Computes the probability <c>p(w|C)</c> according to the language model strategy for the
@@ -144,7 +144,7 @@ public abstract class LMSimilarity : SimilarityBase
     /// Models <c>p(w|C)</c> as the number of occurrences of the term in the collection, divided by
     /// the total number of tokens <c>+ 1</c>.
     /// </summary>
-    public class DefaultCollectionModel : CollectionModel
+    public class DefaultCollectionModel : ICollectionModel
     {
         /// <summary>
         /// Sole constructor: parameter-free

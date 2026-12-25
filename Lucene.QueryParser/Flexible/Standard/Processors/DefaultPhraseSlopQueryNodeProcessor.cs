@@ -33,7 +33,7 @@ public class DefaultPhraseSlopQueryNodeProcessor : QueryNodeProcessorImpl
     {
     }
 
-    public override QueryNode Process(QueryNode queryTree)
+    public override IQueryNode Process(IQueryNode queryTree)
     {
         QueryConfigHandler queryConfig = GetQueryConfigHandler();
         if (queryConfig != null)
@@ -49,7 +49,7 @@ public class DefaultPhraseSlopQueryNodeProcessor : QueryNodeProcessorImpl
         return queryTree;
     }
 
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         if (node is TokenizedPhraseQueryNode || node is MultiPhraseQueryNode)
         {
@@ -59,7 +59,7 @@ public class DefaultPhraseSlopQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         if (node is SlopQueryNode)
         {
@@ -69,7 +69,7 @@ public class DefaultPhraseSlopQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override void ProcessChildren(QueryNode queryTree)
+    protected override void ProcessChildren(IQueryNode queryTree)
     {
         if (this.processChildren)
         {
@@ -81,7 +81,7 @@ public class DefaultPhraseSlopQueryNodeProcessor : QueryNodeProcessorImpl
         }
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

@@ -70,7 +70,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
         }
     }
 
-    public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+    public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         if (Asserts.Enabled && !(lead1.DocID() >= lead2.DocID()))
             throw new InvalidOperationException("lead1.DocID()>=lead2.DocID()");

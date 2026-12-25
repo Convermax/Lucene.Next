@@ -23,7 +23,7 @@ namespace Lucene.Analysis.En;
 /// }
 /// </code>
 /// <para>
-/// Note: This filter is aware of the <see cref="KeywordAttribute"/>. To prevent certain terms from
+/// Note: This filter is aware of the <see cref="IKeywordAttribute"/>. To prevent certain terms from
 /// being passed to the stemmer <c>KeywordAttribute.IsKeyword()</c> should be set to <c>true</c> in a previous <see cref="Lucene.Analysis.TokenStream"/>.
 /// </para>
 /// <para>
@@ -33,12 +33,12 @@ namespace Lucene.Analysis.En;
 public sealed class PorterStemFilter : TokenFilter
 {
     private readonly PorterStemmer stemmer = new PorterStemmer();
-    private readonly CharTermAttribute termAtt;
-    private readonly KeywordAttribute keywordAttr;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IKeywordAttribute keywordAttr;
     public PorterStemFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
     }
 
     public override bool IncrementToken()

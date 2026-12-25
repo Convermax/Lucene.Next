@@ -3,17 +3,17 @@ namespace Lucene.Search;
 /// <summary>
 /// A MatchesIterator that delegates all calls to another MatchesIterator
 /// </summary>
-public abstract class FilterMatchesIterator : MatchesIterator
+public abstract class FilterMatchesIterator : IMatchesIterator
 {
     /// <summary>
     /// The delegate
     /// </summary>
-    protected readonly MatchesIterator @in;
+    protected readonly IMatchesIterator @in;
     /// <summary>
     /// Create a new FilterMatchesIterator
     /// </summary>
     /// <param name = "in">the delegate</param>
-    protected FilterMatchesIterator(MatchesIterator @in)
+    protected FilterMatchesIterator(IMatchesIterator @in)
     {
         this.@in = @in;
     }
@@ -43,7 +43,7 @@ public abstract class FilterMatchesIterator : MatchesIterator
         return @in.EndOffset();
     }
 
-    public virtual MatchesIterator GetSubMatches()
+    public virtual IMatchesIterator GetSubMatches()
     {
         return @in.GetSubMatches();
     }

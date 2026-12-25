@@ -19,14 +19,14 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// <summary>
 /// Builds a <see cref="Query"/> from an <see cref="IntervalQueryNode"/>.
 /// </summary>
-public class IntervalQueryNodeBuilder : StandardQueryBuilder
+public class IntervalQueryNodeBuilder : IStandardQueryBuilder
 {
-    public virtual Query Build(QueryNode queryNode)
+    public virtual Query Build(IQueryNode queryNode)
     {
         return ((IntervalQueryNode)(queryNode)).GetQuery();
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

@@ -18,7 +18,7 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// <summary>
 /// Interface for retrieving a <see cref="SpanQuery"/>.
 /// </summary>
-public interface SpanQueryBuilder : QueryBuilder
+public interface ISpanQueryBuilder : IQueryBuilder
 {
     SpanQuery GetSpanQuery(Element e);
 }

@@ -16,7 +16,7 @@ namespace Lucene.Codecs.UniformSplit;
 ///       the neighborhood of the target block size (+- delta size)</description></item>
 /// <item><description>The selected term becomes the first term of the next block, and its MDP is the next block
 ///       key.</description></item>
-/// <item><description>The current block is written to the <see cref="UniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see>. And its block key is added to the <see cref="IndexDictionary">index dictionary</see>.</description></item>
+/// <item><description>The current block is written to the <see cref="UniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see>. And its block key is added to the <see cref="IIndexDictionary">index dictionary</see>.</description></item>
 /// </list>
 /// <para>
 /// This stateful <see cref="BlockWriter"/> is called repeatedly to add all the <see cref="BlockLine"/> terms of a field. Then
@@ -90,7 +90,7 @@ public class BlockWriter
     /// This method determines whether the new term is part of the current block, or if it is part
     /// of the next block. In the latter case, a new block is started (including one or more of the
     /// lastly added lines), the current block is written to the block file, and the current block key
-    /// is added to the <see cref="Lucene.Codecs.UniformSplit.IndexDictionary.Builder"/>.
+    /// is added to the <see cref="Lucene.Codecs.UniformSplit.IIndexDictionary.IBuilder"/>.
     /// </para>
     /// </summary>
     /// <param name="term">The block line term. The <see cref="BytesRef"/> instance is used directly, the caller is
@@ -99,7 +99,7 @@ public class BlockWriter
     ///     instance.</param>
     /// <param name="blockTermState">Block line details.</param>
     /// <param name="dictionaryBuilder">to which the block keys are added.</param>
-    internal virtual void AddLine(BytesRef term, BlockTermState blockTermState, IndexDictionary.Builder dictionaryBuilder)
+    internal virtual void AddLine(BytesRef term, BlockTermState blockTermState, IIndexDictionary.IBuilder dictionaryBuilder)
     {
         if (Asserts.Enabled && !(term != null))
             throw new InvalidOperationException("term!=null");
@@ -119,7 +119,7 @@ public class BlockWriter
     /// added with <see cref="AddLine"/> as the last block of the field and resets this <see cref="BlockWriter"/>
     /// state. Then this <see cref="BlockWriter"/> can be used for another field.
     /// </summary>
-    internal virtual void FinishLastBlock(IndexDictionary.Builder dictionaryBuilder)
+    internal virtual void FinishLastBlock(IIndexDictionary.IBuilder dictionaryBuilder)
     {
         while (!blockLines.IsEmpty())
         {
@@ -133,9 +133,9 @@ public class BlockWriter
     /// <summary>
     /// Defines the new block start according to <c>TargetNumBlockLines</c> and <c>DeltaNumLines</c>. The new block is started (including one or more of the lastly added lines),
     /// the current block is written to the block file, and the current block key is added to the
-    /// <see cref="Lucene.Codecs.UniformSplit.IndexDictionary.Builder"/>.
+    /// <see cref="Lucene.Codecs.UniformSplit.IIndexDictionary.IBuilder"/>.
     /// </summary>
-    protected virtual void SplitAndWriteBlock(IndexDictionary.Builder dictionaryBuilder)
+    protected virtual void SplitAndWriteBlock(IIndexDictionary.IBuilder dictionaryBuilder)
     {
         if (Asserts.Enabled && !(!blockLines.IsEmpty()))
             throw new InvalidOperationException("!blockLines.IsEmpty()");
@@ -175,7 +175,7 @@ public class BlockWriter
     /// <summary>
     /// Writes a block and adds its block key to the dictionary builder.
     /// </summary>
-    protected virtual void WriteBlock(IList<BlockLine> blockLines, IndexDictionary.Builder dictionaryBuilder)
+    protected virtual void WriteBlock(IList<BlockLine> blockLines, IIndexDictionary.IBuilder dictionaryBuilder)
     {
         long blockStartFP = blockOutput.GetFilePointer();
         AddBlockKey(blockLines, dictionaryBuilder);
@@ -207,7 +207,7 @@ public class BlockWriter
         }
         else
         {
-            WritableBytes encodedBytes = blockEncoder(blockWriteBuffer.ToDataInput(), checked((int)blockWriteBuffer.Size()));
+            IWritableBytes encodedBytes = blockEncoder(blockWriteBuffer.ToDataInput(), checked((int)blockWriteBuffer.Size()));
             blockOutput.WriteVInt(checked((int)encodedBytes.Size()));
             encodedBytes.WriteTo(blockOutput);
         }
@@ -248,10 +248,10 @@ public class BlockWriter
     }
 
     /// <summary>
-    /// Adds a new block key with its corresponding block file pointer to the <see cref="Lucene.Codecs.UniformSplit.IndexDictionary.Builder"/> . The block key is the MDP (see <see cref="TermBytes"/>) of the block first
+    /// Adds a new block key with its corresponding block file pointer to the <see cref="Lucene.Codecs.UniformSplit.IIndexDictionary.IBuilder"/> . The block key is the MDP (see <see cref="TermBytes"/>) of the block first
     /// term.
     /// </summary>
-    protected virtual void AddBlockKey(IList<BlockLine> blockLines, IndexDictionary.Builder dictionaryBuilder)
+    protected virtual void AddBlockKey(IList<BlockLine> blockLines, IIndexDictionary.IBuilder dictionaryBuilder)
     {
         if (Asserts.Enabled && !(!blockLines.IsEmpty()))
             throw new InvalidOperationException("!blockLines.IsEmpty()");

@@ -8,17 +8,17 @@ namespace Lucene.Util.Quantization;
 /// Calculates and adjust the scores correctly for quantized vectors given the scalar quantization
 /// parameters
 /// </summary>
-public interface ScalarQuantizedVectorSimilarity
+public interface IScalarQuantizedVectorSimilarity
 {
     /// <summary>
-    /// Creates a <see cref="ScalarQuantizedVectorSimilarity"/> from a <see cref="VectorSimilarityFunction"/> and
+    /// Creates a <see cref="IScalarQuantizedVectorSimilarity"/> from a <see cref="VectorSimilarityFunction"/> and
     /// the constant multiplier used for quantization.
     /// </summary>
     /// <param name="sim">similarity function</param>
     /// <param name="constMultiplier">constant multiplier used for quantization</param>
     /// <param name="bits">number of bits used for quantization</param>
-    /// <returns>a <see cref="ScalarQuantizedVectorSimilarity"/> that applies the appropriate corrections</returns>
-    static ScalarQuantizedVectorSimilarity FromVectorSimilarity(VectorSimilarityFunction sim, float constMultiplier, byte bits)
+    /// <returns>a <see cref="IScalarQuantizedVectorSimilarity"/> that applies the appropriate corrections</returns>
+    static IScalarQuantizedVectorSimilarity FromVectorSimilarity(VectorSimilarityFunction sim, float constMultiplier, byte bits)
     {
         return sim switch
         {
@@ -32,7 +32,7 @@ public interface ScalarQuantizedVectorSimilarity
     /// <summary>
     /// Calculates euclidean distance on quantized vectors, applying the appropriate corrections
     /// </summary>
-    internal class Euclidean : ScalarQuantizedVectorSimilarity
+    internal class Euclidean : IScalarQuantizedVectorSimilarity
     {
         private readonly float constMultiplier;
         public Euclidean(float constMultiplier)
@@ -51,7 +51,7 @@ public interface ScalarQuantizedVectorSimilarity
     /// <summary>
     /// Calculates dot product on quantized vectors, applying the appropriate corrections
     /// </summary>
-    internal class DotProduct : ScalarQuantizedVectorSimilarity
+    internal class DotProduct : IScalarQuantizedVectorSimilarity
     {
         private readonly float constMultiplier;
         private readonly ByteVectorComparator comparator;
@@ -75,7 +75,7 @@ public interface ScalarQuantizedVectorSimilarity
     /// <summary>
     /// Calculates max inner product on quantized vectors, applying the appropriate corrections
     /// </summary>
-    internal class MaximumInnerProduct : ScalarQuantizedVectorSimilarity
+    internal class MaximumInnerProduct : IScalarQuantizedVectorSimilarity
     {
         private readonly float constMultiplier;
         private readonly ByteVectorComparator comparator;

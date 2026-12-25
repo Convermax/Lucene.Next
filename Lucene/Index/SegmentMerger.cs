@@ -21,7 +21,7 @@ internal sealed class SegmentMerger
     // note, just like in codec apis Directory 'dir' is NOT the same as segmentInfo.dir!!
     internal SegmentMerger(IReadOnlyList<CodecReader> readers, SegmentInfo segmentInfo, InfoStream infoStream, Directory dir, FieldInfos.FieldNumbers fieldNumbers, IOContext context, Executor intraMergeTaskExecutor, MergePolicy.OneMerge oneMerge)
     {
-        if (context.DoContext() != IOContext.Context.MERGE)
+        if (context.DoContext() != UsageContext.MERGE)
         {
             throw new ArgumentException("IOContext.context should be MERGE; got: " + context.DoContext());
         }

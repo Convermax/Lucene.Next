@@ -156,7 +156,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         return new SimpleTextFloat16VectorValues(fieldEntry, bytesSlice);
     }
 
-    public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         FloatVectorValues values = GetFloatVectorValues(field);
         if (target.Length != values.Dimension())
@@ -186,7 +186,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         }
     }
 
-    public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         ByteVectorValues values = GetByteVectorValues(field);
         if (target.Length != values.Dimension())
@@ -216,7 +216,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         }
     }
 
-    public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         Float16VectorValues values = GetFloat16VectorValues(field);
         if (target.Length != values.Dimension())
@@ -371,7 +371,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             return CreateSparseIterator();
         }
 
-        public override VectorScorer Scorer(float[] target)
+        public override IVectorScorer Scorer(float[] target)
         {
             if (Size() == 0)
             {
@@ -383,7 +383,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             return new AnonymousVectorScorer(this, iterator, simpleTextFloatVectorValues, target);
         }
 
-        private sealed class AnonymousVectorScorer : VectorScorer
+        private sealed class AnonymousVectorScorer : IVectorScorer
         {
             public float Score()
             {
@@ -492,7 +492,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             return CreateSparseIterator();
         }
 
-        public override VectorScorer Scorer(short[] target)
+        public override IVectorScorer Scorer(short[] target)
         {
             if (Size() == 0)
             {
@@ -504,7 +504,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             return new AnonymousVectorScorer1(this, iterator, simpleTextFloat16VectorValues, target);
         }
 
-        private sealed class AnonymousVectorScorer1(SimpleTextFloat16VectorValues pclass, DocIndexIterator iterator, SimpleTextFloat16VectorValues simpleTextFloat16VectorValues, short[] target) : VectorScorer
+        private sealed class AnonymousVectorScorer1(SimpleTextFloat16VectorValues pclass, DocIndexIterator iterator, SimpleTextFloat16VectorValues simpleTextFloat16VectorValues, short[] target) : IVectorScorer
         {
             public float Score()
             {
@@ -605,7 +605,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             return CreateSparseIterator();
         }
 
-        public override VectorScorer Scorer(byte[] target)
+        public override IVectorScorer Scorer(byte[] target)
         {
             if (Size() == 0)
             {
@@ -616,7 +616,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             return new AnonymousVectorScorer2(this, simpleTextByteVectorValues, target);
         }
 
-        private sealed class AnonymousVectorScorer2 : VectorScorer
+        private sealed class AnonymousVectorScorer2 : IVectorScorer
         {
             internal DocIndexIterator it;
             public float Score()

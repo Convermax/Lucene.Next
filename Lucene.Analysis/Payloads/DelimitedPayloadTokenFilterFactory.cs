@@ -18,7 +18,7 @@ namespace Lucene.Analysis.Payloads;
 /// <para>Since: 3.1</para>
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
-public class DelimitedPayloadTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class DelimitedPayloadTokenFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -28,7 +28,7 @@ public class DelimitedPayloadTokenFilterFactory : TokenFilterFactory, ResourceLo
     public static readonly string DELIMITER_ATTR = "delimiter";
     private readonly string encoderClass;
     private readonly char delimiter;
-    private PayloadEncoder encoder;
+    private IPayloadEncoder encoder;
     /// <summary>
     /// Creates a new DelimitedPayloadTokenFilterFactory
     /// </summary>
@@ -55,7 +55,7 @@ public class DelimitedPayloadTokenFilterFactory : TokenFilterFactory, ResourceLo
         return new DelimitedPayloadTokenFilter(input, delimiter, encoder);
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         if (encoderClass.Equals("float"))
         {
@@ -71,7 +71,7 @@ public class DelimitedPayloadTokenFilterFactory : TokenFilterFactory, ResourceLo
         }
         else
         {
-            encoder = loader.NewInstance<PayloadEncoder>(encoderClass, typeof(PayloadEncoder));
+            encoder = loader.NewInstance<IPayloadEncoder>(encoderClass, typeof(IPayloadEncoder));
         }
     }
 }

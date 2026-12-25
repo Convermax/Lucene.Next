@@ -23,7 +23,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
     private static void CheckQuery(SpanQuery query, PayloadFunction function, bool includeSpanScore, int[] expectedDocs, float[] expectedScores)
     {
         AssertTrue("Expected docs and scores arrays must be the same length!", expectedDocs.Length == expectedScores.Length);
-        PayloadScoreQuery psq = new PayloadScoreQuery(query, function, PayloadDecoder.FLOAT_DECODER, includeSpanScore);
+        PayloadScoreQuery psq = new PayloadScoreQuery(query, function, IPayloadDecoder.FLOAT_DECODER, includeSpanScore);
         TopDocs hits = searcher.Search(psq, expectedDocs.Length);
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
@@ -121,11 +121,11 @@ public class TestPayloadScoreQuery : LuceneTestCase
         SpanQuery sq2 = new SpanTermQuery(new Term("field", "two"));
         PayloadFunction minFunc = new MinPayloadFunction();
         PayloadFunction maxFunc = new MaxPayloadFunction();
-        PayloadScoreQuery query1 = new PayloadScoreQuery(sq1, minFunc, PayloadDecoder.FLOAT_DECODER, true);
-        PayloadScoreQuery query2 = new PayloadScoreQuery(sq2, minFunc, PayloadDecoder.FLOAT_DECODER, true);
-        PayloadScoreQuery query3 = new PayloadScoreQuery(sq2, maxFunc, PayloadDecoder.FLOAT_DECODER, true);
-        PayloadScoreQuery query4 = new PayloadScoreQuery(sq2, maxFunc, PayloadDecoder.FLOAT_DECODER, false);
-        PayloadScoreQuery query5 = new PayloadScoreQuery(sq1, minFunc, PayloadDecoder.FLOAT_DECODER);
+        PayloadScoreQuery query1 = new PayloadScoreQuery(sq1, minFunc, IPayloadDecoder.FLOAT_DECODER, true);
+        PayloadScoreQuery query2 = new PayloadScoreQuery(sq2, minFunc, IPayloadDecoder.FLOAT_DECODER, true);
+        PayloadScoreQuery query3 = new PayloadScoreQuery(sq2, maxFunc, IPayloadDecoder.FLOAT_DECODER, true);
+        PayloadScoreQuery query4 = new PayloadScoreQuery(sq2, maxFunc, IPayloadDecoder.FLOAT_DECODER, false);
+        PayloadScoreQuery query5 = new PayloadScoreQuery(sq1, minFunc, IPayloadDecoder.FLOAT_DECODER);
         AssertEquals(query1, query5);
         AssertFalse(query1.Equals(query2));
         AssertFalse(query1.Equals(query3));
@@ -138,7 +138,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
     public virtual void TestRewrite()
     {
         SpanMultiTermQueryWrapper<WildcardQuery> xyz = new SpanMultiTermQueryWrapper<WildcardQuery>(new WildcardQuery(new Term("field", "xyz*")));
-        PayloadScoreQuery psq = new PayloadScoreQuery(xyz, new AveragePayloadFunction(), PayloadDecoder.FLOAT_DECODER, false);
+        PayloadScoreQuery psq = new PayloadScoreQuery(xyz, new AveragePayloadFunction(), IPayloadDecoder.FLOAT_DECODER, false);
         // if query wasn't rewritten properly, the query would have failed with "Rewrite first!"
         searcher.Search(psq, 1);
     }
@@ -167,10 +167,10 @@ public class TestPayloadScoreQuery : LuceneTestCase
     private class PayloadFilter : TokenFilter
     {
         private int numSeen = 0;
-        private readonly PayloadAttribute payAtt;
+        private readonly IPayloadAttribute payAtt;
         public PayloadFilter(TokenStream input) : base(input)
         {
-            payAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            payAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         }
 
         public override bool IncrementToken()

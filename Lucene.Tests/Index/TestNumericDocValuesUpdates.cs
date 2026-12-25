@@ -53,10 +53,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
         IndexSearcher searcher = new IndexSearcher(reader);
         TopFieldDocs td;
-        td = searcher.Search(new TermQuery(new Term("id", "doc-1")), 1, new Sort(new SortField("val", SortField.Type.LONG)));
+        td = searcher.Search(new TermQuery(new Term("id", "doc-1")), 1, new Sort(new SortField("val", SortFieldType.LONG)));
         AssertEquals("doc-1 missing?", 1, td.scoreDocs.Length);
         AssertEquals("doc-1 value", 1111111111L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
-        td = searcher.Search(new TermQuery(new Term("id", "doc-2")), 1, new Sort(new SortField("val", SortField.Type.LONG)));
+        td = searcher.Search(new TermQuery(new Term("id", "doc-2")), 1, new Sort(new SortField("val", SortFieldType.LONG)));
         AssertEquals("doc-2 missing?", 1, td.scoreDocs.Length);
         AssertEquals("doc-2 value", 2222222222L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         IOUtils.Dispose(reader, writer, dir);
@@ -116,7 +116,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         foreach (KeyValuePair<int, long> expect in expected.EntrySet())
         {
             string id = "doc-" + expect.GetKey();
-            TopFieldDocs td = searcher.Search(new TermQuery(new Term("id", id)), 1, new Sort(new SortField("val", SortField.Type.LONG)));
+            TopFieldDocs td = searcher.Search(new TermQuery(new Term("id", id)), 1, new Sort(new SortField("val", SortFieldType.LONG)));
             AssertEquals(id + " missing?", 1, td.totalHits.value);
             AssertEquals(id + " value", expect.GetValue(), ((FieldDoc)td.scoreDocs.GetValue(0)).fields.GetValue(0));
         }
@@ -344,7 +344,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             writer.Dispose();
         }
 
-        Bits liveDocs = MultiBits.GetLiveDocs(reader);
+        IBits liveDocs = MultiBits.GetLiveDocs(reader);
         bool[] expectedLiveDocs = new bool[]
         {
             true,
@@ -889,7 +889,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG)));
+        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.LONG)));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         int valueRange = TestUtil.NextInt(Random(), 1, 1000);
         int sortValueRange = TestUtil.NextInt(Random(), 1, 1000);
@@ -969,7 +969,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                     LeafReader leafReader = ctx.Reader();
                     NumericDocValues values = leafReader.GetNumericDocValues("number");
                     NumericDocValues sortValues = leafReader.GetNumericDocValues("sort");
-                    Bits liveDocs = leafReader.GetLiveDocs();
+                    IBits liveDocs = leafReader.GetLiveDocs();
                     StoredFields storedFields = leafReader.StoredFields();
                     long lastSortValue = long.MinValue;
                     for (int i = 0; i < leafReader.MaxDoc(); i++)
@@ -1111,7 +1111,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             foreach (LeafReaderContext context in reader.Leaves())
             {
                 LeafReader r = context.Reader();
-                Bits liveDocs = r.GetLiveDocs();
+                IBits liveDocs = r.GetLiveDocs();
                 StoredFields storedFields = r.StoredFields();
                 for (int field = 0; field < fieldValues.Length; field++)
                 {
@@ -1241,17 +1241,17 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         IndexSearcher searcher = new IndexSearcher(reader);
         TopFieldDocs td;
         // doc0
-        td = searcher.Search(new TermQuery(new Term("id", "doc0")), 1, new Sort(new SortField("ndv", SortField.Type.LONG)));
+        td = searcher.Search(new TermQuery(new Term("id", "doc0")), 1, new Sort(new SortField("ndv", SortFieldType.LONG)));
         AssertEquals(5L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         // doc1
-        td = searcher.Search(new TermQuery(new Term("id", "doc1")), 1, new Sort(new SortField("ndv", SortField.Type.LONG), new SortField("foo", SortField.Type.LONG)));
+        td = searcher.Search(new TermQuery(new Term("id", "doc1")), 1, new Sort(new SortField("ndv", SortFieldType.LONG), new SortField("foo", SortFieldType.LONG)));
         AssertEquals(5L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         AssertEquals(3L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(1));
         // doc2
-        td = searcher.Search(new TermQuery(new Term("id", "doc2")), 1, new Sort(new SortField("ndv", SortField.Type.LONG)));
+        td = searcher.Search(new TermQuery(new Term("id", "doc2")), 1, new Sort(new SortField("ndv", SortFieldType.LONG)));
         AssertEquals(0L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         // doc4
-        td = searcher.Search(new TermQuery(new Term("id", "doc4")), 1, new Sort(new SortField("ndv", SortField.Type.LONG)));
+        td = searcher.Search(new TermQuery(new Term("id", "doc4")), 1, new Sort(new SortField("ndv", SortFieldType.LONG)));
         AssertEquals(0L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         reader.Dispose();
         dir.Dispose();
@@ -1384,7 +1384,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 NumericDocValues ndv = r.GetNumericDocValues("f" + i);
                 NumericDocValues control = r.GetNumericDocValues("cf" + i);
-                Bits liveDocs = r.GetLiveDocs();
+                IBits liveDocs = r.GetLiveDocs();
                 for (int j = 0; j < r.MaxDoc(); j++)
                 {
                     if (liveDocs == null || liveDocs[j])

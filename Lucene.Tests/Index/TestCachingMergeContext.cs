@@ -38,7 +38,7 @@ public class TestCachingMergeContext : LuceneTestCase
         AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.GetOrDefault(info, -1), 1);
     }
 
-    private sealed class MockMergeContext : MergePolicy.MergeContext
+    private sealed class MockMergeContext : MergePolicy.IMergeContext
     {
         internal int count = 0;
         public int NumDeletesToMerge(SegmentCommitInfo info)

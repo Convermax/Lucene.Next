@@ -35,7 +35,7 @@ public class TestTotalHits : LuceneTestCase
     private static TotalHits RandomTotalHits()
     {
         long value = RandomizedTest.RandomLongBetween(0, long.MaxValue);
-        TotalHits.Relation relation = RandomizedTest.RandomFrom(Enum.GetValues<TotalHits.Relation>());
+        TotalHitsRelation relation = RandomizedTest.RandomFrom(Enum.GetValues<TotalHitsRelation>());
         return new TotalHits(value, relation);
     }
 }

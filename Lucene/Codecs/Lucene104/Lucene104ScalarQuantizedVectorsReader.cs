@@ -9,7 +9,6 @@ using Lucene.Util.Quantization;
 using static Lucene.Codecs.Lucene104.Lucene104ScalarQuantizedVectorsFormat;
 using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsReader;
 using static Lucene.Search.DocIdSetIterator;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene104;
 
@@ -17,7 +16,7 @@ namespace Lucene.Codecs.Lucene104;
 /// Reader for scalar quantized vectors in the Lucene 10.4 format.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, QuantizedVectorsReader
+public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantizedVectorsReader
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene104ScalarQuantizedVectorsReader));
     private readonly Dictionary<string, FieldEntry> fields;
@@ -119,12 +118,12 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         }
     }
 
-    public override FlatVectorsScorer GetFlatVectorScorer(string field)
+    public override IFlatVectorsScorer GetFlatVectorScorer(string field)
     {
         return vectorScorer;
     }
 
-    public override RandomVectorScorer GetRandomVectorScorer(string field, float[] target)
+    public override IRandomVectorScorer GetRandomVectorScorer(string field, float[] target)
     {
         FieldEntry fi = fields.GetValueOrDefault(field);
         if (fi == null)
@@ -135,12 +134,12 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         return vectorScorer.GetRandomVectorScorer(fi.similarityFunction, LoadQuantizedVectorValues(fi), target);
     }
 
-    public override RandomVectorScorer GetRandomVectorScorer(string field, byte[] target)
+    public override IRandomVectorScorer GetRandomVectorScorer(string field, byte[] target)
     {
         return rawVectorsReader.GetRandomVectorScorer(field, target);
     }
 
-    public override RandomVectorScorer GetRandomVectorScorer(string field, short[] target)
+    public override IRandomVectorScorer GetRandomVectorScorer(string field, short[] target)
     {
         FieldEntry fi = fields.GetValueOrDefault(field);
         if (fi == null)
@@ -235,19 +234,19 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         return new ScalarQuantizedFloat16VectorValues(rawFloat16VectorValues, sqvv);
     }
 
-    public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         rawVectorsReader.Search(field, target, knnCollector, acceptDocs);
     }
 
-    public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         if (knnCollector.K() == 0)
             return;
         ExhaustiveBulkScore(GetRandomVectorScorer(field, target), knnCollector, acceptDocs);
     }
 
-    public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         if (knnCollector.K() == 0)
             return;
@@ -258,11 +257,11 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
     /// Scores every accepted vector with the given scorer, collecting into <c>knnCollector</c>.
     /// Scoring happens in batches of <see cref="EXHAUSTIVE_BULK_SCORE_ORDS"/> ordinals.
     /// </summary>
-    private static void ExhaustiveBulkScore(RandomVectorScorer scorer, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    private static void ExhaustiveBulkScore(IRandomVectorScorer scorer, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         if (scorer == null)
             return;
-        Bits acceptedOrds = scorer.GetAcceptOrds(acceptDocs.Bits());
+        IBits acceptedOrds = scorer.GetAcceptOrds(acceptDocs.Bits());
         int[] ords = new int[EXHAUSTIVE_BULK_SCORE_ORDS];
         float[] scores = new float[EXHAUSTIVE_BULK_SCORE_ORDS];
         int numOrds = 0;
@@ -420,7 +419,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         return null;
     }
 
-    public virtual CloseableRandomVectorScorerSupplier GetRandomVectorScorerSupplierForMerge(FieldInfo fieldInfo, SegmentWriteState segmentWriteState)
+    public virtual ICloseableRandomVectorScorerSupplier GetRandomVectorScorerSupplierForMerge(FieldInfo fieldInfo, SegmentWriteState segmentWriteState)
     {
         FieldEntry fi = fields.GetValueOrDefault(fieldInfo.name);
         if (fi == null)
@@ -431,8 +430,8 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         QuantizedByteVectorValues vectorValues = GetQuantizedVectorValues(fieldInfo.name);
         if (fi.scalarEncoding.IsAsymmetric() == false)
         {
-            RandomVectorScorerSupplier supplier = vectorScorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), vectorValues);
-            return CloseableRandomVectorScorerSupplier.Create(supplier, vectorValues.Size(), WrapperUtils.Create(() =>
+            IRandomVectorScorerSupplier supplier = vectorScorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), vectorValues);
+            return ICloseableRandomVectorScorerSupplier.Create(supplier, vectorValues.Size(), WrapperUtils.Create(() =>
             {
             }));
         }
@@ -482,7 +481,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
     /// this method deletes it if supplier construction fails.
     /// </para>
     /// </summary>
-    internal static CloseableRandomVectorScorerSupplier MergeScorerSupplier(FieldInfo fieldInfo, QuantizedByteVectorValues indexVectors, Lucene104ScalarQuantizedVectorScorer vectorScorer, Directory directory, IOContext context, string queryDataName)
+    internal static ICloseableRandomVectorScorerSupplier MergeScorerSupplier(FieldInfo fieldInfo, QuantizedByteVectorValues indexVectors, Lucene104ScalarQuantizedVectorScorer vectorScorer, Directory directory, IOContext context, string queryDataName)
     {
         IndexInput queryData = null;
         try
@@ -490,9 +489,9 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             queryData = directory.OpenInput(queryDataName, context);
             // Query-side and index-side data contain one record per field vector.
             OffHeapScalarQuantizedVectorValues queryVectors = new OffHeapScalarQuantizedVectorValues.DenseOffHeapVectorValues(true, fieldInfo.GetVectorDimension(), indexVectors.Size(), indexVectors.GetCentroid(), indexVectors.GetCentroidDP(), new OptimizedScalarQuantizer(fieldInfo.GetVectorSimilarityFunction()), indexVectors.GetScalarEncoding(), fieldInfo.GetVectorSimilarityFunction(), vectorScorer, queryData);
-            RandomVectorScorerSupplier scorerSupplier = vectorScorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), queryVectors, indexVectors);
+            IRandomVectorScorerSupplier scorerSupplier = vectorScorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), queryVectors, indexVectors);
             IndexInput queryDataInput = queryData;
-            return CloseableRandomVectorScorerSupplier.Create(scorerSupplier, indexVectors.Size(), WrapperUtils.Create(() =>
+            return ICloseableRandomVectorScorerSupplier.Create(scorerSupplier, indexVectors.Size(), WrapperUtils.Create(() =>
             {
                 try
                 {
@@ -610,7 +609,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             return new ScalarQuantizedVectorValues(rawVectorValues.Copy(), quantizedVectorValues.Copy());
         }
 
-        public override Bits GetAcceptOrds(Bits acceptDocs)
+        public override IBits GetAcceptOrds(IBits acceptDocs)
         {
             return rawVectorValues.GetAcceptOrds(acceptDocs);
         }
@@ -625,12 +624,12 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             return rawVectorValues.GetEnumerator();
         }
 
-        public override VectorScorer Scorer(float[] query)
+        public override IVectorScorer Scorer(float[] query)
         {
             return quantizedVectorValues.Scorer(query);
         }
 
-        public override VectorScorer Rescorer(float[] target)
+        public override IVectorScorer Rescorer(float[] target)
         {
             return rawVectorValues.Rescorer(target);
         }
@@ -680,7 +679,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             return new ScalarQuantizedFloat16VectorValues(rawVectorValues.Copy(), quantizedVectorValues.Copy());
         }
 
-        public override Bits GetAcceptOrds(Bits acceptDocs)
+        public override IBits GetAcceptOrds(IBits acceptDocs)
         {
             return rawVectorValues.GetAcceptOrds(acceptDocs);
         }
@@ -695,12 +694,12 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             return rawVectorValues.GetEnumerator();
         }
 
-        public override VectorScorer Scorer(short[] query)
+        public override IVectorScorer Scorer(short[] query)
         {
             return quantizedVectorValues.Scorer(query);
         }
 
-        public override VectorScorer Rescorer(short[] target)
+        public override IVectorScorer Rescorer(short[] target)
         {
             return rawVectorValues.Rescorer(target);
         }
@@ -711,7 +710,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         }
     }
 
-    BaseQuantizedByteVectorValues QuantizedVectorsReader.GetQuantizedVectorValues(string fieldName)
+    BaseQuantizedByteVectorValues IQuantizedVectorsReader.GetQuantizedVectorValues(string fieldName)
     {
         return GetQuantizedVectorValues(fieldName);
     }

@@ -5,7 +5,6 @@ using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
@@ -21,7 +20,7 @@ public class TestReqOptSumScorer : LuceneTestCase
         DoTestBasics(Occur.FILTER);
     }
 
-    private void DoTestBasics(BooleanClause.Occur reqOccur)
+    private void DoTestBasics(Occur reqOccur)
     {
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
@@ -226,7 +225,7 @@ public class TestReqOptSumScorer : LuceneTestCase
         DoTestRandom(Occur.FILTER, 0.05);
     }
 
-    private void DoTestRandom(BooleanClause.Occur reqOccur, double optFreq)
+    private void DoTestRandom(Occur reqOccur, double optFreq)
     {
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
@@ -339,15 +338,15 @@ public class TestReqOptSumScorer : LuceneTestCase
     {
         private readonly string term;
         private readonly int termFreq;
-        private readonly CharTermAttribute termAtt;
-        private readonly TermFrequencyAttribute termFreqAtt;
+        private readonly ICharTermAttribute termAtt;
+        private readonly ITermFrequencyAttribute termFreqAtt;
         private bool finish;
         public TermFreqTokenStream(string term, int termFreq)
         {
             this.term = term;
             this.termFreq = termFreq;
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            termFreqAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            termFreqAtt = AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
         }
 
         public override bool IncrementToken()

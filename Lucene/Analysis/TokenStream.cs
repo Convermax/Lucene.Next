@@ -17,7 +17,7 @@ namespace Lucene.Analysis;
 /// </list>
 /// <para>
 /// <c>TokenStream</c> extends <see cref="AttributeSource"/>, which provides access to all of the
-/// token <see cref="Attribute"/>s for the <c>TokenStream</c>. Note that only one instance per <see cref="AttributeImpl"/> is created and reused for every token. This approach reduces object creation and
+/// token <see cref="IAttribute"/>s for the <c>TokenStream</c>. Note that only one instance per <see cref="AttributeImpl"/> is created and reused for every token. This approach reduces object creation and
 /// allows local caching of references to the <see cref="AttributeImpl"/>s. See <c>IncrementToken()</c>
 /// for further details.
 /// </para>
@@ -77,7 +77,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
     }
 
     /// <summary>
-    /// A TokenStream using the supplied AttributeFactory for creating new <see cref="Attribute"/> instances.
+    /// A TokenStream using the supplied AttributeFactory for creating new <see cref="IAttribute"/> instances.
     /// </summary>
     protected TokenStream(AttributeFactory factory) : base(factory)
     {

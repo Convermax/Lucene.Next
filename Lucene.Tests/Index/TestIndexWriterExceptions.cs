@@ -398,7 +398,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         }
 
         private readonly AtomicBoolean doCrash;
-        public AnonymousAnalyzer(Analyzer.ReuseStrategy reuseStrategy, AtomicBoolean doCrash) : base(reuseStrategy)
+        public AnonymousAnalyzer(ReuseStrategy reuseStrategy, AtomicBoolean doCrash) : base(reuseStrategy)
         {
             this.doCrash = doCrash;
         }
@@ -487,7 +487,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         // Make sure the doc that hit the exception was marked
         // as deleted:
         PostingsEnum tdocs = TestUtil.Docs(Random(), reader, t.Field(), new BytesRef(t.Text()), null, 0);
-        Bits liveDocs = MultiBits.GetLiveDocs(reader);
+        IBits liveDocs = MultiBits.GetLiveDocs(reader);
         int count = 0;
         while (tdocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
         {
@@ -644,7 +644,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 AssertEquals(subexpected, reader.DocFreq(new Term("contents", "here")));
                 AssertEquals(subexpected, reader.MaxDoc());
                 int subnumDel = 0;
-                Bits liveDocs = MultiBits.GetLiveDocs(reader);
+                IBits liveDocs = MultiBits.GetLiveDocs(reader);
                 AssertNotNull(liveDocs);
                 StoredFields substoredFields = reader.StoredFields();
                 TermVectors subtermVectors = reader.TermVectors();
@@ -786,7 +786,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             AssertEquals("i=" + i, expected, reader.DocFreq(new Term("contents", "here")));
             AssertEquals(expected, reader.MaxDoc());
             int numDel = 0;
-            Bits liveDocs = MultiBits.GetLiveDocs(reader);
+            IBits liveDocs = MultiBits.GetLiveDocs(reader);
             AssertNotNull(liveDocs);
             StoredFields storedFields = reader.StoredFields();
             TermVectors termVectors = reader.TermVectors();
@@ -1960,14 +1960,14 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private sealed class AnonymousTokenStream : TokenStream
     {
-        internal CharTermAttribute termAtt;
-        internal PositionIncrementAttribute posIncAtt;
+        internal ICharTermAttribute termAtt;
+        internal IPositionIncrementAttribute posIncAtt;
         internal long num = 0;
 
         public AnonymousTokenStream()
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         public override bool IncrementToken()

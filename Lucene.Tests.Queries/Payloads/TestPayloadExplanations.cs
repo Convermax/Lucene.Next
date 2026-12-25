@@ -17,7 +17,7 @@ public class TestPayloadExplanations : BaseExplanationTestCase
     /// </summary>
     private SpanQuery Pt(string s, PayloadFunction fn)
     {
-        return new PayloadScoreQuery(new SpanTermQuery(new Term(FIELD, s)), fn, PayloadDecoder.FLOAT_DECODER, Random().NextBoolean());
+        return new PayloadScoreQuery(new SpanTermQuery(new Term(FIELD, s)), fn, IPayloadDecoder.FLOAT_DECODER, Random().NextBoolean());
     }
 
     public virtual void TestPT1()
@@ -40,7 +40,7 @@ public class TestPayloadExplanations : BaseExplanationTestCase
     {
         foreach (PayloadFunction fn in functions)
         {
-            Qtest(new PayloadScoreQuery(query, fn, PayloadDecoder.FLOAT_DECODER, Random().NextBoolean()), expected);
+            Qtest(new PayloadScoreQuery(query, fn, IPayloadDecoder.FLOAT_DECODER, Random().NextBoolean()), expected);
         }
     }
 

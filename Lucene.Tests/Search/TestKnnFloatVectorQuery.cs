@@ -216,7 +216,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 TopDocs topDocs = searcher.Search(query, 100);
                 AssertEquals(scoreDocs.Length, topDocs.totalHits.value);
                 AssertEquals(query.Visited(), topDocs.totalHits.value);
-                AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
+                AssertEquals(TotalHitsRelation.EQUAL_TO, topDocs.totalHits.relation);
                 Arrays.Sort(topDocs.scoreDocs, Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.doc));
                 AssertEquals(scoreDocs.Length, topDocs.scoreDocs.Length);
                 AssertEquals(0, query.ReentryCount());
@@ -277,13 +277,13 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
             this.maxResults = maxResults;
         }
 
-        protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+        protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, IKnnCollectorManager knnCollectorManager)
         {
             TopDocs topDocs = base.ApproximateSearch(context, acceptDocs, int.MaxValue, knnCollectorManager);
             long results = Math.Min(topDocs.totalHits.value, maxResults);
             ScoreDoc[] scoreDocs = new ScoreDoc[(int)results];
             Array.Copy(topDocs.scoreDocs, 0, scoreDocs, 0, scoreDocs.Length);
-            return new TopDocs(new TotalHits(results, TotalHits.Relation.EQUAL_TO), scoreDocs);
+            return new TopDocs(new TotalHits(results, TotalHitsRelation.EQUAL_TO), scoreDocs);
         }
     }
 }

@@ -5,7 +5,7 @@ namespace Lucene.Search;
 
 /// <summary>
 /// <para>
-/// A <see cref="MatchesIterator"/> that combines matches from a set of sub-iterators
+/// A <see cref="IMatchesIterator"/> that combines matches from a set of sub-iterators
 /// </para>
 /// <para>
 /// Matches are sorted by their start positions, and then by their end positions, so that prefixes
@@ -13,7 +13,7 @@ namespace Lucene.Search;
 /// sub-iterators.
 /// </para>
 /// </summary>
-internal sealed class DisjunctionMatchesIterator : MatchesIterator
+internal sealed class DisjunctionMatchesIterator : IMatchesIterator
 {
     /// <summary>
     /// <para>
@@ -23,7 +23,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
     /// Only terms that have at least one match in the given document will be included
     /// </para>
     /// </summary>
-    internal static MatchesIterator FromTerms(LeafReaderContext context, int doc, Query query, string field, IList<Term> terms)
+    internal static IMatchesIterator FromTerms(LeafReaderContext context, int doc, Query query, string field, IList<Term> terms)
     {
         Objects.RequireNonNull(field);
         foreach (Term term in terms)
@@ -37,12 +37,12 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
         return FromTermsEnum(context, doc, query, field, AsBytesRefIterator(terms));
     }
 
-    private static BytesRefIterator AsBytesRefIterator(IList<Term> terms)
+    private static IBytesRefIterator AsBytesRefIterator(IList<Term> terms)
     {
         return new AnonymousBytesRefIterator(terms);
     }
 
-    private sealed class AnonymousBytesRefIterator : BytesRefIterator
+    private sealed class AnonymousBytesRefIterator : IBytesRefIterator
     {
         internal int i = 0;
         public BytesRef Next()
@@ -61,13 +61,13 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
 
     /// <summary>
     /// <para>
-    /// Create a <see cref="DisjunctionMatchesIterator"/> over a list of terms extracted from a <see cref="BytesRefIterator"/>
+    /// Create a <see cref="DisjunctionMatchesIterator"/> over a list of terms extracted from a <see cref="IBytesRefIterator"/>
     /// </para>
     /// <para>
     /// Only terms that have at least one match in the given document will be included
     /// </para>
     /// </summary>
-    internal static MatchesIterator FromTermsEnum(LeafReaderContext context, int doc, Query query, string field, BytesRefIterator terms)
+    internal static IMatchesIterator FromTermsEnum(LeafReaderContext context, int doc, Query query, string field, IBytesRefIterator terms)
     {
         Objects.RequireNonNull(field);
         Terms t = Terms.GetTerms(context.Reader(), field);
@@ -94,15 +94,15 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
 
     // MatchesIterator over a set of terms that only loads the first matching term at construction,
     // waiting until the iterator is actually used before it loads all other matching terms.
-    private class TermsEnumDisjunctionMatchesIterator : MatchesIterator
+    private class TermsEnumDisjunctionMatchesIterator : IMatchesIterator
     {
-        private readonly MatchesIterator first;
-        private readonly BytesRefIterator terms;
+        private readonly IMatchesIterator first;
+        private readonly IBytesRefIterator terms;
         private readonly TermsEnum te;
         private readonly int doc;
         private readonly Query query;
-        private MatchesIterator it = null;
-        internal TermsEnumDisjunctionMatchesIterator(MatchesIterator first, BytesRefIterator terms, TermsEnum te, int doc, Query query)
+        private IMatchesIterator it = null;
+        internal TermsEnumDisjunctionMatchesIterator(IMatchesIterator first, IBytesRefIterator terms, TermsEnum te, int doc, Query query)
         {
             this.first = first;
             this.terms = terms;
@@ -113,7 +113,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
 
         private void Init()
         {
-            IList<MatchesIterator> mis = new List<MatchesIterator>();
+            IList<IMatchesIterator> mis = new List<IMatchesIterator>();
             mis.Add(first);
             PostingsEnum reuse = null;
             for (BytesRef term = terms.Next(); term != null; term = terms.Next())
@@ -168,7 +168,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
             return it.EndOffset();
         }
 
-        public virtual MatchesIterator GetSubMatches()
+        public virtual IMatchesIterator GetSubMatches()
         {
             return it.GetSubMatches();
         }
@@ -179,7 +179,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
         }
     }
 
-    internal static MatchesIterator FromSubIterators(IList<MatchesIterator> mis)
+    internal static IMatchesIterator FromSubIterators(IList<IMatchesIterator> mis)
     {
         if (mis.Count == 0)
             return null;
@@ -188,11 +188,11 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
         return new DisjunctionMatchesIterator(mis);
     }
 
-    private readonly PriorityQueue<MatchesIterator> queue;
+    private readonly PriorityQueue<IMatchesIterator> queue;
     private bool started = false;
-    private DisjunctionMatchesIterator(IList<MatchesIterator> matches)
+    private DisjunctionMatchesIterator(IList<IMatchesIterator> matches)
     {
-        queue = PriorityQueue<MatchesIterator>.UsingLessThan<MatchesIterator>(matches.Count, (a, b) =>
+        queue = PriorityQueue<IMatchesIterator>.UsingLessThan<IMatchesIterator>(matches.Count, (a, b) =>
         {
             if (a.StartPosition() == -1 && b.StartPosition() == -1)
             {
@@ -208,7 +208,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
 
             return a.StartPosition() < b.StartPosition() || (a.StartPosition() == b.StartPosition() && a.EndPosition() <= b.EndPosition());
         });
-        foreach (MatchesIterator mi in matches)
+        foreach (IMatchesIterator mi in matches)
         {
             if (mi.Next())
             {
@@ -259,7 +259,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
         return queue.Top().EndOffset();
     }
 
-    public MatchesIterator GetSubMatches()
+    public IMatchesIterator GetSubMatches()
     {
         return queue.Top().GetSubMatches();
     }

@@ -7,7 +7,7 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
-internal sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
+internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
 {
     private Exception abortingException;
     private void OnAbortingException(Exception throwable)
@@ -186,7 +186,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
         }
     }
 
-    internal long UpdateDocuments(IEnumerable<IEnumerable<IndexableField>> docs, DocumentsWriterDeleteQueue.INode deleteNode, DocumentsWriter.FlushNotifications flushNotifications, Runnable onNewDocOnRAM)
+    internal long UpdateDocuments(IEnumerable<IEnumerable<IIndexableField>> docs, DocumentsWriterDeleteQueue.INode deleteNode, DocumentsWriter.IFlushNotifications flushNotifications, Runnable onNewDocOnRAM)
     {
         try
         {
@@ -202,10 +202,10 @@ internal sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
             bool allDocsIndexed = false;
             try
             {
-                IPeekableEnumerator<IEnumerable<IndexableField>> iterator = docs.GetEnumerator().AsPeekable();
+                IPeekableEnumerator<IEnumerable<IIndexableField>> iterator = docs.GetEnumerator().AsPeekable();
                 while (iterator.HasNext())
                 {
-                    IEnumerable<IndexableField> doc = iterator.Next();
+                    IEnumerable<IIndexableField> doc = iterator.Next();
                     bool isLastDoc = iterator.HasNext() == false;
                     if (hasParentField == false && segmentInfo.GetIndexSort() != null && isLastDoc == false && indexMajorVersionCreated >= Version.LUCENE_10_0_0.major)
                     {
@@ -257,7 +257,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
         }
     }
 
-    internal long UpdateBatch(ColumnBatch columnBatch, DocumentsWriterDeleteQueue.INode deleteNode, DocumentsWriter.FlushNotifications flushNotifications, Action<int> onNewDocsOnRAM)
+    internal long UpdateBatch(ColumnBatch columnBatch, DocumentsWriterDeleteQueue.INode deleteNode, DocumentsWriter.IFlushNotifications flushNotifications, Action<int> onNewDocsOnRAM)
     {
         try
         {
@@ -401,7 +401,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     /// <summary>
     /// Flush all pending docs to a new segment
     /// </summary>
-    internal DocumentsWriterPerThread.FlushedSegment Flush(DocumentsWriter.FlushNotifications flushNotifications)
+    internal DocumentsWriterPerThread.FlushedSegment Flush(DocumentsWriter.IFlushNotifications flushNotifications)
     {
         if (Asserts.Enabled && !(flushPending.TryGet(out bool? dummy) == true))
             throw new InvalidOperationException("flushPending.Get()==true");
@@ -523,7 +523,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
         }
     }
 
-    private void MaybeAbort(string location, DocumentsWriter.FlushNotifications flushNotifications)
+    private void MaybeAbort(string location, DocumentsWriter.IFlushNotifications flushNotifications)
     {
         if (abortingException != null && aborted == false)
         {
@@ -546,7 +546,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
         return filesToDelete;
     }
 
-    private FixedBitSet SortLiveDocs(Bits liveDocs, Sorter.DocMap sortMap)
+    private FixedBitSet SortLiveDocs(IBits liveDocs, Sorter.DocMap sortMap)
     {
         if (Asserts.Enabled && !(liveDocs != null && sortMap != null))
             throw new InvalidOperationException("liveDocs!=null&&sortMap!=null");
@@ -567,7 +567,7 @@ internal sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     /// Seals the <see cref="SegmentInfo"/> for the new flushed segment and persists the deleted documents
     /// <see cref="FixedBitSet"/>.
     /// </summary>
-    internal void SealFlushedSegment(DocumentsWriterPerThread.FlushedSegment flushedSegment, Sorter.DocMap sortMap, DocumentsWriter.FlushNotifications flushNotifications)
+    internal void SealFlushedSegment(DocumentsWriterPerThread.FlushedSegment flushedSegment, Sorter.DocMap sortMap, DocumentsWriter.IFlushNotifications flushNotifications)
     {
         if (Asserts.Enabled && !(flushedSegment != null))
             throw new InvalidOperationException("flushedSegment!=null");
@@ -648,11 +648,11 @@ internal sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
         return (deleteDocIDs.Length * (long)sizeof(int)) + pendingUpdates.RamBytesUsed() + indexingChain.RamBytesUsed();
     }
 
-    public ICollection<Accountable> GetChildResources()
+    public ICollection<IAccountable> GetChildResources()
     {
         if (Asserts.Enabled && !@lock.IsHeldByCurrentThread())
             throw new InvalidOperationException("@lock.IsHeldByCurrentThread()");
-        return ListUtils.Of<Accountable>(pendingUpdates, indexingChain);
+        return ListUtils.Of<IAccountable>(pendingUpdates, indexingChain);
     }
 
     public override string ToString()

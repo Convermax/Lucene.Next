@@ -3,9 +3,9 @@ using Lucene.Util;
 namespace Lucene.Store;
 
 /// <summary>
-/// A <see cref="DataInput"/> implementing <see cref="RandomAccessInput"/> and reading data from a list of <see cref="ByteBuffer"/>s.
+/// A <see cref="DataInput"/> implementing <see cref="IRandomAccessInput"/> and reading data from a list of <see cref="ByteBuffer"/>s.
 /// </summary>
-public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessInput
+public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAccessInput
 {
     private readonly ByteBuffer[] blocks;
     private readonly SingleBuffer[] floatBuffers;

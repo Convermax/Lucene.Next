@@ -45,12 +45,12 @@ public class TestQueryParser : QueryParserTestBase
         return qp;
     }
 
-    public override CommonQueryParserConfiguration GetParserConfig(Analyzer a)
+    public override ICommonQueryParserConfiguration GetParserConfig(Analyzer a)
     {
         return GetParser(a);
     }
 
-    public override Query GetQuery(string query, CommonQueryParserConfiguration cqpC)
+    public override Query GetQuery(string query, ICommonQueryParserConfiguration cqpC)
     {
         if (Asserts.Enabled && !(cqpC != null))
             throw new InvalidOperationException("Parameter must not be null");
@@ -70,7 +70,7 @@ public class TestQueryParser : QueryParserTestBase
         return exception is ParseException;
     }
 
-    public override void SetDefaultOperatorOR(CommonQueryParserConfiguration cqpC)
+    public override void SetDefaultOperatorOR(ICommonQueryParserConfiguration cqpC)
     {
         if (Asserts.Enabled && !(cqpC is QueryParser))
             throw new InvalidOperationException("(cqpCisQueryParser)");
@@ -78,7 +78,7 @@ public class TestQueryParser : QueryParserTestBase
         qp.SetDefaultOperator(Operator.OR);
     }
 
-    public override void SetDefaultOperatorAND(CommonQueryParserConfiguration cqpC)
+    public override void SetDefaultOperatorAND(ICommonQueryParserConfiguration cqpC)
     {
         if (Asserts.Enabled && !(cqpC is QueryParser))
             throw new InvalidOperationException("(cqpCisQueryParser)");
@@ -86,7 +86,7 @@ public class TestQueryParser : QueryParserTestBase
         qp.SetDefaultOperator(Operator.AND);
     }
 
-    public override void SetAutoGeneratePhraseQueries(CommonQueryParserConfiguration cqpC, bool value)
+    public override void SetAutoGeneratePhraseQueries(ICommonQueryParserConfiguration cqpC, bool value)
     {
         if (Asserts.Enabled && !(cqpC is QueryParser))
             throw new InvalidOperationException("(cqpCisQueryParser)");
@@ -94,7 +94,7 @@ public class TestQueryParser : QueryParserTestBase
         qp.SetAutoGeneratePhraseQueries(value);
     }
 
-    public override void SetDateResolution(CommonQueryParserConfiguration cqpC, ICharSequence field, Resolution value)
+    public override void SetDateResolution(ICommonQueryParserConfiguration cqpC, ICharSequence field, Resolution value)
     {
         if (Asserts.Enabled && !(cqpC is QueryParser))
             throw new InvalidOperationException("(cqpCisQueryParser)");
@@ -125,7 +125,7 @@ public class TestQueryParser : QueryParserTestBase
     // doesn't work for some reason.
     public virtual void TestProtectedCtors()
     {
-        ExpectThrows<NoSuchMethodException>(typeof(NoSuchMethodException), () => typeof(QueryParser).GetConstructor(typeof(CharStream)));
+        ExpectThrows<NoSuchMethodException>(typeof(NoSuchMethodException), () => typeof(QueryParser).GetConstructor(typeof(ICharStream)));
         ExpectThrows<NoSuchMethodException>(typeof(NoSuchMethodException), () => typeof(QueryParser).GetConstructor(typeof(QueryParserTokenManager)));
     }
 
@@ -365,13 +365,13 @@ public class TestQueryParser : QueryParserTestBase
     /// </summary>
     protected class MockCJKSynonymFilter : TokenFilter
     {
-        internal CharTermAttribute termAtt;
-        internal PositionIncrementAttribute posIncAtt;
+        internal ICharTermAttribute termAtt;
+        internal IPositionIncrementAttribute posIncAtt;
         internal bool addSynonym = false;
         public MockCJKSynonymFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         public override bool IncrementToken()
@@ -427,9 +427,9 @@ public class TestQueryParser : QueryParserTestBase
     public virtual void TestCJKSynonymsOR()
     {
         BooleanQuery.Builder expectedB = new BooleanQuery.Builder();
-        expectedB.Add(new TermQuery(new Term(FIELD, "中")), BooleanClause.Occur.SHOULD);
+        expectedB.Add(new TermQuery(new Term(FIELD, "中")), Occur.SHOULD);
         Query inner = new SynonymQuery.Builder(FIELD).AddTerm(new Term(FIELD, "国")).AddTerm(new Term(FIELD, "國")).Build();
-        expectedB.Add(inner, BooleanClause.Occur.SHOULD);
+        expectedB.Add(inner, Occur.SHOULD);
         Query expected = expectedB.Build();
         QueryParser qp = new QueryParser(FIELD, new MockCJKSynonymAnalyzer());
         AssertEquals(expected, qp.Parse("中国"));
@@ -443,11 +443,11 @@ public class TestQueryParser : QueryParserTestBase
     public virtual void TestCJKSynonymsOR2()
     {
         BooleanQuery.Builder expectedB = new BooleanQuery.Builder();
-        expectedB.Add(new TermQuery(new Term(FIELD, "中")), BooleanClause.Occur.SHOULD);
+        expectedB.Add(new TermQuery(new Term(FIELD, "中")), Occur.SHOULD);
         SynonymQuery inner = new SynonymQuery.Builder(FIELD).AddTerm(new Term(FIELD, "国")).AddTerm(new Term(FIELD, "國")).Build();
-        expectedB.Add(inner, BooleanClause.Occur.SHOULD);
+        expectedB.Add(inner, Occur.SHOULD);
         SynonymQuery inner2 = new SynonymQuery.Builder(FIELD).AddTerm(new Term(FIELD, "国")).AddTerm(new Term(FIELD, "國")).Build();
-        expectedB.Add(inner2, BooleanClause.Occur.SHOULD);
+        expectedB.Add(inner2, Occur.SHOULD);
         Query expected = expectedB.Build();
         QueryParser qp = new QueryParser(FIELD, new MockCJKSynonymAnalyzer());
         AssertEquals(expected, qp.Parse("中国国"));
@@ -461,9 +461,9 @@ public class TestQueryParser : QueryParserTestBase
     public virtual void TestCJKSynonymsAND()
     {
         BooleanQuery.Builder expectedB = new BooleanQuery.Builder();
-        expectedB.Add(new TermQuery(new Term(FIELD, "中")), BooleanClause.Occur.MUST);
+        expectedB.Add(new TermQuery(new Term(FIELD, "中")), Occur.MUST);
         Query inner = new SynonymQuery.Builder(FIELD).AddTerm(new Term(FIELD, "国")).AddTerm(new Term(FIELD, "國")).Build();
-        expectedB.Add(inner, BooleanClause.Occur.MUST);
+        expectedB.Add(inner, Occur.MUST);
         Query expected = expectedB.Build();
         QueryParser qp = new QueryParser(FIELD, new MockCJKSynonymAnalyzer());
         qp.SetDefaultOperator(Operator.AND);
@@ -478,11 +478,11 @@ public class TestQueryParser : QueryParserTestBase
     public virtual void TestCJKSynonymsAND2()
     {
         BooleanQuery.Builder expectedB = new BooleanQuery.Builder();
-        expectedB.Add(new TermQuery(new Term(FIELD, "中")), BooleanClause.Occur.MUST);
+        expectedB.Add(new TermQuery(new Term(FIELD, "中")), Occur.MUST);
         Query inner = new SynonymQuery.Builder(FIELD).AddTerm(new Term(FIELD, "国")).AddTerm(new Term(FIELD, "國")).Build();
-        expectedB.Add(inner, BooleanClause.Occur.MUST);
+        expectedB.Add(inner, Occur.MUST);
         Query inner2 = new SynonymQuery.Builder(FIELD).AddTerm(new Term(FIELD, "国")).AddTerm(new Term(FIELD, "國")).Build();
-        expectedB.Add(inner2, BooleanClause.Occur.MUST);
+        expectedB.Add(inner2, Occur.MUST);
         Query expected = expectedB.Build();
         QueryParser qp = new QueryParser(FIELD, new MockCJKSynonymAnalyzer());
         qp.SetDefaultOperator(Operator.AND);
@@ -516,7 +516,7 @@ public class TestQueryParser : QueryParserTestBase
         bool oldSplitOnWhitespace = splitOnWhitespace;
         splitOnWhitespace = false;
         AssertQueryEquals("term phrase term", qpAnalyzer, "term phrase1 phrase2 term");
-        CommonQueryParserConfiguration cqpc = GetParserConfig(qpAnalyzer);
+        ICommonQueryParserConfiguration cqpc = GetParserConfig(qpAnalyzer);
         SetDefaultOperatorAND(cqpc);
         AssertQueryEquals(cqpc, "field", "term phrase term", "+term +phrase1 +phrase2 +term");
         splitOnWhitespace = oldSplitOnWhitespace;
@@ -533,25 +533,25 @@ public class TestQueryParser : QueryParserTestBase
         // A multi-word synonym source will form a graph query for synonyms that formed the graph token
         // stream
         BooleanQuery.Builder synonym = new BooleanQuery.Builder();
-        synonym.Add(guinea, BooleanClause.Occur.MUST);
-        synonym.Add(pig, BooleanClause.Occur.MUST);
+        synonym.Add(guinea, Occur.MUST);
+        synonym.Add(pig, Occur.MUST);
         BooleanQuery guineaPig = synonym.Build();
         PhraseQuery phraseGuineaPig = new PhraseQuery.Builder().Add(new Term("field", "guinea")).Add(new Term("field", "pig")).Build();
-        BooleanQuery graphQuery = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(guineaPig, BooleanClause.Occur.SHOULD).Add(cavy, BooleanClause.Occur.SHOULD).Build(), BooleanClause.Occur.SHOULD).Build();
+        BooleanQuery graphQuery = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(guineaPig, Occur.SHOULD).Add(cavy, Occur.SHOULD).Build(), Occur.SHOULD).Build();
         AssertEquals(graphQuery, dumb.Parse("guinea pig"));
-        Query synonyms = new BooleanQuery.Builder().Add(new PhraseQuery("field", "guinea", "pig"), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("field", "cavy")), BooleanClause.Occur.SHOULD).Build();
+        Query synonyms = new BooleanQuery.Builder().Add(new PhraseQuery("field", "guinea", "pig"), Occur.SHOULD).Add(new TermQuery(new Term("field", "cavy")), Occur.SHOULD).Build();
         AssertEquals(synonyms, dumb.Parse("\"guinea pig\""));
         // custom behavior, the synonyms are expanded, unless you use quote operator
         QueryParser smart = new SmartQueryParser();
         smart.SetSplitOnWhitespace(false);
-        graphQuery = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(guineaPig, BooleanClause.Occur.SHOULD).Add(cavy, BooleanClause.Occur.SHOULD).Build(), BooleanClause.Occur.SHOULD).Build();
+        graphQuery = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(guineaPig, Occur.SHOULD).Add(cavy, Occur.SHOULD).Build(), Occur.SHOULD).Build();
         AssertEquals(graphQuery, smart.Parse("guinea pig"));
         AssertEquals(phraseGuineaPig, smart.Parse("\"guinea pig\""));
         // with the AND operator
         dumb.SetDefaultOperator(Operator.AND);
-        BooleanQuery graphAndQuery = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(guineaPig, BooleanClause.Occur.SHOULD).Add(cavy, BooleanClause.Occur.SHOULD).Build(), BooleanClause.Occur.MUST).Build();
+        BooleanQuery graphAndQuery = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(guineaPig, Occur.SHOULD).Add(cavy, Occur.SHOULD).Build(), Occur.MUST).Build();
         AssertEquals(graphAndQuery, dumb.Parse("guinea pig"));
-        graphAndQuery = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(guineaPig, BooleanClause.Occur.SHOULD).Add(cavy, BooleanClause.Occur.SHOULD).Build(), BooleanClause.Occur.MUST).Add(cavy, BooleanClause.Occur.MUST).Build();
+        graphAndQuery = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(guineaPig, Occur.SHOULD).Add(cavy, Occur.SHOULD).Build(), Occur.MUST).Add(cavy, Occur.MUST).Build();
         AssertEquals(graphAndQuery, dumb.Parse("guinea pig cavy"));
     }
 
@@ -564,8 +564,8 @@ public class TestQueryParser : QueryParserTestBase
         // A multi-word synonym source will just form a boolean query when graph queries are disabled:
         Query inner = new SynonymQuery.Builder("field").AddTerm(new Term("field", "cavy")).AddTerm(new Term("field", "guinea")).Build();
         BooleanQuery.Builder b = new BooleanQuery.Builder();
-        b.Add(inner, BooleanClause.Occur.SHOULD);
-        b.Add(pig, BooleanClause.Occur.SHOULD);
+        b.Add(inner, Occur.SHOULD);
+        b.Add(pig, Occur.SHOULD);
         BooleanQuery query = b.Build();
         AssertEquals(query, dumb.Parse("guinea pig"));
     }
@@ -711,10 +711,10 @@ public class TestQueryParser : QueryParserTestBase
         // A multi-word synonym source will form a graph query for synonyms that formed the graph token
         // stream
         BooleanQuery.Builder synonym = new BooleanQuery.Builder();
-        synonym.Add(guinea, BooleanClause.Occur.MUST);
-        synonym.Add(pig, BooleanClause.Occur.MUST);
+        synonym.Add(guinea, Occur.MUST);
+        synonym.Add(pig, Occur.MUST);
         BooleanQuery guineaPig = synonym.Build();
-        BooleanQuery graphQuery = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(guineaPig, BooleanClause.Occur.SHOULD).Add(cavy, BooleanClause.Occur.SHOULD).Build(), BooleanClause.Occur.SHOULD).Build();
+        BooleanQuery graphQuery = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(guineaPig, Occur.SHOULD).Add(cavy, Occur.SHOULD).Build(), Occur.SHOULD).Build();
         AssertEquals(graphQuery, parser.Parse("guinea pig"));
         bool oldSplitOnWhitespace = splitOnWhitespace;
         splitOnWhitespace = QueryParser.DEFAULT_SPLIT_ON_WHITESPACE;
@@ -802,10 +802,10 @@ public class TestQueryParser : QueryParserTestBase
 
     internal sealed class FoldingFilter : TokenFilter
     {
-        internal readonly CharTermAttribute termAtt;
+        internal readonly ICharTermAttribute termAtt;
         public FoldingFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         public override bool IncrementToken()

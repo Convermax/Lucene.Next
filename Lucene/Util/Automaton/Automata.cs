@@ -11,7 +11,7 @@ namespace Lucene.Util.Automaton;
 public sealed class Automata
 {
     /// <summary>
-    /// <see cref="MakeStringUnion(BytesRefIterator)"/> limits terms of this max length to ensure the stack doesn't
+    /// <see cref="MakeStringUnion(IBytesRefIterator)"/> limits terms of this max length to ensure the stack doesn't
     /// overflow while building, since our algorithm currently relies on recursion.
     /// </summary>
     public static readonly int MAX_STRING_UNION_TERM_LENGTH = 1000;
@@ -778,7 +778,7 @@ public sealed class Automata
     /// <param name="utf8Strings">The input strings, UTF-8 encoded. The iterator must be in sorted order.</param>
     /// <returns>An <see cref="Automaton"/> accepting all input strings. The resulting automaton is codepoint
     ///     based (full unicode codepoints on transitions).</returns>
-    public static Automaton MakeStringUnion(BytesRefIterator utf8Strings)
+    public static Automaton MakeStringUnion(IBytesRefIterator utf8Strings)
     {
         return StringsToAutomaton.Build(utf8Strings, false);
     }
@@ -791,7 +791,7 @@ public sealed class Automata
     /// <param name="utf8Strings">The input strings, UTF-8 encoded. The iterator must be in sorted order.</param>
     /// <returns>An <see cref="Automaton"/> accepting all input strings. The resulting automaton is binary
     ///     based (UTF-8 encoded byte transition labels).</returns>
-    public static Automaton MakeBinaryStringUnion(BytesRefIterator utf8Strings)
+    public static Automaton MakeBinaryStringUnion(IBytesRefIterator utf8Strings)
     {
         return StringsToAutomaton.Build(utf8Strings, true);
     }

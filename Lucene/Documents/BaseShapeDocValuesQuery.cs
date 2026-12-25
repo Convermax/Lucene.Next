@@ -117,7 +117,7 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
         return 60 * 100;
     }
 
-    protected virtual bool MatchesComponent(ShapeDocValues dv, ShapeField.QueryRelation queryRelation, Component2D component)
+    protected virtual bool MatchesComponent(ShapeDocValues dv, ShapeField.QueryRelation queryRelation, IComponent2D component)
     {
         PointValues.Relation r = dv.Relate(component);
         if (r != Relation.CELL_OUTSIDE_QUERY)

@@ -154,9 +154,9 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
             return @delegate.RamBytesUsed();
         }
 
-        public virtual ICollection<Accountable> GetChildResources()
+        public virtual ICollection<IAccountable> GetChildResources()
         {
-            return Collections.Singleton<Accountable>(@delegate);
+            return Collections.Singleton<IAccountable>(@delegate);
         }
     }
 }

@@ -7,7 +7,7 @@ namespace Lucene.Search;
 
 /// <summary>
 /// <para>
-/// A <see cref="QueryCache"/> that evicts queries using a LRU (least-recently-used) eviction policy in
+/// A <see cref="IQueryCache"/> that evicts queries using a LRU (least-recently-used) eviction policy in
 /// order to remain under a given maximum size and number of bytes used.
 /// </para>
 /// <para>
@@ -22,7 +22,7 @@ namespace Lucene.Search;
 /// </para>
 /// <para>
 /// Each cache entry holds the matching documents of one segment, so this cache works best with
-/// <see cref="QueryCachingPolicy">caching policies</see> that only cache on "large" segments, and it is
+/// <see cref="IQueryCachingPolicy">caching policies</see> that only cache on "large" segments, and it is
 /// advised to not share this cache across too many indices.
 /// </para>
 /// <para>
@@ -61,8 +61,8 @@ namespace Lucene.Search;
 /// </list>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-/// <seealso cref="QueryCachingPolicy"/>
-public class LRUQueryCache : QueryCache, Accountable, IDisposable
+/// <seealso cref="IQueryCachingPolicy"/>
+public class LRUQueryCache : IQueryCache, IAccountable, IDisposable
 {
     private readonly long maxRamBytesUsed;
     private readonly Predicate<LeafReaderContext> leavesToCache;
@@ -84,7 +84,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// entry being a segment-query pair) with at most <c>maxRamBytesUsed</c> bytes of memory,
     /// only on leaves that satisfy <c>leavesToCache</c>. The cache is split into 16 partitions, or
     /// into the largest power of two that is at most <c>maxSize</c> if <c>maxSize</c> is smaller.
-    /// <c>maxSize</c> must be positive. To turn caching off, use <see cref="IndexSearcher.SetQueryCache(QueryCache)"/> with <c>null</c> instead.
+    /// <c>maxSize</c> must be positive. To turn caching off, use <see cref="IndexSearcher.SetQueryCache(IQueryCache)"/> with <c>null</c> instead.
     /// </para>
     /// <para>
     /// Also, clauses whose cost is <c>skipCacheFactor</c> times more than the cost of the
@@ -106,7 +106,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// Expert: Create a new instance that will cache at most <c>maxSize</c> cache entries (each
     /// entry being a segment-query pair) with at most <c>maxRamBytesUsed</c> bytes of memory,
     /// only on leaves that satisfy <c>leavesToCache</c>. The cache is internally split into <c>numberOfPartitions</c> partitions to reduce lock contention. <c>maxSize</c> must be positive. To
-    /// turn caching off, use <see cref="IndexSearcher.SetQueryCache(QueryCache)"/> with <c>null</c>
+    /// turn caching off, use <see cref="IndexSearcher.SetQueryCache(IQueryCache)"/> with <c>null</c>
     /// instead. <c>numberOfPartitions</c> must be a power of two and no greater than <c>maxSize</c>,
     /// and <c>maxSize</c> and <c>maxRamBytesUsed</c> are divided evenly across partitions.
     /// </para>
@@ -215,7 +215,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// average documents per leave of the index. This should guarantee that all leaves from the upper
     /// <see cref="TieredMergePolicy">tier</see> will be cached. Only clauses whose cost is at most 100x the cost
     /// of the top-level query will be cached in order to not hurt latency too much because of caching.
-    /// <c>maxSize</c> must be positive. To turn caching off, use <see cref="IndexSearcher.SetQueryCache(QueryCache)"/> with <c>null</c> instead.
+    /// <c>maxSize</c> must be positive. To turn caching off, use <see cref="IndexSearcher.SetQueryCache(IQueryCache)"/> with <c>null</c> instead.
     /// </summary>
     public LRUQueryCache(int maxSize, long maxRamBytesUsed) : this(maxSize, maxRamBytesUsed, new MinSegmentSizePredicate(10000).Test, 10)
     {
@@ -355,7 +355,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     {
     }
 
-    public virtual CacheAndCount Get(Query key, IndexReader.CacheHelper cacheHelper)
+    public virtual CacheAndCount Get(Query key, IndexReader.ICacheHelper cacheHelper)
     {
         if (Asserts.Enabled && !(key is BoostQuery == false))
             throw new InvalidOperationException("keyisBoostQuery==false");
@@ -368,7 +368,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         return this.lruQueryCachePartition[partitionNumber].Get(queryCacheKey, key, cacheHelper);
     }
 
-    public virtual void PutIfAbsent(Query query, CacheAndCount cached, IndexReader.CacheHelper cacheHelper)
+    public virtual void PutIfAbsent(Query query, CacheAndCount cached, IndexReader.ICacheHelper cacheHelper)
     {
         if (Asserts.Enabled && !(query is BoostQuery == false))
             throw new InvalidOperationException("queryisBoostQuery==false");
@@ -511,7 +511,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         return list;
     }
 
-    public virtual Weight DoCache(Weight weight, QueryCachingPolicy policy)
+    public virtual Weight DoCache(Weight weight, IQueryCachingPolicy policy)
     {
         while (weight is CachingWrapperWeight cww)
         {
@@ -532,9 +532,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         return Interlocked.Read(ref ramBytesUsed);
     }
 
-    public virtual ICollection<Accountable> GetChildResources()
+    public virtual ICollection<IAccountable> GetChildResources()
     {
-        IList<Accountable> accountables = new List<Accountable>();
+        IList<IAccountable> accountables = new List<IAccountable>();
         for (int i = 0; i < this.numberOfPartitions; i++)
         {
             accountables.AddAll(lruQueryCachePartition[i].GetChildResources());
@@ -572,7 +572,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// </para>
     /// </summary>
     /// <returns>the cached result if available; otherwise <c>null</c></returns>
-    protected virtual CacheAndCount TryPopulateCache(IndexReader.CacheHelper cacheKey, Weight weight, ScorerSupplier scorerSupplier, LeafReaderContext context)
+    protected virtual CacheAndCount TryPopulateCache(IndexReader.ICacheHelper cacheKey, Weight weight, ScorerSupplier scorerSupplier, LeafReaderContext context)
     {
         CacheAndCount cached = CacheImpl(scorerSupplier.BulkScorer(), context.Reader().MaxDoc());
         PutIfAbsent(weight.GetQuery(), cached, cacheKey);
@@ -587,7 +587,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         return new CacheAndCount(new BitDocIdSet(bitSet, count), count);
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         private FixedBitSet bitSet;
 
@@ -624,7 +624,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         return new CacheAndCount(cache, cache.Cardinality());
     }
 
-    private sealed class AnonymousLeafCollector1 : LeafCollector
+    private sealed class AnonymousLeafCollector1 : ILeafCollector
     {
         private RoaringDocIdSet.Builder builder;
 
@@ -654,7 +654,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     }
 
     /// <summary>
-    /// Return the total number of times that a <see cref="Query"/> has been looked up in this <see cref="QueryCache"/>. Note that this number is incremented once per segment so running a cached query
+    /// Return the total number of times that a <see cref="Query"/> has been looked up in this <see cref="IQueryCache"/>. Note that this number is incremented once per segment so running a cached query
     /// only once will increment this counter by the number of segments that are wrapped by the
     /// searcher. Note that by definition, <see cref="GetTotalCount()"/> is the sum of <see cref="GetHitCount()"/> and <see cref="GetMissCount()"/>.
     /// </summary>
@@ -723,7 +723,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// <summary>
     /// Return the number of cache entries that have been removed from the cache either in order to
     /// stay under the maximum configured size/ram usage, or because a segment has been closed. High
-    /// numbers of evictions might mean that queries are not reused or that the <see cref="QueryCachingPolicy">caching policy</see> caches too aggressively on NRT segments which get merged
+    /// numbers of evictions might mean that queries are not reused or that the <see cref="IQueryCachingPolicy">caching policy</see> caches too aggressively on NRT segments which get merged
     /// early.
     /// </summary>
     /// <seealso cref="GetCacheCount()"/>
@@ -741,11 +741,11 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     private class CachingWrapperWeight : ConstantScoreWeight
     {
         internal readonly Weight @in;
-        private readonly QueryCachingPolicy policy;
+        private readonly IQueryCachingPolicy policy;
         // we use an AtomicBoolean because Weight.scorer may be called from multiple
         // threads when IndexSearcher is created with threads
         private readonly AtomicBoolean used;
-        internal CachingWrapperWeight(Weight @in, QueryCachingPolicy policy, LRUQueryCache pclass) : base(@in.GetQuery(), 1F)
+        internal CachingWrapperWeight(Weight @in, IQueryCachingPolicy policy, LRUQueryCache pclass) : base(@in.GetQuery(), 1F)
         {
             this.pclass = pclass;
             this.@in = @in;
@@ -753,7 +753,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             used = new AtomicBoolean(false);
         }
 
-        public override Matches Matches(LeafReaderContext context, int doc)
+        public override IMatches Matches(LeafReaderContext context, int doc)
         {
             return @in.Matches(context, doc);
         }
@@ -798,7 +798,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                 return @in.ScorerSupplier(context);
             }
 
-            IndexReader.CacheHelper cacheHelper = context.Reader().GetCoreCacheHelper();
+            IndexReader.ICacheHelper cacheHelper = context.Reader().GetCoreCacheHelper();
             if (cacheHelper == null)
             {
                 // this reader has no cache helper
@@ -880,9 +880,9 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             private readonly CachingWrapperWeight pclass;
             private readonly long cost;
             private readonly ScorerSupplier supplier;
-            private readonly IndexReader.CacheHelper cacheHelper;
+            private readonly IndexReader.ICacheHelper cacheHelper;
             private readonly LeafReaderContext context;
-            public AnonymousConstantScoreScorerSupplier(float score, ScoreMode scoreMode, int maxDoc, CachingWrapperWeight pclass, long cost, ScorerSupplier supplier, IndexReader.CacheHelper cacheHelper, LeafReaderContext context) : base(score, scoreMode, maxDoc)
+            public AnonymousConstantScoreScorerSupplier(float score, ScoreMode scoreMode, int maxDoc, CachingWrapperWeight pclass, long cost, ScorerSupplier supplier, IndexReader.ICacheHelper cacheHelper, LeafReaderContext context) : base(score, scoreMode, maxDoc)
             {
                 this.pclass = pclass;
                 this.cost = cost;
@@ -919,7 +919,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                 return @in.Count(context);
             }
 
-            IndexReader.CacheHelper cacheHelper = context.Reader().GetCoreCacheHelper();
+            IndexReader.ICacheHelper cacheHelper = context.Reader().GetCoreCacheHelper();
             if (cacheHelper == null)
             {
                 // this reader has no cacheHelper
@@ -1021,7 +1021,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         /// <summary>
         /// Drops one reference to <c>query</c>. If that was the last one, the query is removed and we
         /// hand back its <see cref="QueryRef"/> so the caller can subtract its bytes from <c>RamBytesUsed</c>. Otherwise we return null. We signal "last reference" with a non-null ref and
-        /// not with the byte count, because an <see cref="Accountable"/> query can report 0 bytes. Call this
+        /// not with the byte count, because an <see cref="IAccountable"/> query can report 0 bytes. Call this
         /// under the write lock.
         /// </summary>
         private QueryRef ReleaseQuery(Query query)
@@ -1103,7 +1103,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             this.pclass.OnDocIdSetEviction(readerCoreKey, numEntries, sumRamBytesUsed);
         }
 
-        internal virtual LRUQueryCache.CacheAndCount Get(QueryCacheKey queryCacheKey, Query key, IndexReader.CacheHelper cacheHelper)
+        internal virtual LRUQueryCache.CacheAndCount Get(QueryCacheKey queryCacheKey, Query key, IndexReader.ICacheHelper cacheHelper)
         {
             if (Asserts.Enabled && !(key is BoostQuery == false))
                 throw new InvalidOperationException("keyisBoostQuery==false");
@@ -1147,7 +1147,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             }
         }
 
-        internal virtual void PutIfAbsent(QueryCacheKey queryCacheKey, Query query, int queryHash, IndexReader.CacheHelper cacheHelper, LRUQueryCache.CacheAndCount cached)
+        internal virtual void PutIfAbsent(QueryCacheKey queryCacheKey, Query query, int queryHash, IndexReader.ICacheHelper cacheHelper, LRUQueryCache.CacheAndCount cached)
         {
             if (Asserts.Enabled && !(query is BoostQuery == false))
                 throw new InvalidOperationException("queryisBoostQuery==false");
@@ -1279,7 +1279,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             }
         }
 
-        internal virtual ICollection<Accountable> GetChildResources()
+        internal virtual ICollection<IAccountable> GetChildResources()
         {
             writeLock.Lock();
             try
@@ -1379,7 +1379,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
     /// <summary>
     /// Cache of doc ids with a count.
     /// </summary>
-    public class CacheAndCount : Accountable
+    public class CacheAndCount : IAccountable
     {
         internal static readonly CacheAndCount EMPTY = new CacheAndCount(DocIdSet.EMPTY, 0);
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(CacheAndCount));
@@ -1407,7 +1407,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         }
     }
 
-    internal class QueryCacheKey : Accountable
+    internal class QueryCacheKey : IAccountable
     {
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(QueryCacheKey));
         internal IndexReader.CacheKey cacheKey;

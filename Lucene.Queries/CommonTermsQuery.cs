@@ -1,7 +1,6 @@
 using System.Text;
 using Lucene.Index;
 using Lucene.Search;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queries;
 
@@ -34,8 +33,8 @@ public class CommonTermsQuery : Query
      */
     protected readonly IList<Term> terms = new List<Term>();
     protected readonly float maxTermFrequency;
-    protected readonly BooleanClause.Occur lowFreqOccur;
-    protected readonly BooleanClause.Occur highFreqOccur;
+    protected readonly Occur lowFreqOccur;
+    protected readonly Occur highFreqOccur;
     protected float lowFreqBoost = 1.0F;
     protected float highFreqBoost = 1.0F;
     protected float lowFreqMinNrShouldMatch = 0;
@@ -49,7 +48,7 @@ public class CommonTermsQuery : Query
     ///     threshold of a terms document frequency to be considered a low frequency term.</param>
     /// <exception cref="ArgumentException">if <c>Occur.MUST_NOT</c> is pass as lowFreqOccur or
     ///     highFreqOccur</exception>
-    public CommonTermsQuery(BooleanClause.Occur highFreqOccur, BooleanClause.Occur lowFreqOccur, float maxTermFrequency)
+    public CommonTermsQuery(Occur highFreqOccur, Occur lowFreqOccur, float maxTermFrequency)
     {
         if (highFreqOccur == Occur.MUST_NOT)
         {
@@ -156,8 +155,8 @@ public class CommonTermsQuery : Query
 
         int numLowFreqClauses = lowFreqQueries.Count;
         int numHighFreqClauses = highFreqQueries.Count;
-        BooleanClause.Occur lowFreqOccur = this.lowFreqOccur;
-        BooleanClause.Occur highFreqOccur = this.highFreqOccur;
+        Occur lowFreqOccur = this.lowFreqOccur;
+        Occur highFreqOccur = this.highFreqOccur;
         int lowFreqMinShouldMatch = 0;
         int highFreqMinShouldMatch = 0;
         if (lowFreqOccur == Occur.SHOULD && numLowFreqClauses > 0)
@@ -319,7 +318,7 @@ public class CommonTermsQuery : Query
     /// <summary>
     /// Gets the <see cref="Occur"/> used for low frequency terms.
     /// </summary>
-    public virtual BooleanClause.Occur GetLowFreqOccur()
+    public virtual Occur GetLowFreqOccur()
     {
         return lowFreqOccur;
     }
@@ -327,7 +326,7 @@ public class CommonTermsQuery : Query
     /// <summary>
     /// Gets the <see cref="Occur"/> used for high frequency terms.
     /// </summary>
-    public virtual BooleanClause.Occur GetHighFreqOccur()
+    public virtual Occur GetHighFreqOccur()
     {
         return highFreqOccur;
     }

@@ -8,7 +8,7 @@ namespace Lucene.Codecs.Hnsw;
 /// </summary>
 /// <typeparam name="T">an array type; the type of vectors to be written</typeparam>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, FlatFieldVectorsWriter
+public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, IFlatFieldVectorsWriter
     where T : class
 {
     /// <summary>
@@ -52,7 +52,7 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, Flat
     public abstract bool IsFinished();
 
     /// <returns>a list of vectors to be written</returns>
-    IReadOnlyList<object> FlatFieldVectorsWriter.GetVectors()
+    IReadOnlyList<object> IFlatFieldVectorsWriter.GetVectors()
     {
         return GetVectors() is IReadOnlyList<object> ro ? ro : new List<object>(GetVectors());
     }
@@ -62,7 +62,7 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, Flat
 /// Vectors' writer for a field
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface FlatFieldVectorsWriter : KnnFieldVectorsWriter, Accountable
+public interface IFlatFieldVectorsWriter : IKnnFieldVectorsWriter, IAccountable
 {
     /// <summary>
     /// indicates that this writer is done and no new vectors are allowed to be added

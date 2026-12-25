@@ -139,7 +139,7 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
     {
         internal int automata;
 
-        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
+        public override void ConsumeTermsMatching(Query query, string field, Func<IByteRunnable> automaton)
         {
             automata++;
         }

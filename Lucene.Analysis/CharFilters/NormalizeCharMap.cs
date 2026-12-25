@@ -92,7 +92,7 @@ public class NormalizeCharMap
             try
             {
                 Outputs<CharsRef> outputs = CharSequenceOutputs.GetSingleton();
-                FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder<CharsRef>(FST.INPUT_TYPE.BYTE2, outputs).Build();
+                FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder<CharsRef>(FST.InputType.BYTE2, outputs).Build();
                 IntsRefBuilder scratch = new IntsRefBuilder();
                 foreach (KeyValuePair<string, string> ent in pendingPairs.EntrySet())
                 {

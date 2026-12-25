@@ -116,7 +116,7 @@ public class MMapDirectory : FSDirectory
     /// Specifically, the advice is determined by evaluating the following conditions in order:
     /// </para>
     /// <list type="number">
-    /// <item><description>If the context is either of <see cref="Lucene.Store.IOContext.Context.MERGE"/> or <see cref="Lucene.Store.IOContext.Context.FLUSH"/>, then <see cref="ReadAdvice.SEQUENTIAL"/>,</description></item>
+    /// <item><description>If the context is either of <see cref="Lucene.Store.UsageContext.MERGE"/> or <see cref="Lucene.Store.UsageContext.FLUSH"/>, then <see cref="ReadAdvice.SEQUENTIAL"/>,</description></item>
     /// <item><description>If the context hints contains <see cref="DataAccessHint.RANDOM"/>,
     ///       then <see cref="ReadAdvice.RANDOM"/>,</description></item>
     /// <item><description>If the context hints contains <see cref="DataAccessHint.SEQUENTIAL"/>, then <see cref="ReadAdvice.SEQUENTIAL"/>,</description></item>
@@ -125,7 +125,7 @@ public class MMapDirectory : FSDirectory
     /// </summary>
     public static readonly Func<string, IOContext, Optional<ReadAdvice>> ADVISE_BY_CONTEXT = (string _, IOContext context) =>
     {
-        if (context.DoContext() == IOContext.Context.MERGE || context.DoContext() == IOContext.Context.FLUSH)
+        if (context.DoContext() == UsageContext.MERGE || context.DoContext() == UsageContext.FLUSH)
         {
             return Optional<ReadAdvice>.Of(ReadAdvice.SEQUENTIAL);
         }

@@ -4,7 +4,7 @@ namespace Lucene.Util;
 
 /// <summary>
 /// <para>
-/// <see cref="LiveDocs"/> implementation optimized for sparse deletions.
+/// <see cref="ILiveDocs"/> implementation optimized for sparse deletions.
 /// </para>
 /// <para>
 /// This implementation stores DELETED documents using <see cref="SparseFixedBitSet"/>, which provides:
@@ -32,7 +32,7 @@ namespace Lucene.Util;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public sealed class SparseLiveDocs : LiveDocs
+public sealed class SparseLiveDocs : ILiveDocs
 {
     private readonly SparseFixedBitSet deletedDocs;
     private readonly int maxDoc;

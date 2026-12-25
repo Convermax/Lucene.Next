@@ -30,9 +30,9 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousTokenStream : TokenStream
     {
-        internal CharTermAttribute termAtt;
-        internal OffsetAttribute offsetAtt;
-        internal PositionIncrementAttribute posIncAtt;
+        internal ICharTermAttribute termAtt;
+        internal IOffsetAttribute offsetAtt;
+        internal IPositionIncrementAttribute posIncAtt;
         public override bool IncrementToken()
         {
             if (toks.MoveNext())
@@ -54,9 +54,9 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
         public AnonymousTokenStream(IEnumerator<Token> toks)
         {
             this.toks = toks;
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
     }
 

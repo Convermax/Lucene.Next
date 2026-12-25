@@ -4,7 +4,6 @@ using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 
@@ -14,7 +13,7 @@ internal class RepeatingTokenizer : Tokenizer
     private readonly float percentDocs;
     private readonly int maxTF;
     private int num;
-    internal CharTermAttribute termAtt;
+    internal ICharTermAttribute termAtt;
     internal string value;
     public RepeatingTokenizer(string val, Random random, float percentDocs, int maxTF) : base()
     {
@@ -22,7 +21,7 @@ internal class RepeatingTokenizer : Tokenizer
         this.random = random;
         this.percentDocs = percentDocs;
         this.maxTF = maxTF;
-        this.termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        this.termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

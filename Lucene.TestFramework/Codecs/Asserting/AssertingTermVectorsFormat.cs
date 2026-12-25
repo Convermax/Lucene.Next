@@ -241,9 +241,9 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
             return @in.RamBytesUsed();
         }
 
-        public virtual ICollection<Accountable> GetChildResources()
+        public virtual ICollection<IAccountable> GetChildResources()
         {
-            return Collections.Singleton<Accountable>(@in);
+            return Collections.Singleton<IAccountable>(@in);
         }
     }
 }

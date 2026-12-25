@@ -78,9 +78,9 @@ public sealed class CustomAnalyzer : Analyzer
     }
 
     /// <summary>
-    /// Returns a builder for custom analyzers that loads all resources using the given <see cref="ResourceLoader"/>.
+    /// Returns a builder for custom analyzers that loads all resources using the given <see cref="IResourceLoader"/>.
     /// </summary>
-    public static BuilderClass Builder(ResourceLoader loader)
+    public static BuilderClass Builder(IResourceLoader loader)
     {
         return new BuilderClass(loader);
     }
@@ -199,10 +199,10 @@ public sealed class CustomAnalyzer : Analyzer
     /// </summary>
     /// <seealso cref="CustomAnalyzer.Builder()"/>
     /// <seealso cref="CustomAnalyzer.Builder()"/>
-    /// <seealso cref="CustomAnalyzer.Builder(ResourceLoader)"/>
+    /// <seealso cref="CustomAnalyzer.Builder(IResourceLoader)"/>
     public sealed class BuilderClass
     {
-        private readonly ResourceLoader loader;
+        private readonly IResourceLoader loader;
         private readonly SetOnce<Version> defaultMatchVersion = new SetOnce<Version>();
         private readonly IList<CharFilterFactory> charFilters = new List<CharFilterFactory>();
         private readonly SetOnce<TokenizerFactory> tokenizer = new SetOnce<TokenizerFactory>();
@@ -210,7 +210,7 @@ public sealed class CustomAnalyzer : Analyzer
         private readonly SetOnce<int> posIncGap = new SetOnce<int>();
         private readonly SetOnce<int> offsetGap = new SetOnce<int>();
         private bool componentsAdded = false;
-        internal BuilderClass(ResourceLoader loader)
+        internal BuilderClass(IResourceLoader loader)
         {
             this.loader = loader;
         }
@@ -585,11 +585,11 @@ public sealed class CustomAnalyzer : Analyzer
         private sealed class AnonymousConditionalTokenFilter : ConditionalTokenFilter
         {
             private readonly Predicate<ICharSequence> predicate;
-            internal CharTermAttribute termAtt;
+            internal ICharTermAttribute termAtt;
 
             public AnonymousConditionalTokenFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory, Predicate<ICharSequence> predicate) : base(input, inputFactory)
             {
-                termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+                termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
                 this.predicate = predicate;
             }
 
@@ -658,7 +658,7 @@ public sealed class CustomAnalyzer : Analyzer
 
         internal T ApplyResourceLoader<T>(T factory)
         {
-            if (factory is ResourceLoaderAware rla)
+            if (factory is IResourceLoaderAware rla)
             {
                 rla.Inform(loader);
             }

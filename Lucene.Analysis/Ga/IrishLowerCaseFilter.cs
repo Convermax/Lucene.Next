@@ -8,13 +8,13 @@ namespace Lucene.Analysis.Ga;
 /// </summary>
 public sealed class IrishLowerCaseFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     /// <summary>
     /// Create an IrishLowerCaseFilter that normalises Irish token text.
     /// </summary>
     public IrishLowerCaseFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

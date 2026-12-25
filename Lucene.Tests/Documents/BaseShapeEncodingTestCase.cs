@@ -13,7 +13,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
     protected abstract double NextX();
     protected abstract double NextY();
     protected abstract object NextPolygon();
-    protected abstract Component2D CreatePolygon2D(object polygon);
+    protected abstract IComponent2D CreatePolygon2D(object polygon);
     // One shared point with MBR -> MinY, MinX
     public virtual void TestPolygonEncodingMinLatMinLon()
     {
@@ -516,7 +516,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         // check spatial property
         for (int i = 0; i < 100; i++)
         {
-            Component2D polygon2D = CreatePolygon2D(NextPolygon());
+            IComponent2D polygon2D = CreatePolygon2D(NextPolygon());
             bool originalIntersects = false;
             bool encodedIntersects = false;
             bool originalContains = false;

@@ -18,7 +18,7 @@ namespace Lucene.Internal.Hppc;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.LongObjectCursor<VType>>, Accountable, ICloneable
+public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.LongObjectCursor<VType>>, IAccountable, ICloneable
     where VType : class
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongObjectHashMap<VType>));

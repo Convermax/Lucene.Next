@@ -46,8 +46,8 @@ public class TestConjunctions : LuceneTestCase
     public virtual void TestTermConjunctionsWithOmitTF()
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term(F1, "nutch")), BooleanClause.Occur.MUST);
-        bq.Add(new TermQuery(new Term(F2, "is")), BooleanClause.Occur.MUST);
+        bq.Add(new TermQuery(new Term(F1, "nutch")), Occur.MUST);
+        bq.Add(new TermQuery(new Term(F2, "is")), Occur.MUST);
         TopDocs td = searcher.Search(bq.Build(), 3);
         AssertEquals(1, td.totalHits.value);
         // f1:nutch + f2:is + f2:is
@@ -70,15 +70,15 @@ public class TestConjunctions : LuceneTestCase
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
         BooleanQuery.Builder b = new BooleanQuery.Builder();
-        b.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.MUST);
-        b.Add(new TermQuery(new Term("field", "b")), BooleanClause.Occur.FILTER);
+        b.Add(new TermQuery(new Term("field", "a")), Occur.MUST);
+        b.Add(new TermQuery(new Term("field", "b")), Occur.FILTER);
         Query q = b.Build();
         IndexSearcher s = new IndexSearcher(r);
         s.Search(q, new AnonymousCollectorManager());
         IOUtils.Dispose(r, w, dir);
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<TestCollector, JavaVoid>
+    private sealed class AnonymousCollectorManager : ICollectorManager<TestCollector, JavaVoid>
     {
         public TestCollector NewCollector()
         {

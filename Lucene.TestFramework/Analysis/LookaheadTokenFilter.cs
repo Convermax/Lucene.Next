@@ -9,9 +9,9 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
     where T : LookaheadTokenFilter.Position
 {
     private static readonly bool DEBUG = false;
-    protected readonly PositionIncrementAttribute posIncAtt;
-    protected readonly PositionLengthAttribute posLenAtt;
-    protected readonly OffsetAttribute offsetAtt;
+    protected readonly IPositionIncrementAttribute posIncAtt;
+    protected readonly IPositionLengthAttribute posLenAtt;
+    protected readonly IOffsetAttribute offsetAtt;
     // Position of last read input token:
     protected int inputPos;
     // Position of next possible output token to return:
@@ -27,7 +27,7 @@ public abstract partial class LookaheadTokenFilter
     /// <summary>
     /// Holds all state for a single position; subclass this to record other state at each position.
     /// </summary>
-    public class Position : RollingBuffer.Resettable
+    public class Position : RollingBuffer.IResettable
     {
         // Buffered input tokens at this position:
         public readonly IList<AttributeSource.State> inputTokens = new List<AttributeSource.State>();
@@ -64,9 +64,9 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
 {
     protected LookaheadTokenFilter(TokenStream input) : base(input)
     {
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         positions = new AnonymousRollingBuffer(this);
     }
 

@@ -17,7 +17,7 @@ namespace Lucene.Tests.Index;
 
 public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
 {
-    private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
+    private static readonly IIndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
     // metadata or Directory-level objects
     private static readonly HashSet<Type> EXCLUDED_CLASSES = Collections.NewSetFromMap(new IdentityHashMap<Type, Type>());
     static BaseIndexFileFormatTestCase()
@@ -329,25 +329,25 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             StoredValue value = customField.StoredValue();
             switch (value.GetType())
             {
-                case StoredValue.Type.INTEGER:
+                case StoredValueType.INTEGER:
                     consumer.WriteField(field, value.GetIntValue());
                     break;
-                case StoredValue.Type.LONG:
+                case StoredValueType.LONG:
                     consumer.WriteField(field, value.GetLongValue());
                     break;
-                case StoredValue.Type.FLOAT:
+                case StoredValueType.FLOAT:
                     consumer.WriteField(field, value.GetFloatValue());
                     break;
-                case StoredValue.Type.DOUBLE:
+                case StoredValueType.DOUBLE:
                     consumer.WriteField(field, value.GetDoubleValue());
                     break;
-                case StoredValue.Type.BINARY:
+                case StoredValueType.BINARY:
                     consumer.WriteField(field, value.GetBinaryValue());
                     break;
-                case StoredValue.Type.DATA_INPUT:
+                case StoredValueType.DATA_INPUT:
                     consumer.WriteField(field, value.GetDataInputValue());
                     break;
-                case StoredValue.Type.STRING:
+                case StoredValueType.STRING:
                     consumer.WriteField(field, value.GetStringValue());
                     break;
                 default:

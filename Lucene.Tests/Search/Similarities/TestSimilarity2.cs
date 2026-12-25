@@ -91,8 +91,8 @@ public class TestSimilarity2 : LuceneTestCase
         {
             @is.SetSimilarity(sim);
             BooleanQuery.Builder query = new BooleanQuery.Builder();
-            query.Add(new TermQuery(new Term("foo", "bar")), BooleanClause.Occur.SHOULD);
-            query.Add(new TermQuery(new Term("bar", "baz")), BooleanClause.Occur.SHOULD);
+            query.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
+            query.Add(new TermQuery(new Term("bar", "baz")), Occur.SHOULD);
             AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
         }
 
@@ -117,8 +117,8 @@ public class TestSimilarity2 : LuceneTestCase
         {
             @is.SetSimilarity(sim);
             BooleanQuery.Builder query = new BooleanQuery.Builder();
-            query.Add(new TermQuery(new Term("foo", "bar")), BooleanClause.Occur.SHOULD);
-            query.Add(new TermQuery(new Term("foo", "baz")), BooleanClause.Occur.SHOULD);
+            query.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
+            query.Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD);
             AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
         }
 
@@ -146,7 +146,7 @@ public class TestSimilarity2 : LuceneTestCase
         {
             @is.SetSimilarity(sim);
             BooleanQuery.Builder query = new BooleanQuery.Builder();
-            query.Add(new TermQuery(new Term("foo", "bar")), BooleanClause.Occur.SHOULD);
+            query.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
             AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
         }
 
@@ -169,8 +169,8 @@ public class TestSimilarity2 : LuceneTestCase
         IndexReader ir = iw.GetReader();
         IndexSearcher @is = NewSearcher(ir);
         BooleanQuery.Builder queryBuilder = new BooleanQuery.Builder();
-        queryBuilder.Add(new TermQuery(new Term("foo", "bar")), BooleanClause.Occur.SHOULD);
-        queryBuilder.Add(new TermQuery(new Term("foo", "baz")), BooleanClause.Occur.SHOULD);
+        queryBuilder.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
+        queryBuilder.Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD);
         Query query = queryBuilder.Build();
         // collect scores
         IList<Explanation> scores = new List<Explanation>();
@@ -225,7 +225,7 @@ public class TestSimilarity2 : LuceneTestCase
         {
             @is.SetSimilarity(sim);
             BooleanQuery.Builder query = new BooleanQuery.Builder();
-            query.Add(new TermQuery(new Term("foo", "bar")), BooleanClause.Occur.SHOULD);
+            query.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
             AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
         }
 
@@ -255,7 +255,7 @@ public class TestSimilarity2 : LuceneTestCase
         {
             @is.SetSimilarity(sim);
             BooleanQuery.Builder query = new BooleanQuery.Builder();
-            query.Add(new TermQuery(new Term("foo", "bar")), BooleanClause.Occur.SHOULD);
+            query.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
             AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
         }
 

@@ -15,7 +15,7 @@ public class PayloadScoreQuery : SpanQuery
 {
     private readonly SpanQuery wrappedQuery;
     private readonly PayloadFunction function;
-    private readonly PayloadDecoder.ComputePayloadFactor decoder;
+    private readonly IPayloadDecoder.ComputePayloadFactor decoder;
     private readonly bool includeSpanScore;
     /// <summary>
     /// Creates a new PayloadScoreQuery
@@ -24,7 +24,7 @@ public class PayloadScoreQuery : SpanQuery
     /// <param name = "function">a PayloadFunction to use to modify the scores</param>
     /// <param name = "decoder">a PayloadDecoder to convert payloads into float values</param>
     /// <param name = "includeSpanScore">include both span score and payload score in the scoring algorithm</param>
-    public PayloadScoreQuery(SpanQuery wrappedQuery, PayloadFunction function, PayloadDecoder.ComputePayloadFactor decoder, bool includeSpanScore)
+    public PayloadScoreQuery(SpanQuery wrappedQuery, PayloadFunction function, IPayloadDecoder.ComputePayloadFactor decoder, bool includeSpanScore)
     {
         this.wrappedQuery = Objects.RequireNonNull(wrappedQuery);
         this.function = Objects.RequireNonNull(function);
@@ -37,7 +37,7 @@ public class PayloadScoreQuery : SpanQuery
     /// </summary>
     /// <param name = "wrappedQuery">the query to wrap</param>
     /// <param name = "function">a PayloadFunction to use to modify the scores</param>
-    public PayloadScoreQuery(SpanQuery wrappedQuery, PayloadFunction function, PayloadDecoder.ComputePayloadFactor decoder) : this(wrappedQuery, function, decoder, true)
+    public PayloadScoreQuery(SpanQuery wrappedQuery, PayloadFunction function, IPayloadDecoder.ComputePayloadFactor decoder) : this(wrappedQuery, function, decoder, true)
     {
     }
 
@@ -59,7 +59,7 @@ public class PayloadScoreQuery : SpanQuery
 
     public override void Visit(QueryVisitor visitor)
     {
-        wrappedQuery.Visit(visitor.GetSubVisitor(BooleanClause.Occur.MUST, this));
+        wrappedQuery.Visit(visitor.GetSubVisitor(Occur.MUST, this));
     }
 
     public override string ToString(string field)
@@ -160,12 +160,12 @@ public class PayloadScoreQuery : SpanQuery
         private readonly PayloadScoreQuery pclass;
     }
 
-    private class PayloadSpans : FilterSpans, SpanCollector
+    private class PayloadSpans : FilterSpans, ISpanCollector
     {
-        private readonly PayloadDecoder.ComputePayloadFactor decoder;
+        private readonly IPayloadDecoder.ComputePayloadFactor decoder;
         public int payloadsSeen;
         public float payloadScore;
-        internal PayloadSpans(PayloadScoreQuery pclass, Lucene.Queries.Spans.Spans @in, PayloadDecoder.ComputePayloadFactor decoder) : base(@in)
+        internal PayloadSpans(PayloadScoreQuery pclass, Lucene.Queries.Spans.Spans @in, IPayloadDecoder.ComputePayloadFactor decoder) : base(@in)
         {
             this.pclass = pclass;
             this.decoder = decoder;

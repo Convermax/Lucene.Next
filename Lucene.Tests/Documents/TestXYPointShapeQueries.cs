@@ -64,12 +64,12 @@ public class TestXYPointShapeQueries : BaseXYShapeTestCase
         {
         }
 
-        public override bool TestComponentQuery(Component2D query, object shape)
+        public override bool TestComponentQuery(IComponent2D query, object shape)
         {
             XYPoint point = (XYPoint)shape;
             if (queryRelation == QueryRelation.CONTAINS)
             {
-                return TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", point.GetX(), point.GetY())) == Component2D.WithinRelation.CANDIDATE;
+                return TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", point.GetX(), point.GetY())) == IComponent2D.WithinRelation.CANDIDATE;
             }
 
             return TestComponentQuery(query, XYShape.CreateIndexableFields("dummy", point.GetX(), point.GetY()));

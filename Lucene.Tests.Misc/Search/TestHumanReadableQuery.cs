@@ -54,8 +54,8 @@ public class TestHumanReadableQuery : LuceneTestCase
     public virtual void TestHitsEqualBooleanQuery()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "seventy")), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "seven")), BooleanClause.Occur.MUST);
+        query.Add(new TermQuery(new Term(field, "seventy")), Occur.MUST);
+        query.Add(new TermQuery(new Term(field, "seven")), Occur.MUST);
         BooleanQuery bQuery = query.Build();
         CheckHits.DoCheckHits(Random(), bQuery, field, searcher, new int[] { 77, 177, 277, 377, 477, 577, 677, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 877, 977 });
         string description = "TestBooleanQuery";

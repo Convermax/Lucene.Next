@@ -65,7 +65,7 @@ public class MultiReader : BaseCompositeReader<IndexReader>
         }
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         // MultiReader instances can be short-lived, which would make caching trappy
         // so we do not cache on them, unless they wrap a single reader in which

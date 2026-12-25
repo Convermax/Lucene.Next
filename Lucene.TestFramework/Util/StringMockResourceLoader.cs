@@ -3,7 +3,7 @@ using Lucene.Util;
 
 namespace Lucene.Tests.Util;
 
-public class StringMockResourceLoader : ResourceLoader
+public class StringMockResourceLoader : IResourceLoader
 {
     internal string text;
     public StringMockResourceLoader(string text)

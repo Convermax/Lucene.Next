@@ -14,7 +14,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
     private int batchCollectionDepth;
     private int streamGeneration;
 
-    internal AssertingLeafCollector(LeafCollector collector, int min, int max) : base(collector)
+    internal AssertingLeafCollector(ILeafCollector collector, int min, int max) : base(collector)
     {
         this.min = min;
         this.max = max;

@@ -6,7 +6,7 @@ namespace Lucene.Search;
 /// Expert: Interface to supply commit for searcher refresh.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface RefreshCommitSupplier
+public interface IRefreshCommitSupplier
 {
     /// <summary>
     /// Expert: Returns the index commit that searcher should refresh on. A null return value (default)

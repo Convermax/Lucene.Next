@@ -1,7 +1,6 @@
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Misc.Index;
 
@@ -83,7 +82,7 @@ public class PKIndexSplitter
 
     private class DocumentFilteredLeafIndexReader : FilterCodecReader
     {
-        internal readonly Bits liveDocs;
+        internal readonly IBits liveDocs;
         internal readonly int numDocs;
         public DocumentFilteredLeafIndexReader(LeafReaderContext context, Weight preserveWeight, bool negateFilter) : base((CodecReader)context.Reader())
         {
@@ -103,7 +102,7 @@ public class PKIndexSplitter
 
             if (@in.HasDeletions())
             {
-                Bits oldLiveDocs = @in.GetLiveDocs();
+                IBits oldLiveDocs = @in.GetLiveDocs();
                 if (Asserts.Enabled && !(oldLiveDocs != null))
                     throw new InvalidOperationException("oldLiveDocs!=null");
                 // the cost is not useful here
@@ -127,17 +126,17 @@ public class PKIndexSplitter
             return numDocs;
         }
 
-        public override Bits GetLiveDocs()
+        public override IBits GetLiveDocs()
         {
             return liveDocs;
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return @in.GetCoreCacheHelper();
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }

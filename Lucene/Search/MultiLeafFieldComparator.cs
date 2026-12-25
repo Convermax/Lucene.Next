@@ -1,14 +1,14 @@
 namespace Lucene.Search;
 
-internal sealed class MultiLeafFieldComparator : LeafFieldComparator
+internal sealed class MultiLeafFieldComparator : ILeafFieldComparator
 {
-    private readonly LeafFieldComparator[] comparators;
+    private readonly ILeafFieldComparator[] comparators;
     private readonly int[] reverseMul;
     // we extract the first comparator to avoid array access in the common case
     // that the first comparator compares worse than the bottom entry in the queue
-    private readonly LeafFieldComparator firstComparator;
+    private readonly ILeafFieldComparator firstComparator;
     private readonly int firstReverseMul;
-    internal MultiLeafFieldComparator(LeafFieldComparator[] comparators, int[] reverseMul)
+    internal MultiLeafFieldComparator(ILeafFieldComparator[] comparators, int[] reverseMul)
     {
         if (comparators.Length != reverseMul.Length)
         {
@@ -23,7 +23,7 @@ internal sealed class MultiLeafFieldComparator : LeafFieldComparator
 
     public void SetBottom(int slot)
     {
-        foreach (LeafFieldComparator comparator in comparators)
+        foreach (ILeafFieldComparator comparator in comparators)
         {
             comparator.SetBottom(slot);
         }
@@ -71,7 +71,7 @@ internal sealed class MultiLeafFieldComparator : LeafFieldComparator
 
     public void Copy(int slot, int doc)
     {
-        foreach (LeafFieldComparator comparator in comparators)
+        foreach (ILeafFieldComparator comparator in comparators)
         {
             comparator.Copy(slot, doc);
         }
@@ -79,7 +79,7 @@ internal sealed class MultiLeafFieldComparator : LeafFieldComparator
 
     public void SetScorer(Scorable scorer)
     {
-        foreach (LeafFieldComparator comparator in comparators)
+        foreach (ILeafFieldComparator comparator in comparators)
         {
             comparator.SetScorer(scorer);
         }

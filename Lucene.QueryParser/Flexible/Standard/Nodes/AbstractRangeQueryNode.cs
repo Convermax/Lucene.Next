@@ -19,7 +19,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 /// This class should be extended by nodes intending to represent range queries.
 /// </summary>
 /// <typeparam name="T">the type of the range query bounds (lower and upper)</typeparam>
-public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValuePairQueryNode<object>>
+public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldValuePairQueryNode<object>>
 {
     private bool lowerInclusive, upperInclusive;
     /// <summary>
@@ -32,7 +32,7 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
     }
 
     /// <returns>the field associated with this node</returns>
-    /// <seealso cref="FieldableNode"/>
+    /// <seealso cref="IFieldableNode"/>
     public virtual ICharSequence GetField()
     {
         ICharSequence field = null;
@@ -127,14 +127,14 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
 
             this.lowerInclusive = lowerInclusive;
             this.upperInclusive = upperInclusive;
-            List<QueryNode> children = new List(2);
+            List<IQueryNode> children = new List(2);
             children.Add(lower);
             children.Add(upper);
             Set(children);
         }
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         StringBuilder sb = new StringBuilder();
         T lower = GetLowerBound();
@@ -193,13 +193,13 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
     }
 
     /// <returns>the lower bound node.</returns>
-    Lucene.QueryParsers.Flexible.Core.Nodes.FieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.RangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.FieldValuePairQueryNode<object>>.GetLowerBound()
+    Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.IRangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object>>.GetLowerBound()
     {
         return GetLowerBound();
     }
 
     /// <returns>the upper bound node.</returns>
-    Lucene.QueryParsers.Flexible.Core.Nodes.FieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.RangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.FieldValuePairQueryNode<object>>.GetUpperBound()
+    Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.IRangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object>>.GetUpperBound()
     {
         return GetUpperBound();
     }

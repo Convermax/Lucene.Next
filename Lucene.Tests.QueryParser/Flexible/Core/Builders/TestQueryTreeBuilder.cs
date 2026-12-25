@@ -34,7 +34,7 @@ public class TestQueryTreeBuilder : LuceneTestCase
         AssertEquals("OK", result);
     }
 
-    private interface DummyQueryNodeInterface : QueryNode
+    private interface DummyQueryNodeInterface : IQueryNode
     {
     }
 
@@ -44,15 +44,15 @@ public class TestQueryTreeBuilder : LuceneTestCase
 
     private class DummyQueryNode : AbstractDummyQueryNode
     {
-        public override CharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+        public override CharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
         {
             return "DummyQueryNode";
         }
     }
 
-    private class DummyBuilder : QueryBuilder
+    private class DummyBuilder : IQueryBuilder
     {
-        public virtual object Build(QueryNode queryNode)
+        public virtual object Build(IQueryNode queryNode)
         {
             return "OK";
         }

@@ -8,7 +8,7 @@ namespace Lucene.Codecs;
 /// <summary>
 /// Writes vectors to an index.
 /// </summary>
-public abstract class KnnVectorsWriter : Accountable, IDisposable
+public abstract class KnnVectorsWriter : IAccountable, IDisposable
 {
     /// <summary>
     /// Sole constructor
@@ -20,7 +20,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
     /// <summary>
     /// Add new field for indexing
     /// </summary>
-    public abstract KnnFieldVectorsWriter AddField(FieldInfo fieldInfo);
+    public abstract IKnnFieldVectorsWriter AddField(FieldInfo fieldInfo);
     /// <summary>
     /// Flush all buffered data on disk *
     /// </summary>
@@ -496,7 +496,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
                 throw new NotSupportedException();
             }
 
-            public override VectorScorer Scorer(float[] target)
+            public override IVectorScorer Scorer(float[] target)
             {
                 throw new NotSupportedException();
             }
@@ -602,7 +602,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
                 throw new NotSupportedException();
             }
 
-            public override VectorScorer Scorer(short[] target)
+            public override IVectorScorer Scorer(short[] target)
             {
                 throw new NotSupportedException();
             }
@@ -717,7 +717,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
                 throw new NotSupportedException();
             }
 
-            public override VectorScorer Scorer(byte[] target)
+            public override IVectorScorer Scorer(byte[] target)
             {
                 throw new NotSupportedException();
             }

@@ -1,7 +1,6 @@
 using System.Text;
 using Lucene.Index;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
@@ -104,7 +103,7 @@ public sealed class BlendedTermQuery : Query
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     /// <seealso cref="BlendedTermQuery.BOOLEAN_REWRITE"/>
-    /// <seealso cref="Lucene.Search.BlendedTermQuery.DisjunctionMaxRewrite"/>
+    /// <seealso cref="Lucene.Search.BlendedTermQuery.DisjunctionMaxRewriteMethod"/>
     public abstract class RewriteMethod
     {
         /// <summary>
@@ -144,7 +143,7 @@ public sealed class BlendedTermQuery : Query
     /// <see cref="RewriteMethod"/> is useful when having a good match on a single field is considered better
     /// than having average matches on several fields.
     /// </summary>
-    public class DisjunctionMaxRewrite : RewriteMethod
+    public class DisjunctionMaxRewriteMethod : RewriteMethod
     {
         private readonly float tieBreakerMultiplier;
         /// <summary>
@@ -152,7 +151,7 @@ public sealed class BlendedTermQuery : Query
         /// provided tie breaker.
         /// </summary>
         /// <seealso cref="DisjunctionMaxQuery"/>
-        public DisjunctionMaxRewrite(float tieBreakerMultiplier)
+        public DisjunctionMaxRewriteMethod(float tieBreakerMultiplier)
         {
             this.tieBreakerMultiplier = tieBreakerMultiplier;
         }
@@ -169,7 +168,7 @@ public sealed class BlendedTermQuery : Query
                 return false;
             }
 
-            DisjunctionMaxRewrite that = (DisjunctionMaxRewrite)obj;
+            DisjunctionMaxRewriteMethod that = (DisjunctionMaxRewriteMethod)obj;
             return tieBreakerMultiplier == that.tieBreakerMultiplier;
         }
 
@@ -180,9 +179,9 @@ public sealed class BlendedTermQuery : Query
     }
 
     /// <summary>
-    /// <see cref="DisjunctionMaxRewrite"/> instance with a tie-breaker of <c>0.01</c>.
+    /// <see cref="DisjunctionMaxRewriteMethod"/> instance with a tie-breaker of <c>0.01</c>.
     /// </summary>
-    public static readonly RewriteMethod DISJUNCTION_MAX_REWRITE = new DisjunctionMaxRewrite(0.01F);
+    public static readonly RewriteMethod DISJUNCTION_MAX_REWRITE = new DisjunctionMaxRewriteMethod(0.01F);
     private readonly Term[] terms;
     private readonly float[] boosts;
     private readonly TermStates[] contexts;

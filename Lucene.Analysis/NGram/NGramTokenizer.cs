@@ -94,16 +94,16 @@ public class NGramTokenizer : Tokenizer
     private int lastNonTokenChar;
     // leading edges n-grams only
     private bool edgesOnly;
-    private readonly CharTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncAtt;
-    private readonly PositionLengthAttribute posLenAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
+    private readonly IPositionLengthAttribute posLenAtt;
+    private readonly IOffsetAttribute offsetAtt;
     internal NGramTokenizer(int minGram, int maxGram, bool edgesOnly)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         Init(minGram, maxGram, edgesOnly);
     }
 
@@ -118,10 +118,10 @@ public class NGramTokenizer : Tokenizer
 
     internal NGramTokenizer(AttributeFactory factory, int minGram, int maxGram, bool edgesOnly) : base(factory)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         Init(minGram, maxGram, edgesOnly);
     }
 

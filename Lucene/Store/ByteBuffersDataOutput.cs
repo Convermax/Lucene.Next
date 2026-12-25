@@ -5,7 +5,7 @@ namespace Lucene.Store;
 /// <summary>
 /// A <see cref="DataOutput"/> storing data in a list of <see cref="ByteBuffer"/>s.
 /// </summary>
-public sealed class ByteBuffersDataOutput : DataOutput, Accountable
+public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
 {
     private static readonly ByteBuffer EMPTY = ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
     private static readonly byte[] EMPTY_BYTE_ARRAY = new byte[0]

@@ -7,7 +7,7 @@ namespace Lucene.Codecs;
 /// Vectors writer for a field.
 /// </summary>
 /// <typeparam name="T">an array type; the type of vectors to be written</typeparam>
-public abstract class KnnFieldVectorsWriter<T> : KnnFieldVectorsWriter, Accountable
+public abstract class KnnFieldVectorsWriter<T> : IKnnFieldVectorsWriter, IAccountable
 {
     /// <summary>
     /// Sole constructor
@@ -63,6 +63,6 @@ public abstract class KnnFieldVectorsWriter<T> : KnnFieldVectorsWriter, Accounta
 /// <summary>
 /// Vectors writer for a field.
 /// </summary>
-public interface KnnFieldVectorsWriter
+public interface IKnnFieldVectorsWriter
 {
 }

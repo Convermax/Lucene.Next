@@ -6,7 +6,7 @@ namespace Lucene.Search;
 /// AbstractKnnCollector is the default implementation for a knn collector used for gathering kNN
 /// results and providing topDocs from the gathered neighbors
 /// </summary>
-public abstract class AbstractKnnCollector : KnnCollector
+public abstract class AbstractKnnCollector : IKnnCollector
 {
     protected long visitedCount;
     private readonly long visitLimit;

@@ -14,7 +14,7 @@ namespace Lucene.Index;
 public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 {
     private readonly string field;
-    private readonly CacheHelper readerCacheHelper;
+    private readonly ICacheHelper readerCacheHelper;
     /// <summary>
     /// Creates a new soft deletes wrapper.
     /// </summary>
@@ -49,7 +49,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         return new SoftDeletesDirectoryReaderWrapper(@in, new SoftDeletesSubReaderWrapper(readerCache, field));
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         return readerCacheHelper;
     }
@@ -86,7 +86,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 
         public override LeafReader Wrap(LeafReader reader)
         {
-            CacheHelper readerCacheHelper = reader.GetReaderCacheHelper();
+            ICacheHelper readerCacheHelper = reader.GetReaderCacheHelper();
             if (readerCacheHelper != null && mapping.ContainsKey(readerCacheHelper.GetKey()))
             {
                 // if the reader cache helper didn't change and we have it in the cache don't bother
@@ -113,7 +113,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             return reader;
         }
 
-        Bits liveDocs = reader.GetLiveDocs();
+        IBits liveDocs = reader.GetLiveDocs();
         FixedBitSet bits;
         if (liveDocs != null)
         {
@@ -163,7 +163,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         internal readonly LeafReader reader;
         private readonly FixedBitSet bits;
         private readonly int numDocs;
-        private readonly CacheHelper readerCacheHelper;
+        private readonly ICacheHelper readerCacheHelper;
         internal SoftDeletesFilterLeafReader(LeafReader reader, FixedBitSet bits, int numDocs) : base(reader)
         {
             this.reader = reader;
@@ -172,7 +172,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             this.readerCacheHelper = reader.GetReaderCacheHelper() == null ? null : new DelegatingCacheHelper(reader.GetReaderCacheHelper());
         }
 
-        public override Bits GetLiveDocs()
+        public override IBits GetLiveDocs()
         {
             return bits;
         }
@@ -182,12 +182,12 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             return numDocs;
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return reader.GetCoreCacheHelper();
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return readerCacheHelper;
         }
@@ -198,7 +198,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         internal readonly LeafReader reader;
         private readonly FixedBitSet bits;
         private readonly int numDocs;
-        private readonly CacheHelper readerCacheHelper;
+        private readonly ICacheHelper readerCacheHelper;
         internal SoftDeletesFilterCodecReader(CodecReader reader, FixedBitSet bits, int numDocs) : base(reader)
         {
             this.reader = reader;
@@ -207,7 +207,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             this.readerCacheHelper = reader.GetReaderCacheHelper() == null ? null : new DelegatingCacheHelper(reader.GetReaderCacheHelper());
         }
 
-        public override Bits GetLiveDocs()
+        public override IBits GetLiveDocs()
         {
             return bits;
         }
@@ -217,12 +217,12 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             return numDocs;
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return reader.GetCoreCacheHelper();
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return readerCacheHelper;
         }

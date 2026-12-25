@@ -14,9 +14,9 @@ using System.Diagnostics;
 namespace Lucene.Internal.Vectorization;
 
 /// <summary>
-/// Panama Vector API implementation of <see cref="DocValuesRangeSupport"/>.
+/// Panama Vector API implementation of <see cref="IDocValuesRangeSupport"/>.
 /// </summary>
-internal sealed class PanamaDocValuesRangeSupport : DocValuesRangeSupport
+internal sealed class PanamaDocValuesRangeSupport : IDocValuesRangeSupport
 {
     internal static readonly PanamaDocValuesRangeSupport INSTANCE = new PanamaDocValuesRangeSupport();
     private static readonly VectorSpecies<long> LONG_SPECIES = LongVector.SPECIES_PREFERRED;

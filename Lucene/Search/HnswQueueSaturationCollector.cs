@@ -3,22 +3,22 @@ using Lucene.Search.Knn;
 namespace Lucene.Search;
 
 /// <summary>
-/// A <see cref="Lucene.Search.KnnCollector.Decorator"/> that early exits when nearest neighbor queue keeps saturating
+/// A <see cref="Lucene.Search.IKnnCollector.Decorator"/> that early exits when nearest neighbor queue keeps saturating
 /// beyond a 'patience' parameter. This records the rate of collection of new nearest neighbors in
 /// the <c>delegate</c> KnnCollector queue, at each HNSW node candidate visit. Once it saturates for
 /// a number of consecutive node visits (e.g., the patience parameter), this early terminates.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class HnswQueueSaturationCollector : KnnCollector.Decorator
+public class HnswQueueSaturationCollector : IKnnCollector.Decorator
 {
-    private readonly KnnCollector @delegate;
+    private readonly IKnnCollector @delegate;
     private readonly double saturationThreshold;
     private readonly int patience;
     private bool patienceFinished;
     private int countSaturated;
     private int previousQueueSize;
     private int currentQueueSize;
-    public HnswQueueSaturationCollector(KnnCollector @delegate, double saturationThreshold, int patience) : base(@delegate)
+    public HnswQueueSaturationCollector(IKnnCollector @delegate, double saturationThreshold, int patience) : base(@delegate)
     {
         this.@delegate = @delegate;
         this.previousQueueSize = 0;
@@ -52,7 +52,7 @@ public class HnswQueueSaturationCollector : KnnCollector.Decorator
         {
             // this avoids re-running exact search in the filtered scenario when patience is exhausted
             TopDocs delegateDocs = @delegate.TopDocs();
-            TotalHits totalHits = new TotalHits(delegateDocs.totalHits.value, TotalHits.Relation.EQUAL_TO);
+            TotalHits totalHits = new TotalHits(delegateDocs.totalHits.value, TotalHitsRelation.EQUAL_TO);
             topDocs = new TopDocs(totalHits, delegateDocs.scoreDocs);
         }
         else

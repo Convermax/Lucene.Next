@@ -184,12 +184,12 @@ public abstract class ShapeDocValues
                      //  return new ShapeDocValuesQuery(field, relation, geometries);
     }
 
-    public virtual PointValues.Relation Relate(Component2D component)
+    public virtual PointValues.Relation Relate(IComponent2D component)
     {
         return shapeComparator.Relate(component);
     }
 
-    protected interface Encoder
+    protected interface IEncoder
     {
         int EncodeX(double x);
         int EncodeY(double y);
@@ -197,7 +197,7 @@ public abstract class ShapeDocValues
         double DecodeY(int encoded);
     }
 
-    protected abstract Encoder GetEncoder();
+    protected abstract IEncoder GetEncoder();
     protected abstract Geometry ComputeCentroid();
     protected abstract Geometry ComputeBoundingBox();
     public abstract Geometry GetCentroid();
@@ -479,7 +479,7 @@ public abstract class ShapeDocValues
             this.right = null;
             this.pclass = pclass;
             // compute the component level centroid, encoded area, or length based on type
-            Encoder encoder = this.pclass.GetEncoder();
+            IEncoder encoder = this.pclass.GetEncoder();
             double ax = encoder.DecodeX(t.aX);
             double ay = encoder.DecodeY(t.aY);
             if (t.type == TYPE.POINT)
@@ -554,7 +554,7 @@ public abstract class ShapeDocValues
             // write root
             TreeNode root = dfsSerialized.Remove(0);
             // write bounding box; convert to variable long by translating
-            Encoder encoder = this.pclass.GetEncoder();
+            IEncoder encoder = this.pclass.GetEncoder();
             output.WriteVLong((long)root.minX - int.MinValue);
             output.WriteVLong((long)root.maxX - int.MinValue);
             output.WriteVLong((long)root.minY - int.MinValue);
@@ -813,7 +813,7 @@ public abstract class ShapeDocValues
     internal sealed class ShapeComparator
     {
         private Reader dvReader;
-        private readonly Encoder encoder;
+        private readonly IEncoder encoder;
         private readonly byte version;
         private readonly int numberOfTerms;
         private readonly SpatialQuery.EncodedRectangle boundingBox;
@@ -891,7 +891,7 @@ public abstract class ShapeDocValues
         /// Computes a query component relation with the doc value shape; main entry point to the root of
         /// the binary tree
         /// </summary>
-        public PointValues.Relation Relate(Component2D query)
+        public PointValues.Relation Relate(IComponent2D query)
         {
             try
             {
@@ -958,7 +958,7 @@ public abstract class ShapeDocValues
         /// recursive traversal method recurses through tree nodes to compute relation with the query
         /// component
         /// </summary>
-        private PointValues.Relation Relate(Component2D queryComponent2D, bool splitX, int pMaxX, int pMaxY, int nodeSize)
+        private PointValues.Relation Relate(IComponent2D queryComponent2D, bool splitX, int pMaxX, int pMaxY, int nodeSize)
         {
             // mark the data position because we need to subtract the maxX, maxY, and header from node
             // bytesize
@@ -1024,7 +1024,7 @@ public abstract class ShapeDocValues
         /// <summary>
         /// relates the component based on type (POINT, LINE, TRIANGLE)
         /// </summary>
-        private PointValues.Relation RelateComponent(ShapeField.DecodedTriangle.TYPE type, SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double x, Component2D queryComponent2D)
+        private PointValues.Relation RelateComponent(ShapeField.DecodedTriangle.TYPE type, SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double x, IComponent2D queryComponent2D)
         {
             PointValues.Relation r = Relation.CELL_OUTSIDE_QUERY;
             if (type == TYPE.POINT)
@@ -1048,7 +1048,7 @@ public abstract class ShapeDocValues
             return Relation.CELL_OUTSIDE_QUERY;
         }
 
-        private PointValues.Relation RelatePoint(SpatialQuery.EncodedRectangle bbox, int pMaxY, double ax, Component2D query)
+        private PointValues.Relation RelatePoint(SpatialQuery.EncodedRectangle bbox, int pMaxY, double ax, IComponent2D query)
         {
             int y = checked((int)(pMaxY - dvReader.ReadVLong()));
             if (query.Contains(ax, encoder.DecodeY(y)))
@@ -1059,7 +1059,7 @@ public abstract class ShapeDocValues
             return Relation.CELL_OUTSIDE_QUERY;
         }
 
-        private PointValues.Relation RelateLine(SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double ax, Component2D query)
+        private PointValues.Relation RelateLine(SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double ax, IComponent2D query)
         {
             int ay = checked((int)(pMaxY - dvReader.ReadVLong()));
             double bx = encoder.DecodeX(checked((int)(pMaxX - dvReader.ReadVLong())));
@@ -1072,7 +1072,7 @@ public abstract class ShapeDocValues
             return Relation.CELL_OUTSIDE_QUERY;
         }
 
-        private PointValues.Relation RelateTriangle(SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double ax, Component2D queryComponent2D)
+        private PointValues.Relation RelateTriangle(SpatialQuery.EncodedRectangle bbox, int pMaxX, int pMaxY, double ax, IComponent2D queryComponent2D)
         {
             int ay = checked((int)(pMaxY - dvReader.ReadVLong()));
             double bx = encoder.DecodeX(checked((int)(pMaxX - dvReader.ReadVLong())));

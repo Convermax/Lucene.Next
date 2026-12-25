@@ -136,11 +136,11 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// </summary>
     internal readonly CharArraySet protWords;
     private readonly int flags;
-    private readonly CharTermAttribute termAttribute;
-    private readonly KeywordAttribute keywordAttribute;
-    private readonly OffsetAttribute offsetAttribute;
-    private readonly PositionIncrementAttribute posIncAttribute;
-    private readonly TypeAttribute typeAttribute;
+    private readonly ICharTermAttribute termAttribute;
+    private readonly IKeywordAttribute keywordAttribute;
+    private readonly IOffsetAttribute offsetAttribute;
+    private readonly IPositionIncrementAttribute posIncAttribute;
+    private readonly ITypeAttribute typeAttribute;
     // used for iterating word delimiter breaks
     private readonly WordDelimiterIterator iterator;
     // used for concatenating runs of similar typed subwords (word,number)
@@ -175,11 +175,11 @@ public sealed class WordDelimiterFilter : TokenFilter
     {
         concat = new WordDelimiterConcatenation(this);
         concatAll = new WordDelimiterConcatenation(this);
-        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAttribute = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
-        offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        posIncAttribute = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        typeAttribute = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAttribute = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        posIncAttribute = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        typeAttribute = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         this.flags = configurationFlags;
         this.protWords = protWords;
         this.iterator = new WordDelimiterIterator(charTypeTable, Has(SPLIT_ON_CASE_CHANGE), Has(SPLIT_ON_NUMERICS), Has(STEM_ENGLISH_POSSESSIVE));

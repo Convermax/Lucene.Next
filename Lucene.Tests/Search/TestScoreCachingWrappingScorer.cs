@@ -65,7 +65,7 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
         }
     }
 
-    private sealed class ScoreCachingCollector : Collector
+    private sealed class ScoreCachingCollector : ICollector
     {
         private int idx = 0;
         private Scorable scorer;
@@ -75,12 +75,12 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
             mscores = new float[numToCollect];
         }
 
-        public LeafCollector GetLeafCollector(LeafReaderContext context)
+        public ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             return ScoreCachingWrappingScorer.Wrap(new AnonymousLeafCollector(this));
         }
 
-        private sealed class AnonymousLeafCollector : LeafCollector
+        private sealed class AnonymousLeafCollector : ILeafCollector
         {
             public AnonymousLeafCollector(ScoreCachingCollector pclass)
             {
@@ -141,7 +141,7 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
         writer.Dispose();
         Scorer s = new SimpleScorer();
         ScoreCachingCollector scc = new ScoreCachingCollector(scores.Length);
-        LeafCollector lc = scc.GetLeafCollector(null);
+        ILeafCollector lc = scc.GetLeafCollector(null);
         lc.SetScorer(s);
         // We need to iterate on the scorer so that its doc() advances.
         int doc;

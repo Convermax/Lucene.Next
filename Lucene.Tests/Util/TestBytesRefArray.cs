@@ -44,7 +44,7 @@ public class TestBytesRefArray : LuceneTestCase
 
             for (int i = 0; i < 2; i++)
             {
-                BytesRefIterator iterator = list.GetEnumerator();
+                IBytesRefIterator iterator = list.GetEnumerator();
                 foreach (string @string in stringList)
                 {
                     AssertEquals(@string, iterator.Next().Utf8ToString());
@@ -78,7 +78,7 @@ public class TestBytesRefArray : LuceneTestCase
             }
 
             Collections.Sort(stringList, TestUtil.STRING_CODEPOINT_COMPARATOR);
-            BytesRefIterator iter = list.GetEnumerator(Random().NextBoolean() ? Comparator.NaturalOrder<BytesRef>() : BytesRefComparator.NATURAL);
+            IBytesRefIterator iter = list.GetEnumerator(Random().NextBoolean() ? Comparator.NaturalOrder<BytesRef>() : BytesRefComparator.NATURAL);
             int i = 0;
             BytesRef next;
             while ((next = iter.Next()) != null)
@@ -124,7 +124,7 @@ public class TestBytesRefArray : LuceneTestCase
 
             Collections.Sort(stringList, TestUtil.STRING_CODEPOINT_COMPARATOR);
             BytesRefArray.SortState state = list.Sort(Random().NextBoolean() ? Comparator.NaturalOrder<BytesRef>() : BytesRefComparator.NATURAL, true);
-            BytesRefArray.IndexedBytesRefIterator iter = list.GetEnumerator(state);
+            BytesRefArray.IIndexedBytesRefIterator iter = list.GetEnumerator(state);
             int i = 0;
             int lastOrd = -1;
             BytesRef last = null;

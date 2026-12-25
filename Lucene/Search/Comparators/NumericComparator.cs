@@ -55,7 +55,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
     /// <summary>
     /// Leaf comparator for <see cref="NumericComparator{T}"/> that provides skipping functionality
     /// </summary>
-    public abstract class NumericLeafComparator : LeafFieldComparator
+    public abstract class NumericLeafComparator : ILeafFieldComparator
     {
         private bool leafTopSet;
         internal LeafReaderContext context;
@@ -353,7 +353,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
     {
         private readonly PointValues pointValues;
         // lazily constructed to avoid performance overhead when this is not used
-        private PointValues.PointTree pointTree;
+        private PointValues.IPointTree pointTree;
         private long iteratorCost = -1;
         // helps to be conservative about increasing the sampling interval
         private int tryUpdateFailCount = 0;
@@ -431,7 +431,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
 
         private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
         {
-            internal DocIdSetBuilder.BulkAdder adder;
+            internal DocIdSetBuilder.IBulkAdder adder;
             public override void Grow(int count)
             {
                 adder = result.Grow(count);
@@ -509,7 +509,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             }
         }
 
-        private PointValues.PointTree GetPointTree()
+        private PointValues.IPointTree GetPointTree()
         {
             if (pointTree == null)
             {

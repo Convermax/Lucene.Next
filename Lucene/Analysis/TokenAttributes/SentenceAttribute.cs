@@ -4,7 +4,7 @@ namespace Lucene.Analysis.TokenAttributes;
 /// This attribute tracks what sentence a given token belongs to as well as potentially other
 /// sentence specific attributes.
 /// </summary>
-public interface SentenceAttribute : Lucene.Util.Attribute
+public interface ISentenceAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
     /// Get the sentence index for the current token

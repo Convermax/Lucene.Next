@@ -71,11 +71,11 @@ public sealed class CJKBigramFilter : TokenFilter
     private readonly bool outputUnigrams;
     // false = output unigram, true = output bigram
     private bool ngramState;
-    private readonly CharTermAttribute termAtt;
-    private readonly TypeAttribute typeAtt;
-    private readonly OffsetAttribute offsetAtt;
-    private readonly PositionIncrementAttribute posIncAtt;
-    private readonly PositionLengthAttribute posLengthAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly ITypeAttribute typeAtt;
+    private readonly IOffsetAttribute offsetAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
+    private readonly IPositionLengthAttribute posLengthAtt;
     // buffers containing codepoint and offsets in parallel
     internal int[] buffer = new int[8];
     internal int[] startOffset = new int[8];
@@ -112,11 +112,11 @@ public sealed class CJKBigramFilter : TokenFilter
     ///     bigram.</param>
     public CJKBigramFilter(TokenStream @in, int flags, bool outputUnigrams) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute)); doHan = (flags & HAN) == 0 ? NO : HAN_TYPE;
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute)); doHiragana = (flags & HIRAGANA) == 0 ? NO : HIRAGANA_TYPE;
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute)); doKatakana = (flags & KATAKANA) == 0 ? NO : KATAKANA_TYPE;
-        posLengthAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute)); doHangul = (flags & HANGUL) == 0 ? NO : HANGUL_TYPE;
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute)); doHan = (flags & HAN) == 0 ? NO : HAN_TYPE;
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)); doHiragana = (flags & HIRAGANA) == 0 ? NO : HIRAGANA_TYPE;
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute)); doKatakana = (flags & KATAKANA) == 0 ? NO : KATAKANA_TYPE;
+        posLengthAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute)); doHangul = (flags & HANGUL) == 0 ? NO : HANGUL_TYPE;
         this.outputUnigrams = outputUnigrams;
     }
 

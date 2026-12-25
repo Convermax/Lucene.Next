@@ -15,7 +15,7 @@ namespace Lucene.Analysis.En;
 /// All terms must already be lowercased for this filter to work correctly.
 /// </para>
 /// <para>
-/// Note: This filter is aware of the <see cref="KeywordAttribute"/>. To prevent certain terms from
+/// Note: This filter is aware of the <see cref="IKeywordAttribute"/>. To prevent certain terms from
 /// being passed to the stemmer <c>KeywordAttribute.IsKeyword()</c> should be set to <c>true</c> in a previous <see cref="Lucene.Analysis.TokenStream"/>.
 /// </para>
 /// <para>
@@ -25,12 +25,12 @@ namespace Lucene.Analysis.En;
 public sealed class KStemFilter : TokenFilter
 {
     private readonly KStemmer stemmer = new KStemmer();
-    private readonly CharTermAttribute termAttribute;
-    private readonly KeywordAttribute keywordAtt;
+    private readonly ICharTermAttribute termAttribute;
+    private readonly IKeywordAttribute keywordAtt;
     public KStemFilter(TokenStream @in) : base(@in)
     {
-        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
     }
 
     /// <summary>

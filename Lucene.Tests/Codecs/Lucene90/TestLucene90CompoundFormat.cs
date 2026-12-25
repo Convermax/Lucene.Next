@@ -207,7 +207,7 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
 
     private static long Address(IndexInput @in)
     {
-        return ((MemorySegmentAccessInput)@in).SegmentSliceOrNull(0, 1).Address();
+        return ((IMemorySegmentAccessInput)@in).SegmentSliceOrNull(0, 1).Address();
     }
 
     public virtual void TestNoOpenOnceClosed()

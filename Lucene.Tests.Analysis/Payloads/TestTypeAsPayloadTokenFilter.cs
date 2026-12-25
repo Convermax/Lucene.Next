@@ -10,9 +10,9 @@ public class TestTypeAsPayloadTokenFilter : BaseTokenStreamTestCase
         string test = "The quick red fox jumped over the lazy brown dogs";
         TypeAsPayloadTokenFilter nptf = new TypeAsPayloadTokenFilter(new WordTokenFilter(WhitespaceMockTokenizer(test)));
         int count = 0;
-        CharTermAttribute termAtt = nptf.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        TypeAttribute typeAtt = nptf.GetAttribute<TypeAttribute>(typeof(TypeAttribute));
-        PayloadAttribute payloadAtt = nptf.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        ICharTermAttribute termAtt = nptf.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ITypeAttribute typeAtt = nptf.GetAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        IPayloadAttribute payloadAtt = nptf.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         nptf.Reset();
         while (nptf.IncrementToken())
         {
@@ -28,12 +28,12 @@ public class TestTypeAsPayloadTokenFilter : BaseTokenStreamTestCase
 
     private sealed class WordTokenFilter : TokenFilter
     {
-        private readonly CharTermAttribute termAtt;
-        private readonly TypeAttribute typeAtt;
+        private readonly ICharTermAttribute termAtt;
+        private readonly ITypeAttribute typeAtt;
         internal WordTokenFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         }
 
         public override bool IncrementToken()

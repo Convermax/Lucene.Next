@@ -15,7 +15,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 /// <summary>
 /// Interface for a node that has text as a <see cref="ICharSequence"/>
 /// </summary>
-public interface TextableQueryNode
+public interface ITextableQueryNode
 {
     ICharSequence GetText();
     void SetText(ICharSequence text);

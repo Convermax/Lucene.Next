@@ -73,7 +73,7 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
     {
     }
 
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         // the old Lucene Parser ignores FuzzyQueryNode that are also PrefixWildcardQueryNode or
         // WildcardQueryNode
@@ -159,12 +159,12 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
         return false;
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

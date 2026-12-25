@@ -14,14 +14,14 @@ namespace Lucene.Analysis.Core;
 /// </summary>
 public sealed class UpperCaseFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     /// <summary>
     /// Create a new UpperCaseFilter, that normalizes token text to upper case.
     /// </summary>
     /// <param name = "in">TokenStream to filter</param>
     public UpperCaseFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

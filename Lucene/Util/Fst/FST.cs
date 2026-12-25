@@ -18,7 +18,7 @@ namespace Lucene.Util.Fst;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public sealed partial class FST<T> : FST, Accountable
+public sealed partial class FST<T> : FST, IAccountable
     where T : class
 {
     internal readonly FSTMetadata<T> metadata;
@@ -29,7 +29,7 @@ public partial class FST
     /// <summary>
     /// Specifies allowed range of each int input label for this FST.
     /// </summary>
-    public enum INPUT_TYPE
+    public enum InputType
     {
         BYTE1,
         BYTE2,
@@ -37,7 +37,7 @@ public partial class FST
     }
 }
 
-public sealed partial class FST<T> : FST, Accountable
+public sealed partial class FST<T> : FST, IAccountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FST<T>));
 }
@@ -102,12 +102,12 @@ public partial class FST
     public const int END_LABEL = -1;
 }
 
-public sealed partial class FST<T> : FST, Accountable
+public sealed partial class FST<T> : FST, IAccountable
 {
     /// <summary>
     /// The reader of the FST, used to read bytes from the underlying FST storage
     /// </summary>
-    private readonly FSTReader fstReader;
+    private readonly IFSTReader fstReader;
     public readonly Outputs<T> outputs;
 }
 
@@ -422,7 +422,7 @@ public partial class FST
     internal static readonly int DEFAULT_MAX_BLOCK_BITS = Constants.JRE_IS_64BIT ? 30 : 28;
 }
 
-public sealed partial class FST<T> : FST, Accountable
+public sealed partial class FST<T> : FST, IAccountable
     where T : class
 {
     /// <summary>
@@ -436,7 +436,7 @@ public sealed partial class FST<T> : FST, Accountable
     /// <summary>
     /// Create the FST with a metadata object and a FSTReader.
     /// </summary>
-    internal FST(FSTMetadata<T> metadata, FSTReader fstReader)
+    internal FST(FSTMetadata<T> metadata, IFSTReader fstReader)
     {
         if (Asserts.Enabled && !(fstReader != null))
             throw new InvalidOperationException("fstReader!=null");
@@ -449,12 +449,12 @@ public sealed partial class FST<T> : FST, Accountable
 public partial class FST
 {
     /// <summary>
-    /// Create a FST from a <see cref="FSTReader"/>. Return null if the metadata is null.
+    /// Create a FST from a <see cref="IFSTReader"/>. Return null if the metadata is null.
     /// </summary>
     /// <param name="fstMetadata">the metadata</param>
     /// <param name="fstReader">the FSTReader</param>
     /// <returns>the FST</returns>
-    public static FST<T> FromFSTReader<T>(FST.FSTMetadata<T> fstMetadata, FSTReader fstReader)
+    public static FST<T> FromFSTReader<T>(FST.FSTMetadata<T> fstMetadata, IFSTReader fstReader)
         where T : class
     {
         // FSTMetadata could be null if there is no node accepted by the FST
@@ -506,13 +506,13 @@ public partial class FST
             emptyOutput = default(T);
         }
 
-        INPUT_TYPE inputType;
+        InputType inputType;
         byte t = metaIn.ReadByte();
         inputType = t switch
         {
-            0 => INPUT_TYPE.BYTE1,
-            1 => INPUT_TYPE.BYTE2,
-            2 => INPUT_TYPE.BYTE4,
+            0 => InputType.BYTE1,
+            1 => InputType.BYTE2,
+            2 => InputType.BYTE4,
             _ => throw new CorruptIndexException("invalid input type " + t, metaIn)
         };
         long startNode = metaIn.ReadVLong();
@@ -521,7 +521,7 @@ public partial class FST
     }
 }
 
-public sealed partial class FST<T> : FST, Accountable
+public sealed partial class FST<T> : FST, IAccountable
 {
     public long RamBytesUsed()
     {
@@ -590,12 +590,12 @@ public sealed partial class FST<T> : FST, Accountable
     public int ReadLabel(DataInput @in)
     {
         int v;
-        if (metadata.inputType == INPUT_TYPE.BYTE1)
+        if (metadata.inputType == InputType.BYTE1)
         {
             // Unsigned byte:
             v = @in.ReadByte() & 0xFF;
         }
-        else if (metadata.inputType == INPUT_TYPE.BYTE2)
+        else if (metadata.inputType == InputType.BYTE2)
         {
             // Unsigned short:
             if (metadata.version < VERSION_LITTLE_ENDIAN)
@@ -639,7 +639,7 @@ public partial class FST
     }
 }
 
-public sealed partial class FST<T> : FST, Accountable
+public sealed partial class FST<T> : FST, IAccountable
 {
     /// <summary>
     /// Reads the presence bits of a direct-addressing node. Actually we don't read them here, we just
@@ -1399,7 +1399,7 @@ public partial class FST
     /// <remarks>"&gt;the FST output type</remarks>
     public sealed class FSTMetadata<T>
     {
-        internal readonly INPUT_TYPE inputType;
+        internal readonly InputType inputType;
         internal readonly Outputs<T> outputs;
         internal readonly int version;
         // if non-null, this FST accepts the empty string and
@@ -1407,7 +1407,7 @@ public partial class FST
         internal T? emptyOutput;
         internal long startNode;
         internal long numBytes;
-        public FSTMetadata(INPUT_TYPE inputType, Outputs<T> outputs, T emptyOutput, long startNode, int version, long numBytes)
+        public FSTMetadata(InputType inputType, Outputs<T> outputs, T emptyOutput, long startNode, int version, long numBytes)
         {
             this.inputType = inputType;
             this.outputs = outputs;
@@ -1473,11 +1473,11 @@ public partial class FST
             }
 
             byte t;
-            if (inputType == INPUT_TYPE.BYTE1)
+            if (inputType == InputType.BYTE1)
             {
                 t = 0;
             }
-            else if (inputType == INPUT_TYPE.BYTE2)
+            else if (inputType == InputType.BYTE2)
             {
                 t = 1;
             }

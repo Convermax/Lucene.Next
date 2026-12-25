@@ -120,10 +120,10 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
     /// </summary>
     private class URLFilter : TokenFilter
     {
-        private readonly TypeAttribute typeAtt;
+        private readonly ITypeAttribute typeAtt;
         public URLFilter(TokenStream @in) : base(@in)
         {
-            typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+            typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         }
 
         public override bool IncrementToken()
@@ -147,10 +147,10 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
     /// </summary>
     private class EmailFilter : TokenFilter
     {
-        private readonly TypeAttribute typeAtt;
+        private readonly ITypeAttribute typeAtt;
         public EmailFilter(TokenStream @in) : base(@in)
         {
-            typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+            typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         }
 
         public override bool IncrementToken()

@@ -26,7 +26,7 @@ public class PrefixQuery : AutomatonQuery
     /// <summary>
     /// Constructs a query for terms starting with <c>prefix</c> using a defined RewriteMethod
     /// </summary>
-    public PrefixQuery(Term prefix, MultiTermQuery.RewriteMethod rewriteMethod) : base(prefix, ToAutomaton(prefix.Bytes()), true, rewriteMethod)
+    public PrefixQuery(Term prefix, RewriteMethod rewriteMethod) : base(prefix, ToAutomaton(prefix.Bytes()), true, rewriteMethod)
     {
     }
 

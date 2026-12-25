@@ -3,7 +3,7 @@ using Lucene.Util;
 
 namespace Lucene.Tests.Analysis;
 
-public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.FlagsAttribute, PayloadAttribute
+public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.IFlagsAttribute, IPayloadAttribute
 {
     private int flags;
     private BytesRef payload;
@@ -153,22 +153,22 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.F
     private void CopyToWithoutPayloadClone(AttributeImpl target)
     {
         base.CopyTo(target);
-        ((Lucene.Analysis.TokenAttributes.FlagsAttribute)target).SetFlags(flags);
-        ((PayloadAttribute)target).SetPayload(payload);
+        ((Lucene.Analysis.TokenAttributes.IFlagsAttribute)target).SetFlags(flags);
+        ((IPayloadAttribute)target).SetPayload(payload);
     }
 
     public override void CopyTo(AttributeImpl target)
     {
         base.CopyTo(target);
-        ((Lucene.Analysis.TokenAttributes.FlagsAttribute)target).SetFlags(flags);
-        ((PayloadAttribute)target).SetPayload((payload == null) ? null : BytesRef.DeepCopyOf(payload));
+        ((Lucene.Analysis.TokenAttributes.IFlagsAttribute)target).SetFlags(flags);
+        ((IPayloadAttribute)target).SetPayload((payload == null) ? null : BytesRef.DeepCopyOf(payload));
     }
 
     public override void ReflectWith(AttributeReflector reflector)
     {
         base.ReflectWith(reflector);
-        reflector(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute), "flags", flags);
-        reflector(typeof(PayloadAttribute), "payload", payload);
+        reflector(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute), "flags", flags);
+        reflector(typeof(IPayloadAttribute), "payload", payload);
     }
 
     /// <summary>

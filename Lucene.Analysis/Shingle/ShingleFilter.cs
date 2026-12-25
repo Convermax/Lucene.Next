@@ -109,11 +109,11 @@ public sealed class ShingleFilter : TokenFilter
     /// Holds the State after input.end() was called, so we can restore it in our end() impl.
     /// </summary>
     private State endState;
-    private readonly CharTermAttribute termAtt;
-    private readonly OffsetAttribute offsetAtt;
-    private readonly PositionIncrementAttribute posIncrAtt;
-    private readonly PositionLengthAttribute posLenAtt;
-    private readonly TypeAttribute typeAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IOffsetAttribute offsetAtt;
+    private readonly IPositionIncrementAttribute posIncrAtt;
+    private readonly IPositionLengthAttribute posLenAtt;
+    private readonly ITypeAttribute typeAtt;
     /// <summary>
     /// Constructs a ShingleFilter with the specified shingle size from the <see cref="Lucene.Analysis.TokenStream"/> <c>input</c>
     /// </summary>
@@ -122,11 +122,11 @@ public sealed class ShingleFilter : TokenFilter
     /// <param name="maxShingleSize">maximum shingle size produced by the filter.</param>
     public ShingleFilter(TokenStream input, int minShingleSize, int maxShingleSize) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         SetMaxShingleSize(maxShingleSize);
         SetMinShingleSize(minShingleSize);
     }
@@ -433,8 +433,8 @@ public sealed class ShingleFilter : TokenFilter
                 if (numFillerTokensToInsert > 0)
                 {
                     nextInputStreamToken = new AttributeSource(GetAttributeFactory());
-                    nextInputStreamToken.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-                    OffsetAttribute newOffsetAtt = nextInputStreamToken.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+                    nextInputStreamToken.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+                    IOffsetAttribute newOffsetAtt = nextInputStreamToken.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
                     newOffsetAtt.SetOffset(offsetAtt.EndOffset(), offsetAtt.EndOffset());
                     // Recurse/loop just once:
                     return GetNextToken(target);
@@ -645,14 +645,14 @@ public sealed class ShingleFilter : TokenFilter
     private class InputWindowToken
     {
         internal readonly AttributeSource attSource;
-        internal readonly CharTermAttribute termAtt;
-        internal readonly OffsetAttribute offsetAtt;
+        internal readonly ICharTermAttribute termAtt;
+        internal readonly IOffsetAttribute offsetAtt;
         internal bool isFiller = false;
         public InputWindowToken(AttributeSource attSource)
         {
             this.attSource = attSource;
-            this.termAtt = attSource.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            this.offsetAtt = attSource.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            this.termAtt = attSource.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            this.offsetAtt = attSource.GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         }
     }
 }

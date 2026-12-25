@@ -37,7 +37,7 @@ public class TestGetPrimarySortField : LuceneTestCase
     public virtual void TestSortFieldWithoutSkipperIsReturned()
     {
         Directory dir = NewDirectory();
-        SortField sortField = new SortField("field", SortField.Type.LONG);
+        SortField sortField = new SortField("field", SortFieldType.LONG);
         IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(sortField)));
         for (int i = 0; i < 10; i++)
         {
@@ -64,7 +64,7 @@ public class TestGetPrimarySortField : LuceneTestCase
     public virtual void TestSortFieldWithMultipleDistinctValuesIsReturned()
     {
         Directory dir = NewDirectory();
-        SortField sortField = new SortField("field", SortField.Type.LONG);
+        SortField sortField = new SortField("field", SortFieldType.LONG);
         IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(sortField)));
         for (int i = 0; i < 10; i++)
         {
@@ -92,8 +92,8 @@ public class TestGetPrimarySortField : LuceneTestCase
     public virtual void TestSparseSortFieldValuesIsReturned()
     {
         Directory dir = NewDirectory();
-        SortField primary = new SortField("field1", SortField.Type.LONG);
-        SortField secondary = new SortField("field2", SortField.Type.LONG);
+        SortField primary = new SortField("field1", SortFieldType.LONG);
+        SortField secondary = new SortField("field2", SortFieldType.LONG);
         IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
         for (int i = 0; i < 10; i++)
         {
@@ -125,8 +125,8 @@ public class TestGetPrimarySortField : LuceneTestCase
     public virtual void TestPrimaryWithNoValuesInSegmentIsSkipped()
     {
         Directory dir = NewDirectory();
-        SortField primary = new SortField("field1", SortField.Type.LONG);
-        SortField secondary = new SortField("field2", SortField.Type.LONG);
+        SortField primary = new SortField("field1", SortFieldType.LONG);
+        SortField secondary = new SortField("field2", SortFieldType.LONG);
         IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
         for (int i = 0; i < 10; i++)
         {
@@ -154,8 +154,8 @@ public class TestGetPrimarySortField : LuceneTestCase
     public virtual void TestSingleValuePrimaryIsSkippedToSecondary()
     {
         Directory dir = NewDirectory();
-        SortField primary = new SortField("field1", SortField.Type.LONG);
-        SortField secondary = new SortField("field2", SortField.Type.LONG);
+        SortField primary = new SortField("field1", SortFieldType.LONG);
+        SortField secondary = new SortField("field2", SortFieldType.LONG);
         IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
         for (int i = 0; i < 10; i++)
         {
@@ -183,8 +183,8 @@ public class TestGetPrimarySortField : LuceneTestCase
     public virtual void TestAllSingleValueFieldsReturnNull()
     {
         Directory dir = NewDirectory();
-        SortField primary = new SortField("field1", SortField.Type.LONG);
-        SortField secondary = new SortField("field2", SortField.Type.LONG);
+        SortField primary = new SortField("field1", SortFieldType.LONG);
+        SortField secondary = new SortField("field2", SortFieldType.LONG);
         IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
         for (int i = 0; i < 10; i++)
         {
@@ -213,7 +213,7 @@ public class TestGetPrimarySortField : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig();
         iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
-        iwc.SetIndexSort(new Sort(new SortField("field1", SortField.Type.LONG), /* primary */ new SortField("field2", SortField.Type.LONG))); // secondary
+        iwc.SetIndexSort(new Sort(new SortField("field1", SortFieldType.LONG), /* primary */ new SortField("field2", SortFieldType.LONG))); // secondary
         IndexWriter iw = new IndexWriter(dir, iwc);
 
         // Segment 0: field1 has two distinct values → effective primary is field1
@@ -281,8 +281,8 @@ public class TestGetPrimarySortField : LuceneTestCase
     public virtual void TestSecondaryReverseAttributeIsPreserved()
     {
         Directory dir = NewDirectory();
-        SortField primary = new SortField("field1", SortField.Type.LONG, false); // ascending
-        SortField secondary = new SortField("field2", SortField.Type.LONG, true); // descending
+        SortField primary = new SortField("field1", SortFieldType.LONG, false); // ascending
+        SortField secondary = new SortField("field2", SortFieldType.LONG, true); // descending
         IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
         for (int i = 0; i < 10; i++)
         {

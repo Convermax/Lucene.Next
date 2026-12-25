@@ -9,7 +9,7 @@ namespace Lucene.QueryParsers.CharStreams;
 /// position of the token in the input, as required by Lucene's <c>Lucene.Analysis.TokenAttributes.OffsetAttribute</c> API.
 /// </para>
 /// </summary>
-public sealed class FastCharStream : CharStream
+public sealed class FastCharStream : ICharStream
 {
     // See SOLR-11314
     private static readonly IOException READ_PAST_EOF = new IOException("Read past EOF.");

@@ -4,11 +4,11 @@ namespace Lucene.Analysis.Util;
 
 /// <summary>
 /// <para>
-/// Simple <see cref="ResourceLoader"/> that opens resource files from the local file system, optionally
+/// Simple <see cref="IResourceLoader"/> that opens resource files from the local file system, optionally
 /// resolving against a base directory.
 /// </para>
 /// <para>
-/// This loader wraps a delegate <see cref="ResourceLoader"/> that is used to resolve all files, the
+/// This loader wraps a delegate <see cref="IResourceLoader"/> that is used to resolve all files, the
 /// current base directory does not contain. <c>NewInstance</c> is always resolved against the
 /// delegate, as a <see cref="ClassLoader"/> is needed.
 /// </para>
@@ -17,10 +17,10 @@ namespace Lucene.Analysis.Util;
 /// one base directory.
 /// </para>
 /// </summary>
-public sealed class FilesystemResourceLoader : ResourceLoader
+public sealed class FilesystemResourceLoader : IResourceLoader
 {
     private readonly FileSystemInfo baseDirectory;
-    private readonly ResourceLoader @delegate;
+    private readonly IResourceLoader @delegate;
     /// <summary>
     /// <para>
     /// Creates a resource loader that resolves resources against the given base directory. Files not
@@ -53,9 +53,9 @@ public sealed class FilesystemResourceLoader : ResourceLoader
 
     /// <summary>
     /// Creates a resource loader that resolves resources against the given base directory. Files not
-    /// found in file system and class lookups are delegated to the given delegate <see cref="ResourceLoader"/>.
+    /// found in file system and class lookups are delegated to the given delegate <see cref="IResourceLoader"/>.
     /// </summary>
-    public FilesystemResourceLoader(FileSystemInfo baseDirectory, ResourceLoader @delegate)
+    public FilesystemResourceLoader(FileSystemInfo baseDirectory, IResourceLoader @delegate)
     {
         if (!Files.IsDirectory(Objects.RequireNonNull(baseDirectory)))
             throw new ArgumentException(baseDirectory + " is not a directory");

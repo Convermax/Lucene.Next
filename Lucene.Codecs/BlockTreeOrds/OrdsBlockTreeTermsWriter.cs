@@ -241,7 +241,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 }
             }
 
-            FSTCompiler<FSTOrdsOutputs.Output> fstCompiler = new FSTCompiler.Builder<Output>(FST.INPUT_TYPE.BYTE1, FST_OUTPUTS).Build();
+            FSTCompiler<FSTOrdsOutputs.Output> fstCompiler = new FSTCompiler.Builder<Output>(FST.InputType.BYTE1, FST_OUTPUTS).Build();
             // if (DEBUG) {
             //  System.out.println("  compile index for prefix=" + prefix);
             // }

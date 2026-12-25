@@ -55,10 +55,10 @@ namespace Lucene.Index;
 /// that the document is always atomically ("all or none") added to the index.
 /// </para>
 /// </summary>
-internal sealed class DocumentsWriter : IDisposable, Accountable
+internal sealed class DocumentsWriter : IDisposable, IAccountable
 {
     private readonly AtomicInt64 pendingNumDocs;
-    private readonly FlushNotifications flushNotifications;
+    private readonly IFlushNotifications flushNotifications;
     private volatile bool closed;
     private readonly InfoStream infoStream;
     private readonly LiveIndexWriterConfig config;
@@ -75,7 +75,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
     private volatile bool pendingChangesInCurrentFullFlush;
     internal readonly DocumentsWriterPerThreadPool perThreadPool;
     internal readonly DocumentsWriterFlushControl flushControl;
-    internal DocumentsWriter(FlushNotifications flushNotifications, int indexCreatedVersionMajor, AtomicInt64 pendingNumDocs, bool enableTestPoints, Func<string> segmentNameSupplier, LiveIndexWriterConfig config, Directory directoryOrig, Directory directory, FieldInfos.FieldNumbers globalFieldNumberMap)
+    internal DocumentsWriter(IFlushNotifications flushNotifications, int indexCreatedVersionMajor, AtomicInt64 pendingNumDocs, bool enableTestPoints, Func<string> segmentNameSupplier, LiveIndexWriterConfig config, Directory directoryOrig, Directory directory, FieldInfos.FieldNumbers globalFieldNumberMap)
     {
         this.config = config;
         this.infoStream = config.GetInfoStream();
@@ -431,7 +431,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         return hasEvents;
     }
 
-    internal long UpdateDocuments(IEnumerable<IEnumerable<IndexableField>> docs, DocumentsWriterDeleteQueue.INode delNode)
+    internal long UpdateDocuments(IEnumerable<IEnumerable<IIndexableField>> docs, DocumentsWriterDeleteQueue.INode delNode)
     {
         bool hasEvents = PreUpdate();
         DocumentsWriterPerThread dwpt = flushControl.ObtainAndLock();
@@ -671,7 +671,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         }
     }
 
-    internal interface FlushNotifications
+    internal interface IFlushNotifications
     {
         /// <summary>
         /// Called when files were written to disk that are not used anymore. It's the implementation's

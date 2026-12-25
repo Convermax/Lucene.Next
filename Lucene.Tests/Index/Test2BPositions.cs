@@ -23,7 +23,7 @@ public class Test2BPositions : LuceneTestCase
             ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
@@ -54,14 +54,14 @@ public class Test2BPositions : LuceneTestCase
 
     public sealed class MyTokenStream : TokenStream
     {
-        private readonly CharTermAttribute termAtt;
-        private readonly PositionIncrementAttribute posIncAtt;
+        private readonly ICharTermAttribute termAtt;
+        private readonly IPositionIncrementAttribute posIncAtt;
         internal int index;
 
         public MyTokenStream()
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         public override bool IncrementToken()

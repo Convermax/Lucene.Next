@@ -11,7 +11,6 @@ using Lucene.Util.Hnsw;
 using Lucene.Util.Quantization;
 using static Lucene.Index.VectorSimilarityFunction;
 using static Lucene.Search.DocIdSetIterator;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 using static Lucene.Support.MatcherAssert.Matchers;
 
@@ -130,20 +129,20 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                     LeafReader r = GetOnlyLeafReader(reader);
                     SegmentReader segmentReader = (SegmentReader)FilterLeafReader.Unwrap(r);
                     FieldInfo fieldInfo = r.GetFieldInfos().FieldInfo("f");
-                    QuantizedVectorsReader quantizedReader = (QuantizedVectorsReader)segmentReader.GetVectorReader().UnwrapReaderForField("f");
+                    IQuantizedVectorsReader quantizedReader = (IQuantizedVectorsReader)segmentReader.GetVectorReader().UnwrapReaderForField("f");
                     SegmentWriteState writeState = new SegmentWriteState(InfoStream.GetDefault(), dir, segmentReader.GetSegmentInfo().info, r.GetFieldInfos(), null, IOContext.DEFAULT);
                     KnnVectorValues quantizedValues = quantizedReader.GetQuantizedVectorValues("f");
-                    FlatVectorsScorer searchScorer = new Lucene104ScalarQuantizedVectorScorer(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
-                    using (CloseableRandomVectorScorerSupplier mergeScorers = quantizedReader.GetRandomVectorScorerSupplierForMerge(fieldInfo, writeState))
+                    IFlatVectorsScorer searchScorer = new Lucene104ScalarQuantizedVectorScorer(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
+                    using (ICloseableRandomVectorScorerSupplier mergeScorers = quantizedReader.GetRandomVectorScorerSupplierForMerge(fieldInfo, writeState))
                     {
                         FloatVectorValues rawValues = r.GetFloatVectorValues("f");
-                        UpdateableRandomVectorScorer mergeScorer = mergeScorers.Scorer();
+                        IUpdateableRandomVectorScorer mergeScorer = mergeScorers.Scorer();
                         for (int i = 0; i < 5; i++)
                         {
                             int queryOrd = Random().NextInt(numDocs);
                             int targetOrd = Random().NextInt(numDocs);
                             // the search-time scorer normalizes a COSINE query before quantizing it
-                            RandomVectorScorer expected = searchScorer.GetRandomVectorScorer(VectorSimilarityFunction.COSINE, quantizedValues, rawValues.VectorValue(queryOrd));
+                            IRandomVectorScorer expected = searchScorer.GetRandomVectorScorer(VectorSimilarityFunction.COSINE, quantizedValues, rawValues.VectorValue(queryOrd));
                             mergeScorer.SetScoringOrdinal(queryOrd);
                             AssertEquals("encoding " + asymmetric + " query ord " + queryOrd + " target ord " + targetOrd, expected.Score(targetOrd), mergeScorer.Score(targetOrd), 1e-5F);
                         }
@@ -271,7 +270,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                     {
                         Document document = new Document();
 
-                        IndexableField field = vectorEncoding switch
+                        IIndexableField field = vectorEncoding switch
                         {
                             VectorEncoding.BYTE => throw new InvalidOperationException("not expected to run for byte vectors"),
                             VectorEncoding.FLOAT16 => new KnnFloat16VectorField("v", RandomNormalizedFloat16Vector(dim), DOT_PRODUCT),
@@ -348,9 +347,9 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
 
             private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter(MergeScorerCounts counts, SegmentWriteState state, ScalarEncoding encoding, FlatVectorsFormat rawVectorsFormat, Lucene104ScalarQuantizedVectorScorer scorer) : Lucene104ScalarQuantizedVectorsWriter(state, encoding, rawVectorsFormat.FieldsWriter(state), scorer)
             {
-                public override MergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
+                public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
                 {
-                    MergeScorerData prepared = base.MergeOneFlatVectorFieldForMergeScorer(fieldInfo, mergeState, needsMergeScorer);
+                    IMergeScorerData prepared = base.MergeOneFlatVectorFieldForMergeScorer(fieldInfo, mergeState, needsMergeScorer);
                     if (prepared != null)
                     {
                         counts.prepared.IncrementAndGet();
@@ -367,7 +366,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
 
             private sealed class AnonymousLucene104ScalarQuantizedVectorsReader(MergeScorerCounts counts, SegmentReadState state, FlatVectorsFormat rawVectorsFormat, Lucene104ScalarQuantizedVectorScorer scorer) : Lucene104ScalarQuantizedVectorsReader(state, rawVectorsFormat.FieldsReader(state), scorer)
             {
-                public override CloseableRandomVectorScorerSupplier GetRandomVectorScorerSupplierForMerge(FieldInfo fieldInfo, SegmentWriteState segmentWriteState)
+                public override ICloseableRandomVectorScorerSupplier GetRandomVectorScorerSupplierForMerge(FieldInfo fieldInfo, SegmentWriteState segmentWriteState)
                 {
                     counts.fromReader.IncrementAndGet();
                     return base.GetRandomVectorScorerSupplierForMerge(fieldInfo, segmentWriteState);

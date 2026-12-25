@@ -18,18 +18,18 @@ namespace Lucene.Analysis.Payloads;
 /// Note make sure your Tokenizer doesn't split on the delimiter, or this won't work
 /// </para>
 /// </summary>
-/// <seealso cref="PayloadEncoder"/>
+/// <seealso cref="IPayloadEncoder"/>
 public sealed class DelimitedPayloadTokenFilter : TokenFilter
 {
     public static readonly char DEFAULT_DELIMITER = '|';
     private readonly char delimiter;
-    private readonly CharTermAttribute termAtt;
-    private readonly PayloadAttribute payAtt;
-    private readonly PayloadEncoder encoder;
-    public DelimitedPayloadTokenFilter(TokenStream input, char delimiter, PayloadEncoder encoder) : base(input)
+    private readonly ICharTermAttribute termAtt;
+    private readonly IPayloadAttribute payAtt;
+    private readonly IPayloadEncoder encoder;
+    public DelimitedPayloadTokenFilter(TokenStream input, char delimiter, IPayloadEncoder encoder) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        payAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        payAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         this.delimiter = delimiter;
         this.encoder = Objects.RequireNonNull(encoder, "encoder");
     }

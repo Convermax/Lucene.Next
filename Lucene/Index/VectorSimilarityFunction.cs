@@ -10,7 +10,7 @@ namespace Lucene.Index;
 public enum VectorSimilarityFunction
 {
     // Euclidean distance
-     // /**
+    // /**
     //  * Euclidean distance
     //  */
     // EUCLIDEAN {
@@ -35,7 +35,7 @@ public enum VectorSimilarityFunction
     // query vectors. Using dot product with vectors that are not normalized can result in errors or
     // poor search results. Floating point vectors must be normalized to be of unit length, while byte
     // vectors should simply all have the same norm.
-     // /**
+    // /**
     //  * Dot product. NOTE: this similarity is intended as an optimized way to perform cosine
     //  * similarity. In order to use it, all vectors must be normalized, including both document and
     //  * query vectors. Using dot product with vectors that are not normalized can result in errors or
@@ -67,7 +67,7 @@ public enum VectorSimilarityFunction
     // vectors to unit length, and instead use {@link VectorSimilarityFunction#DOT_PRODUCT}. You
     // should only use this function if you need to preserve the original vectors and cannot normalize
     // them in advance. The similarity score is normalised to assure it is positive.
-     // /**
+    // /**
     //  * Cosine similarity. NOTE: the preferred way to perform cosine similarity is to normalize all
     //  * vectors to unit length, and instead use {@link VectorSimilarityFunction#DOT_PRODUCT}. You
     //  * should only use this function if you need to preserve the original vectors and cannot normalize

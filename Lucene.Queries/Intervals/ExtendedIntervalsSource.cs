@@ -26,22 +26,22 @@ internal class ExtendedIntervalsSource : IntervalsSource
         return new ExtendedIntervalIterator(@in, before, after);
     }
 
-    public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
+    public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        IntervalMatchesIterator @in = source.Matches(field, ctx, doc);
+        IIntervalMatchesIterator @in = source.Matches(field, ctx, doc);
         if (@in == null)
         {
             return null;
         }
 
-        IntervalMatchesIterator inNoOffsets = new AnonymousIntervalMatchesIterator(@in);
+        IIntervalMatchesIterator inNoOffsets = new AnonymousIntervalMatchesIterator(@in);
         IntervalIterator wrapped = new ExtendedIntervalIterator(IntervalMatches.WrapMatches(inNoOffsets, doc), before, after);
         return IntervalMatches.AsMatches(wrapped, inNoOffsets, doc);
     }
 
-    private sealed class AnonymousIntervalMatchesIterator : IntervalMatchesIterator
+    private sealed class AnonymousIntervalMatchesIterator : IIntervalMatchesIterator
     {
-        internal IntervalMatchesIterator @delegate;
+        internal IIntervalMatchesIterator @delegate;
         public int Gaps()
         {
             return @delegate.Gaps();
@@ -83,7 +83,7 @@ internal class ExtendedIntervalsSource : IntervalsSource
             return -1;
         }
 
-        public MatchesIterator GetSubMatches()
+        public IMatchesIterator GetSubMatches()
         {
             return @delegate.GetSubMatches();
         }
@@ -93,7 +93,7 @@ internal class ExtendedIntervalsSource : IntervalsSource
             return @delegate.GetQuery();
         }
 
-        public AnonymousIntervalMatchesIterator(IntervalMatchesIterator @in)
+        public AnonymousIntervalMatchesIterator(IIntervalMatchesIterator @in)
         {
             @delegate = @in;
         }

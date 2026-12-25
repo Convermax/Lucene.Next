@@ -1126,11 +1126,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, reader.Leaves().Count);
         IndexSearcher searcher = new IndexSearcher(reader);
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term("docId", "0")), BooleanClause.Occur.SHOULD);
-        query.Add(new TermQuery(new Term("docId", "1")), BooleanClause.Occur.SHOULD);
-        query.Add(new TermQuery(new Term("docId", "2")), BooleanClause.Occur.SHOULD);
-        query.Add(new TermQuery(new Term("docId", "3")), BooleanClause.Occur.SHOULD);
-        query.Add(new TermQuery(new Term("docId", "4")), BooleanClause.Occur.SHOULD);
+        query.Add(new TermQuery(new Term("docId", "0")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term("docId", "1")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term("docId", "2")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term("docId", "3")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term("docId", "4")), Occur.SHOULD);
         TopDocs search = searcher.Search(query.Build(), 10);
         AssertEquals(5, search.totalHits.value);
         ScoreDoc[] scoreDocs = search.scoreDocs;
@@ -3763,7 +3763,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DoTestRandomAdvance(new AnonymousFieldCreator(longRange));
     }
 
-    private sealed class AnonymousFieldCreator : FieldCreator
+    private sealed class AnonymousFieldCreator : IFieldCreator
     {
         private long longRange;
 
@@ -3788,7 +3788,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DoTestRandomAdvance(new AnonymousFieldCreator1());
     }
 
-    private sealed class AnonymousFieldCreator1 : FieldCreator
+    private sealed class AnonymousFieldCreator1 : IFieldCreator
     {
         public Field Next()
         {
@@ -3847,13 +3847,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         IOUtils.Dispose(writer, dir);
     }
 
-    private interface FieldCreator
+    private interface IFieldCreator
     {
         Field Next();
         DocIdSetIterator GetEnumerator(IndexReader r);
     }
 
-    private void DoTestRandomAdvance(FieldCreator fieldCreator)
+    private void DoTestRandomAdvance(IFieldCreator fieldCreator)
     {
         Analyzer analyzer = new MockAnalyzer(Random());
         Directory directory = NewDirectory();

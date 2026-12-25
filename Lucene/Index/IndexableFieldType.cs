@@ -4,7 +4,7 @@ namespace Lucene.Index;
 /// Describes the properties of a field.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface IndexableFieldType
+public interface IIndexableFieldType
 {
     /// <summary>
     /// True if the field's value should be stored

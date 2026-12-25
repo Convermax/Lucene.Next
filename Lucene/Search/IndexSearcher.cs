@@ -20,7 +20,7 @@ namespace Lucene.Search;
 /// </para>
 /// <para>
 /// <b>NOTE</b>: The <c>Search</c> and <c>SearchAfter</c> methods are configured to only count
-/// top hits accurately up to <c>1,000</c> and may return a <see cref="Lucene.Search.TotalHits.Relation">lower bound</see>
+/// top hits accurately up to <c>1,000</c> and may return a <see cref="Lucene.Search.TotalHitsRelation">lower bound</see>
 /// of the hit count if the hit count is greater than or equal to <c>1,000</c>. On queries that
 /// match lots of documents, counting the number of hits may take much longer than computing the top
 /// hits so this trade-off allows to get some minimal information about the hit count without slowing
@@ -38,8 +38,8 @@ public class IndexSearcher
 {
     internal static int maxClauseCount = 1024;
     // Caching is disabled by default.
-    private static QueryCache DEFAULT_QUERY_CACHE = null;
-    private static QueryCachingPolicy DEFAULT_CACHING_POLICY = new UsageTrackingQueryCachingPolicy();
+    private static IQueryCache DEFAULT_QUERY_CACHE = null;
+    private static IQueryCachingPolicy DEFAULT_CACHING_POLICY = new UsageTrackingQueryCachingPolicy();
     private QueryTimeout queryTimeout = null;
     // partialResult may be set on one of the threads of the executor. It may be correct to not make
     // this variable volatile since joining these threads should ensure a happens-before relationship
@@ -67,8 +67,8 @@ public class IndexSearcher
     private readonly TaskExecutor taskExecutor;
     // the default Similarity
     private static readonly Similarity defaultSimilarity = new BM25Similarity();
-    private QueryCache queryCache = DEFAULT_QUERY_CACHE;
-    private QueryCachingPolicy queryCachingPolicy = DEFAULT_CACHING_POLICY;
+    private IQueryCache queryCache = DEFAULT_QUERY_CACHE;
+    private IQueryCachingPolicy queryCachingPolicy = DEFAULT_CACHING_POLICY;
     /// <summary>
     /// Expert: returns a default Similarity instance. In general, this method is only called to
     /// initialize searchers and writers. User code and query implementations should respect <see cref="Lucene.Search.IndexSearcher.GetSimilarity()"/>.
@@ -90,37 +90,37 @@ public class IndexSearcher
     }
 
     /// <summary>
-    /// Expert: Get the default <see cref="QueryCache"/> or <c>null</c> if the cache is disabled.
+    /// Expert: Get the default <see cref="IQueryCache"/> or <c>null</c> if the cache is disabled.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static QueryCache GetDefaultQueryCache()
+    public static IQueryCache GetDefaultQueryCache()
     {
         return DEFAULT_QUERY_CACHE;
     }
 
     /// <summary>
-    /// Expert: set the default <see cref="QueryCache"/> instance.
+    /// Expert: set the default <see cref="IQueryCache"/> instance.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static void SetDefaultQueryCache(QueryCache defaultQueryCache)
+    public static void SetDefaultQueryCache(IQueryCache defaultQueryCache)
     {
         DEFAULT_QUERY_CACHE = defaultQueryCache;
     }
 
     /// <summary>
-    /// Expert: Get the default <see cref="QueryCachingPolicy"/>.
+    /// Expert: Get the default <see cref="IQueryCachingPolicy"/>.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static QueryCachingPolicy GetDefaultQueryCachingPolicy()
+    public static IQueryCachingPolicy GetDefaultQueryCachingPolicy()
     {
         return DEFAULT_CACHING_POLICY;
     }
 
     /// <summary>
-    /// Expert: set the default <see cref="QueryCachingPolicy"/> instance.
+    /// Expert: set the default <see cref="IQueryCachingPolicy"/> instance.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static void SetDefaultQueryCachingPolicy(QueryCachingPolicy defaultQueryCachingPolicy)
+    public static void SetDefaultQueryCachingPolicy(IQueryCachingPolicy defaultQueryCachingPolicy)
     {
         DEFAULT_CACHING_POLICY = defaultQueryCachingPolicy;
     }
@@ -216,7 +216,7 @@ public class IndexSearcher
 
     /// <summary>
     /// <para>
-    /// Set the <see cref="QueryCache"/> to use when scores are not needed. A value of <c>null</c> indicates
+    /// Set the <see cref="IQueryCache"/> to use when scores are not needed. A value of <c>null</c> indicates
     /// that query matches should never be cached. This method should be called <b>before</b> starting
     /// using this <see cref="Lucene.Search.IndexSearcher"/>.
     /// </para>
@@ -226,39 +226,39 @@ public class IndexSearcher
     /// </para>
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    /// <seealso cref="QueryCache"/>
-    public virtual void SetQueryCache(QueryCache queryCache)
+    /// <seealso cref="IQueryCache"/>
+    public virtual void SetQueryCache(IQueryCache queryCache)
     {
         this.queryCache = queryCache;
     }
 
     /// <summary>
     /// Return the query cache of this <see cref="Lucene.Search.IndexSearcher"/>. This will be either the <see cref="GetDefaultQueryCache()">default query cache</see> or the query cache that was last set through
-    /// <see cref="SetQueryCache(QueryCache)"/>. A return value of <c>null</c> indicates that caching is
+    /// <see cref="SetQueryCache(IQueryCache)"/>. A return value of <c>null</c> indicates that caching is
     /// disabled.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual QueryCache GetQueryCache()
+    public virtual IQueryCache GetQueryCache()
     {
         return queryCache;
     }
 
     /// <summary>
-    /// Set the <see cref="QueryCachingPolicy"/> to use for query caching. This method should be called
+    /// Set the <see cref="IQueryCachingPolicy"/> to use for query caching. This method should be called
     /// <b>before</b> starting using this <see cref="Lucene.Search.IndexSearcher"/>.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    /// <seealso cref="QueryCachingPolicy"/>
-    public virtual void SetQueryCachingPolicy(QueryCachingPolicy queryCachingPolicy)
+    /// <seealso cref="IQueryCachingPolicy"/>
+    public virtual void SetQueryCachingPolicy(IQueryCachingPolicy queryCachingPolicy)
     {
         this.queryCachingPolicy = Objects.RequireNonNull(queryCachingPolicy);
     }
 
     /// <summary>
-    /// Return the query cache of this <see cref="Lucene.Search.IndexSearcher"/>. This will be either the <see cref="GetDefaultQueryCachingPolicy()">default policy</see> or the policy that was last set through <see cref="SetQueryCachingPolicy(QueryCachingPolicy)"/>.
+    /// Return the query cache of this <see cref="Lucene.Search.IndexSearcher"/>. This will be either the <see cref="GetDefaultQueryCachingPolicy()">default policy</see> or the policy that was last set through <see cref="SetQueryCachingPolicy(IQueryCachingPolicy)"/>.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual QueryCachingPolicy GetQueryCachingPolicy()
+    public virtual IQueryCachingPolicy GetQueryCachingPolicy()
     {
         return queryCachingPolicy;
     }
@@ -585,7 +585,7 @@ public class IndexSearcher
         }
 
         int cappedNumHits = Math.Min(numHits, limit);
-        CollectorManager<TopScoreDocCollector, TopDocs> manager = new TopScoreDocCollectorManager(cappedNumHits, after, TOTAL_HITS_THRESHOLD);
+        ICollectorManager<TopScoreDocCollector, TopDocs> manager = new TopScoreDocCollectorManager(cappedNumHits, after, TOTAL_HITS_THRESHOLD);
         return Search(query, manager);
     }
 
@@ -704,7 +704,7 @@ public class IndexSearcher
 
         int cappedNumHits = Math.Min(numHits, limit);
         Sort rewrittenSort = sort.Rewrite(this);
-        CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(rewrittenSort, cappedNumHits, after, TOTAL_HITS_THRESHOLD);
+        ICollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(rewrittenSort, cappedNumHits, after, TOTAL_HITS_THRESHOLD);
         TopFieldDocs topDocs = Search(query, manager);
         if (doDocScores)
         {
@@ -715,14 +715,14 @@ public class IndexSearcher
     }
 
     /// <summary>
-    /// Lower-level search API. Search all leaves using the given <see cref="CollectorManager{T1, T2}"/>. This method
+    /// Lower-level search API. Search all leaves using the given <see cref="ICollectorManager{T1, T2}"/>. This method
     /// will use the searcher's <see cref="Executor"/> in order to parallelize execution of the collection on
     /// the configured <see cref="GetSlices()"/>.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    /// <seealso cref="CollectorManager{T1, T2}"/>
-    public virtual T Search<C, T>(Query query, CollectorManager<C, T> collectorManager)
-        where C : Collector
+    /// <seealso cref="ICollectorManager{T1, T2}"/>
+    public virtual T Search<C, T>(Query query, ICollectorManager<C, T> collectorManager)
+        where C : ICollector
     {
         C firstCollector = collectorManager.NewCollector();
         query = Rewrite(query, firstCollector.ScoreMode().NeedsScores());
@@ -730,8 +730,8 @@ public class IndexSearcher
         return Search(weight, collectorManager, firstCollector);
     }
 
-    private T Search<C, T>(Weight weight, CollectorManager<C, T> collectorManager, C firstCollector)
-        where C : Collector
+    private T Search<C, T>(Weight weight, ICollectorManager<C, T> collectorManager, C firstCollector)
+        where C : ICollector
     {
         LeafSlice[] leafSlices = GetSlices();
         if (leafSlices.Length == 0)
@@ -779,7 +779,7 @@ public class IndexSearcher
     /// Lower-level search API.
     /// </para>
     /// <para>
-    /// <see cref="SearchLeaf(LeafReaderContext, int, int, Weight, Collector)"/> is called for every leaf
+    /// <see cref="SearchLeaf(LeafReaderContext, int, int, Weight, ICollector)"/> is called for every leaf
     /// partition. <br/>
     /// </para>
     /// <para>
@@ -792,7 +792,7 @@ public class IndexSearcher
     /// <param name="collector">to receive hits</param>
     /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.GetMaxClauseCount()"/>
     ///     clauses.</exception>
-    protected virtual void Search(LeafReaderContextPartition[] partitions, Weight weight, Collector collector)
+    protected virtual void Search(LeafReaderContextPartition[] partitions, Weight weight, ICollector collector)
     {
         collector.SetWeight(weight);
         foreach (LeafReaderContextPartition partition in partitions)
@@ -817,9 +817,9 @@ public class IndexSearcher
     /// <param name="collector">to receive hits</param>
     /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.GetMaxClauseCount()"/>
     ///     clauses.</exception>
-    protected virtual void SearchLeaf(LeafReaderContext ctx, int minDocId, int maxDocId, Weight weight, Collector collector)
+    protected virtual void SearchLeaf(LeafReaderContext ctx, int minDocId, int maxDocId, Weight weight, ICollector collector)
     {
-        LeafCollector leafCollector;
+        ILeafCollector leafCollector;
         try
         {
             leafCollector = collector.GetLeafCollector(ctx);
@@ -844,7 +844,7 @@ public class IndexSearcher
             try
             {
                 // Optimize for the case when live docs are stored in a FixedBitSet.
-                Bits acceptDocs = ScorerUtil.LikelyLiveDocs(ctx.Reader().GetLiveDocs());
+                IBits acceptDocs = ScorerUtil.LikelyLiveDocs(ctx.Reader().GetLiveDocs());
                 scorer.Score(leafCollector, acceptDocs, minDocId, maxDocId);
             }
             catch (CollectionTerminatedException)
@@ -904,7 +904,7 @@ public class IndexSearcher
     private sealed class AnonymousQueryVisitor : QueryVisitor
     {
         internal int numClauses;
-        public override QueryVisitor GetSubVisitor(BooleanClause.Occur occur, Query parent)
+        public override QueryVisitor GetSubVisitor(Occur occur, Query parent)
         {
             // Return this instance even for MUST_NOT and not an empty QueryVisitor
             return this;
@@ -930,7 +930,7 @@ public class IndexSearcher
             ++numClauses;
         }
 
-        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
+        public override void ConsumeTermsMatching(Query query, string field, Func<IByteRunnable> automaton)
         {
             if (numClauses > maxClauseCount)
             {
@@ -977,7 +977,7 @@ public class IndexSearcher
         int n = ReaderUtil.SubIndex(doc, leafContexts);
         LeafReaderContext ctx = leafContexts[n];
         int deBasedDoc = doc - ctx.docBase;
-        Bits liveDocs = ctx.Reader().GetLiveDocs();
+        IBits liveDocs = ctx.Reader().GetLiveDocs();
         if (liveDocs != null && liveDocs[deBasedDoc] == false)
         {
             return Explanation.NoMatch("Document " + doc + " is deleted");
@@ -993,7 +993,7 @@ public class IndexSearcher
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual Weight CreateWeight(Query query, ScoreMode scoreMode, float boost)
     {
-        QueryCache queryCache = this.queryCache;
+        IQueryCache queryCache = this.queryCache;
         Weight weight = query.CreateWeight(this, scoreMode, boost);
         if (scoreMode.NeedsScores() == false && queryCache != null)
         {
@@ -1005,7 +1005,7 @@ public class IndexSearcher
 
     // Returns this searcher's top-level {@link IndexReaderContext}.
     // <remarks>@seeIndexReader#getContext()</remarks>
-     /* sugar for #getReader().getTopReaderContext() */
+    /* sugar for #getReader().getTopReaderContext() */
     /// <summary>
     /// Returns this searcher's top-level <see cref="IndexReaderContext"/>.
     /// </summary>

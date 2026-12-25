@@ -558,7 +558,7 @@ public class TestPointValues : LuceneTestCase
         w.AddDocument(doc);
         w.Dispose();
         MemoryStream output = new MemoryStream();
-        CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS, true, true, output);
+        CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndexLevel.MIN_LEVEL_FOR_INTEGRITY_CHECKS, true, true, output);
         AssertEquals(1, status.segmentInfos.Count);
         CheckIndex.Status.SegmentInfoStatus segStatus = status.segmentInfos[0];
         // total 3 point values were index:

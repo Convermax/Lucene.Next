@@ -74,7 +74,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         AssertTrue(pendingSoftDeletes.GetLiveDocs()[2]);
         AssertNull(pendingSoftDeletes.GetHardLiveDocs());
         // pass reader again
-        Bits liveDocs = pendingSoftDeletes.GetLiveDocs();
+        IBits liveDocs = pendingSoftDeletes.GetLiveDocs();
         pendingSoftDeletes.OnNewReader(segmentReader, segmentInfo);
         AssertEquals(0, pendingSoftDeletes.NumPendingDeletes());
         AssertEquals(1, pendingSoftDeletes.GetDelCount());
@@ -196,7 +196,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         AssertTrue(deletes.GetLiveDocs()[0]);
         AssertFalse(deletes.GetLiveDocs()[1]);
         AssertTrue(deletes.GetLiveDocs()[2]);
-        Bits liveDocs = deletes.GetLiveDocs();
+        IBits liveDocs = deletes.GetLiveDocs();
         deletes.OnNewReader(segmentReader, segmentInfo);
         // no changes we don't apply updates twice
         AssertSame(liveDocs, deletes.GetLiveDocs());
@@ -239,7 +239,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         AssertTrue(deletes.GetLiveDocs()[0]);
         AssertTrue(deletes.GetLiveDocs()[1]);
         AssertTrue(deletes.GetLiveDocs()[2]);
-        Bits liveDocs = deletes.GetLiveDocs();
+        IBits liveDocs = deletes.GetLiveDocs();
         deletes.OnNewReader(segmentReader, segmentInfo);
         // no changes we keep this update
         AssertSame(liveDocs, deletes.GetLiveDocs());

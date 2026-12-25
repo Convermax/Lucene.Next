@@ -85,7 +85,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             formats = new Dictionary<KnnVectorsFormat, WriterAndSuffix>();
         }
 
-        public override KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
+        public override IKnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
         {
             KnnVectorsWriter writer = GetInstance(fieldInfo);
             return writer.AddField(fieldInfo);
@@ -172,7 +172,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// VectorReader that can wrap multiple delegate readers, selected by field.
     /// </summary>
-    public class FieldsReaderClass : KnnVectorsReader, HnswGraphProvider
+    public class FieldsReaderClass : KnnVectorsReader, IHnswGraphProvider
     {
         private readonly IntObjectHashMap<KnnVectorsReader> fields = new IntObjectHashMap<KnnVectorsReader>();
         private readonly FieldInfos fieldInfos;
@@ -311,7 +311,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             return reader.GetFloat16VectorValues(field);
         }
 
-        public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             FieldInfo info = fieldInfos.FieldInfo(field);
             KnnVectorsReader reader;
@@ -323,7 +323,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             reader.Search(field, target, knnCollector, acceptDocs);
         }
 
-        public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             FieldInfo info = fieldInfos.FieldInfo(field);
             KnnVectorsReader reader;
@@ -335,7 +335,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             reader.Search(field, target, knnCollector, acceptDocs);
         }
 
-        public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             FieldInfo info = fieldInfos.FieldInfo(field);
             KnnVectorsReader reader;
@@ -356,7 +356,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             }
 
             KnnVectorsReader knnVectorsReader = fields[info.number];
-            if (knnVectorsReader is HnswGraphProvider hnswGraphProvider)
+            if (knnVectorsReader is IHnswGraphProvider hnswGraphProvider)
             {
                 return hnswGraphProvider.GetGraph(field);
             }

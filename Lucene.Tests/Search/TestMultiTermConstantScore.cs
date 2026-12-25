@@ -12,7 +12,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
     /// threshold for comparing floats
     /// </summary>
     public static readonly float SCORE_COMP_THRESH = 1E-6F;
-    public static readonly HashSet<MultiTermQuery.RewriteMethod> CONSTANT_SCORE_REWRITES = Set.Of(MultiTermQuery.CONSTANT_SCORE_REWRITE, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
+    public static readonly HashSet<RewriteMethod> CONSTANT_SCORE_REWRITES = Set.Of(MultiTermQuery.CONSTANT_SCORE_REWRITE, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
     internal static Directory small;
     internal static IndexReader reader;
     public new static void AssertEquals(string m, int e, int a)
@@ -68,7 +68,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
     /// <summary>
     /// macro for readability
     /// </summary>
-    public static Query Csrq(string f, string l, string h, bool il, bool ih, MultiTermQuery.RewriteMethod method)
+    public static Query Csrq(string f, string l, string h, bool il, bool ih, RewriteMethod method)
     {
         TermRangeQuery query = TermRangeQuery.NewStringRange(f, l, h, il, ih, method);
         if (VERBOSE)
@@ -82,7 +82,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
     /// <summary>
     /// macro for readability
     /// </summary>
-    public static Query Cspq(Term prefix, MultiTermQuery.RewriteMethod method)
+    public static Query Cspq(Term prefix, RewriteMethod method)
     {
         return new PrefixQuery(prefix, method);
     }
@@ -90,14 +90,14 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
     /// <summary>
     /// macro for readability
     /// </summary>
-    public static Query Cswcq(Term wild, MultiTermQuery.RewriteMethod method)
+    public static Query Cswcq(Term wild, RewriteMethod method)
     {
         return new WildcardQuery(wild, method);
     }
 
     public virtual void TestBasics()
     {
-        foreach (MultiTermQuery.RewriteMethod rw in CONSTANT_SCORE_REWRITES)
+        foreach (RewriteMethod rw in CONSTANT_SCORE_REWRITES)
         {
             QueryUtils.Check(Csrq("data", "1", "6", T, T, rw));
             QueryUtils.Check(Csrq("data", "A", "Z", T, T, rw));
@@ -147,8 +147,8 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         TermQuery dummyTerm = new TermQuery(new Term("data", "1"));
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
         // hits one doc
-        bq.Add(dummyTerm, BooleanClause.Occur.SHOULD);
-        bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE), BooleanClause.Occur.SHOULD); // hits no docs
+        bq.Add(dummyTerm, Occur.SHOULD);
+        bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE), Occur.SHOULD); // hits no docs
         result = search.Search(bq.Build(), 1000).scoreDocs;
         int numHits = result.Length;
         AssertEquals("wrong number of results", 1, numHits);
@@ -160,8 +160,8 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
 
         bq = new BooleanQuery.Builder();
         // hits one doc
-        bq.Add(dummyTerm, BooleanClause.Occur.SHOULD);
-        bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.CONSTANT_SCORE_BOOLEAN_REWRITE), BooleanClause.Occur.SHOULD); // hits no docs
+        bq.Add(dummyTerm, Occur.SHOULD);
+        bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.CONSTANT_SCORE_BOOLEAN_REWRITE), Occur.SHOULD); // hits no docs
         result = search.Search(bq.Build(), 1000).scoreDocs;
         numHits = result.Length;
         AssertEquals("wrong number of results", 1, numHits);
@@ -172,8 +172,8 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
 
         bq = new BooleanQuery.Builder();
         // hits one doc
-        bq.Add(dummyTerm, BooleanClause.Occur.SHOULD);
-        bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.CONSTANT_SCORE_REWRITE), BooleanClause.Occur.SHOULD); // hits no docs
+        bq.Add(dummyTerm, Occur.SHOULD);
+        bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.CONSTANT_SCORE_REWRITE), Occur.SHOULD); // hits no docs
         result = search.Search(bq.Build(), 1000).scoreDocs;
         numHits = result.Length;
         AssertEquals("wrong number of results", 1, numHits);
@@ -186,16 +186,16 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
     public virtual void TestBooleanOrderUnAffected()
     {
         IndexSearcher search = NewSearcher(reader);
-        foreach (MultiTermQuery.RewriteMethod rw in CONSTANT_SCORE_REWRITES)
+        foreach (RewriteMethod rw in CONSTANT_SCORE_REWRITES)
         {
             Query rq = TermRangeQuery.NewStringRange("data", "1", "4", T, T, rw);
             ScoreDoc[] expected = search.Search(rq, 1000).scoreDocs;
             int numHits = expected.Length;
             BooleanQuery.Builder q = new BooleanQuery.Builder();
             // T, F);
-            q.Add(rq, BooleanClause.Occur.MUST);
+            q.Add(rq, Occur.MUST);
             // T, F);
-            q.Add(Csrq("data", "1", "6", T, T, rw), BooleanClause.Occur.MUST);
+            q.Add(Csrq("data", "1", "6", T, T, rw), Occur.MUST);
             ScoreDoc[] actual = search.Search(q.Build(), 1000).scoreDocs;
             AssertEquals("wrong number of hits", numHits, actual.Length);
             for (int i = 0; i < numHits; i++)
@@ -221,7 +221,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         int numDocs = reader.NumDocs();
         AssertEquals("num of docs", numDocs, 1 + maxId - minId);
         ScoreDoc[] result;
-        foreach (MultiTermQuery.RewriteMethod rw in CONSTANT_SCORE_REWRITES)
+        foreach (RewriteMethod rw in CONSTANT_SCORE_REWRITES)
         {
             result = search.Search(Csrq("id", minIP, maxIP, T, T, rw), numDocs).scoreDocs;
             AssertEquals("find all", numDocs, result.Length);
@@ -275,7 +275,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         int numDocs = reader.NumDocs();
         AssertEquals("num of docs", numDocs, 1 + maxId - minId);
         ScoreDoc[] result;
-        foreach (MultiTermQuery.RewriteMethod rw in CONSTANT_SCORE_REWRITES)
+        foreach (RewriteMethod rw in CONSTANT_SCORE_REWRITES)
         {
             result = search.Search(Csrq("rand", minRP, maxRP, T, T, rw), numDocs).scoreDocs;
             AssertEquals("find all", numDocs, result.Length);

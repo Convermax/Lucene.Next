@@ -43,7 +43,7 @@ public class TestDateSort : LuceneTestCase
     public virtual void TestReverseDateSort()
     {
         IndexSearcher searcher = NewSearcher(reader);
-        Sort sort = new Sort(new SortField(DATE_TIME_FIELD, SortField.Type.STRING, true));
+        Sort sort = new Sort(new SortField(DATE_TIME_FIELD, SortFieldType.STRING, true));
         Query query = new TermQuery(new Term(TEXT_FIELD, "document"));
         // Execute the search and process the search results.
         string[] actualOrder = new string[5];

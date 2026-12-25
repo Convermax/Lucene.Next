@@ -6,13 +6,13 @@ namespace Lucene.Search;
 /// Base <c>FieldComparator</c> implementation that is used for all contexts.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public abstract class SimpleFieldComparator<T> : FieldComparator<T>, LeafFieldComparator
+public abstract class SimpleFieldComparator<T> : FieldComparator<T>, ILeafFieldComparator
 {
     /// <summary>
     /// This method is called before collecting <c>context</c>.
     /// </summary>
     protected abstract void DoSetNextReader(LeafReaderContext context);
-    public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+    public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
         DoSetNextReader(context);
         return this;

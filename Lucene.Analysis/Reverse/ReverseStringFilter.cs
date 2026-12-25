@@ -14,7 +14,7 @@ namespace Lucene.Analysis.Reverse;
 /// </summary>
 public sealed class ReverseStringFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     private readonly char marker;
     private static readonly char NOMARKER = '\uffff';
     /// <summary>
@@ -58,7 +58,7 @@ public sealed class ReverseStringFilter : TokenFilter
     /// <param name="marker">A character used to mark reversed tokens</param>
     public ReverseStringFilter(TokenStream @in, char marker) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         this.marker = marker;
     }
 

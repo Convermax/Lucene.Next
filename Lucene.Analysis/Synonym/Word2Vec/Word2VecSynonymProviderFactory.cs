@@ -16,7 +16,7 @@ public class Word2VecSynonymProviderFactory
     }
 
     private static readonly IDictionary<string, Word2VecSynonymProvider> word2vecSynonymProviders = new ConcurrentDictionary<string, Word2VecSynonymProvider>();
-    internal static Word2VecSynonymProvider GetSynonymProvider(ResourceLoader loader, string modelFileName, Word2VecSupportedFormats format)
+    internal static Word2VecSynonymProvider GetSynonymProvider(IResourceLoader loader, string modelFileName, Word2VecSupportedFormats format)
     {
         word2vecSynonymProviders.TryGetValue(modelFileName, out Word2VecSynonymProvider? synonymProvider);
         if (synonymProvider == null)

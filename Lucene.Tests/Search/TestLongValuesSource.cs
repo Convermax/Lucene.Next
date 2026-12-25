@@ -4,7 +4,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.SortField.Type;
+using static Lucene.Search.SortFieldType;
 
 namespace Lucene.Search;
 
@@ -74,8 +74,8 @@ public class TestLongValuesSource : LuceneTestCase
 
     public virtual void TestSimpleFieldEquivalences()
     {
-        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("int", SortField.Type.INT, Random().NextBoolean())));
-        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("long", SortField.Type.LONG, Random().NextBoolean())));
+        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("int", SortFieldType.INT, Random().NextBoolean())));
+        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("long", SortFieldType.LONG, Random().NextBoolean())));
     }
 
     public virtual void TestHashCodeAndEquals()
@@ -110,8 +110,8 @@ public class TestLongValuesSource : LuceneTestCase
         bool reversed = Random().NextBoolean();
         SortField[] fields = new SortField[]
         {
-            new SortField("int", SortField.Type.INT, reversed),
-            new SortField("long", SortField.Type.LONG, reversed)
+            new SortField("int", SortFieldType.INT, reversed),
+            new SortField("long", SortFieldType.LONG, reversed)
         };
         Collections.Shuffle(Arrays.AsList(fields), Random());
         int numSorts = TestUtil.NextInt(Random(), 1, fields.Length);
@@ -128,7 +128,7 @@ public class TestLongValuesSource : LuceneTestCase
             if (Random().NextInt(3) > 0)
             {
                 SortField s = original[i];
-                bool reverse = s.GetType() == SortField.Type.SCORE || s.GetReverse();
+                bool reverse = s.GetType() == SortFieldType.SCORE || s.GetReverse();
                 switch (s.GetType())
                 {
                     case INT:

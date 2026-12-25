@@ -23,7 +23,7 @@ namespace Lucene.Codecs.UniformSplit;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class BlockHeader : Accountable
+public class BlockHeader : IAccountable
 {
     private static readonly long RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockHeader));
     protected int linesCount;

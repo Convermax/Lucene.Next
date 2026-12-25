@@ -9,10 +9,10 @@ namespace Lucene.Analysis.Synonym.Word2Vec;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class Word2VecSynonymFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncrementAtt;
-    private readonly PositionLengthAttribute posLenAtt;
-    private readonly TypeAttribute typeAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IPositionIncrementAttribute posIncrementAtt;
+    private readonly IPositionLengthAttribute posLenAtt;
+    private readonly ITypeAttribute typeAtt;
     private readonly Word2VecSynonymProvider synonymProvider;
     private readonly int maxSynonymsPerTerm;
     private readonly float minAcceptedSimilarity;
@@ -28,10 +28,10 @@ public sealed class Word2VecSynonymFilter : TokenFilter
     ///     the retrieved ones</param>
     public Word2VecSynonymFilter(TokenStream input, Word2VecSynonymProvider synonymProvider, int maxSynonymsPerTerm, float minAcceptedSimilarity) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posIncrementAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncrementAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         if (synonymProvider == null)
         {
             throw new ArgumentException("The SynonymProvider must be non-null");

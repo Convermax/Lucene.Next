@@ -25,7 +25,7 @@ internal class TermVectorsConsumer : TermsHash
     private TermVectorsConsumerPerField[] perFields = new TermVectorsConsumerPerField[1];
     // this accountable either holds the writer or one that returns null.
     // it's cleaner than checking if the writer is null all over the place
-    internal Accountable accountable = Accountable.NULL_ACCOUNTABLE;
+    internal IAccountable accountable = IAccountable.NULL_ACCOUNTABLE;
     internal TermVectorsConsumer(IntBlockPool.Allocator intBlockAllocator, ByteBlockPool.Allocator byteBlockAllocator, Directory directory, SegmentInfo info, Codec codec) : base(intBlockAllocator, byteBlockAllocator, Counter.NewCounter(), null)
     {
         this.directory = directory;

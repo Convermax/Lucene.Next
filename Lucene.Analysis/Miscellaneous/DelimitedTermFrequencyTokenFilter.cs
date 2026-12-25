@@ -22,16 +22,16 @@ public sealed class DelimitedTermFrequencyTokenFilter : TokenFilter
 {
     public static readonly char DEFAULT_DELIMITER = '|';
     private readonly char delimiter;
-    private readonly CharTermAttribute termAtt;
-    private readonly TermFrequencyAttribute tfAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly ITermFrequencyAttribute tfAtt;
     public DelimitedTermFrequencyTokenFilter(TokenStream input) : this(input, DEFAULT_DELIMITER)
     {
     }
 
     public DelimitedTermFrequencyTokenFilter(TokenStream input, char delimiter) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        tfAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        tfAtt = AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
         this.delimiter = delimiter;
     }
 

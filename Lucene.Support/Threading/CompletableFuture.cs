@@ -1,6 +1,6 @@
 namespace Lucene.Support;
 
-public class CompletableFuture<T1> : Future<T1>
+public class CompletableFuture<T1> : IFuture<T1>
 {
     TaskCompletionSource<T1> tcs = new TaskCompletionSource<T1>();
     public CompletableFuture(T1 r)

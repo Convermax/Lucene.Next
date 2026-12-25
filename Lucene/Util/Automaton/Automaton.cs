@@ -14,7 +14,7 @@ namespace Lucene.Util.Automaton;
 /// are combined).
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class Automaton : Accountable, TransitionAccessor
+public class Automaton : IAccountable, ITransitionAccessor
 {
     /// <summary>
     /// Where we next write to the int[] states; this increments by 2 for each added state because we

@@ -185,11 +185,11 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     /// factory method to create a new distance query
     /// </summary>
     protected abstract Query NewDistanceQuery(string field, ShapeField.QueryRelation queryRelation, object circle);
-    protected abstract Component2D ToLine2D(params object[] line);
-    protected abstract Component2D ToPolygon2D(params object[] polygon);
-    protected abstract Component2D ToPoint2D(params object[] points);
-    protected abstract Component2D ToCircle2D(object circle);
-    protected abstract Component2D ToRectangle2D(double minX, double maxX, double minY, double maxY);
+    protected abstract IComponent2D ToLine2D(params object[] line);
+    protected abstract IComponent2D ToPolygon2D(params object[] polygon);
+    protected abstract IComponent2D ToPoint2D(params object[] points);
+    protected abstract IComponent2D ToCircle2D(object circle);
+    protected abstract IComponent2D ToRectangle2D(double minX, double maxX, double minY, double maxY);
     private void Verify(params object[] shapes)
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
@@ -273,7 +273,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     {
         IndexSearcher s = NewSearcher(reader);
         int iters = ScaledIterationCount(shapes.Length);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; ++iter)
         {
@@ -318,13 +318,13 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                     {
                         // For contains we need to call the validator for each section.
                         // It is only expected if both sides are contained.
-                        Component2D left = ToRectangle2D(minX, GeoUtils.MAX_LON_INCL, minY, maxY);
-                        Component2D right = ToRectangle2D(GeoUtils.MIN_LON_INCL, maxX, minY, maxY);
+                        IComponent2D left = ToRectangle2D(minX, GeoUtils.MAX_LON_INCL, minY, maxY);
+                        IComponent2D right = ToRectangle2D(GeoUtils.MIN_LON_INCL, maxX, minY, maxY);
                         expected = VALIDATOR.SetRelation(queryRelation).TestComponentQuery(left, shapes[id]) && VALIDATOR.SetRelation(queryRelation).TestComponentQuery(right, shapes[id]);
                     }
                     else
                     {
-                        Component2D component2D = ToRectangle2D(minX, maxX, minY, maxY);
+                        IComponent2D component2D = ToRectangle2D(minX, maxX, minY, maxY);
                         expected = VALIDATOR.SetRelation(queryRelation).TestComponentQuery(component2D, shapes[id]);
                     }
                 }
@@ -380,7 +380,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     {
         IndexSearcher s = NewSearcher(reader);
         int iters = ScaledIterationCount(shapes.Length);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; ++iter)
         {
@@ -391,7 +391,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
 
             // line
             object queryLine = RandomQueryLine(shapes);
-            Component2D queryLine2D = ToLine2D(queryLine);
+            IComponent2D queryLine2D = ToLine2D(queryLine);
             ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
             Query query = NewLineQuery(FIELD_NAME, queryRelation, queryLine);
             if (VERBOSE)
@@ -472,7 +472,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     {
         IndexSearcher s = NewSearcher(reader);
         int iters = ScaledIterationCount(shapes.Length);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; ++iter)
         {
@@ -483,7 +483,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
 
             // Polygon
             object queryPolygon = RandomQueryPolygon();
-            Component2D queryPoly2D = ToPolygon2D(queryPolygon);
+            IComponent2D queryPoly2D = ToPolygon2D(queryPolygon);
             ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
             Query query = NewPolygonQuery(FIELD_NAME, queryRelation, queryPolygon);
             if (VERBOSE)
@@ -564,7 +564,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     {
         IndexSearcher s = NewSearcher(reader);
         int iters = ScaledIterationCount(shapes.Length);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; ++iter)
         {
@@ -575,7 +575,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
 
             object[] queryPoints = NextPoints();
             ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
-            Component2D queryPoly2D;
+            IComponent2D queryPoly2D;
             Query query;
             if (queryRelation == QueryRelation.CONTAINS)
             {
@@ -666,7 +666,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     {
         IndexSearcher s = NewSearcher(reader);
         int iters = ScaledIterationCount(shapes.Length);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; ++iter)
         {
@@ -677,7 +677,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
 
             // Polygon
             object queryCircle = RandomQueryCircle();
-            Component2D queryCircle2D = ToCircle2D(queryCircle);
+            IComponent2D queryCircle2D = ToCircle2D(queryCircle);
             ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
             Query query = NewDistanceQuery(FIELD_NAME, queryRelation, queryCircle);
             if (VERBOSE)
@@ -799,14 +799,14 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
         }
 
         internal ShapeField.QueryRelation queryRelation = QueryRelation.INTERSECTS;
-        public abstract bool TestComponentQuery(Component2D line2d, object shape);
+        public abstract bool TestComponentQuery(IComponent2D line2d, object shape);
         public virtual Validator SetRelation(ShapeField.QueryRelation relation)
         {
             this.queryRelation = relation;
             return this;
         }
 
-        public virtual bool TestComponentQuery(Component2D query, Field[] fields)
+        public virtual bool TestComponentQuery(IComponent2D query, Field[] fields)
         {
             ShapeField.DecodedTriangle decodedTriangle = new ShapeField.DecodedTriangle();
             foreach (Field field in fields)
@@ -871,14 +871,14 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             return queryRelation == QueryRelation.INTERSECTS ? false : true;
         }
 
-        public virtual Component2D.WithinRelation TestWithinQuery(Component2D query, Field[] fields)
+        public virtual IComponent2D.WithinRelation TestWithinQuery(IComponent2D query, Field[] fields)
         {
-            Component2D.WithinRelation answer = Component2D.WithinRelation.DISJOINT;
+            IComponent2D.WithinRelation answer = IComponent2D.WithinRelation.DISJOINT;
             ShapeField.DecodedTriangle decodedTriangle = new ShapeField.DecodedTriangle();
             foreach (Field field in fields)
             {
                 ShapeField.DecodeTriangle(field.BinaryValue().bytes, decodedTriangle);
-                Component2D.WithinRelation relation;
+                IComponent2D.WithinRelation relation;
                 switch (decodedTriangle.type)
                 {
                     case POINT:
@@ -915,13 +915,13 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                         throw new ArgumentException("Unsupported triangle type :[" + decodedTriangle.type + "]");
                 }
 
-                if (relation == Component2D.WithinRelation.NOTWITHIN)
+                if (relation == IComponent2D.WithinRelation.NOTWITHIN)
                 {
                     return relation;
                 }
-                else if (relation == Component2D.WithinRelation.CANDIDATE)
+                else if (relation == IComponent2D.WithinRelation.CANDIDATE)
                 {
-                    answer = Component2D.WithinRelation.CANDIDATE;
+                    answer = IComponent2D.WithinRelation.CANDIDATE;
                 }
             }
 

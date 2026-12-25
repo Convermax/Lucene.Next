@@ -464,13 +464,13 @@ public class TestMoreLikeThis : LuceneTestCase
             ICollection<BooleanClause> expectedClothesShopClauses = new List<BooleanClause>();
             foreach (string itemForSale in clothesShopItemForSale)
             {
-                BooleanClause booleanClause = new BooleanClause(new TermQuery(new Term(FOR_SALE, itemForSale)), BooleanClause.Occur.SHOULD);
+                BooleanClause booleanClause = new BooleanClause(new TermQuery(new Term(FOR_SALE, itemForSale)), Occur.SHOULD);
                 expectedClothesShopClauses.Add(booleanClause);
             }
 
             foreach (string itemNotForSale in clothesShopItemNotForSale)
             {
-                BooleanClause booleanClause = new BooleanClause(new TermQuery(new Term(NOT_FOR_SALE, itemNotForSale)), BooleanClause.Occur.SHOULD);
+                BooleanClause booleanClause = new BooleanClause(new TermQuery(new Term(NOT_FOR_SALE, itemNotForSale)), Occur.SHOULD);
                 expectedClothesShopClauses.Add(booleanClause);
             }
 
@@ -508,13 +508,13 @@ public class TestMoreLikeThis : LuceneTestCase
 
     private sealed class AnonymousTokenFilter : TokenFilter
     {
-        internal readonly CharTermAttribute termAtt;
-        internal readonly TermFrequencyAttribute tfAtt;
+        internal readonly ICharTermAttribute termAtt;
+        internal readonly ITermFrequencyAttribute tfAtt;
 
         public AnonymousTokenFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            tfAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            tfAtt = AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
         }
 
         public override bool IncrementToken()

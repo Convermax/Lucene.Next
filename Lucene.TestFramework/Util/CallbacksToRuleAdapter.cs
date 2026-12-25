@@ -2,14 +2,14 @@ namespace Lucene.Tests.Util;
 
 internal sealed class CallbacksToRuleAdapter : TestRule
 {
-    private readonly BeforeAfterCallback callback;
+    private readonly IBeforeAfterCallback callback;
 
-    public CallbacksToRuleAdapter(BeforeAfterCallback callback)
+    public CallbacksToRuleAdapter(IBeforeAfterCallback callback)
     {
         this.callback = callback;
     }
 
-    public BeforeAfterCallback Callback() => callback;
+    public IBeforeAfterCallback Callback() => callback;
 
     public override Statement Apply(Statement @base, Description description)
     {

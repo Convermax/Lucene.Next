@@ -26,7 +26,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// Builds <see cref="PointValues"/> range queries out of <see cref="PointRangeQueryNode"/>s.
 /// </summary>
 /// <seealso cref="PointRangeQueryNode"/>
-public class PointRangeQueryNodeBuilder : StandardQueryBuilder
+public class PointRangeQueryNodeBuilder : IStandardQueryBuilder
 {
     /// <summary>
     /// Constructs a <see cref="PointRangeQueryNodeBuilder"/> object.
@@ -35,7 +35,7 @@ public class PointRangeQueryNodeBuilder : StandardQueryBuilder
     {
     }
 
-    public virtual Query Build(QueryNode queryNode)
+    public virtual Query Build(IQueryNode queryNode)
     {
         PointRangeQueryNode numericRangeNode = (PointRangeQueryNode)(queryNode);
         PointQueryNode lowerNumericNode = numericRangeNode.GetLowerBound();
@@ -158,7 +158,7 @@ public class PointRangeQueryNodeBuilder : StandardQueryBuilder
         }
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

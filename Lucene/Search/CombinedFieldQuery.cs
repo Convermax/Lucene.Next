@@ -41,7 +41,7 @@ namespace Lucene.Search;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public sealed class CombinedFieldQuery : Query, Accountable
+public sealed class CombinedFieldQuery : Query, IAccountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(CombinedFieldQuery));
     /// <summary>
@@ -197,7 +197,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
         Term[] selectedTerms = Arrays.Stream(fieldTerms).Filter((t) => visitor.AcceptField(t.Field())).ToArray();
         if (selectedTerms.Length > 0)
         {
-            QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.SHOULD, this);
+            QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
             v.ConsumeTerms(this, selectedTerms);
         }
     }
@@ -208,7 +208,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
         foreach (Term term in fieldTerms)
         {
-            bq.Add(new TermQuery(term), BooleanClause.Occur.SHOULD);
+            bq.Add(new TermQuery(term), Occur.SHOULD);
         }
 
         return bq.Build();
@@ -313,7 +313,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
             return new FieldStats("pseudo_field", maxDoc, docCount, sumTotalTermFreq, sumDocFreq);
         }
 
-        public override Matches Matches(LeafReaderContext context, int doc)
+        public override IMatches Matches(LeafReaderContext context, int doc)
         {
             Weight weight = searcher.Rewrite(this.pclass.RewriteToBoolean()).CreateWeight(searcher, ScoreMode.COMPLETE, 1F);
             return weight.Matches(context, doc);
@@ -475,7 +475,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
             return maxScore;
         }
 
-        public override void NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
+        public override void NextDocsAndScores(int upTo, IBits liveDocs, DocAndFloatFeatureBuffer buffer)
         {
             // arbitrary
             int batchSize = 64;

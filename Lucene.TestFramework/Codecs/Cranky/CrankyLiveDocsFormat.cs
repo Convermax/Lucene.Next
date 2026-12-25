@@ -15,12 +15,12 @@ internal class CrankyLiveDocsFormat : LiveDocsFormat
         this.random = random;
     }
 
-    public override Bits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
+    public override IBits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
     {
         return @delegate.ReadLiveDocs(dir, info, context);
     }
 
-    public override void WriteLiveDocs(Bits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
+    public override void WriteLiveDocs(IBits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
     {
         if (random.NextInt(100) == 0)
         {

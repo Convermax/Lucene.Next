@@ -10,7 +10,7 @@ namespace Lucene.Util;
 /// read/write operations across buffer boundaries.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public sealed class ByteBlockPool : Accountable
+public sealed class ByteBlockPool : IAccountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(ByteBlockPool));
     /// <summary>

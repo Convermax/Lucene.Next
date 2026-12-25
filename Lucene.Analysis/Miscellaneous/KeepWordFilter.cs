@@ -10,7 +10,7 @@ namespace Lucene.Analysis.Miscellaneous;
 public sealed class KeepWordFilter : FilteringTokenFilter
 {
     private readonly CharArraySet words;
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     /// <summary>
     /// <para>
     /// Create a new <see cref="Lucene.Analysis.Miscellaneous.KeepWordFilter"/>.
@@ -24,7 +24,7 @@ public sealed class KeepWordFilter : FilteringTokenFilter
     /// <param name="words">the words to keep</param>
     public KeepWordFilter(TokenStream @in, CharArraySet words) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         this.words = Objects.RequireNonNull(words, "words");
     }
 

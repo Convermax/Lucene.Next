@@ -29,7 +29,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             fieldType.SetIndexOptions(IndexOptions.DOCS_AND_CUSTOM_FREQS);
         }
 
-        IndexableField field = NewField("field", "value", fieldType);
+        IIndexableField field = NewField("field", "value", fieldType);
         RandomIndexWriter writer;
         if (field.FieldType().IndexOptions == IndexOptions.DOCS_AND_CUSTOM_FREQS)
         {
@@ -552,7 +552,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         FieldStats corpus = NewCorpus(random, 1);
         TermStats term = NewTerm(random, corpus);
         Similarity.SimScorer scorer = similarity.Scorer(Random().NextFloat(5F), corpus, term);
-        BulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
+        IBulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         int freqUpperBound = MathUtils.ToIntExact(Math.Min(term.totalTermFreq - term.docFreq + 1, int.MaxValue));
         float[] freqs = new float[0];
         long[] norms = new long[0];

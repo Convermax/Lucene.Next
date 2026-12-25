@@ -29,7 +29,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
                 missingValue = Random().NextBoolean() ? randomValues.NextValue() : (Random().NextBoolean() ? long.MinValue : long.MaxValue);
             }
 
-            SortField sortField = new SortedNumericSortField("dv", SortField.Type.LONG, reverse, SortedNumericSelector.Type.MIN, missingValue);
+            SortField sortField = new SortedNumericSortField("dv", SortFieldType.LONG, reverse, SortedNumericSelector.Type.MIN, missingValue);
             iwc.SetIndexSort(new Sort(sortField));
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
             int numDocs = AtLeast(100);
@@ -90,7 +90,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
                 missingValue = Random().NextBoolean() ? TestUtil.NextInt(Random(), -100, 10000) : (Random().NextBoolean() ? int.MinValue : int.MaxValue);
             }
 
-            SortField sortField = new SortedNumericSortField("dv", SortField.Type.INT, reverse, SortedNumericSelector.Type.MIN, missingValue);
+            SortField sortField = new SortedNumericSortField("dv", SortFieldType.INT, reverse, SortedNumericSelector.Type.MIN, missingValue);
             iwc.SetIndexSort(new Sort(sortField));
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
             int numDocs = AtLeast(100);
@@ -202,10 +202,10 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
 
     public virtual void TestIndexSortDocValuesWithEvenLength()
     {
-        foreach (SortField.Type type in new SortField.Type[]
+        foreach (SortFieldType type in new SortFieldType[]
         {
-            SortField.Type.INT,
-            SortField.Type.LONG
+            SortFieldType.INT,
+            SortFieldType.LONG
         }
 
         )
@@ -215,7 +215,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         }
     }
 
-    public virtual void TestIndexSortDocValuesWithEvenLength(bool reverse, SortField.Type type)
+    public virtual void TestIndexSortDocValuesWithEvenLength(bool reverse, SortFieldType type)
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
@@ -278,7 +278,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        Sort indexSort = new Sort(new SortedNumericSortField("field", SortField.Type.LONG, reverse));
+        Sort indexSort = new Sort(new SortedNumericSortField("field", SortFieldType.LONG, reverse));
         iwc.SetIndexSort(indexSort);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         writer.AddDocument(CreateDocument("field", -80));
@@ -333,7 +333,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        Sort indexSort = new Sort(new SortedNumericSortField("field", SortField.Type.LONG, reverse));
+        Sort indexSort = new Sort(new SortedNumericSortField("field", SortFieldType.LONG, reverse));
         iwc.SetIndexSort(indexSort);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         writer.AddDocument(CreateDocument("field", 42));
@@ -352,7 +352,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        SortField sortField = new SortedNumericSortField("field", SortField.Type.LONG, false, SortedNumericSelector.Type.MIN, Random().NextLong());
+        SortField sortField = new SortedNumericSortField("field", SortFieldType.LONG, false, SortedNumericSelector.Type.MIN, Random().NextLong());
         iwc.SetIndexSort(new Sort(sortField));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         writer.AddDocument(CreateDocument("field", -80));
@@ -491,7 +491,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        Sort indexSort = new Sort(new SortedNumericSortField("other-field", SortField.Type.LONG));
+        Sort indexSort = new Sort(new SortedNumericSortField("other-field", SortFieldType.LONG));
         iwc.SetIndexSort(indexSort);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         writer.AddDocument(CreateDocument("field", 0));
@@ -502,10 +502,10 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
 
     public virtual void TestOtherSortTypes()
     {
-        foreach (SortField.Type type in new SortField.Type[]
+        foreach (SortFieldType type in new SortFieldType[]
         {
-            SortField.Type.FLOAT,
-            SortField.Type.DOUBLE
+            SortFieldType.FLOAT,
+            SortFieldType.DOUBLE
         }
 
         )
@@ -530,7 +530,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        Sort indexSort = new Sort(new SortedNumericSortField("field", SortField.Type.LONG));
+        Sort indexSort = new Sort(new SortedNumericSortField("field", SortFieldType.LONG));
         iwc.SetIndexSort(indexSort);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
@@ -553,7 +553,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         {
             Directory dir = NewDirectory();
             IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-            iwc.SetIndexSort(new Sort(new SortedNumericSortField("field", SortField.Type.LONG)));
+            iwc.SetIndexSort(new Sort(new SortedNumericSortField("field", SortFieldType.LONG)));
             RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
 
             if (withMissingDoc)
@@ -628,7 +628,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetParentField("parent");
-        iwc.SetIndexSort(new Sort(new SortedNumericSortField("field", SortField.Type.LONG)));
+        iwc.SetIndexSort(new Sort(new SortedNumericSortField("field", SortFieldType.LONG)));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         foreach (long[] block in blocks)
         {
@@ -709,7 +709,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        Sort indexSort = new Sort(new SortedNumericSortField("field", SortField.Type.LONG));
+        Sort indexSort = new Sort(new SortedNumericSortField("field", SortFieldType.LONG));
         iwc.SetIndexSort(indexSort);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
@@ -747,7 +747,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
                 missingValue = Random().NextBoolean() ? randomValues.NextValue() : (Random().NextBoolean() ? long.MinValue : long.MaxValue);
             }
 
-            SortField sortField = new SortedNumericSortField("field", SortField.Type.LONG, false, SortedNumericSelector.Type.MIN, missingValue);
+            SortField sortField = new SortedNumericSortField("field", SortFieldType.LONG, false, SortedNumericSelector.Type.MIN, missingValue);
             iwc.SetIndexSort(new Sort(sortField));
             RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
             int numDocs = AtLeast(100);
@@ -805,7 +805,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         bool useLower = Random().NextBoolean();
         long lowerValue = 1;
         long upperValue = 100;
-        SortField sortField = new SortedNumericSortField("field", SortField.Type.LONG, false, SortedNumericSelector.Type.MIN, useLower ? lowerValue : upperValue);
+        SortField sortField = new SortedNumericSortField("field", SortFieldType.LONG, false, SortedNumericSelector.Type.MIN, useLower ? lowerValue : upperValue);
         Sort indexSort = new Sort(sortField);
         iwc.SetIndexSort(indexSort);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
@@ -873,7 +873,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         string filedName = "field";
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        Sort indexSort = new Sort(new SortedNumericSortField(filedName, SortField.Type.LONG, reverse));
+        Sort indexSort = new Sort(new SortedNumericSortField(filedName, SortFieldType.LONG, reverse));
         iwc.SetIndexSort(indexSort);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         AddDocWithBkd(writer, filedName, 7, 500);
@@ -1013,7 +1013,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         string filedName = "field";
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        Sort indexSort = new Sort(new SortedNumericSortField(filedName, SortField.Type.LONG, reverse));
+        Sort indexSort = new Sort(new SortedNumericSortField(filedName, SortFieldType.LONG, reverse));
         iwc.SetIndexSort(indexSort);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         Random random = Random();
@@ -1056,7 +1056,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        Sort indexSort = new Sort(new SortField("field1", SortField.Type.LONG), /* constant → no-op via skipper */ new SortField("field2", SortField.Type.LONG)); // varying → effective primary
+        Sort indexSort = new Sort(new SortField("field1", SortFieldType.LONG), /* constant → no-op via skipper */ new SortField("field2", SortFieldType.LONG)); // varying → effective primary
         iwc.SetIndexSort(indexSort);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         for (int i = 0; i < 10; i++)
@@ -1098,7 +1098,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        Sort indexSort = new Sort(new SortField("field1", SortField.Type.LONG), /* absent → no-op via FieldInfos check */ new SortField("field2", SortField.Type.LONG)); // varying → effective primary
+        Sort indexSort = new Sort(new SortField("field1", SortFieldType.LONG), /* absent → no-op via FieldInfos check */ new SortField("field2", SortFieldType.LONG)); // varying → effective primary
         iwc.SetIndexSort(indexSort);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         for (int i = 0; i < 10; i++)

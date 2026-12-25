@@ -266,19 +266,19 @@ public abstract class PointValues
     }
 
     /// <summary>
-    /// Create a new <see cref="PointTree"/> to navigate the index
+    /// Create a new <see cref="IPointTree"/> to navigate the index
     /// </summary>
-    public abstract PointValues.PointTree GetPointTree();
+    public abstract PointValues.IPointTree GetPointTree();
     /// <summary>
     /// Basic operations to read the KD-tree.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public interface PointTree : ICloneable
+    public interface IPointTree : ICloneable
     {
         /// <summary>
         /// Clone, the current node becomes the root of the new tree.
         /// </summary>
-        new PointValues.PointTree Clone();
+        new PointValues.IPointTree Clone();
         /// <summary>
         /// Move to the first child node and return <c>true</c> upon success. Returns <c>false</c> for
         /// leaf nodes and <c>true</c> otherwise.
@@ -319,7 +319,7 @@ public abstract class PointValues
     }
 
     /// <summary>
-    /// We recurse the <see cref="PointTree"/>, using a provided instance of this to guide the recursion.
+    /// We recurse the <see cref="IPointTree"/>, using a provided instance of this to guide the recursion.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public abstract class IntersectVisitor
@@ -407,13 +407,13 @@ public abstract class PointValues
     /// </summary>
     public void Intersect(PointValues.IntersectVisitor visitor)
     {
-        PointValues.PointTree pointTree = GetPointTree();
+        PointValues.IPointTree pointTree = GetPointTree();
         Intersect(visitor, pointTree);
         if (Asserts.Enabled && !(pointTree.MoveToParent() == false))
             throw new InvalidOperationException("pointTree.MoveToParent()==false");
     }
 
-    private static void Intersect(PointValues.IntersectVisitor visitor, PointValues.PointTree pointTree)
+    private static void Intersect(PointValues.IntersectVisitor visitor, PointValues.IPointTree pointTree)
     {
         while (true)
         {
@@ -456,7 +456,7 @@ public abstract class PointValues
     {
         try
         {
-            PointValues.PointTree pointTree = GetPointTree();
+            PointValues.IPointTree pointTree = GetPointTree();
             long count = EstimatePointCount(visitor, pointTree, long.MaxValue);
             if (Asserts.Enabled && !(pointTree.MoveToParent() == false))
                 throw new InvalidOperationException("pointTree.MoveToParent()==false");
@@ -472,7 +472,7 @@ public abstract class PointValues
     /// Estimate if the point count that would be matched by <see cref="Intersect(PointValues.IntersectVisitor)"/> with the given <see cref="IntersectVisitor"/> is greater than or equal to the upperBound.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static bool IsEstimatedPointCountGreaterThanOrEqualTo(PointValues.IntersectVisitor visitor, PointValues.PointTree pointTree, long upperBound)
+    public static bool IsEstimatedPointCountGreaterThanOrEqualTo(PointValues.IntersectVisitor visitor, PointValues.IPointTree pointTree, long upperBound)
     {
         return EstimatePointCount(visitor, pointTree, upperBound) >= upperBound;
     }
@@ -487,7 +487,7 @@ public abstract class PointValues
     /// TODO: will broad-first help estimation terminate earlier?
     /// </para>
     /// </summary>
-    private static long EstimatePointCount(PointValues.IntersectVisitor visitor, PointValues.PointTree pointTree, long upperBound)
+    private static long EstimatePointCount(PointValues.IntersectVisitor visitor, PointValues.IPointTree pointTree, long upperBound)
     {
         PointValues.Relation r = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
         switch (r)

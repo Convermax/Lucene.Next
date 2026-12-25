@@ -59,12 +59,12 @@ internal class ScorerUtil
     }
 
     /// <summary>
-    /// Optimize <see cref="Bits"/> representing the set of accepted documents for the case when it is likely
+    /// Optimize <see cref="IBits"/> representing the set of accepted documents for the case when it is likely
     /// implemented as live docs. This helps make calls to <c>Bits.Get(int)</c> inlinable, which
     /// in-turn helps speed up query evaluation. This is especially helpful as inlining will sometimes
     /// enable auto-vectorizing shifts and masks that are done in <c>FixedBitSet.Get(int)</c>.
     /// </summary>
-    internal static Bits LikelyLiveDocs(Bits acceptDocs)
+    internal static IBits LikelyLiveDocs(IBits acceptDocs)
     {
         if (acceptDocs == null)
         {
@@ -84,10 +84,10 @@ internal class ScorerUtil
         }
     }
 
-    private class FilterBits : Bits
+    private class FilterBits : IBits
     {
-        private readonly Bits @in;
-        internal FilterBits(Bits @in)
+        private readonly IBits @in;
+        internal FilterBits(IBits @in)
         {
             this.@in = @in;
         }

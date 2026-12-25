@@ -28,11 +28,11 @@ public sealed class ScandinavianNormalizationFilter : TokenFilter
     private readonly ScandinavianNormalizer normalizer;
     public ScandinavianNormalizationFilter(TokenStream input) : base(input)
     {
-        charTermAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        charTermAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         this.normalizer = new ScandinavianNormalizer(ALL_FOLDINGS);
     }
 
-    private readonly CharTermAttribute charTermAttribute;
+    private readonly ICharTermAttribute charTermAttribute;
     public override bool IncrementToken()
     {
         if (!input.IncrementToken())

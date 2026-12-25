@@ -6,20 +6,20 @@ namespace Lucene.Tests.Analysis;
 
 public class MockSynonymFilter : TokenFilter
 {
-    internal CharTermAttribute termAtt;
-    internal PositionIncrementAttribute posIncAtt;
-    internal OffsetAttribute offsetAtt;
-    internal PositionLengthAttribute posLenAtt;
-    internal TypeAttribute typeAtt;
+    internal ICharTermAttribute termAtt;
+    internal IPositionIncrementAttribute posIncAtt;
+    internal IOffsetAttribute offsetAtt;
+    internal IPositionLengthAttribute posLenAtt;
+    internal ITypeAttribute typeAtt;
     internal IList<AttributeSource> tokenQueue = new List<AttributeSource>();
     internal bool endOfInput = false;
     public MockSynonymFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
     }
 
     public override void Reset()

@@ -18,7 +18,7 @@ public abstract class AbstractHnswGraphSearcher
     /// <param name = "eps">the entry points to start the search from</param>
     /// <param name = "graph">the HNSWGraph</param>
     /// <param name = "acceptOrds">the ordinals to accept for the results</param>
-    internal abstract void SearchLevel(KnnCollector results, RandomVectorScorer scorer, int level, int[] eps, HnswGraph graph, Bits acceptOrds);
+    internal abstract void SearchLevel(IKnnCollector results, IRandomVectorScorer scorer, int level, int[] eps, HnswGraph graph, IBits acceptOrds);
     /// <summary>
     /// Function to find the best entry point from which to search the zeroth graph layer.
     /// </summary>
@@ -28,7 +28,7 @@ public abstract class AbstractHnswGraphSearcher
     /// <returns>the best entry point, `-1` indicates graph entry node not set, or visitation limit
     ///     exceeded</returns>
     /// <exception cref = "IOException">When accessing the vectors or graph fails</exception>
-    internal abstract int[] FindBestEntryPoint(RandomVectorScorer scorer, HnswGraph graph, KnnCollector collector);
+    internal abstract int[] FindBestEntryPoint(IRandomVectorScorer scorer, HnswGraph graph, IKnnCollector collector);
     /// <summary>
     /// Search the graph for the given scorer. Gathering results in the provided collector that pass
     /// the provided acceptOrds.
@@ -38,7 +38,7 @@ public abstract class AbstractHnswGraphSearcher
     /// <param name = "graph">the HNSWGraph</param>
     /// <param name = "acceptOrds">the ordinals to accept for the results</param>
     /// <exception cref = "IOException">When accessing the vectors or graph fails</exception>
-    public virtual void Search(KnnCollector results, RandomVectorScorer scorer, HnswGraph graph, Bits acceptOrds)
+    public virtual void Search(IKnnCollector results, IRandomVectorScorer scorer, HnswGraph graph, IBits acceptOrds)
     {
         int[] eps = FindBestEntryPoint(scorer, graph, results);
         if (Asserts.Enabled && !(eps != null && eps.Length > 0))
@@ -51,7 +51,7 @@ public abstract class AbstractHnswGraphSearcher
         SearchLevel(results, scorer, 0, eps, graph, acceptOrds);
     }
 
-    protected static void ScoreEntryPoints(KnnCollector results, RandomVectorScorer scorer, BitSet visited, int[] eps, Bits acceptOrds, NeighborQueue candidates, float[] scores)
+    protected static void ScoreEntryPoints(IKnnCollector results, IRandomVectorScorer scorer, BitSet visited, int[] eps, IBits acceptOrds, NeighborQueue candidates, float[] scores)
     {
         if (Asserts.Enabled && !(eps != null && eps.Length > 0))
             throw new InvalidOperationException("eps!=null&&eps.length>0");

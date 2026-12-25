@@ -94,12 +94,12 @@ public class OneTimeIntervalSource : IntervalsSource
         }
     }
 
-    public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
+    public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
         return new AnonymousIntervalMatchesIterator();
     }
 
-    private sealed class AnonymousIntervalMatchesIterator : IntervalMatchesIterator
+    private sealed class AnonymousIntervalMatchesIterator : IIntervalMatchesIterator
     {
         internal bool next = true;
         public int Gaps()
@@ -143,7 +143,7 @@ public class OneTimeIntervalSource : IntervalsSource
             return 0;
         }
 
-        public MatchesIterator GetSubMatches()
+        public IMatchesIterator GetSubMatches()
         {
             return null;
         }

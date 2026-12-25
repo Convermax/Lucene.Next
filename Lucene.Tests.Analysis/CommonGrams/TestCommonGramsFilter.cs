@@ -13,7 +13,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
         WhitespaceTokenizer wt = new WhitespaceTokenizer();
         wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
-        CharTermAttribute term = cgf.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        ICharTermAttribute term = cgf.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         cgf.Reset();
         AssertTrue(cgf.IncrementToken());
         AssertEquals("How", term.ToString());
@@ -37,7 +37,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
         wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         CommonGramsQueryFilter nsf = new CommonGramsQueryFilter(cgf);
-        CharTermAttribute term = wt.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        ICharTermAttribute term = wt.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         nsf.Reset();
         AssertTrue(nsf.IncrementToken());
         AssertEquals("How_the", term.ToString());

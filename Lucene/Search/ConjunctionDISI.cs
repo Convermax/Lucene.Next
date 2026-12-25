@@ -304,7 +304,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
                 lead.IntoBitSet(bulkUpTo, scratch, offset);
                 foreach (BitSet bitSetMask in bitSets)
                 {
-                    ((Bits)bitSetMask).ApplyMask(scratch, offset);
+                    ((IBits)bitSetMask).ApplyMask(scratch, offset);
                 }
 
                 bitSet.Or(scratch);

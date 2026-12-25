@@ -523,7 +523,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             Query textQuery = Bayesian(new TermQuery(new Term("body", "lucene")));
             Query vectorQuery = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
             LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(textQuery, vectorQuery), 0.5F);
-            BooleanQuery filtered = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "lucene")), BooleanClause.Occur.FILTER).Add(hybridQuery, BooleanClause.Occur.MUST).Build();
+            BooleanQuery filtered = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "lucene")), Occur.FILTER).Add(hybridQuery, Occur.MUST).Build();
             ScoreDoc[] hits = hybridSearcher.Search(filtered, 10).scoreDocs;
             foreach (ScoreDoc hit in hits)
             {
@@ -547,7 +547,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             Query vectorQuery = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
             LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(textQuery, vectorQuery), 0.5F);
             Query excludeFilter = new TermQuery(new Term("body", "cooking"));
-            BooleanQuery excludeQuery = new BooleanQuery.Builder().Add(hybridQuery, BooleanClause.Occur.MUST).Add(excludeFilter, BooleanClause.Occur.MUST_NOT).Build();
+            BooleanQuery excludeQuery = new BooleanQuery.Builder().Add(hybridQuery, Occur.MUST).Add(excludeFilter, Occur.MUST_NOT).Build();
             ScoreDoc[] hits = hybridSearcher.Search(excludeQuery, 10).scoreDocs;
             foreach (ScoreDoc hit in hits)
             {
@@ -570,7 +570,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             Query vecA = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
             LogOddsFusionQuery hybrid1 = new LogOddsFusionQuery(Arrays.AsList(textLucene, vecA), 0.5F);
             LogOddsFusionQuery hybrid2 = new LogOddsFusionQuery(Arrays.AsList(textCooking, vecA), 0.5F);
-            BooleanQuery orQuery = new BooleanQuery.Builder().Add(hybrid1, BooleanClause.Occur.SHOULD).Add(hybrid2, BooleanClause.Occur.SHOULD).Build();
+            BooleanQuery orQuery = new BooleanQuery.Builder().Add(hybrid1, Occur.SHOULD).Add(hybrid2, Occur.SHOULD).Build();
             ScoreDoc[] hits = hybridSearcher.Search(orQuery, 20).scoreDocs;
             AssertTrue("should have hits", hits.Length > 0);
             bool foundDoc0 = false;
@@ -615,7 +615,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         IndexSearcher testSearcher = NewSearcher(testReader);
         Query vecX = new KnnFloatVectorQuery("emb", queryX, 3);
         Query vecY = new KnnFloatVectorQuery("emb", queryY, 3);
-        BooleanQuery vecAnd = new BooleanQuery.Builder().Add(vecX, BooleanClause.Occur.MUST).Add(vecY, BooleanClause.Occur.MUST).Build();
+        BooleanQuery vecAnd = new BooleanQuery.Builder().Add(vecX, Occur.MUST).Add(vecY, Occur.MUST).Build();
         ScoreDoc[] hits = testSearcher.Search(vecAnd, 3).scoreDocs;
         AssertEquals("all 3 docs should match", 3, hits.Length);
         AssertEquals("doc0 (near both) should rank first", 0, hits[0].doc);
@@ -630,7 +630,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         {
             Query textQuery = new TermQuery(new Term("body", "lucene"));
             Query vecNear = new KnnFloatVectorQuery("embedding", QUERY_A, 10);
-            BooleanQuery textNotVector = new BooleanQuery.Builder().Add(textQuery, BooleanClause.Occur.MUST).Add(vecNear, BooleanClause.Occur.MUST_NOT).Build();
+            BooleanQuery textNotVector = new BooleanQuery.Builder().Add(textQuery, Occur.MUST).Add(vecNear, Occur.MUST_NOT).Build();
             ScoreDoc[] hits = hybridSearcher.Search(textNotVector, 10).scoreDocs;
             foreach (ScoreDoc hit in hits)
             {

@@ -9,8 +9,8 @@ public class TestPrefetchableFlatVectorScorer : LuceneTestCase
 {
     public virtual void TestDeclaredMethodsOverridden()
     {
-        ImplTestDeclaredMethodsOverridden(typeof(FlatVectorsScorer), typeof(PrefetchableFlatVectorScorer));
-        ImplTestDeclaredMethodsOverridden(typeof(RandomVectorScorerSupplier), typeof(PrefetchableFlatVectorScorer.PrefetchableRandomVectorScorerSupplier));
+        ImplTestDeclaredMethodsOverridden(typeof(IFlatVectorsScorer), typeof(PrefetchableFlatVectorScorer));
+        ImplTestDeclaredMethodsOverridden(typeof(IRandomVectorScorerSupplier), typeof(PrefetchableFlatVectorScorer.PrefetchableRandomVectorScorerSupplier));
         ImplTestDeclaredMethodsOverridden(typeof(PrefetchableFlatVectorScorer.PrefetchableRandomVectorScorer).GetSuperclass(), typeof(PrefetchableFlatVectorScorer.PrefetchableRandomVectorScorer));
         ImplTestDeclaredMethodsOverridden(typeof(PrefetchableFlatVectorScorer.PrefetchableUpdatableRandomVectorScorer).GetSuperclass(), typeof(PrefetchableFlatVectorScorer.PrefetchableUpdatableRandomVectorScorer));
     }
@@ -20,13 +20,13 @@ public class TestPrefetchableFlatVectorScorer : LuceneTestCase
         FloatVectorValues values = FloatVectorValues.FromFloats(ListUtils.Of(new float[] { 1F }, new float[] { 2F }), 1);
         int[] bulkScoreCalls = new int[1];
         int[] scoreCalls = new int[1];
-        UpdateableRandomVectorScorer @delegate = new AnonymousUpdateableRandomVectorScorer(scoreCalls, bulkScoreCalls, values);
+        IUpdateableRandomVectorScorer @delegate = new AnonymousUpdateableRandomVectorScorer(scoreCalls, bulkScoreCalls, values);
         new PrefetchableFlatVectorScorer.PrefetchableUpdatableRandomVectorScorer(@delegate, values).BulkScore(new int[] { 0, 1 }, new float[2], 2);
         AssertEquals(1, bulkScoreCalls[0]);
         AssertEquals(0, scoreCalls[0]);
     }
 
-    private sealed class AnonymousUpdateableRandomVectorScorer(int[] scoreCalls, int[] bulkScoreCalls, FloatVectorValues values) : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer(values), UpdateableRandomVectorScorer
+    private sealed class AnonymousUpdateableRandomVectorScorer(int[] scoreCalls, int[] bulkScoreCalls, FloatVectorValues values) : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer(values), IUpdateableRandomVectorScorer
     {
         public override void SetScoringOrdinal(int node)
         {

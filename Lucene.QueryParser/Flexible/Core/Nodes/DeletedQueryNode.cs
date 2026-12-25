@@ -24,7 +24,7 @@ public class DeletedQueryNode : QueryNodeImpl
     {
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escaper)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
     {
         return "[DELETEDCHILD]";
     }
@@ -34,7 +34,7 @@ public class DeletedQueryNode : QueryNodeImpl
         return "<deleted/>";
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         return base.CloneTree();
     }

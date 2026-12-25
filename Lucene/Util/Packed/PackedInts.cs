@@ -130,7 +130,7 @@ public class PackedInts
     /// <summary>
     /// A decoder for packed integers.
     /// </summary>
-    public interface Decoder
+    public interface IDecoder
     {
         /// <summary>
         /// The minimum number of long blocks to encode in a single iteration, when using long encoding.
@@ -193,7 +193,7 @@ public class PackedInts
     /// <summary>
     /// An encoder for packed integers.
     /// </summary>
-    public interface Encoder
+    public interface IEncoder
     {
         /// <summary>
         /// The minimum number of long blocks to encode in a single iteration, when using long encoding.
@@ -257,7 +257,7 @@ public class PackedInts
     /// A read-only random access array of positive integers.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public abstract class Reader : Accountable
+    public abstract class Reader : IAccountable
     {
         /// <summary>
         /// Get the long at the given index. Behavior is undefined for out-of-range indices.
@@ -301,7 +301,7 @@ public class PackedInts
     /// <summary>
     /// Run-once iterator interface, to decode previously saved PackedInts.
     /// </summary>
-    public interface ReaderIterator
+    public interface IReaderIterator
     {
         /// <summary>
         /// Returns next value
@@ -326,7 +326,7 @@ public class PackedInts
         int Ord();
     }
 
-    internal abstract class ReaderIteratorImpl : ReaderIterator
+    internal abstract class ReaderIteratorImpl : IReaderIterator
     {
         protected readonly DataInput @in;
         protected readonly int bitsPerValue;
@@ -579,33 +579,33 @@ public class PackedInts
     }
 
     /// <summary>
-    /// Get a <see cref="Decoder"/>.
+    /// Get a <see cref="IDecoder"/>.
     /// </summary>
     /// <param name="format">the format used to store packed ints</param>
     /// <param name="version">the compatibility version</param>
     /// <param name="bitsPerValue">the number of bits per value</param>
     /// <returns>a decoder</returns>
-    public static Decoder GetDecoder(Format format, int version, int bitsPerValue)
+    public static IDecoder GetDecoder(Format format, int version, int bitsPerValue)
     {
         CheckVersion(version);
         return BulkOperation.Of(format, bitsPerValue);
     }
 
     /// <summary>
-    /// Get an <see cref="Encoder"/>.
+    /// Get an <see cref="IEncoder"/>.
     /// </summary>
     /// <param name="format">the format used to store packed ints</param>
     /// <param name="version">the compatibility version</param>
     /// <param name="bitsPerValue">the number of bits per value</param>
     /// <returns>an encoder</returns>
-    public static Encoder GetEncoder(Format format, int version, int bitsPerValue)
+    public static IEncoder GetEncoder(Format format, int version, int bitsPerValue)
     {
         CheckVersion(version);
         return BulkOperation.Of(format, bitsPerValue);
     }
 
     /// <summary>
-    /// Expert: Restore a <see cref="ReaderIterator"/> from a stream without reading metadata at the
+    /// Expert: Restore a <see cref="IReaderIterator"/> from a stream without reading metadata at the
     /// beginning of the stream. This method is useful to restore data from streams which have been
     /// created using <see cref="PackedInts.GetWriterNoHeader(DataOutput, Format, int, int, int)"/>.
     /// </summary>
@@ -619,7 +619,7 @@ public class PackedInts
     /// <returns>a ReaderIterator</returns>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     /// <seealso cref="PackedInts.GetWriterNoHeader(DataOutput, Format, int, int, int)"/>
-    public static ReaderIterator GetReaderIteratorNoHeader(DataInput @in, Format format, int version, int valueCount, int bitsPerValue, int mem)
+    public static IReaderIterator GetReaderIteratorNoHeader(DataInput @in, Format format, int version, int valueCount, int bitsPerValue, int mem)
     {
         CheckVersion(version);
         return new PackedReaderIterator(format, version, valueCount, bitsPerValue, @in, mem);
@@ -897,6 +897,7 @@ public static class PackedIntsFormatUtils
     {
         return (int)id;
     }
+
     /// <summary>
     /// /**
     /// Computes how many byte blocks are needed to store <c>values</c> values of size <c>bitsPerValue</c>.
@@ -912,6 +913,7 @@ public static class PackedIntsFormatUtils
         // assume long-aligned
         return 8L * format.LongCount(packedIntsVersion, valueCount, bitsPerValue);
     }
+
     /// <summary>
     /// /**
     /// Computes how many long blocks are needed to store <c>values</c> values of size <c>bitsPerValue</c>.
@@ -931,6 +933,7 @@ public static class PackedIntsFormatUtils
         //assert byteCount< 8L * int.MaxValue;
         return (int)((byteCount + 7) >>> 3);
     }
+
     /// <summary>
     /// /**
     /// Tests whether the provided number of bits per value is supported by the format.
@@ -944,6 +947,7 @@ public static class PackedIntsFormatUtils
         }
         return bitsPerValue >= 1 && bitsPerValue <= 64;
     }
+
     /// <summary>
     /// /**
     /// Returns the overhead per value, in bits.
@@ -962,6 +966,7 @@ public static class PackedIntsFormatUtils
         //assert isSupported(bitsPerValue);
         return 0f;
     }
+
     /// <summary>
     /// /**
     /// Returns the overhead ratio (<c>overhead per value / bits per value</c>).

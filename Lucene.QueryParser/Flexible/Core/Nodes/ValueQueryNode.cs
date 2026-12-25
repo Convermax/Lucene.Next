@@ -14,16 +14,16 @@ using System.Diagnostics;
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
 /// <summary>
-/// This interface should be implemented by <see cref="QueryNode"/> that holds an arbitrary value.
+/// This interface should be implemented by <see cref="IQueryNode"/> that holds an arbitrary value.
 /// </summary>
-public interface ValueQueryNode<T> : QueryNode
+public interface IValueQueryNode<T> : IQueryNode
 {
     void SetValue(T value);
     T GetValue();
     /// <summary>
     /// <para>
     /// This method is used to get the value converted to <see cref="string"/> and escaped using the given
-    /// <see cref="EscapeQuerySyntax"/>. For example:
+    /// <see cref="IEscapeQuerySyntax"/>. For example:
     /// </para>
     /// <code>
     /// new FieldQueryNode("FIELD", "(literal parens)", 0, 0).getTermEscaped(escaper);
@@ -35,7 +35,7 @@ public interface ValueQueryNode<T> : QueryNode
     /// \(literal\ parens\)
     /// </code>
     /// </summary>
-    /// <param name="escaper">the <see cref="EscapeQuerySyntax"/> used to escape the value <see cref="string"/></param>
+    /// <param name="escaper">the <see cref="IEscapeQuerySyntax"/> used to escape the value <see cref="string"/></param>
     /// <returns>the value converted to <see cref="string"/> and escaped</returns>
-    CharSequence GetTermEscaped(EscapeQuerySyntax escaper);
+    CharSequence GetTermEscaped(IEscapeQuerySyntax escaper);
 }

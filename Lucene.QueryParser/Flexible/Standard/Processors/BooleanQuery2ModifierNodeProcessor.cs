@@ -42,19 +42,19 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// </summary>
 /// <remarks>See <c>ConfigurationKeys.DEFAULT_OPERATOR</c></remarks>
 /// <seealso cref="BooleanModifiersQueryNodeProcessor"/>
-public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
+public class BooleanQuery2ModifierNodeProcessor : IQueryNodeProcessor
 {
     internal static readonly string TAG_REMOVE = "remove";
     internal static readonly string TAG_MODIFIER = "wrapWithModifier";
     internal static readonly string TAG_BOOLEAN_ROOT = "booleanRoot";
     internal QueryConfigHandler queryConfigHandler;
-    private readonly List<QueryNode> childrenBuffer = new List();
+    private readonly List<IQueryNode> childrenBuffer = new List();
     private bool usingAnd = false;
     public BooleanQuery2ModifierNodeProcessor()
     {
     }
 
-    public virtual QueryNode Process(QueryNode queryTree)
+    public virtual IQueryNode Process(IQueryNode queryTree)
     {
         Operator op = GetQueryConfigHandler()[ConfigurationKeys.DEFAULT_OPERATOR];
         if (op == null)
@@ -66,19 +66,19 @@ public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
         return ProcessIteration(queryTree);
     }
 
-    protected virtual void ProcessChildren(QueryNode queryTree)
+    protected virtual void ProcessChildren(IQueryNode queryTree)
     {
-        IList<QueryNode> children = queryTree.GetChildren();
+        IList<IQueryNode> children = queryTree.GetChildren();
         if (children != null && children.Count > 0)
         {
-            foreach (QueryNode child in children)
+            foreach (IQueryNode child in children)
             {
                 child = ProcessIteration(child);
             }
         }
     }
 
-    private QueryNode ProcessIteration(QueryNode queryTree)
+    private IQueryNode ProcessIteration(IQueryNode queryTree)
     {
         queryTree = PreProcessNode(queryTree);
         ProcessChildren(queryTree);
@@ -86,9 +86,9 @@ public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
         return queryTree;
     }
 
-    protected virtual void FillChildrenBufferAndApplyModifiery(QueryNode parent)
+    protected virtual void FillChildrenBufferAndApplyModifiery(IQueryNode parent)
     {
-        foreach (QueryNode node in parent.GetChildren())
+        foreach (IQueryNode node in parent.GetChildren())
         {
             if (node.ContainsTag(TAG_REMOVE))
             {
@@ -105,7 +105,7 @@ public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
         }
     }
 
-    protected virtual QueryNode PostProcessNode(QueryNode node)
+    protected virtual IQueryNode PostProcessNode(IQueryNode node)
     {
         if (node.ContainsTag(TAG_BOOLEAN_ROOT))
         {
@@ -117,9 +117,9 @@ public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
         return node;
     }
 
-    protected virtual QueryNode PreProcessNode(QueryNode node)
+    protected virtual IQueryNode PreProcessNode(IQueryNode node)
     {
-        QueryNode parent = node.GetParent();
+        IQueryNode parent = node.GetParent();
         if (node is BooleanQueryNode)
         {
             if (parent is BooleanQueryNode)
@@ -143,12 +143,12 @@ public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
         return node;
     }
 
-    protected virtual bool IsDefaultBooleanQueryNode(QueryNode toTest)
+    protected virtual bool IsDefaultBooleanQueryNode(IQueryNode toTest)
     {
         return toTest != null && typeof(BooleanQueryNode).Equals(toTest.GetType());
     }
 
-    private QueryNode ApplyModifier(QueryNode node, ModifierQueryNode.Modifier mod)
+    private IQueryNode ApplyModifier(IQueryNode node, ModifierQueryNode.Modifier mod)
     {
         // check if modifier is not already defined and is default
         if (!(node is ModifierQueryNode modNode))
@@ -166,7 +166,7 @@ public class BooleanQuery2ModifierNodeProcessor : QueryNodeProcessor
         return node;
     }
 
-    protected virtual void TagModifierButDoNotOverride(QueryNode node, ModifierQueryNode.Modifier mod)
+    protected virtual void TagModifierButDoNotOverride(IQueryNode node, ModifierQueryNode.Modifier mod)
     {
         if (node is ModifierQueryNode modNode)
         {

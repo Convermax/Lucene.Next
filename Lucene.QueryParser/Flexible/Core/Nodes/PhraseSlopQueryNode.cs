@@ -21,13 +21,13 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 /// <summary>
 /// Query node for <see cref="PhraseQuery"/>'s slop factor.
 /// </summary>
-public class PhraseSlopQueryNode : QueryNodeImpl, FieldableNode
+public class PhraseSlopQueryNode : QueryNodeImpl, IFieldableNode
 {
     private int value;
     /// <summary>
     /// </summary>
     /// <exception cref = "QueryNodeError">throw in overridden method to disallow</exception>
-    public PhraseSlopQueryNode(QueryNode query, int value)
+    public PhraseSlopQueryNode(IQueryNode query, int value)
     {
         if (query == null)
         {
@@ -40,7 +40,7 @@ public class PhraseSlopQueryNode : QueryNodeImpl, FieldableNode
         Add(query);
     }
 
-    public virtual QueryNode GetChild()
+    public virtual IQueryNode GetChild()
     {
         return GetChildren()[0];
     }
@@ -64,14 +64,14 @@ public class PhraseSlopQueryNode : QueryNodeImpl, FieldableNode
         return "<phraseslop value='" + GetValueString() + "'>" + "\n" + GetChild().ToString() + "\n</phraseslop>";
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChild() == null)
             return "";
         return GetChild().ToQueryString(escapeSyntaxParser) + "~" + GetValueString();
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         PhraseSlopQueryNode clone = (PhraseSlopQueryNode)(base.CloneTree());
         clone.value = this.value;
@@ -80,8 +80,8 @@ public class PhraseSlopQueryNode : QueryNodeImpl, FieldableNode
 
     public virtual ICharSequence GetField()
     {
-        QueryNode child = GetChild();
-        if (child is FieldableNode fieldableNode)
+        IQueryNode child = GetChild();
+        if (child is IFieldableNode fieldableNode)
         {
             return fieldableNode.GetField();
         }
@@ -91,8 +91,8 @@ public class PhraseSlopQueryNode : QueryNodeImpl, FieldableNode
 
     public virtual void SetField(ICharSequence fieldName)
     {
-        QueryNode child = GetChild();
-        if (child is FieldableNode fieldableNode)
+        IQueryNode child = GetChild();
+        if (child is IFieldableNode fieldableNode)
         {
             fieldableNode.SetField(fieldName);
         }

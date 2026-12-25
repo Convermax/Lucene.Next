@@ -47,7 +47,7 @@ namespace Lucene.Analysis.Pattern;
 /// <para>@lucene.spi <c>NAME</c></para>
 /// <para>Since: 8.8</para>
 /// </remarks>
-public class PatternTypingFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class PatternTypingFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -75,7 +75,7 @@ public class PatternTypingFilterFactory : TokenFilterFactory, ResourceLoaderAwar
         throw DefaultCtorException();
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         IList<PatternTypingRule> ruleList = new List<PatternTypingRule>();
         IList<string> lines = GetLines(loader, patternFile);

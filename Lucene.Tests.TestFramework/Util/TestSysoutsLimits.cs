@@ -22,7 +22,7 @@ public class TestSysoutsLimits : WithNestedTests
     }
 
     [TestRuleLimitSysouts.Limit(bytes: TestRuleLimitSysouts.DEFAULT_LIMIT, hardLimit: TestRuleLimitSysouts.DEFAULT_HARD_LIMIT)]
-    public class ParentNestedTest : RandomizedTest, TestRuleIgnoreTestSuites.NestedTestSuite
+    public class ParentNestedTest : RandomizedTest, TestRuleIgnoreTestSuites.INestedTestSuite
     {
         public static readonly TestRule classRules;
         static ParentNestedTest()

@@ -146,5 +146,4 @@ public sealed class Explanation
     {
         return Objects.Hash(match.GetHashCode(), value?.GetHashCode() ?? 0, description?.GetHashCode() ?? 0, details is null ? 0 : Objects.Hash(details.Select(v => v?.GetHashCode() ?? 0)));
     }
-
 }

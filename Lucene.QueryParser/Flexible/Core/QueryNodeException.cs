@@ -17,20 +17,20 @@ namespace Lucene.QueryParsers.Flexible.Core;
 
 /// <summary>
 /// <para>
-/// This exception should be thrown if something wrong happens when dealing with <see cref="QueryNode"/>s.
+/// This exception should be thrown if something wrong happens when dealing with <see cref="IQueryNode"/>s.
 /// </para>
 /// <para>
 /// It also supports NLS messages.
 /// </para>
 /// </summary>
-/// <seealso cref="Message"/>
+/// <seealso cref="IMessage"/>
 /// <seealso cref="NLS"/>
-/// <seealso cref="NLSException"/>
-/// <seealso cref="QueryNode"/>
-public class QueryNodeException : Exception, NLSException
+/// <seealso cref="INLSException"/>
+/// <seealso cref="IQueryNode"/>
+public class QueryNodeException : Exception, INLSException
 {
-    protected Message message = new MessageImpl(QueryParserMessages.EMPTY_MESSAGE);
-    public QueryNodeException(Message message) : base(message.GetKey())
+    protected IMessage message = new MessageImpl(QueryParserMessages.EMPTY_MESSAGE);
+    public QueryNodeException(IMessage message) : base(message.GetKey())
     {
         this.message = message;
     }
@@ -39,12 +39,12 @@ public class QueryNodeException : Exception, NLSException
     {
     }
 
-    public QueryNodeException(Message message, Exception throwable) : base(message.GetKey(), throwable)
+    public QueryNodeException(IMessage message, Exception throwable) : base(message.GetKey(), throwable)
     {
         this.message = message;
     }
 
-    public virtual Message GetMessageObject()
+    public virtual IMessage GetMessageObject()
     {
         return this.message;
     }

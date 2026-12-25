@@ -11,10 +11,10 @@ namespace Lucene.Util.Hnsw;
 /// This merges multiple graphs in a single thread in incremental fashion.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class IncrementalHnswGraphMerger : HnswGraphMerger
+public class IncrementalHnswGraphMerger : IHnswGraphMerger
 {
     protected readonly FieldInfo fieldInfo;
-    protected readonly RandomVectorScorerSupplier scorerSupplier;
+    protected readonly IRandomVectorScorerSupplier scorerSupplier;
     protected readonly int M;
     protected readonly int beamWidth;
     protected readonly IORunnable abortCheck;
@@ -48,7 +48,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     /// <summary>
     /// </summary>
     /// <param name = "fieldInfo">FieldInfo for the field being merged</param>
-    public IncrementalHnswGraphMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth) : this(fieldInfo, scorerSupplier, M, beamWidth, null)
+    public IncrementalHnswGraphMerger(FieldInfo fieldInfo, IRandomVectorScorerSupplier scorerSupplier, int M, int beamWidth) : this(fieldInfo, scorerSupplier, M, beamWidth, null)
     {
     }
 
@@ -56,7 +56,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     /// <param name="abortCheck">optional check invoked before every node insertion during graph construction;
     /// may throw <c>Lucene.Index.MergePolicy.MergeAbortedException</c> to abort the
     /// build when the surrounding merge has been aborted, or null</param>
-    public IncrementalHnswGraphMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, IORunnable abortCheck)
+    public IncrementalHnswGraphMerger(FieldInfo fieldInfo, IRandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, IORunnable abortCheck)
     {
         this.fieldInfo = fieldInfo;
         this.scorerSupplier = scorerSupplier;
@@ -69,10 +69,10 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     /// Adds a reader to the graph merger if it meets the following criteria: 1. does not contain any
     /// deleted vector 2. is a HnswGraphProvider
     /// </summary>
-    public virtual IncrementalHnswGraphMerger AddReader(KnnVectorsReader reader, MergeState.DocMap docMap, Bits liveDocs)
+    public virtual IncrementalHnswGraphMerger AddReader(KnnVectorsReader reader, MergeState.DocMap docMap, IBits liveDocs)
     {
         numReaders++;
-        if (!(reader is HnswGraphProvider hgp))
+        if (!(reader is IHnswGraphProvider hgp))
         {
             return this;
         }
@@ -114,7 +114,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     /// <param name = "maxOrd">max num of vectors that will be merged into the graph</param>
     /// <returns>HnswGraphBuilder</returns>
     /// <exception cref = "IOException">If an error occurs while reading from the merge state</exception>
-    protected virtual HnswBuilder CreateBuilder(KnnVectorValues mergedVectorValues, int maxOrd)
+    protected virtual IHnswBuilder CreateBuilder(KnnVectorValues mergedVectorValues, int maxOrd)
     {
         if (largestGraphReader == null)
         {
@@ -149,7 +149,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         HnswGraph[] graphs = new HnswGraph[graphReaders.Count];
         for (int i = 0; i < graphReaders.Count; i++)
         {
-            HnswGraph graph = ((HnswGraphProvider)graphReaders[i].reader).GetGraph(fieldInfo.name);
+            HnswGraph graph = ((IHnswGraphProvider)graphReaders[i].reader).GetGraph(fieldInfo.name);
             if (graph.Size() == 0)
             {
                 throw new InvalidOperationException("Graph should not be empty");
@@ -219,7 +219,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
 
     public virtual OnHeapHnswGraph Merge(KnnVectorValues mergedVectorValues, InfoStream infoStream, int maxOrd)
     {
-        HnswBuilder builder = CreateBuilder(mergedVectorValues, maxOrd);
+        IHnswBuilder builder = CreateBuilder(mergedVectorValues, maxOrd);
         builder.SetInfoStream(infoStream);
         if (abortCheck != null)
         {
@@ -229,7 +229,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         return builder.Build(maxOrd);
     }
 
-    private static int CountLiveVectors(Bits liveDocs, KnnVectorValues knnVectorValues)
+    private static int CountLiveVectors(IBits liveDocs, KnnVectorValues knnVectorValues)
     {
         if (liveDocs == null)
         {
@@ -253,7 +253,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
     /// Adds a reader to the graph merger if it meets the following criteria: 1. does not contain any
     /// deleted vector 2. is a HnswGraphProvider
     /// </summary>
-    HnswGraphMerger HnswGraphMerger.AddReader(KnnVectorsReader reader, MergeState.DocMap docMap, Bits liveDocs)
+    IHnswGraphMerger IHnswGraphMerger.AddReader(KnnVectorsReader reader, MergeState.DocMap docMap, IBits liveDocs)
     {
         return AddReader(reader, docMap, liveDocs);
     }

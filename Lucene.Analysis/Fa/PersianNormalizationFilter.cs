@@ -8,10 +8,10 @@ namespace Lucene.Analysis.Fa;
 public sealed class PersianNormalizationFilter : TokenFilter
 {
     private readonly PersianNormalizer normalizer = new PersianNormalizer();
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     public PersianNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

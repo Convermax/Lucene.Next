@@ -197,15 +197,15 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         bool reversed = Random().NextBoolean();
         return Random().NextInt(10) switch
         {
-            0 => new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.INT, reversed, Random().NextBoolean() ? Random().NextInt() : null),
-            1 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortField.Type.INT, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextInt() : null),
-            2 => new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.LONG, reversed, Random().NextBoolean() ? Random().NextLong() : null),
-            3 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortField.Type.LONG, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextLong() : null),
-            4 => new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.FLOAT, reversed, Random().NextBoolean() ? Random().NextFloat() : null),
-            5 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortField.Type.FLOAT, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextFloat() : null),
-            6 => new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.DOUBLE, reversed, Random().NextBoolean() ? Random().NextDouble() : null),
-            7 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortField.Type.DOUBLE, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextDouble() : null),
-            8 => new SortField(TestUtil.RandomSimpleString(Random()), SortField.Type.STRING, reversed, Random().NextBoolean() ? SortField.STRING_LAST : null),
+            0 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.INT, reversed, Random().NextBoolean() ? Random().NextInt() : null),
+            1 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortFieldType.INT, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextInt() : null),
+            2 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.LONG, reversed, Random().NextBoolean() ? Random().NextLong() : null),
+            3 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortFieldType.LONG, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextLong() : null),
+            4 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.FLOAT, reversed, Random().NextBoolean() ? Random().NextFloat() : null),
+            5 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortFieldType.FLOAT, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextFloat() : null),
+            6 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.DOUBLE, reversed, Random().NextBoolean() ? Random().NextDouble() : null),
+            7 => new SortedNumericSortField(TestUtil.RandomSimpleString(Random()), SortFieldType.DOUBLE, reversed, SortedNumericSelector.Type.MIN, Random().NextBoolean() ? Random().NextDouble() : null),
+            8 => new SortField(TestUtil.RandomSimpleString(Random()), SortFieldType.STRING, reversed, Random().NextBoolean() ? SortField.STRING_LAST : null),
             9 => new SortedSetSortField(TestUtil.RandomSimpleString(Random()), reversed, SortedSetSelector.Type.MIN, Random().NextBoolean() ? SortField.STRING_LAST : null),
             _ => ((Func<SortField>)(() =>
             {

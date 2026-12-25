@@ -26,10 +26,10 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 {
     private static readonly TestRuleMarkFailure defaultSuiteFailureMarker = new TestRuleMarkFailure();
     private static readonly FieldToType defaultFieldToType = new FieldToType();
-    private static TestFrameworkInfra? defaultTestFrameworkInfra;
+    private static ITestFrameworkInfra? defaultTestFrameworkInfra;
     private static readonly object defaultInfraLock = new object();
 
-    private static TestFrameworkInfra GetDefaultTestFrameworkInfra()
+    private static ITestFrameworkInfra GetDefaultTestFrameworkInfra()
     {
         if (defaultTestFrameworkInfra is null)
         {
@@ -53,7 +53,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         return defaultTestFrameworkInfra;
     }
 
-    private sealed class DefaultTestFrameworkInfra : TestFrameworkInfra
+    private sealed class DefaultTestFrameworkInfra : ITestFrameworkInfra
     {
         private readonly SetupAndRestoreStaticEnv classEnv;
         private readonly TemporaryFilesSupplier tempFiles;
@@ -67,7 +67,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         public Random ThreadRandom() => RandomizedContext.Current().GetRandom();
         public SetupAndRestoreStaticEnv GetClassEnv() => classEnv;
         public TemporaryFilesSupplier GetTempFilesSupplier() => tempFiles;
-        public SuiteFailureState GetSuiteFailureState() => defaultSuiteFailureMarker;
+        public ISuiteFailureState GetSuiteFailureState() => defaultSuiteFailureMarker;
         public Field NewField(Random random, string name, object value, FieldType type) =>
             defaultFieldToType.NewField(random, name, value, type);
     }
@@ -261,19 +261,19 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// Junit4/Junit5-dependent implementations.
     /// </summary>
-    protected interface TestFrameworkInfra
+    protected interface ITestFrameworkInfra
     {
         Random ThreadRandom();
         SetupAndRestoreStaticEnv GetClassEnv();
         TemporaryFilesSupplier GetTempFilesSupplier();
-        SuiteFailureState GetSuiteFailureState();
+        ISuiteFailureState GetSuiteFailureState();
         Field NewField(Random random, string name, object value, FieldType type);
     }
 
-    private static TestFrameworkInfra? testFrameworkInfra;
-    protected static void SetTestFrameworkInfra(TestFrameworkInfra expected, TestFrameworkInfra newInfra)
+    private static ITestFrameworkInfra? testFrameworkInfra;
+    protected static void SetTestFrameworkInfra(ITestFrameworkInfra expected, ITestFrameworkInfra newInfra)
     {
-        TestFrameworkInfra prev;
+        ITestFrameworkInfra prev;
         if ((prev = Interlocked.CompareExchange(ref testFrameworkInfra, newInfra, expected)) != expected)
         {
             throw new Exception("Test framework infrastructure is not set to the expected value: " + prev + ", expected: " + expected);
@@ -287,7 +287,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         return new ActionDisposable(() => Interlocked.Exchange(ref testFrameworkInfra, prev));
     }
 
-    private sealed class ClassTestFrameworkInfra : TestFrameworkInfra
+    private sealed class ClassTestFrameworkInfra : ITestFrameworkInfra
     {
         private readonly TestRuleMarkFailure failureMarker;
         private readonly SetupAndRestoreStaticEnv classEnv;
@@ -305,12 +305,12 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         public void ResetFieldToType() => fieldToType.Reset();
         public SetupAndRestoreStaticEnv GetClassEnv() => classEnv;
         public TemporaryFilesSupplier GetTempFilesSupplier() => tempFiles;
-        public SuiteFailureState GetSuiteFailureState() => failureMarker;
+        public ISuiteFailureState GetSuiteFailureState() => failureMarker;
         public Field NewField(Random random, string name, object value, FieldType type) =>
             fieldToType.NewField(random, name, value, type);
     }
 
-    protected static TestFrameworkInfra GetTestFrameworkInfra()
+    protected static ITestFrameworkInfra GetTestFrameworkInfra()
     {
         return Volatile.Read(ref testFrameworkInfra) ?? GetDefaultTestFrameworkInfra();
     }
@@ -322,8 +322,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// A {@link org.apache.lucene.search.QueryCachingPolicy} that randomly caches.
     /// </summary>
-    public static readonly QueryCachingPolicy MAYBE_CACHE_POLICY = new AnonymousQueryCachingPolicy();
-    private sealed class AnonymousQueryCachingPolicy : QueryCachingPolicy
+    public static readonly IQueryCachingPolicy MAYBE_CACHE_POLICY = new AnonymousQueryCachingPolicy();
+    private sealed class AnonymousQueryCachingPolicy : IQueryCachingPolicy
     {
         public void OnUse(Query query)
         {
@@ -427,7 +427,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 Lucene.Util.Automaton.Automaton a = new RegExp(re, RegExp.NONE).ToAutomaton();
                 a = Operations.Determinize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
                 CompiledAutomaton automaton = new CompiledAutomaton(a);
-                if (automaton.type == CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
+                if (automaton.type == CompiledAutomaton.AutomatonType.NORMAL)
                 {
                     // TODO: test start term too
                     TermsEnum leftIntersection = leftTerms.Intersect(automaton, null);
@@ -773,13 +773,13 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             // in whatever way it wants (e.g. maybe it packs related fields together or something)
             // To fix this, we sort the fields in both documents by name, but
             // we still assume that all instances with same name are in order:
-            IComparer<IndexableField> comp = Comparator.Comparing<IndexableField, string>(f => f.Name());
-            IList<IndexableField> leftFields = new List<IndexableField>(leftDoc.GetFields());
-            IList<IndexableField> rightFields = new List<IndexableField>(rightDoc.GetFields());
+            IComparer<IIndexableField> comp = Comparator.Comparing<IIndexableField, string>(f => f.Name());
+            IList<IIndexableField> leftFields = new List<IIndexableField>(leftDoc.GetFields());
+            IList<IIndexableField> rightFields = new List<IIndexableField>(rightDoc.GetFields());
             leftFields.Sort(comp);
             rightFields.Sort(comp);
-            using IEnumerator<IndexableField> leftIterator = leftFields.GetEnumerator();
-            using IEnumerator<IndexableField> rightIterator = rightFields.GetEnumerator();
+            using IEnumerator<IIndexableField> leftIterator = leftFields.GetEnumerator();
+            using IEnumerator<IIndexableField> rightIterator = rightFields.GetEnumerator();
             while (leftIterator.MoveNext())
             {
                 AssertTrue(info, rightIterator.MoveNext());
@@ -793,7 +793,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// checks that two stored fields are equivalent
     /// </summary>
-    public virtual void AssertStoredFieldEquals(string info, IndexableField leftField, IndexableField rightField)
+    public virtual void AssertStoredFieldEquals(string info, IIndexableField leftField, IIndexableField rightField)
     {
         AssertEquals(info, leftField.Name(), rightField.Name());
         AssertEquals(info, leftField.BinaryValue(), rightField.BinaryValue());
@@ -1034,8 +1034,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     {
         if (Asserts.Enabled && !(leftReader.NumDeletedDocs() == rightReader.NumDeletedDocs()))
             throw new InvalidOperationException("leftReader.NumDeletedDocs()==rightReader.NumDeletedDocs()");
-        Bits leftBits = MultiBits.GetLiveDocs(leftReader);
-        Bits rightBits = MultiBits.GetLiveDocs(rightReader);
+        IBits leftBits = MultiBits.GetLiveDocs(leftReader);
+        IBits rightBits = MultiBits.GetLiveDocs(rightReader);
         if (leftBits == null || rightBits == null)
         {
             AssertNull(info, leftBits);
@@ -1733,7 +1733,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         INDEX_PACKAGE_ACCESS.SetIndexWriterMaxDocs(IndexWriter.MAX_DOCS);
     }
 
-    private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
+    private static readonly IIndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
     private static void ConfigureRandomCompoundFormat(Random r, CompoundFormat compoundFormat)
     {
         compoundFormat.SetShouldUseCompoundFile(r.NextBoolean());
@@ -1938,7 +1938,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
     private sealed class AnonymousIntraMergeConcurrentMergeScheduler : IntraMergeConcurrentMergeScheduler
     {
-        protected override bool MaybeStall(MergeSource mergeSource)
+        protected override bool MaybeStall(IMergeSource mergeSource)
         {
             lock (this)
             {
@@ -2811,20 +2811,20 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// subclasses must call these, in order, from their suite-level before/after hooks, after {@link
     /// #setTestFrameworkInfra} has been called.
     /// </summary>
-    internal static IList<BeforeAfterCallback> SuiteCallbacks()
+    internal static IList<IBeforeAfterCallback> SuiteCallbacks()
     {
         // we need to reset the query cache at suite level so that tests that instantiate an
         // IndexSearcher in suite-level hooks use a fresh new cache
-        return new List<BeforeAfterCallback> { new SetupAndRestoreQueryCache(), new SetupAndRestoreCpuCoreCount(), sharedExecutor };
+        return new List<IBeforeAfterCallback> { new SetupAndRestoreQueryCache(), new SetupAndRestoreCpuCoreCount(), sharedExecutor };
     }
 
     /// <summary>
     /// Test-level setup and cleanup of the shared state used by this class. Test framework-specific
     /// subclasses must call these, in order, from their test-level before/after hooks.
     /// </summary>
-    internal static IList<BeforeAfterCallback> TestCallbacks()
+    internal static IList<IBeforeAfterCallback> TestCallbacks()
     {
-        return new List<BeforeAfterCallback> { new SetupAndRestoreQueryCache() };
+        return new List<IBeforeAfterCallback> { new SetupAndRestoreQueryCache() };
     }
 
     /// <summary>

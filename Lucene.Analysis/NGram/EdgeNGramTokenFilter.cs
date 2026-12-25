@@ -26,8 +26,8 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
     private int curGramSize;
     private int curPosIncr;
     private State state;
-    private readonly CharTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncrAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IPositionIncrementAttribute posIncrAtt;
     /// <summary>
     /// Creates an EdgeNGramTokenFilter that, for a given input term, produces all edge n-grams with
     /// lengths &gt;= minGram and &lt;= maxGram. Will optionally preserve the original term when its
@@ -40,8 +40,8 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
     ///     size range.</param>
     public EdgeNGramTokenFilter(TokenStream input, int minGram, int maxGram, bool preserveOriginal) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         if (minGram < 1)
         {
             throw new ArgumentException("minGram must be greater than zero");

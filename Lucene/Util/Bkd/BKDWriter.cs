@@ -62,7 +62,7 @@ public class BKDWriter : IDisposable
     internal readonly BytesRef scratchBytesRef2 = new BytesRef();
     internal readonly int[] commonPrefixLengths;
     protected readonly FixedBitSet docsSeen;
-    private PointWriter pointWriter;
+    private IPointWriter pointWriter;
     private bool finished;
     private IndexOutput tempInput;
     private readonly int maxPointsSortInHeap;
@@ -195,7 +195,7 @@ public class BKDWriter : IDisposable
 
     private class MergeReader
     {
-        private readonly PointValues.PointTree pointTree;
+        private readonly PointValues.IPointTree pointTree;
         private readonly int packedBytesLength;
         private readonly MergeState.DocMap docMap;
         private readonly MergeIntersectsVisitor mergeIntersectsVisitor;
@@ -356,7 +356,7 @@ public class BKDWriter : IDisposable
     /// <summary>
     /// flat representation of a kd-tree
     /// </summary>
-    private interface BKDTreeLeafNodes
+    private interface IBKDTreeLeafNodes
     {
         /// <summary>
         /// number of leaf nodes
@@ -674,14 +674,14 @@ public class BKDWriter : IDisposable
             if (Asserts.Enabled && !(leafBlockStartValues.Size() + 1 == leafBlockFPs.Size()))
                 throw new InvalidOperationException("leafBlockStartValues.Count+1==leafBlockFPs.Count");
             LongValues leafFPLongValues = leafBlockFPs.Build();
-            BKDTreeLeafNodes leafNodes = new AnonymousBKDTreeLeafNodes(this, leafFPLongValues);
+            IBKDTreeLeafNodes leafNodes = new AnonymousBKDTreeLeafNodes(this, leafFPLongValues);
             return () =>
             {
                 this.pclass.WriteIndex(metaOut, indexOut, this.pclass.config.maxPointsInLeafNode, leafNodes, dataStartFP);
             };
         }
 
-        private sealed class AnonymousBKDTreeLeafNodes : BKDTreeLeafNodes
+        private sealed class AnonymousBKDTreeLeafNodes : IBKDTreeLeafNodes
         {
             public long GetLeafLP(int index)
             {
@@ -856,7 +856,7 @@ public class BKDWriter : IDisposable
 
     private IORunnable MakeWriter(IndexOutput metaOut, IndexOutput indexOut, byte[] splitDimensionValues, LongValues leafBlockFPs, int numLeaves, long dataStartFP)
     {
-        BKDTreeLeafNodes leafNodes = new AnonymousBKDTreeLeafNodes1(this, leafBlockFPs, splitDimensionValues, numLeaves);
+        IBKDTreeLeafNodes leafNodes = new AnonymousBKDTreeLeafNodes1(this, leafBlockFPs, splitDimensionValues, numLeaves);
         return () =>
         {
             // Write index:
@@ -864,7 +864,7 @@ public class BKDWriter : IDisposable
         };
     }
 
-    private sealed class AnonymousBKDTreeLeafNodes1 : BKDTreeLeafNodes
+    private sealed class AnonymousBKDTreeLeafNodes1 : IBKDTreeLeafNodes
     {
         public long GetLeafLP(int index)
         {
@@ -904,7 +904,7 @@ public class BKDWriter : IDisposable
     /// Packs the two arrays, representing a semi-balanced binary tree, into a compact byte[]
     /// structure.
     /// </summary>
-    private byte[] PackIndex(BKDTreeLeafNodes leafNodes)
+    private byte[] PackIndex(IBKDTreeLeafNodes leafNodes)
     {
         /* Reused while packing the index */
         ByteBuffersDataOutput writeBuffer = ByteBuffersDataOutput.NewResettableInstance();
@@ -942,7 +942,7 @@ public class BKDWriter : IDisposable
     /// lastSplitValues is per-dimension split value previously seen; we use this to prefix-code the
     /// split byte[] on each inner node
     /// </summary>
-    private int RecursePackIndex(ByteBuffersDataOutput writeBuffer, BKDTreeLeafNodes leafNodes, long minBlockFP, IList<byte[]> blocks, byte[] lastSplitValues, bool[] negativeDeltas, bool isLeft, int leavesOffset, int numLeaves)
+    private int RecursePackIndex(ByteBuffersDataOutput writeBuffer, IBKDTreeLeafNodes leafNodes, long minBlockFP, IList<byte[]> blocks, byte[] lastSplitValues, bool[] negativeDeltas, bool isLeft, int leavesOffset, int numLeaves)
     {
         if (numLeaves == 1)
         {
@@ -1061,7 +1061,7 @@ public class BKDWriter : IDisposable
         }
     }
 
-    private void WriteIndex(IndexOutput metaOut, IndexOutput indexOut, int countPerLeaf, BKDTreeLeafNodes leafNodes, long dataStartFP)
+    private void WriteIndex(IndexOutput metaOut, IndexOutput indexOut, int countPerLeaf, IBKDTreeLeafNodes leafNodes, long dataStartFP)
     {
         byte[] packedIndex = PackIndex(leafNodes);
         WriteIndex(metaOut, indexOut, countPerLeaf, leafNodes.NumLeaves(), packedIndex, dataStartFP);
@@ -1335,7 +1335,7 @@ public class BKDWriter : IDisposable
     /// Called on exception, to check whether the checksum is also corrupt in this source, and add that
     /// information (checksum matched or didn't) as a suppressed exception.
     /// </summary>
-    private Exception VerifyChecksum(Exception priorException, PointWriter writer)
+    private Exception VerifyChecksum(Exception priorException, IPointWriter writer)
     {
         if (Asserts.Enabled && !(priorException != null))
             throw new InvalidOperationException("priorException!=null");
@@ -1406,12 +1406,12 @@ public class BKDWriter : IDisposable
     /// <summary>
     /// Pull a partition back into heap once the point count is low enough while recursing.
     /// </summary>
-    private HeapPointWriter SwitchToHeap(PointWriter source)
+    private HeapPointWriter SwitchToHeap(IPointWriter source)
     {
         int count = checked((int)source.Count());
         try
         {
-            using (PointReader reader = source.GetReader(0, source.Count()))
+            using (IPointReader reader = source.GetReader(0, source.Count()))
             using (HeapPointWriter writer = new HeapPointWriter(config, count))
             {
                 for (int i = 0; i < count; i++)
@@ -1591,7 +1591,7 @@ public class BKDWriter : IDisposable
 
     private void ComputePackedValueBounds(BKDRadixSelector.PathSlice slice, byte[] minPackedValue, byte[] maxPackedValue)
     {
-        using (PointReader reader = slice.writer.GetReader(slice.start, slice.count))
+        using (IPointReader reader = slice.writer.GetReader(slice.start, slice.count))
         {
             if (reader.Next() == false)
             {
@@ -1669,7 +1669,7 @@ public class BKDWriter : IDisposable
                     int offset = dim * config.bytesPerDim;
                     for (int i = from; i < to; ++i)
                     {
-                        PointValue value = heapSource.GetPackedValueSlice(i);
+                        IPointValue value = heapSource.GetPackedValueSlice(i);
                         BytesRef packedValue = value.PackedValue();
                         int bucket = packedValue.bytes[packedValue.offset + offset + prefix] & 0xff;
                         usedBytes[dim].Set(bucket);
@@ -1771,7 +1771,7 @@ public class BKDWriter : IDisposable
     private void ComputeCommonPrefixLength(HeapPointWriter heapPointWriter, byte[] commonPrefix, int from, int to)
     {
         Arrays.Fill(commonPrefixLengths, config.bytesPerDim);
-        PointValue value = heapPointWriter.GetPackedValueSlice(from);
+        IPointValue value = heapPointWriter.GetPackedValueSlice(from);
         BytesRef packedValue = value.PackedValue();
         for (int dim = 0; dim < config.numDims; dim++)
         {

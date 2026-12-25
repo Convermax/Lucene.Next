@@ -98,7 +98,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
 
     private static FSTCompiler<object> CreateFSTCompiler(float directAddressingMaxOversizingFactor)
     {
-        return new FSTCompiler.Builder<object>(FST.INPUT_TYPE.BYTE1, NoOutputs.GetSingleton()).DirectAddressingMaxOversizingFactor(directAddressingMaxOversizingFactor).Build();
+        return new FSTCompiler.Builder<object>(FST.InputType.BYTE1, NoOutputs.GetSingleton()).DirectAddressingMaxOversizingFactor(directAddressingMaxOversizingFactor).Build();
     }
 
     private FST<object> BuildFST(IList<BytesRef> entries)
@@ -248,7 +248,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
 
     private static FST<CharsRef> Recompile(FST<CharsRef> fst, float oversizingFactor)
     {
-        FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder<CharsRef>(FST.INPUT_TYPE.BYTE4, CharSequenceOutputs.GetSingleton()).DirectAddressingMaxOversizingFactor(oversizingFactor).Build();
+        FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder<CharsRef>(FST.InputType.BYTE4, CharSequenceOutputs.GetSingleton()).DirectAddressingMaxOversizingFactor(oversizingFactor).Build();
         IntsRefFSTEnum<CharsRef> fstEnum = new IntsRefFSTEnum<CharsRef>(fst);
         IntsRefFSTEnum<CharsRef>.InputOutput<CharsRef> inputOutput;
         while ((inputOutput = fstEnum.Next()) != null)

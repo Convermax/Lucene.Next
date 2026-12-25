@@ -14,8 +14,8 @@ public abstract class InfoStream : IDisposable
     /// <summary>
     /// Instance of InfoStream that does no logging at all.
     /// </summary>
-    public static readonly InfoStream NO_OUTPUT = new NoOutput();
-    private sealed class NoOutput : InfoStream
+    public static readonly InfoStream NO_OUTPUT = new SilentInfoStream();
+    private sealed class SilentInfoStream : InfoStream
     {
         public override void Message(string component, string message)
         {

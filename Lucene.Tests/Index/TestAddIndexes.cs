@@ -9,7 +9,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 
@@ -613,7 +612,7 @@ public class TestAddIndexes : LuceneTestCase
             }
         }
 
-        public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+        public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
         {
             while (true)
             {
@@ -731,7 +730,7 @@ public class TestAddIndexes : LuceneTestCase
     {
         internal int explicitMerges = 0;
         internal int addIndexesMerges = 0;
-        public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+        public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
         {
             while (true)
             {
@@ -1544,7 +1543,7 @@ public class TestAddIndexes : LuceneTestCase
     {
         Directory dir1 = NewDirectory();
         IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc1.SetIndexSort(new Sort(new SortField("foo", SortField.Type.INT)));
+        iwc1.SetIndexSort(new Sort(new SortField("foo", SortFieldType.INT)));
         RandomIndexWriter w1 = new RandomIndexWriter(Random(), dir1, iwc1);
         w1.AddDocument(new Document());
         w1.Commit();
@@ -1555,7 +1554,7 @@ public class TestAddIndexes : LuceneTestCase
         w1.Dispose();
         Directory dir2 = NewDirectory();
         IndexWriterConfig iwc2 = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc2.SetIndexSort(new Sort(new SortField("foo", SortField.Type.STRING)));
+        iwc2.SetIndexSort(new Sort(new SortField("foo", SortFieldType.STRING)));
         RandomIndexWriter w2 = new RandomIndexWriter(Random(), dir2, iwc2);
         string message = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
@@ -1569,7 +1568,7 @@ public class TestAddIndexes : LuceneTestCase
     {
         Directory dir1 = NewDirectory();
         IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc1.SetIndexSort(new Sort(new SortField("foo", SortField.Type.INT)));
+        iwc1.SetIndexSort(new Sort(new SortField("foo", SortFieldType.INT)));
         RandomIndexWriter w1 = new RandomIndexWriter(Random(), dir1, iwc1);
         w1.AddDocument(new Document());
         w1.Commit();
@@ -1580,7 +1579,7 @@ public class TestAddIndexes : LuceneTestCase
         w1.Dispose();
         Directory dir2 = NewDirectory();
         IndexWriterConfig iwc2 = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc2.SetIndexSort(new Sort(new SortField("foo", SortField.Type.STRING)));
+        iwc2.SetIndexSort(new Sort(new SortField("foo", SortFieldType.STRING)));
         RandomIndexWriter w2 = new RandomIndexWriter(Random(), dir2, iwc2);
         IndexReader r1 = DirectoryReader.Open(dir1);
         string message = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>

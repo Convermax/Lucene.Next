@@ -8,19 +8,19 @@ namespace Lucene.Analysis.Bn;
 /// </para>
 /// <para>
 /// In some cases the normalization may cause unrelated terms to conflate, so to prevent terms
-/// from being normalized use an instance of <see cref="Lucene.Analysis.Miscellaneous.SetKeywordMarkerFilter"/> or a custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="KeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
+/// from being normalized use an instance of <see cref="Lucene.Analysis.Miscellaneous.SetKeywordMarkerFilter"/> or a custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="IKeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
 /// </para>
 /// </summary>
 /// <seealso cref="BengaliNormalizer"/>
 public sealed class BengaliNormalizationFilter : TokenFilter
 {
     private readonly BengaliNormalizer normalizer = new BengaliNormalizer();
-    private readonly CharTermAttribute termAtt;
-    private readonly KeywordAttribute keywordAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IKeywordAttribute keywordAtt;
     public BengaliNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
     }
 
     public override bool IncrementToken()

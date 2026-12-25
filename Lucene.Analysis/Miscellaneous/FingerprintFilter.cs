@@ -12,11 +12,11 @@ public class FingerprintFilter : TokenFilter
 {
     public static readonly int DEFAULT_MAX_OUTPUT_TOKEN_SIZE = 1024;
     public static readonly char DEFAULT_SEPARATOR = ' ';
-    private readonly CharTermAttribute termAttribute;
-    private readonly OffsetAttribute offsetAtt;
-    private readonly PositionIncrementAttribute posIncrAtt;
-    private readonly PositionLengthAttribute posLenAtt;
-    private readonly TypeAttribute typeAtt;
+    private readonly ICharTermAttribute termAttribute;
+    private readonly IOffsetAttribute offsetAtt;
+    private readonly IPositionIncrementAttribute posIncrAtt;
+    private readonly IPositionLengthAttribute posLenAtt;
+    private readonly ITypeAttribute typeAtt;
     private CharArraySet uniqueTerms = null;
     private readonly int maxOutputTokenSize;
     private AttributeSource.State finalState;
@@ -38,11 +38,11 @@ public class FingerprintFilter : TokenFilter
     /// <param name = "separator">the character used to separate tokens combined into the single output token</param>
     public FingerprintFilter(TokenStream input, int maxOutputTokenSize, char separator) : base(input)
     {
-        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         this.maxOutputTokenSize = maxOutputTokenSize;
         this.separator = separator;
     }

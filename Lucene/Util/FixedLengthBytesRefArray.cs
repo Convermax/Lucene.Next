@@ -12,7 +12,7 @@ namespace Lucene.Util;
 /// <para>This API is for internal purposes only and might change in incompatible ways in the next release.</para>
 /// <para>This API is experimental and might change in incompatible ways in the next release.</para>
 /// </remarks>
-public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
+public sealed class FixedLengthBytesRefArray : ISortableBytesRefArray
 {
     private readonly int valueLength;
     private readonly int valuesPerBlock;
@@ -151,7 +151,7 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
 
     /// <summary>
     /// <para>
-    /// Returns a <see cref="BytesRefIterator"/> with point in time semantics. The iterator provides access
+    /// Returns a <see cref="IBytesRefIterator"/> with point in time semantics. The iterator provides access
     /// to all so far appended <see cref="BytesRef"/> instances.
     /// </para>
     /// <para>
@@ -161,7 +161,7 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
     /// This is a non-destructive operation.
     /// </para>
     /// </summary>
-    public BytesRefIterator GetEnumerator(IComparer<BytesRef> comp)
+    public IBytesRefIterator GetEnumerator(IComparer<BytesRef> comp)
     {
         BytesRef result = new BytesRef();
         result.length = valueLength;
@@ -170,7 +170,7 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
         return new AnonymousBytesRefIterator(this, indices, result, size);
     }
 
-    private sealed class AnonymousBytesRefIterator : BytesRefIterator
+    private sealed class AnonymousBytesRefIterator : IBytesRefIterator
     {
         internal int pos = 0;
         public BytesRef Next()

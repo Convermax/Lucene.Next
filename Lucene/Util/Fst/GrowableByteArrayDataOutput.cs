@@ -2,7 +2,7 @@ using Lucene.Store;
 
 namespace Lucene.Util.Fst;
 
-internal sealed class GrowableByteArrayDataOutput : DataOutput, Accountable
+internal sealed class GrowableByteArrayDataOutput : DataOutput, IAccountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(GrowableByteArrayDataOutput));
     private static readonly int INITIAL_SIZE = 1 << 8;

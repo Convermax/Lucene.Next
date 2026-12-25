@@ -8,13 +8,13 @@ namespace Lucene.Analysis.Th;
 public sealed class ThaiNormalizationFilter : TokenFilter
 {
     private readonly ThaiNormalizer normalizer = new ThaiNormalizer();
-    private readonly CharTermAttribute termAtt;
-    private readonly KeywordAttribute keywordAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IKeywordAttribute keywordAtt;
 
     public ThaiNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
     }
 
     public override bool IncrementToken()

@@ -1,6 +1,6 @@
 namespace Lucene.Support;
 
-public class RunnableFuture<T1> : Future<T1>
+public class RunnableFuture<T1> : IFuture<T1>
 {
     private readonly object sync = new object();
     private Func<T1> callback;

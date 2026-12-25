@@ -4,7 +4,7 @@ using Lucene.Codecs.Lucene99;
 using Lucene.Documents;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues;
+using Lucene.Util.Quantization;
 
 namespace Lucene.Index;
 

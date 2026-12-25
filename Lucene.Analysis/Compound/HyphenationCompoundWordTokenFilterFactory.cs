@@ -39,7 +39,7 @@ namespace Lucene.Analysis.Compound;
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
 /// <seealso cref="HyphenationCompoundWordTokenFilter"/>
-public class HyphenationCompoundWordTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class HyphenationCompoundWordTokenFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -84,7 +84,7 @@ public class HyphenationCompoundWordTokenFilterFactory : TokenFilterFactory, Res
         throw DefaultCtorException();
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         Stream stream = null;
         try

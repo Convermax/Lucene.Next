@@ -19,7 +19,7 @@ namespace Lucene.Analysis.Compound;
 /// <para>Since: 3.1</para>
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
-public class DictionaryCompoundWordTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class DictionaryCompoundWordTokenFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     private static readonly Logger LOG = Logger.GetLogger(typeof(DictionaryCompoundWordTokenFilterFactory).GetName());
     /// <summary>
@@ -59,7 +59,7 @@ public class DictionaryCompoundWordTokenFilterFactory : TokenFilterFactory, Reso
         throw DefaultCtorException();
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         dictionary = base.GetWordSet(loader, dictFile, false);
     }

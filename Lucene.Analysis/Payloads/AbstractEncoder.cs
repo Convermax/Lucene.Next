@@ -5,7 +5,7 @@ namespace Lucene.Analysis.Payloads;
 /// <summary>
 /// Base class for payload encoders.
 /// </summary>
-public abstract class AbstractEncoder : PayloadEncoder
+public abstract class AbstractEncoder : IPayloadEncoder
 {
     public virtual BytesRef Encode(char[] buffer)
     {

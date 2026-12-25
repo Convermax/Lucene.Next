@@ -84,7 +84,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         // the actual sloppy frequency that it doesn't help skip irrelevant
         // documents. As a consequence for now, sloppy phrase queries use dummy
         // impacts:
-        ImpactsSource impactsSource = new AnonymousImpactsSource();
+        IImpactsSource impactsSource = new AnonymousImpactsSource();
         impactsApproximation = new ImpactsDISI(approximation, new MaxScoreCache(impactsSource, scorer));
     }
 
@@ -112,7 +112,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         }
     }
 
-    private sealed class AnonymousImpactsSource : ImpactsSource
+    private sealed class AnonymousImpactsSource : IImpactsSource
     {
         public Impacts GetImpacts()
         {

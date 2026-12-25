@@ -25,7 +25,7 @@ namespace Lucene.Analysis.Snowball;
 /// <para>Since: 3.1</para>
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
-public class SnowballPorterFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class SnowballPorterFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -65,7 +65,7 @@ public class SnowballPorterFilterFactory : TokenFilterFactory, ResourceLoaderAwa
         throw DefaultCtorException();
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         string className = "Snowball." + language + "Stemmer";
         stemClass = loader.NewInstance<SnowballStemmer>(className, typeof(SnowballStemmer)).GetType();

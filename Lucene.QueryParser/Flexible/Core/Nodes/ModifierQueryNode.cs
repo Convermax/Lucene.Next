@@ -84,7 +84,7 @@ public class ModifierQueryNode : QueryNodeImpl
     /// </summary>
     /// <param name = "query">- QueryNode subtree</param>
     /// <param name = "mod">- Modifier Value</param>
-    public ModifierQueryNode(QueryNode query, Modifier mod)
+    public ModifierQueryNode(IQueryNode query, Modifier mod)
     {
         if (query == null)
         {
@@ -97,7 +97,7 @@ public class ModifierQueryNode : QueryNodeImpl
         this.modifier = mod;
     }
 
-    public virtual QueryNode GetChild()
+    public virtual IQueryNode GetChild()
     {
         return GetChildren()[0];
     }
@@ -112,7 +112,7 @@ public class ModifierQueryNode : QueryNodeImpl
         return "<modifier operation='" + this.modifier.ToString() + "'>" + "\n" + GetChild().ToString() + "\n</modifier>";
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChild() == null)
             return "";
@@ -134,16 +134,16 @@ public class ModifierQueryNode : QueryNodeImpl
         }
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         ModifierQueryNode clone = (ModifierQueryNode)(base.CloneTree());
         clone.modifier = this.modifier;
         return clone;
     }
 
-    public virtual void SetChild(QueryNode child)
+    public virtual void SetChild(IQueryNode child)
     {
-        IList<QueryNode> list = new List();
+        IList<IQueryNode> list = new List();
         list.Add(child);
         this.Set(list);
     }

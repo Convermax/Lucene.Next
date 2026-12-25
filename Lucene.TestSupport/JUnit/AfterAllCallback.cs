@@ -1,5 +1,5 @@
 namespace Lucene.Support;
 
-public interface AfterAllCallback
+public interface IAfterAllCallback
 {
 }

@@ -18,7 +18,7 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// <summary>
 /// Builder for <see cref="TermRangeQuery"/>
 /// </summary>
-public class RangeQueryBuilder : QueryBuilder
+public class RangeQueryBuilder : IQueryBuilder
 {
     public virtual Query GetQuery(Element e)
     {

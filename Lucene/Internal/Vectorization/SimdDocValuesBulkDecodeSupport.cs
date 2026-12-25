@@ -5,7 +5,7 @@ using System.Runtime.Intrinsics.X86;
 
 namespace Lucene.Internal.Vectorization;
 
-internal sealed class SimdDocValuesBulkDecodeSupport : DocValuesBulkDecodeSupport
+internal sealed class SimdDocValuesBulkDecodeSupport : IDocValuesBulkDecodeSupport
 {
     internal static readonly SimdDocValuesBulkDecodeSupport INSTANCE = new SimdDocValuesBulkDecodeSupport();
 

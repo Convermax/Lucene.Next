@@ -7,14 +7,14 @@ namespace Lucene.Analysis;
 /// </summary>
 public class LowerCaseFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     /// <summary>
     /// Create a new LowerCaseFilter, that normalizes token text to lower case.
     /// </summary>
     /// <param name = "in">TokenStream to filter</param>
     public LowerCaseFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

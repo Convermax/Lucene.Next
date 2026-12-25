@@ -17,7 +17,7 @@ namespace Lucene.Search;
 /// This API is designed to achieve high performance sorting, by exposing a tight interaction with
 /// <c>FieldValueHitQueue</c> as it visits hits. Whenever a hit is competitive, it's enrolled into a
 /// virtual slot, which is an int ranging from 0 to numHits-1. Segment transitions are handled by
-/// creating a dedicated per-segment <see cref="LeafFieldComparator"/> which also needs to interact with
+/// creating a dedicated per-segment <see cref="ILeafFieldComparator"/> which also needs to interact with
 /// the <c>FieldValueHitQueue</c> but can optimize based on the segment to collect.
 /// </para>
 /// <para>
@@ -36,7 +36,7 @@ namespace Lucene.Search;
 /// </list>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-/// <seealso cref="LeafFieldComparator"/>
+/// <seealso cref="ILeafFieldComparator"/>
 public abstract class FieldComparator<T> : FieldComparator
     where T : notnull
 {
@@ -129,7 +129,7 @@ public abstract class FieldComparator<T> : FieldComparator
 /// This API is designed to achieve high performance sorting, by exposing a tight interaction with
 /// <c>FieldValueHitQueue</c> as it visits hits. Whenever a hit is competitive, it's enrolled into a
 /// virtual slot, which is an int ranging from 0 to numHits-1. Segment transitions are handled by
-/// creating a dedicated per-segment <see cref="LeafFieldComparator"/> which also needs to interact with
+/// creating a dedicated per-segment <see cref="ILeafFieldComparator"/> which also needs to interact with
 /// the <c>FieldValueHitQueue</c> but can optimize based on the segment to collect.
 /// </para>
 /// <para>
@@ -148,7 +148,7 @@ public abstract class FieldComparator<T> : FieldComparator
 /// </list>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-/// <seealso cref="LeafFieldComparator"/>
+/// <seealso cref="ILeafFieldComparator"/>
 public abstract class FieldComparator
 {
     /// <summary>
@@ -174,13 +174,13 @@ public abstract class FieldComparator
     ///     slot2's value is sorted before slot1 and <c>0</c> if they are equal</returns>
     public abstract int Compare(int slot1, int slot2);
     /// <summary>
-    /// Get a per-segment <see cref="LeafFieldComparator"/> to collect the given <c>lucene.index.LeafReaderContext</c>. All docIDs supplied to this <see cref="LeafFieldComparator"/> are relative to the current reader (you must add docBase if you need to
+    /// Get a per-segment <see cref="ILeafFieldComparator"/> to collect the given <c>lucene.index.LeafReaderContext</c>. All docIDs supplied to this <see cref="ILeafFieldComparator"/> are relative to the current reader (you must add docBase if you need to
     /// map it to a top-level docID).
     /// </summary>
     /// <param name="context">current reader context</param>
     /// <returns>the comparator to use for this segment</returns>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
-    public abstract LeafFieldComparator GetLeafComparator(LeafReaderContext context);
+    public abstract ILeafFieldComparator GetLeafComparator(LeafReaderContext context);
 
     /// <summary>
     /// Sorts by descending relevance. NOTE: if you are sorting only by descending relevance and then
@@ -188,7 +188,7 @@ public abstract class FieldComparator
     /// directly (which <see cref="IndexSearcher.Search(Query, int)"/> uses when no <see cref="Sort"/> is
     /// specified).
     /// </summary>
-    public sealed class RelevanceComparator : FieldComparator<float>, LeafFieldComparator
+    public sealed class RelevanceComparator : FieldComparator<float>, ILeafFieldComparator
     {
         private readonly float[] scores;
         private float bottom;
@@ -222,7 +222,7 @@ public abstract class FieldComparator
                 throw new InvalidOperationException("!Float.IsNaN(scores[slot])");
         }
 
-        public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+        public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
             return this;
         }
@@ -269,7 +269,7 @@ public abstract class FieldComparator
     /// which is slow for medium to large result sets but possibly very fast for very small results
     /// sets.
     /// </summary>
-    public class TermValComparator : FieldComparator<BytesRef>, LeafFieldComparator
+    public class TermValComparator : FieldComparator<BytesRef>, ILeafFieldComparator
     {
         private readonly BytesRef[] values;
         private readonly BytesRefBuilder[] tempBRs;
@@ -341,7 +341,7 @@ public abstract class FieldComparator
             return DocValues.GetBinary(context.Reader(), field);
         }
 
-        public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+        public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
             docTerms = GetBinaryDocValues(context, field);
             return this;

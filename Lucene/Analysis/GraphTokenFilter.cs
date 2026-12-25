@@ -36,15 +36,15 @@ public abstract class GraphTokenFilter : TokenFilter
     private int finalOffsets = -1;
     private int stackSize;
     private int cacheSize;
-    private readonly PositionIncrementAttribute posIncAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
+    private readonly IOffsetAttribute offsetAtt;
     /// <summary>
     /// Create a new GraphTokenFilter
     /// </summary>
     public GraphTokenFilter(TokenStream input) : base(input)
     {
-        this.posIncAtt = input.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        this.offsetAtt = input.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        this.posIncAtt = input.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        this.offsetAtt = input.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
     }
 
     /// <summary>
@@ -262,15 +262,15 @@ public abstract class GraphTokenFilter : TokenFilter
     private class Token
     {
         internal readonly AttributeSource attSource;
-        internal readonly PositionIncrementAttribute posIncAtt;
-        internal readonly PositionLengthAttribute lengthAtt;
+        internal readonly IPositionIncrementAttribute posIncAtt;
+        internal readonly IPositionLengthAttribute lengthAtt;
         internal Token nextToken;
         internal Token(AttributeSource attSource)
         {
             this.attSource = attSource;
-            this.posIncAtt = attSource.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-            bool hasLengthAtt = attSource.HasAttribute(typeof(PositionLengthAttribute));
-            this.lengthAtt = hasLengthAtt ? attSource.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute)) : null;
+            this.posIncAtt = attSource.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            bool hasLengthAtt = attSource.HasAttribute(typeof(IPositionLengthAttribute));
+            this.lengthAtt = hasLengthAtt ? attSource.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute)) : null;
         }
 
         internal virtual int PosInc()

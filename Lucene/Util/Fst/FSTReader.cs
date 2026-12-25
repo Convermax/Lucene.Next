@@ -5,7 +5,7 @@ namespace Lucene.Util.Fst;
 /// <summary>
 /// Abstraction for reading bytes necessary for FST.
 /// </summary>
-public interface FSTReader : Accountable
+public interface IFSTReader : IAccountable
 {
     /// <summary>
     /// Get the reverse BytesReader for this FST

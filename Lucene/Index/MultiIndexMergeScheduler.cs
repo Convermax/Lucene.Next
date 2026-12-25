@@ -53,7 +53,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
         return combinedMergeScheduler;
     }
 
-    public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+    public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
     {
         var taggedMergeSource = new CombinedMergeScheduler.TaggedMergeSource(mergeSource, this.directory);
         this.combinedMergeScheduler.Merge(taggedMergeSource, trigger);
@@ -142,11 +142,11 @@ internal class MultiIndexMergeScheduler : MergeScheduler
         }
 
         // A filter pattern
-        internal class TaggedMergeSource : MergeScheduler.MergeSource
+        internal class TaggedMergeSource : MergeScheduler.IMergeSource
         {
-            private readonly MergeScheduler.MergeSource @in;
+            private readonly MergeScheduler.IMergeSource @in;
             private readonly Directory directory;
-            internal TaggedMergeSource(MergeScheduler.MergeSource @in, Directory directory)
+            internal TaggedMergeSource(MergeScheduler.IMergeSource @in, Directory directory)
             {
                 this.@in = @in;
                 this.directory = directory;

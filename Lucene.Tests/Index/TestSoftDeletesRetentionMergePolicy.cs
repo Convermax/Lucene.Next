@@ -336,17 +336,17 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             this.leafReader = leafReader;
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return leafReader.GetCoreCacheHelper();
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return leafReader.GetReaderCacheHelper();
         }
 
-        public override Bits GetLiveDocs()
+        public override IBits GetLiveDocs()
         {
             return null;
         }
@@ -788,7 +788,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                 reader = ((FilterLeafReader)reader).GetDelegate();
             }
 
-            Bits hardLiveDocs = ((SegmentReader)reader).GetHardLiveDocs();
+            IBits hardLiveDocs = ((SegmentReader)reader).GetHardLiveDocs();
             int numDocs;
             if (hardLiveDocs == null)
             {
@@ -818,24 +818,24 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                 return numDocs;
             }
 
-            public override Bits GetLiveDocs()
+            public override IBits GetLiveDocs()
             {
                 return hardLiveDocs;
             }
 
-            public override CacheHelper GetCoreCacheHelper()
+            public override ICacheHelper GetCoreCacheHelper()
             {
                 return null;
             }
 
-            public override CacheHelper GetReaderCacheHelper()
+            public override ICacheHelper GetReaderCacheHelper()
             {
                 return null;
             }
 
             private readonly int numDocs;
-            private readonly Bits hardLiveDocs;
-            public AnonymousFilterLeafReader1(LeafReader reader, int numDocs, Bits hardLiveDocs) : base(reader)
+            private readonly IBits hardLiveDocs;
+            public AnonymousFilterLeafReader1(LeafReader reader, int numDocs, IBits hardLiveDocs) : base(reader)
             {
                 this.numDocs = numDocs;
                 this.hardLiveDocs = hardLiveDocs;
@@ -854,7 +854,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             return new IncludeSoftDeletesWrapper(@in);
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }

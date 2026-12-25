@@ -8,7 +8,7 @@ namespace Lucene.Util;
 /// an int index, implementing <see cref="BitSet"/>. If you need to manage more than 2.1B bits, use <see cref="LongBitSet"/>.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public sealed class FixedBitSet : BitSet, Bits
+public sealed class FixedBitSet : BitSet, IBits
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FixedBitSet));
     // An array that is small enough to use reasonable amounts of RAM and large enough to allow
@@ -981,7 +981,7 @@ public sealed class FixedBitSet : BitSet, Bits
     /// <summary>
     /// Make a copy of the given bits.
     /// </summary>
-    public static FixedBitSet CopyOf(Bits bits)
+    public static FixedBitSet CopyOf(IBits bits)
     {
         if (bits is FixedBits fixedBits)
         {
@@ -998,7 +998,7 @@ public sealed class FixedBitSet : BitSet, Bits
             int length = bits.Length();
             FixedBitSet bitSet = new FixedBitSet(length);
             bitSet.Set(0, length);
-            if (bits is LiveDocs)
+            if (bits is ILiveDocs)
             {
                 bits.ApplyMask(bitSet, 0);
             }
@@ -1020,10 +1020,10 @@ public sealed class FixedBitSet : BitSet, Bits
     }
 
     /// <summary>
-    /// Convert this instance to read-only <see cref="Bits"/>. This is useful in the case that this <see cref="FixedBitSet"/> is returned as a <see cref="Bits"/> instance, to make sure that consumers may not get
-    /// write access back by casting to a <see cref="FixedBitSet"/>. NOTE: Changes to this <see cref="FixedBitSet"/> will be reflected on the returned <see cref="Bits"/>.
+    /// Convert this instance to read-only <see cref="IBits"/>. This is useful in the case that this <see cref="FixedBitSet"/> is returned as a <see cref="IBits"/> instance, to make sure that consumers may not get
+    /// write access back by casting to a <see cref="FixedBitSet"/>. NOTE: Changes to this <see cref="FixedBitSet"/> will be reflected on the returned <see cref="IBits"/>.
     /// </summary>
-    public Bits AsReadOnlyBits()
+    public IBits AsReadOnlyBits()
     {
         return new FixedBits(bits, numBits);
     }

@@ -23,11 +23,11 @@ public sealed class CommonGramsFilter : TokenFilter
     private static readonly char SEPARATOR = '_';
     private readonly CharArraySet commonWords;
     private readonly StringBuilder buffer = new StringBuilder();
-    private readonly CharTermAttribute termAttribute;
-    private readonly OffsetAttribute offsetAttribute;
-    private readonly TypeAttribute typeAttribute;
-    private readonly PositionIncrementAttribute posIncAttribute;
-    private readonly PositionLengthAttribute posLenAttribute;
+    private readonly ICharTermAttribute termAttribute;
+    private readonly IOffsetAttribute offsetAttribute;
+    private readonly ITypeAttribute typeAttribute;
+    private readonly IPositionIncrementAttribute posIncAttribute;
+    private readonly IPositionLengthAttribute posLenAttribute;
     private int lastStartOffset;
     private bool lastWasCommon;
     private State savedState;
@@ -41,11 +41,11 @@ public sealed class CommonGramsFilter : TokenFilter
     public CommonGramsFilter(TokenStream input, CharArraySet commonWords) : base(input)
     {
         this.commonWords = commonWords;
-        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        typeAttribute = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
-        posIncAttribute = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLenAttribute = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        typeAttribute = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        posIncAttribute = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAttribute = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
     }
 
     /// <summary>

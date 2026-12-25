@@ -10,17 +10,17 @@ namespace Lucene.Queries.Payloads;
 /// </summary>
 public class PayloadMatcherFactory
 {
-    private static readonly IDictionary<PayloadType, IDictionary<MatchOperation, PayloadMatcher>> payloadCheckerOpTypeMap;
+    private static readonly IDictionary<PayloadType, IDictionary<MatchOperation, IPayloadMatcher>> payloadCheckerOpTypeMap;
     static PayloadMatcherFactory()
     {
         // ints
-        IDictionary<MatchOperation, PayloadMatcher> intCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, PayloadMatcher>(Map.Of<MatchOperation, PayloadMatcher>(MatchOperation.LT, new LTIntPayloadMatcher(), MatchOperation.LTE, new LTEIntPayloadMatcher(), MatchOperation.GT, new GTIntPayloadMatcher(), MatchOperation.GTE, new GTEIntPayloadMatcher())));
+        IDictionary<MatchOperation, IPayloadMatcher> intCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, IPayloadMatcher>(Map.Of<MatchOperation, IPayloadMatcher>(MatchOperation.LT, new LTIntPayloadMatcher(), MatchOperation.LTE, new LTEIntPayloadMatcher(), MatchOperation.GT, new GTIntPayloadMatcher(), MatchOperation.GTE, new GTEIntPayloadMatcher())));
         // floats
-        IDictionary<MatchOperation, PayloadMatcher> floatCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, PayloadMatcher>(Map.Of<MatchOperation, PayloadMatcher>(MatchOperation.LT, new LTFloatPayloadMatcher(), MatchOperation.LTE, new LTEFloatPayloadMatcher(), MatchOperation.GT, new GTFloatPayloadMatcher(), MatchOperation.GTE, new GTEFloatPayloadMatcher())));
+        IDictionary<MatchOperation, IPayloadMatcher> floatCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, IPayloadMatcher>(Map.Of<MatchOperation, IPayloadMatcher>(MatchOperation.LT, new LTFloatPayloadMatcher(), MatchOperation.LTE, new LTEFloatPayloadMatcher(), MatchOperation.GT, new GTFloatPayloadMatcher(), MatchOperation.GTE, new GTEFloatPayloadMatcher())));
         // strings
-        IDictionary<MatchOperation, PayloadMatcher> stringCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, PayloadMatcher>(Map.Of<MatchOperation, PayloadMatcher>(MatchOperation.LT, new LTStringPayloadMatcher(), MatchOperation.LTE, new LTEStringPayloadMatcher(), MatchOperation.GT, new GTStringPayloadMatcher(), MatchOperation.GTE, new GTEStringPayloadMatcher())));
+        IDictionary<MatchOperation, IPayloadMatcher> stringCheckers = Collections.UnmodifiableMap(new EnumMap<MatchOperation, IPayloadMatcher>(Map.Of<MatchOperation, IPayloadMatcher>(MatchOperation.LT, new LTStringPayloadMatcher(), MatchOperation.LTE, new LTEStringPayloadMatcher(), MatchOperation.GT, new GTStringPayloadMatcher(), MatchOperation.GTE, new GTEStringPayloadMatcher())));
         // load the matcher maps per payload type
-        payloadCheckerOpTypeMap = Collections.UnmodifiableMap(new EnumMap<PayloadType, IDictionary<MatchOperation, PayloadMatcher>>(Map.Of<PayloadType, IDictionary<MatchOperation, PayloadMatcher>>(PayloadType.INT, intCheckers, PayloadType.FLOAT, floatCheckers, PayloadType.STRING, stringCheckers)));
+        payloadCheckerOpTypeMap = Collections.UnmodifiableMap(new EnumMap<PayloadType, IDictionary<MatchOperation, IPayloadMatcher>>(Map.Of<PayloadType, IDictionary<MatchOperation, IPayloadMatcher>>(PayloadType.INT, intCheckers, PayloadType.FLOAT, floatCheckers, PayloadType.STRING, stringCheckers)));
     }
 
     /// <summary>
@@ -31,7 +31,7 @@ public class PayloadMatcherFactory
     /// <param name = "payloadType">the type of the payload to decode, STRING, INT, FLOAT</param>
     /// <param name = "op">and inequalit operation as the test (example: eq for equals, gt for greater than)</param>
     /// <returns>a payload matcher that decodes the payload and applies the operation inequality test.</returns>
-    public static PayloadMatcher CreateMatcherForOpAndType(PayloadType payloadType, MatchOperation op)
+    public static IPayloadMatcher CreateMatcherForOpAndType(PayloadType payloadType, MatchOperation op)
     {
         // special optimization, binary/byte comparison
         if (MatchOperation.EQ.Equals(op))
@@ -40,7 +40,7 @@ public class PayloadMatcherFactory
         }
 
         // otherwise, we need to pay attention to the payload type and operation
-        IDictionary<MatchOperation, PayloadMatcher>? opMap = payloadCheckerOpTypeMap.GetValueOrDefaultNullable(payloadType);
+        IDictionary<MatchOperation, IPayloadMatcher>? opMap = payloadCheckerOpTypeMap.GetValueOrDefaultNullable(payloadType);
         if (opMap != null)
         {
             return opMap[op];
@@ -53,7 +53,7 @@ public class PayloadMatcherFactory
     }
 
     // Equality is the same for all payload types
-    private class EQPayloadMatcher : PayloadMatcher
+    private class EQPayloadMatcher : IPayloadMatcher
     {
         public virtual bool ComparePayload(BytesRef source, BytesRef payload)
         {
@@ -61,7 +61,7 @@ public class PayloadMatcherFactory
         }
     }
 
-    private abstract class StringPayloadMatcher : PayloadMatcher
+    private abstract class StringPayloadMatcher : IPayloadMatcher
     {
         public virtual bool ComparePayload(BytesRef source, BytesRef payload)
         {
@@ -112,7 +112,7 @@ public class PayloadMatcherFactory
         }
     }
 
-    private abstract class IntPayloadMatcher : PayloadMatcher
+    private abstract class IntPayloadMatcher : IPayloadMatcher
     {
         public virtual bool ComparePayload(BytesRef source, BytesRef payload)
         {
@@ -159,7 +159,7 @@ public class PayloadMatcherFactory
         }
     }
 
-    private abstract class FloatPayloadMatcher : PayloadMatcher
+    private abstract class FloatPayloadMatcher : IPayloadMatcher
     {
         public virtual bool ComparePayload(BytesRef source, BytesRef payload)
         {

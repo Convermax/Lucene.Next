@@ -5,8 +5,8 @@ using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
+using Lucene.Util.Quantization;
 using static Lucene.Support.MatcherAssert.Matchers;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene99;
 

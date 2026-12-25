@@ -9,7 +9,7 @@ namespace Lucene.Util.Graph;
 
 /// <summary>
 /// Consumes a TokenStream and creates an <see cref="Automaton"/> where the transition labels are terms
-/// from the <see cref="TermToBytesRefAttribute"/>. This class also provides helpers to explore the
+/// from the <see cref="ITermToBytesRefAttribute"/>. This class also provides helpers to explore the
 /// different paths of the <see cref="Automaton"/>.
 /// </summary>
 public sealed class GraphTokenStreamFiniteStrings
@@ -106,7 +106,7 @@ public sealed class GraphTokenStreamFiniteStrings
     /// </summary>
     public Term[] GetTerms(string field, int state)
     {
-        return GetTerms(state).Stream().Map((s) => new Term(field, s.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute)).GetBytesRef())).ToArray();
+        return GetTerms(state).Stream().Map((s) => new Term(field, s.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute)).GetBytesRef())).ToArray();
     }
 
     /// <summary>
@@ -207,8 +207,8 @@ public sealed class GraphTokenStreamFiniteStrings
     private Lucene.Util.Automaton.Automaton Build(TokenStream @in)
     {
         Automaton.Automaton.Builder builder = new Automaton.Automaton.Builder();
-        PositionIncrementAttribute posIncAtt = @in.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        PositionLengthAttribute posLengthAtt = @in.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        IPositionIncrementAttribute posIncAtt = @in.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        IPositionLengthAttribute posLengthAtt = @in.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
         @in.Reset();
         int pos = -1;
         int prevIncr = 1;
@@ -253,11 +253,11 @@ public sealed class GraphTokenStreamFiniteStrings
             pos += gap;
             // we always produce linear token graphs from getFiniteStrings(), so we need to adjust
             // posLength and posIncrement accordingly
-            tokens[id].AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute)).SetPositionLength(1);
+            tokens[id].AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute)).SetPositionLength(1);
             if (currentIncr == 0)
             {
                 // stacked token should have the same increment as original token at this position
-                tokens[id].AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute)).SetPositionIncrement(prevIncr);
+                tokens[id].AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute)).SetPositionIncrement(prevIncr);
             }
 
             // only save last increment on non-zero increment in case we have multiple stacked tokens

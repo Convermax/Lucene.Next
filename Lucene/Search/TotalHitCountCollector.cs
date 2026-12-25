@@ -7,7 +7,7 @@ namespace Lucene.Search;
 /// When the <see cref="Weight"/> implements <see cref="Weight.Count"/>, this collector will skip collecting
 /// segments.
 /// </summary>
-public class TotalHitCountCollector : Collector
+public class TotalHitCountCollector : ICollector
 {
     private Weight weight;
     private int totalHits;
@@ -29,7 +29,7 @@ public class TotalHitCountCollector : Collector
         this.weight = weight;
     }
 
-    public virtual LeafCollector GetLeafCollector(LeafReaderContext context)
+    public virtual ILeafCollector GetLeafCollector(LeafReaderContext context)
     {
         int leafCount = weight == null ? -1 : weight.Count(context);
         if (leafCount != -1)
@@ -41,12 +41,12 @@ public class TotalHitCountCollector : Collector
         return CreateLeafCollector();
     }
 
-    protected LeafCollector CreateLeafCollector()
+    protected ILeafCollector CreateLeafCollector()
     {
         return new AnonymousLeafCollector(this);
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {

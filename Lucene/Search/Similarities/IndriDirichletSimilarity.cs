@@ -23,7 +23,7 @@ public class IndriDirichletSimilarity : LMSimilarity
     /// <summary>
     /// Instantiates the similarity with the provided parameters.
     /// </summary>
-    public IndriDirichletSimilarity(CollectionModel collectionModel, bool discountOverlaps, float mu) : base(collectionModel, discountOverlaps)
+    public IndriDirichletSimilarity(ICollectionModel collectionModel, bool discountOverlaps, float mu) : base(collectionModel, discountOverlaps)
     {
         this.mu = mu;
     }
@@ -31,7 +31,7 @@ public class IndriDirichletSimilarity : LMSimilarity
     /// <summary>
     /// Instantiates the similarity with the provided μ parameter.
     /// </summary>
-    public IndriDirichletSimilarity(CollectionModel collectionModel, float mu) : base(collectionModel)
+    public IndriDirichletSimilarity(ICollectionModel collectionModel, float mu) : base(collectionModel)
     {
         this.mu = mu;
     }
@@ -47,7 +47,7 @@ public class IndriDirichletSimilarity : LMSimilarity
     /// <summary>
     /// Instantiates the similarity with the default μ value of 2000.
     /// </summary>
-    public IndriDirichletSimilarity(CollectionModel collectionModel) : this(collectionModel, 2000)
+    public IndriDirichletSimilarity(ICollectionModel collectionModel) : this(collectionModel, 2000)
     {
     }
 
@@ -97,7 +97,7 @@ public class IndriDirichletSimilarity : LMSimilarity
     /// Models <c>p(w|C)</c> as the number of occurrences of the term in the collection, divided by
     /// the total number of tokens <c>+ 1</c>.
     /// </summary>
-    public class IndriCollectionModel : CollectionModel
+    public class IndriCollectionModel : ICollectionModel
     {
         /// <summary>
         /// Sole constructor: parameter-free

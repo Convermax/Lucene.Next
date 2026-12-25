@@ -60,7 +60,7 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// A <see cref="ParserException"/> will be thrown if an error occurs parsing the supplied <c>lowerTerm</c> or <c>upperTerm</c> into the numeric type specified by <c>type</c>.
 /// </para>
 /// </summary>
-public class PointRangeQueryBuilder : QueryBuilder
+public class PointRangeQueryBuilder : IQueryBuilder
 {
     public virtual Query GetQuery(Element e)
     {

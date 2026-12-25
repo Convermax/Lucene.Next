@@ -50,7 +50,7 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
         this.twoPhase = twoPhase;
     }
 
-    public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+    public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         collector.SetScorer(scorer);
         DocIdSetIterator competitiveIterator = collector.CompetitiveIterator();
@@ -71,7 +71,7 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
         return iterator.Cost();
     }
 
-    private static void ScoreIterator(LeafCollector collector, Bits acceptDocs, DocIdSetIterator iterator, TwoPhaseIterator twoPhase, DocIdSetIterator competitiveIterator, int min, int max)
+    private static void ScoreIterator(ILeafCollector collector, IBits acceptDocs, DocIdSetIterator iterator, TwoPhaseIterator twoPhase, DocIdSetIterator competitiveIterator, int min, int max)
     {
         if (competitiveIterator.DocID() > min)
         {
@@ -114,7 +114,7 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
         }
     }
 
-    private void ScoreIteratorIntoBitSet(LeafCollector collector, Bits acceptDocs, DocIdSetIterator iterator, int min, int max)
+    private void ScoreIteratorIntoBitSet(ILeafCollector collector, IBits acceptDocs, DocIdSetIterator iterator, int min, int max)
     {
         if (iterator.DocID() < min)
         {

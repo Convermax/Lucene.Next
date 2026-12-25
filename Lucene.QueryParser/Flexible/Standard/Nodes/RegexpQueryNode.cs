@@ -19,7 +19,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 /// <summary>
 /// A <see cref="RegexpQueryNode"/> represents <see cref="RegexpQuery"/> query Examples: /[a-z]|[0-9]/
 /// </summary>
-public class RegexpQueryNode : QueryNodeImpl, TextableQueryNode, FieldableNode
+public class RegexpQueryNode : QueryNodeImpl, ITextableQueryNode, IFieldableNode
 {
     private ICharSequence text;
     private ICharSequence field;
@@ -86,7 +86,7 @@ public class RegexpQueryNode : QueryNodeImpl, TextableQueryNode, FieldableNode
         this.field = field;
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         return IsDefaultField(field) ? "/" + text + "/" : field + ":/" + text + "/";
     }

@@ -39,10 +39,10 @@ public class TestBooleanOr : LuceneTestCase
     public virtual void TestFlat()
     {
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        q.Add(new BooleanClause(t1, BooleanClause.Occur.SHOULD));
-        q.Add(new BooleanClause(t2, BooleanClause.Occur.SHOULD));
-        q.Add(new BooleanClause(c1, BooleanClause.Occur.SHOULD));
-        q.Add(new BooleanClause(c2, BooleanClause.Occur.SHOULD));
+        q.Add(new BooleanClause(t1, Occur.SHOULD));
+        q.Add(new BooleanClause(t2, Occur.SHOULD));
+        q.Add(new BooleanClause(c1, Occur.SHOULD));
+        q.Add(new BooleanClause(c2, Occur.SHOULD));
         AssertEquals(1, Search(q.Build()));
     }
 
@@ -52,14 +52,14 @@ public class TestBooleanOr : LuceneTestCase
     public virtual void TestParenthesisMust()
     {
         BooleanQuery.Builder q3 = new BooleanQuery.Builder();
-        q3.Add(new BooleanClause(t1, BooleanClause.Occur.SHOULD));
-        q3.Add(new BooleanClause(t2, BooleanClause.Occur.SHOULD));
+        q3.Add(new BooleanClause(t1, Occur.SHOULD));
+        q3.Add(new BooleanClause(t2, Occur.SHOULD));
         BooleanQuery.Builder q4 = new BooleanQuery.Builder();
-        q4.Add(new BooleanClause(c1, BooleanClause.Occur.MUST));
-        q4.Add(new BooleanClause(c2, BooleanClause.Occur.MUST));
+        q4.Add(new BooleanClause(c1, Occur.MUST));
+        q4.Add(new BooleanClause(c2, Occur.MUST));
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(q3.Build(), BooleanClause.Occur.SHOULD);
-        q2.Add(q4.Build(), BooleanClause.Occur.SHOULD);
+        q2.Add(q3.Build(), Occur.SHOULD);
+        q2.Add(q4.Build(), Occur.SHOULD);
         AssertEquals(1, Search(q2.Build()));
     }
 
@@ -69,14 +69,14 @@ public class TestBooleanOr : LuceneTestCase
     public virtual void TestParenthesisMust2()
     {
         BooleanQuery.Builder q3 = new BooleanQuery.Builder();
-        q3.Add(new BooleanClause(t1, BooleanClause.Occur.SHOULD));
-        q3.Add(new BooleanClause(t2, BooleanClause.Occur.SHOULD));
+        q3.Add(new BooleanClause(t1, Occur.SHOULD));
+        q3.Add(new BooleanClause(t2, Occur.SHOULD));
         BooleanQuery.Builder q4 = new BooleanQuery.Builder();
-        q4.Add(new BooleanClause(c1, BooleanClause.Occur.SHOULD));
-        q4.Add(new BooleanClause(c2, BooleanClause.Occur.SHOULD));
+        q4.Add(new BooleanClause(c1, Occur.SHOULD));
+        q4.Add(new BooleanClause(c2, Occur.SHOULD));
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(q3.Build(), BooleanClause.Occur.SHOULD);
-        q2.Add(q4.Build(), BooleanClause.Occur.MUST);
+        q2.Add(q3.Build(), Occur.SHOULD);
+        q2.Add(q4.Build(), Occur.MUST);
         AssertEquals(1, Search(q2.Build()));
     }
 
@@ -86,14 +86,14 @@ public class TestBooleanOr : LuceneTestCase
     public virtual void TestParenthesisShould()
     {
         BooleanQuery.Builder q3 = new BooleanQuery.Builder();
-        q3.Add(new BooleanClause(t1, BooleanClause.Occur.SHOULD));
-        q3.Add(new BooleanClause(t2, BooleanClause.Occur.SHOULD));
+        q3.Add(new BooleanClause(t1, Occur.SHOULD));
+        q3.Add(new BooleanClause(t2, Occur.SHOULD));
         BooleanQuery.Builder q4 = new BooleanQuery.Builder();
-        q4.Add(new BooleanClause(c1, BooleanClause.Occur.SHOULD));
-        q4.Add(new BooleanClause(c2, BooleanClause.Occur.SHOULD));
+        q4.Add(new BooleanClause(c1, Occur.SHOULD));
+        q4.Add(new BooleanClause(c2, Occur.SHOULD));
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(q3.Build(), BooleanClause.Occur.SHOULD);
-        q2.Add(q4.Build(), BooleanClause.Occur.SHOULD);
+        q2.Add(q3.Build(), Occur.SHOULD);
+        q2.Add(q4.Build(), Occur.SHOULD);
         AssertEquals(1, Search(q2.Build()));
     }
 
@@ -140,14 +140,14 @@ public class TestBooleanOr : LuceneTestCase
         riw.Dispose();
         IndexSearcher s = NewSearcher(r);
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.SHOULD);
-        bq.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "a")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "a")), Occur.SHOULD);
         Weight w = s.CreateWeight(s.Rewrite(bq.Build()), ScoreMode.COMPLETE, 1);
         AssertEquals(1, s.GetIndexReader().Leaves().Count);
         BulkScorer scorer = w.BulkScorer(s.GetIndexReader().Leaves()[0]);
         FixedBitSet hits = new FixedBitSet(docCount);
         AtomicInt32 end = new AtomicInt32();
-        LeafCollector c = new AnonymousSimpleCollector(end, hits);
+        ILeafCollector c = new AnonymousSimpleCollector(end, hits);
         while (end.IntValue() < docCount)
         {
             int min = end.IntValue();
@@ -232,7 +232,7 @@ public class TestBooleanOr : LuceneTestCase
         AssertEquals(Arrays.AsList(4000, 5000, 100000, 1000001, 1000051, 9999998, 9999999), matches);
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         private IList<int> matches;
 

@@ -7,14 +7,14 @@ namespace Lucene.Tests.Analysis;
 public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter.Position>
 {
     private static readonly bool DEBUG = false;
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     private Random random;
     private readonly long seed;
     public MockRandomLookaheadTokenFilter(Random random, TokenStream @in) : base(@in)
     {
         this.seed = random.NextLong();
         this.random = new Random((int)seed);
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     protected override Position NewPosition()

@@ -282,7 +282,7 @@ public class LineFileDocs : IDisposable
         {
             // Make some sparse fields
             Document doc = new Document();
-            foreach (IndexableField field in docState.doc)
+            foreach (IIndexableField field in docState.doc)
             {
                 doc.Add(field);
             }

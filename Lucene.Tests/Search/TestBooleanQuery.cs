@@ -6,8 +6,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
-using static Lucene.Search.BooleanClause.Occur;
+using static Lucene.Search.Occur;
 
 namespace Lucene.Search;
 
@@ -16,19 +15,19 @@ public class TestBooleanQuery : LuceneTestCase
     public virtual void TestEquality()
     {
         BooleanQuery.Builder bq1 = new BooleanQuery.Builder();
-        bq1.Add(new TermQuery(new Term("field", "value1")), BooleanClause.Occur.SHOULD);
-        bq1.Add(new TermQuery(new Term("field", "value2")), BooleanClause.Occur.SHOULD);
+        bq1.Add(new TermQuery(new Term("field", "value1")), Occur.SHOULD);
+        bq1.Add(new TermQuery(new Term("field", "value2")), Occur.SHOULD);
         BooleanQuery.Builder nested1 = new BooleanQuery.Builder();
-        nested1.Add(new TermQuery(new Term("field", "nestedvalue1")), BooleanClause.Occur.SHOULD);
-        nested1.Add(new TermQuery(new Term("field", "nestedvalue2")), BooleanClause.Occur.SHOULD);
-        bq1.Add(nested1.Build(), BooleanClause.Occur.SHOULD);
+        nested1.Add(new TermQuery(new Term("field", "nestedvalue1")), Occur.SHOULD);
+        nested1.Add(new TermQuery(new Term("field", "nestedvalue2")), Occur.SHOULD);
+        bq1.Add(nested1.Build(), Occur.SHOULD);
         BooleanQuery.Builder bq2 = new BooleanQuery.Builder();
-        bq2.Add(new TermQuery(new Term("field", "value1")), BooleanClause.Occur.SHOULD);
-        bq2.Add(new TermQuery(new Term("field", "value2")), BooleanClause.Occur.SHOULD);
+        bq2.Add(new TermQuery(new Term("field", "value1")), Occur.SHOULD);
+        bq2.Add(new TermQuery(new Term("field", "value2")), Occur.SHOULD);
         BooleanQuery.Builder nested2 = new BooleanQuery.Builder();
-        nested2.Add(new TermQuery(new Term("field", "nestedvalue1")), BooleanClause.Occur.SHOULD);
-        nested2.Add(new TermQuery(new Term("field", "nestedvalue2")), BooleanClause.Occur.SHOULD);
-        bq2.Add(nested2.Build(), BooleanClause.Occur.SHOULD);
+        nested2.Add(new TermQuery(new Term("field", "nestedvalue1")), Occur.SHOULD);
+        nested2.Add(new TermQuery(new Term("field", "nestedvalue2")), Occur.SHOULD);
+        bq2.Add(nested2.Build(), Occur.SHOULD);
         AssertEquals(bq1.Build(), bq2.Build());
     }
 
@@ -51,7 +50,7 @@ public class TestBooleanQuery : LuceneTestCase
                     query = new BoostQuery(query, Random().NextFloat());
                 }
 
-                BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Enum.GetValues<Occur>());
+                Occur occur = RandomPicks.RandomFrom(Random(), Enum.GetValues<Occur>());
                 clauses.Add(new BooleanClause(query, occur));
             }
 
@@ -143,17 +142,17 @@ public class TestBooleanQuery : LuceneTestCase
         // otherwise scores are different!
         s.SetSimilarity(new ClassicSimilarity());
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        q.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.SHOULD);
+        q.Add(new TermQuery(new Term("field", "a")), Occur.SHOULD);
         // PhraseQuery w/ no terms added returns a null scorer
         PhraseQuery pq = new PhraseQuery("field", new string[0]);
-        q.Add(pq, BooleanClause.Occur.SHOULD);
+        q.Add(pq, Occur.SHOULD);
         AssertEquals(1, s.Search(q.Build(), 10).totalHits.value);
         // A required clause which returns null scorer should return null scorer to
         // IndexSearcher.
         q = new BooleanQuery.Builder();
         pq = new PhraseQuery("field", new string[0]);
-        q.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.SHOULD);
-        q.Add(pq, BooleanClause.Occur.MUST);
+        q.Add(new TermQuery(new Term("field", "a")), Occur.SHOULD);
+        q.Add(pq, Occur.MUST);
         AssertEquals(0, s.Search(q.Build(), 10).totalHits.value);
         DisjunctionMaxQuery dmq = new DisjunctionMaxQuery(Arrays.AsList<Query>(new TermQuery(new Term("field", "a")), pq), 1.0F);
         AssertEquals(1, s.Search(dmq, 10).totalHits.value);
@@ -180,9 +179,9 @@ public class TestBooleanQuery : LuceneTestCase
         iw2.Dispose();
         // Query: +foo -ba*
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term("field", "foo")), BooleanClause.Occur.MUST);
+        query.Add(new TermQuery(new Term("field", "foo")), Occur.MUST);
         WildcardQuery wildcardQuery = new WildcardQuery(new Term("field", "ba*"), MultiTermQuery.SCORING_BOOLEAN_REWRITE);
-        query.Add(wildcardQuery, BooleanClause.Occur.MUST_NOT);
+        query.Add(wildcardQuery, Occur.MUST_NOT);
         MultiReader multireader = new MultiReader(reader1, reader2);
         IndexSearcher searcher = NewSearcher(multireader);
         AssertEquals(0, searcher.Search(query.Build(), 10).totalHits.value);
@@ -264,7 +263,7 @@ public class TestBooleanQuery : LuceneTestCase
             BooleanQuery.Builder q = new BooleanQuery.Builder();
             foreach (string term in terms)
             {
-                q.Add(new BooleanClause(new TermQuery(new Term("field", term)), BooleanClause.Occur.SHOULD));
+                q.Add(new BooleanClause(new TermQuery(new Term("field", term)), Occur.SHOULD));
             }
 
             Weight weight = s.CreateWeight(s.Rewrite(q.Build()), ScoreMode.COMPLETE, 1);
@@ -343,8 +342,8 @@ public class TestBooleanQuery : LuceneTestCase
         IndexReader r = DirectoryReader.Open(w);
         IndexSearcher s = NewSearcher(r);
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.SHOULD);
-        bq.Add(new TermQuery(new Term("field", "b")), BooleanClause.Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "a")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "b")), Occur.SHOULD);
         // No doc can match: BQ has only 2 clauses and we are asking for minShouldMatch=4
         bq.SetMinimumNumberShouldMatch(4);
         AssertEquals(0, s.Search(bq.Build(), 1).totalHits.value);
@@ -452,7 +451,7 @@ public class TestBooleanQuery : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, JavaVoid>
+    private sealed class AnonymousCollectorManager : ICollectorManager<SimpleCollector, JavaVoid>
     {
         private IndexSearcher searcher;
         private AtomicBoolean matched;
@@ -867,7 +866,7 @@ public class TestBooleanQuery : LuceneTestCase
                 {
                     // Test no matches in either term
                     countInvocations[0] = 0;
-                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "no match")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "also no match")), BooleanClause.Occur.SHOULD).Build();
+                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "no match")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "also no match")), Occur.SHOULD).Build();
                     AssertEquals(0, countingIndexSearcher.Count(query));
                     AssertEquals(3, countInvocations[0]);
                 }
@@ -875,7 +874,7 @@ public class TestBooleanQuery : LuceneTestCase
                 {
                     // Test match no match in first term
                     countInvocations[0] = 0;
-                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "no match")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "small")), BooleanClause.Occur.SHOULD).Build();
+                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "no match")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "small")), Occur.SHOULD).Build();
                     AssertEquals(smallerTermCount, countingIndexSearcher.Count(query));
                     AssertEquals(3, countInvocations[0]);
                 }
@@ -883,7 +882,7 @@ public class TestBooleanQuery : LuceneTestCase
                 {
                     // Test match no match in second term
                     countInvocations[0] = 0;
-                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "small")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "no match")), BooleanClause.Occur.SHOULD).Build();
+                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "small")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "no match")), Occur.SHOULD).Build();
                     AssertEquals(smallerTermCount, countingIndexSearcher.Count(query));
                     AssertEquals(3, countInvocations[0]);
                 }
@@ -891,7 +890,7 @@ public class TestBooleanQuery : LuceneTestCase
                 {
                     // Test match in both terms that hits optimization threshold with small term first
                     countInvocations[0] = 0;
-                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "small")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "large")), BooleanClause.Occur.SHOULD).Build();
+                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "small")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "large")), Occur.SHOULD).Build();
                     int count = countingIndexSearcher.Count(query);
                     AssertEquals(largerTermCount + smallerTermCount, count);
                     AssertEquals(4, countInvocations[0]);
@@ -905,7 +904,7 @@ public class TestBooleanQuery : LuceneTestCase
                 {
                     // Test match in both terms that hits optimization threshold with large term first
                     countInvocations[0] = 0;
-                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "large")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "small")), BooleanClause.Occur.SHOULD).Build();
+                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "large")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "small")), Occur.SHOULD).Build();
                     int count = countingIndexSearcher.Count(query);
                     AssertEquals(largerTermCount + smallerTermCount, count);
                     AssertEquals(4, countInvocations[0]);
@@ -919,7 +918,7 @@ public class TestBooleanQuery : LuceneTestCase
                 {
                     // Test match in both terms that doesn't hit optimization threshold
                     countInvocations[0] = 0;
-                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "small")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "also small")), BooleanClause.Occur.SHOULD).Build();
+                    BooleanQuery query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "small")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "also small")), Occur.SHOULD).Build();
                     int count = countingIndexSearcher.Count(query);
                     AssertEquals(smallerTermCount, count);
                     AssertEquals(3, countInvocations[0]);
@@ -997,7 +996,7 @@ public class TestBooleanQuery : LuceneTestCase
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                Query query = new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), BooleanClause.Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), BooleanClause.Occur.SHOULD).Build();
+                Query query = new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("foo", "B"))), Occur.SHOULD).Build();
                 TopDocs topDocs = searcher.Search(query, 10);
                 for (int i = 0; i < topDocs.scoreDocs.Length; i++)
                 {
@@ -1048,7 +1047,7 @@ public class TestBooleanQuery : LuceneTestCase
                     if (RandomBoolean())
                     {
                         matchedDocsCount += numDocsPerFieldValue[i];
-                        builder.Add(new TermQuery(new Term("field", Convert.ToString(i))), BooleanClause.Occur.SHOULD);
+                        builder.Add(new TermQuery(new Term("field", Convert.ToString(i))), Occur.SHOULD);
                     }
                 }
 
@@ -1147,7 +1146,7 @@ public class TestBooleanQuery : LuceneTestCase
                         break;
                 }
 
-                BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Enum.GetValues<Occur>());
+                Occur occur = RandomPicks.RandomFrom(Random(), Enum.GetValues<Occur>());
                 if (occur == Occur.SHOULD)
                 {
                     numShouldClauses++;
@@ -1206,7 +1205,7 @@ public class TestBooleanQuery : LuceneTestCase
             this.d = d;
         }
 
-        public override QueryVisitor GetSubVisitor(BooleanClause.Occur occur, Query parent)
+        public override QueryVisitor GetSubVisitor(Occur occur, Query parent)
         {
             switch (occur)
             {

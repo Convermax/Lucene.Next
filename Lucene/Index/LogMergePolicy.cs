@@ -148,7 +148,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// Return the number of documents in the provided <see cref="SegmentCommitInfo"/>, pro-rated by
     /// percentage of non-deleted documents if <see cref="SetCalibrateSizeByDeletes"/> is set.
     /// </summary>
-    protected internal virtual long SizeDocs(SegmentCommitInfo info, MergeContext mergeContext)
+    protected internal virtual long SizeDocs(SegmentCommitInfo info, IMergeContext mergeContext)
     {
         if (calibrateSizeByDeletes)
         {
@@ -167,7 +167,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// Return the byte size of the provided <see cref="SegmentCommitInfo"/>, pro-rated by percentage of
     /// non-deleted documents if <see cref="SetCalibrateSizeByDeletes"/> is set.
     /// </summary>
-    protected virtual long SizeBytes(SegmentCommitInfo info, MergeContext mergeContext)
+    protected virtual long SizeBytes(SegmentCommitInfo info, IMergeContext mergeContext)
     {
         if (calibrateSizeByDeletes)
         {
@@ -181,7 +181,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// Returns true if the number of segments eligible for merging is less than or equal to the
     /// specified <c>maxNumSegments</c>.
     /// </summary>
-    protected virtual bool IsMerged(SegmentInfos infos, int maxNumSegments, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    protected virtual bool IsMerged(SegmentInfos infos, int maxNumSegments, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, IMergeContext mergeContext)
     {
         int numSegments = infos.Count();
         int numToMerge = 0;
@@ -214,7 +214,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// remain in the index. Also, this method does not guarantee that exactly <c>maxNumSegments</c>
     /// will remain, but &lt;= that number.
     /// </summary>
-    private MergePolicy.MergeSpecification FindForcedMergesSizeLimit(SegmentInfos infos, int last, MergeContext mergeContext)
+    private MergePolicy.MergeSpecification FindForcedMergesSizeLimit(SegmentInfos infos, int last, IMergeContext mergeContext)
     {
         MergePolicy.MergeSpecification spec = new MergePolicy.MergeSpecification();
         IList<SegmentCommitInfo> segments = infos.AsList();
@@ -265,7 +265,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// merges only by the <c>maxNumSegments</c> parameter, and guaranteed that exactly that number of
     /// segments will remain in the index.
     /// </summary>
-    private MergePolicy.MergeSpecification FindForcedMergesMaxNumSegments(SegmentInfos infos, int maxNumSegments, int last, MergeContext mergeContext)
+    private MergePolicy.MergeSpecification FindForcedMergesMaxNumSegments(SegmentInfos infos, int maxNumSegments, int last, IMergeContext mergeContext)
     {
         MergePolicy.MergeSpecification spec = new MergePolicy.MergeSpecification();
         IList<SegmentCommitInfo> segments = infos.AsList();
@@ -333,7 +333,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// useCompoundFile setting is true. This method returns multiple merges (mergeFactor at a time) so
     /// the <see cref="MergeScheduler"/> in use may make use of concurrency.
     /// </summary>
-    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxNumSegments, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxNumSegments, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, IMergeContext mergeContext)
     {
         if (Asserts.Enabled && !(maxNumSegments > 0))
             throw new InvalidOperationException("maxNumSegments>0");
@@ -415,7 +415,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// Finds merges necessary to force-merge all deletes from the index. Adjacent segments with
     /// deletes are grouped up to <see cref="SetMergeFactor">mergeFactor</see>, <c>maxMergeSize</c>, and <see cref="SetMaxMergeDocs">maxMergeDocs</see>; a single oversized segment is merged alone.
     /// </summary>
-    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         IList<SegmentCommitInfo> segments = segmentInfos.AsList();
         int numSegments = segments.Count;
@@ -516,7 +516,7 @@ public abstract class LogMergePolicy : MergePolicy
     /// level. When multiple levels have too many segments, this method will return multiple merges,
     /// allowing the <see cref="MergeScheduler"/> to use concurrency.
     /// </summary>
-    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos infos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos infos, IMergeContext mergeContext)
     {
         int numSegments = infos.Count();
         if (Verbose(mergeContext))

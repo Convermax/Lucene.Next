@@ -162,7 +162,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
 
     private sealed class AnonymousConcurrentMergeScheduler : ConcurrentMergeScheduler
     {
-        protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override void DoMerge(IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             // let merge takes forever, until commit thread is stalled
             try

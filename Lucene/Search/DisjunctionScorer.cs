@@ -80,7 +80,7 @@ internal abstract class DisjunctionScorer : Scorer
         {
             this.pclass = pclass;
             this.matchCost = matchCost;
-            unverifiedMatches = PriorityQueue<DisiWrapper>.UsingComparator(this.pclass.numClauses, FloatComparator.Comparing<DisiWrapper>((d) => d.matchCost));
+            unverifiedMatches = PriorityQueue<DisiWrapper>.UsingComparator(this.pclass.numClauses, IFloatComparator.Comparing<DisiWrapper>((d) => d.matchCost));
         }
 
         internal virtual DisiWrapper GetSubMatches()

@@ -55,12 +55,12 @@ internal class RepeatingIntervalsSource : IntervalsSource
         return new DuplicateIntervalIterator(it, childCount);
     }
 
-    public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
+    public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        IList<IntervalMatchesIterator> subs = new List<IntervalMatchesIterator>();
+        IList<IIntervalMatchesIterator> subs = new List<IIntervalMatchesIterator>();
         for (int i = 0; i < childCount; i++)
         {
-            IntervalMatchesIterator mi = @in.Matches(field, ctx, doc);
+            IIntervalMatchesIterator mi = @in.Matches(field, ctx, doc);
             if (mi == null)
             {
                 return null;
@@ -238,11 +238,11 @@ internal class RepeatingIntervalsSource : IntervalsSource
         }
     }
 
-    private class DuplicateMatchesIterator : IntervalMatchesIterator
+    private class DuplicateMatchesIterator : IIntervalMatchesIterator
     {
-        internal IList<IntervalMatchesIterator> subs;
+        internal IList<IIntervalMatchesIterator> subs;
         internal bool cached = false;
-        internal static IntervalMatchesIterator Build(IList<IntervalMatchesIterator> subs)
+        internal static IIntervalMatchesIterator Build(IList<IIntervalMatchesIterator> subs)
         {
             int count = subs.Count;
             while (count > 0)
@@ -261,7 +261,7 @@ internal class RepeatingIntervalsSource : IntervalsSource
             return new DuplicateMatchesIterator(subs);
         }
 
-        private DuplicateMatchesIterator(IList<IntervalMatchesIterator> subs)
+        private DuplicateMatchesIterator(IList<IIntervalMatchesIterator> subs)
         {
             this.subs = subs;
         }
@@ -306,12 +306,12 @@ internal class RepeatingIntervalsSource : IntervalsSource
             return subs[subs.Count - 1].EndOffset();
         }
 
-        public virtual MatchesIterator GetSubMatches()
+        public virtual IMatchesIterator GetSubMatches()
         {
-            IList<MatchesIterator> subMatches = new List<MatchesIterator>();
-            foreach (MatchesIterator mi in subs)
+            IList<IMatchesIterator> subMatches = new List<IMatchesIterator>();
+            foreach (IMatchesIterator mi in subs)
             {
-                MatchesIterator sub = mi.GetSubMatches();
+                IMatchesIterator sub = mi.GetSubMatches();
                 if (sub == null)
                 {
                     sub = new ConjunctionMatchesIterator.SingletonMatchesIterator(mi);
@@ -331,7 +331,7 @@ internal class RepeatingIntervalsSource : IntervalsSource
         public virtual int Gaps()
         {
             int width = EndPosition() - StartPosition() + 1;
-            foreach (MatchesIterator mi in subs)
+            foreach (IMatchesIterator mi in subs)
             {
                 width = width - (mi.EndPosition() - mi.StartPosition() + 1);
             }
@@ -342,7 +342,7 @@ internal class RepeatingIntervalsSource : IntervalsSource
         public virtual int Width()
         {
             int width = 0;
-            foreach (MatchesIterator mi in subs)
+            foreach (IMatchesIterator mi in subs)
             {
                 width += (mi.EndPosition() - mi.StartPosition() + 1);
             }

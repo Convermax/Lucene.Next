@@ -13,17 +13,17 @@ public abstract class FlatVectorsWriter : KnnVectorsWriter
     /// <summary>
     /// Scorer for flat vectors
     /// </summary>
-    protected readonly FlatVectorsScorer vectorsScorer;
+    protected readonly IFlatVectorsScorer vectorsScorer;
     /// <summary>
     /// Sole constructor
     /// </summary>
-    protected FlatVectorsWriter(FlatVectorsScorer vectorsScorer)
+    protected FlatVectorsWriter(IFlatVectorsScorer vectorsScorer)
     {
         this.vectorsScorer = vectorsScorer;
     }
 
-    /// <returns>the <see cref="FlatVectorsScorer"/> for this reader.</returns>
-    public virtual FlatVectorsScorer GetFlatVectorScorer()
+    /// <returns>the <see cref="IFlatVectorsScorer"/> for this reader.</returns>
+    public virtual IFlatVectorsScorer GetFlatVectorScorer()
     {
         return vectorsScorer;
     }
@@ -34,7 +34,7 @@ public abstract class FlatVectorsWriter : KnnVectorsWriter
     /// <param name = "fieldInfo">fieldInfo of the field to add</param>
     /// <returns>a writer for the field</returns>
     /// <exception cref = "IOException">if an I/O error occurs when adding the field</exception>
-    public abstract override FlatFieldVectorsWriter AddField(FieldInfo fieldInfo);
+    public abstract override IFlatFieldVectorsWriter AddField(FieldInfo fieldInfo);
     public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
     {
         MergeOneFlatVectorField(fieldInfo, mergeState);
@@ -65,7 +65,7 @@ public abstract class FlatVectorsWriter : KnnVectorsWriter
     /// is what the default implementation returns and what any writer returns for a field it
     /// cannot prepare for. The caller then builds the scorer itself.</returns>
     /// <exception cref="IOException">if an I/O error occurs</exception>
-    public virtual MergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
+    public virtual IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
     {
         MergeOneFlatVectorField(fieldInfo, mergeState);
         return null;
@@ -77,7 +77,7 @@ public abstract class FlatVectorsWriter : KnnVectorsWriter
     /// not hand over. A single merge thread uses each instance, so implementations need not be
     /// thread-safe.
     /// </summary>
-    public interface MergeScorerData : IDisposable
+    public interface IMergeScorerData : IDisposable
     {
         /// <summary>
         /// <para>
@@ -99,6 +99,6 @@ public abstract class FlatVectorsWriter : KnnVectorsWriter
         /// <returns>a scorer supplier over the merged vectors, or <c>null</c> if this data cannot serve
         /// that reader</returns>
         /// <exception cref="IOException">if an I/O error occurs</exception>
-        CloseableRandomVectorScorerSupplier ScorerSupplier(FlatVectorsReader mergedReader);
+        ICloseableRandomVectorScorerSupplier ScorerSupplier(FlatVectorsReader mergedReader);
     }
 }

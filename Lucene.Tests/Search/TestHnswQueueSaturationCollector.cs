@@ -9,7 +9,7 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
         Random random = Random();
         int numDocs = 100;
         int k = random.NextInt(1, 10);
-        KnnCollector @delegate = new TopKnnCollector(k, numDocs);
+        IKnnCollector @delegate = new TopKnnCollector(k, numDocs);
         HnswQueueSaturationCollector queueSaturationCollector = new HnswQueueSaturationCollector(@delegate, 1, int.MaxValue);
         for (int i = 0; i < random.NextInt(numDocs); i++)
         {
@@ -26,7 +26,7 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
     {
         int numDocs = 1000;
         int k = 10;
-        KnnCollector @delegate = new TopKnnCollector(k, numDocs);
+        IKnnCollector @delegate = new TopKnnCollector(k, numDocs);
         HnswQueueSaturationCollector queueSaturationCollector = new HnswQueueSaturationCollector(@delegate, 0.9, 10);
         for (int i = 0; i < numDocs; i++)
         {
@@ -49,7 +49,7 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
         Random random = Random();
         int numDocs = 10000;
         int k = random.NextInt(1, 100);
-        KnnCollector @delegate = new TopKnnCollector(k, numDocs);
+        IKnnCollector @delegate = new TopKnnCollector(k, numDocs);
         HnswQueueSaturationCollector queueSaturationCollector = new HnswQueueSaturationCollector(@delegate, 0.5, 1);
         for (int i = 0; i < random.NextInt(numDocs); i++)
         {
@@ -70,7 +70,7 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
         Random random = Random();
         int numDocs = 10000;
         int k = random.NextInt(1, 100);
-        KnnCollector @delegate = new TopKnnCollector(k, random.NextInt(1, numDocs));
+        IKnnCollector @delegate = new TopKnnCollector(k, random.NextInt(1, numDocs));
         HnswQueueSaturationCollector queueSaturationCollector = new HnswQueueSaturationCollector(@delegate, 0.5, 1);
         for (int i = 0; i < random.NextInt(numDocs); i++)
         {
@@ -83,7 +83,7 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
             if (queueSaturationCollector.EarlyTerminated())
             {
                 TopDocs topDocs = queueSaturationCollector.TopDocs();
-                AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
+                AssertEquals(TotalHitsRelation.EQUAL_TO, topDocs.totalHits.relation);
                 break;
             }
         }
@@ -94,7 +94,7 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
         Random random = Random();
         int k = random.NextInt(1, 100);
         int visitLimit = random.NextInt(1, 100);
-        KnnCollector @delegate = new TopKnnCollector(k, visitLimit);
+        IKnnCollector @delegate = new TopKnnCollector(k, visitLimit);
         HnswQueueSaturationCollector queueSaturationCollector = new HnswQueueSaturationCollector(@delegate, 0.5, 1);
         for (int i = 0; i < k; i++)
         {
@@ -109,6 +109,6 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
         AssertTrue(@delegate.EarlyTerminated());
         AssertTrue(queueSaturationCollector.EarlyTerminated());
         TopDocs topDocs = queueSaturationCollector.TopDocs();
-        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
+        AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
     }
 }

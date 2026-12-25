@@ -7,8 +7,8 @@ namespace Lucene.Analysis.Id;
 /// </summary>
 public sealed class IndonesianStemFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
-    private readonly KeywordAttribute keywordAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IKeywordAttribute keywordAtt;
     private readonly IndonesianStemmer stemmer = new IndonesianStemmer();
     private readonly bool stemDerivational;
     /// <summary>
@@ -30,8 +30,8 @@ public sealed class IndonesianStemFilter : TokenFilter
     public IndonesianStemFilter(TokenStream input, bool stemDerivational) : base(input)
     {
         this.stemDerivational = stemDerivational;
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
     }
 
     public override bool IncrementToken()

@@ -3,7 +3,6 @@ using System.Runtime.CompilerServices;
 using Lucene.Codecs;
 using Lucene.Store;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 
@@ -57,7 +56,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     /// <param name="mode">specifies whether a new index should be created, deleting all existing snapshots
     ///     information (immediately), or open an existing index, initializing the class with the
     ///     snapshots information.</param>
-    public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Directory dir, IndexWriterConfig.OpenMode mode) : base(primary)
+    public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Directory dir, OpenMode mode) : base(primary)
     {
         this.dir = dir;
         if (mode == OpenMode.CREATE)

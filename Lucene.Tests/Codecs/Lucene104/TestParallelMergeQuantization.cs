@@ -8,7 +8,6 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Quantization;
 using static Lucene.Codecs.Lucene104.Lucene104ScalarQuantizedVectorsWriter;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene104;
 

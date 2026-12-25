@@ -18,7 +18,7 @@ namespace Lucene.Index;
 /// generation, so we can track which BufferedDeletes packets to apply to any given segment.
 /// </para>
 /// </summary>
-internal sealed class BufferedUpdatesStream : Accountable
+internal sealed class BufferedUpdatesStream : IAccountable
 {
     private readonly HashSet<FrozenBufferedUpdates> updates = new HashSet<FrozenBufferedUpdates>();
     // Starts at 1 so that SegmentInfos that have never had

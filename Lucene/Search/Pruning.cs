@@ -1,7 +1,7 @@
 namespace Lucene.Search;
 
 /// <summary>
-/// Controls <see cref="LeafFieldComparator"/> how to skip documents
+/// Controls <see cref="ILeafFieldComparator"/> how to skip documents
 /// </summary>
 public enum Pruning
 {

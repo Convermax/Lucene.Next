@@ -91,18 +91,18 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
         private string prevType;
         private int prevStartOffset;
         private int prevEndOffset;
-        private readonly CharTermAttribute termAtt;
-        private readonly PositionIncrementAttribute posIncrAtt;
-        private readonly OffsetAttribute offsetAtt;
-        private readonly TypeAttribute typeAtt;
+        private readonly ICharTermAttribute termAtt;
+        private readonly IPositionIncrementAttribute posIncrAtt;
+        private readonly IOffsetAttribute offsetAtt;
+        private readonly ITypeAttribute typeAtt;
         private readonly TestMultiAnalyzer pclass;
         public TestFilter(TestMultiAnalyzer pclass, TokenStream @in) : base(@in)
         {
             this.pclass = pclass;
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-            typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         }
 
         public override bool IncrementToken()
@@ -169,12 +169,12 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
 
     private sealed class TestPosIncrementFilter : TokenFilter
     {
-        internal CharTermAttribute termAtt;
-        internal PositionIncrementAttribute posIncrAtt;
+        internal ICharTermAttribute termAtt;
+        internal IPositionIncrementAttribute posIncrAtt;
         public TestPosIncrementFilter(TokenStream @in) : base(@in)
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         public override bool IncrementToken()

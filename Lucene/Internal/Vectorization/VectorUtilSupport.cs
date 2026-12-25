@@ -4,7 +4,7 @@ namespace Lucene.Internal.Vectorization;
 /// Interface for implementations of VectorUtil support.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public interface VectorUtilSupport
+public interface IVectorUtilSupport
 {
     /// <summary>
     /// Calculates the dot product of the given float arrays.

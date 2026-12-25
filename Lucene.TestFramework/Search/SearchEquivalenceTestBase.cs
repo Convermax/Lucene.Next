@@ -7,7 +7,6 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util.Automaton;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Tests.Search;
 

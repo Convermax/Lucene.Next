@@ -110,7 +110,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
         }
     }
 
-    internal class RAMDoc : Accountable
+    internal class RAMDoc : IAccountable
     {
         internal readonly int docID;
         internal readonly int[] positions;

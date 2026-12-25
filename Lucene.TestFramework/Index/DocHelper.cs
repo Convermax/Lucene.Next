@@ -11,7 +11,7 @@ namespace Lucene.Tests.Index;
 
 public class DocHelper
 {
-    private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
+    private static readonly IIndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
     public static readonly FieldType customType = new FieldType(TextField.TYPE_STORED);
     public static readonly string FIELD_1_TEXT = "field one text";
     public static readonly string TEXT_FIELD_1_KEY = "textField1";
@@ -79,7 +79,7 @@ public class DocHelper
         fields[fields.Length - 1] = largeLazyField;
         for (int i = 0; i < fields.Length; i++)
         {
-            IndexableField f = fields[i];
+            IIndexableField f = fields[i];
             Add(all, f);
             if (f.FieldType().IndexOptions != IndexOptions.NONE)
                 Add(indexed, f);
@@ -190,18 +190,18 @@ public class DocHelper
     // ordered list of all the fields...
     // could use LinkedHashMap for this purpose if Java1.4 is OK
     public static readonly Field[] fields;
-    public static readonly Dictionary<string, IndexableField> all = new Dictionary<string, IndexableField>();
-    public static readonly Dictionary<string, IndexableField> indexed = new Dictionary<string, IndexableField>();
-    public static readonly Dictionary<string, IndexableField> stored = new Dictionary<string, IndexableField>();
-    public static readonly Dictionary<string, IndexableField> unstored = new Dictionary<string, IndexableField>();
-    public static readonly Dictionary<string, IndexableField> unindexed = new Dictionary<string, IndexableField>();
-    public static readonly Dictionary<string, IndexableField> termvector = new Dictionary<string, IndexableField>();
-    public static readonly Dictionary<string, IndexableField> notermvector = new Dictionary<string, IndexableField>();
-    public static readonly Dictionary<string, IndexableField> lazy = new Dictionary<string, IndexableField>();
-    public static readonly Dictionary<string, IndexableField> noNorms = new Dictionary<string, IndexableField>();
-    public static readonly Dictionary<string, IndexableField> noTf = new Dictionary<string, IndexableField>();
+    public static readonly Dictionary<string, IIndexableField> all = new Dictionary<string, IIndexableField>();
+    public static readonly Dictionary<string, IIndexableField> indexed = new Dictionary<string, IIndexableField>();
+    public static readonly Dictionary<string, IIndexableField> stored = new Dictionary<string, IIndexableField>();
+    public static readonly Dictionary<string, IIndexableField> unstored = new Dictionary<string, IIndexableField>();
+    public static readonly Dictionary<string, IIndexableField> unindexed = new Dictionary<string, IIndexableField>();
+    public static readonly Dictionary<string, IIndexableField> termvector = new Dictionary<string, IIndexableField>();
+    public static readonly Dictionary<string, IIndexableField> notermvector = new Dictionary<string, IIndexableField>();
+    public static readonly Dictionary<string, IIndexableField> lazy = new Dictionary<string, IIndexableField>();
+    public static readonly Dictionary<string, IIndexableField> noNorms = new Dictionary<string, IIndexableField>();
+    public static readonly Dictionary<string, IIndexableField> noTf = new Dictionary<string, IIndexableField>();
 
-    private static void Add(Dictionary<string, IndexableField> map, IndexableField field)
+    private static void Add(Dictionary<string, IIndexableField> map, IIndexableField field)
     {
         map.Put(field.Name(), field);
     }

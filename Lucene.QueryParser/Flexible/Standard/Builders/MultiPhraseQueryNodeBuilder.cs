@@ -21,21 +21,21 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// <summary>
 /// Builds a <see cref="MultiPhraseQuery"/> object from a <see cref="MultiPhraseQueryNode"/> object.
 /// </summary>
-public class MultiPhraseQueryNodeBuilder : StandardQueryBuilder
+public class MultiPhraseQueryNodeBuilder : IStandardQueryBuilder
 {
     public MultiPhraseQueryNodeBuilder()
     {
     }
 
-    public virtual MultiPhraseQuery Build(QueryNode queryNode)
+    public virtual MultiPhraseQuery Build(IQueryNode queryNode)
     {
         MultiPhraseQueryNode phraseNode = (MultiPhraseQueryNode)(queryNode);
         MultiPhraseQuery.Builder phraseQueryBuilder = new MultiPhraseQuery.Builder();
-        IList<QueryNode> children = phraseNode.GetChildren();
+        IList<IQueryNode> children = phraseNode.GetChildren();
         if (children != null)
         {
             TreeMap<int, IList<Term>> positionTermMap = new TreeMap();
-            foreach (QueryNode child in children)
+            foreach (IQueryNode child in children)
             {
                 FieldQueryNode termNode = (FieldQueryNode)(child);
                 TermQuery termQuery = (TermQuery)(termNode.GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID));
@@ -53,12 +53,12 @@ public class MultiPhraseQueryNodeBuilder : StandardQueryBuilder
         return phraseQueryBuilder.Build();
     }
 
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

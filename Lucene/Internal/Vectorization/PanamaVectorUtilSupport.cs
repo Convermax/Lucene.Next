@@ -30,7 +30,7 @@ namespace Lucene.Internal.Vectorization;
 /// Setting these properties will make this code run EXTREMELY slow!
 /// </para>
 /// </summary>
-internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
+internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
 {
     // preferred vector sizes, which can be altered for testing
     private static readonly VectorSpecies<float> FLOAT_SPECIES;
@@ -304,14 +304,14 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return res1.Add(res2).ReduceLanes(ADD);
     }
 
-    private interface ByteVectorLoader
+    private interface IByteVectorLoader
     {
         int Length();
         ByteVector Load(VectorSpecies<byte> species, int index);
         byte Tail(int index);
     }
 
-    private record ArrayLoader(byte[] arr) : ByteVectorLoader
+    private record ArrayLoader(byte[] arr) : IByteVectorLoader
     {
         public virtual int Length()
         {
@@ -333,7 +333,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         }
     }
 
-    private record MemorySegmentLoader(MemorySegment segment) : ByteVectorLoader
+    private record MemorySegmentLoader(MemorySegment segment) : IByteVectorLoader
     {
         public virtual int Length()
         {
@@ -388,7 +388,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized float dot product body
     /// </summary>
-    private static int DotProductBody(ByteVectorLoader a, ByteVectorLoader b, bool signed)
+    private static int DotProductBody(IByteVectorLoader a, IByteVectorLoader b, bool signed)
     {
         if (!(a.Length() == b.Length()))
             throw new InvalidOperationException("a.Length()==b.Length()");
@@ -438,7 +438,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized dot product body (512 bit vectors)
     /// </summary>
-    private static int DotProductBody512(ByteVectorLoader a, ByteVectorLoader b, int limit, bool signed)
+    private static int DotProductBody512(IByteVectorLoader a, IByteVectorLoader b, int limit, bool signed)
     {
         IntVector acc = IntVector.Zero(INT_SPECIES);
         var conversion_short = signed ? B2S : ZERO_EXTEND_B2S;
@@ -463,7 +463,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized dot product body (256 bit vectors)
     /// </summary>
-    private static int DotProductBody256(ByteVectorLoader a, ByteVectorLoader b, int limit, bool signed)
+    private static int DotProductBody256(IByteVectorLoader a, IByteVectorLoader b, int limit, bool signed)
     {
         IntVector acc = IntVector.Zero(IntVector.SPECIES_256);
         var conversion = signed ? B2I : ZERO_EXTEND_B2I;
@@ -484,7 +484,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized dot product body (128 bit vectors)
     /// </summary>
-    private static int DotProductBody128(ByteVectorLoader a, ByteVectorLoader b, int limit, bool signed)
+    private static int DotProductBody128(IByteVectorLoader a, IByteVectorLoader b, int limit, bool signed)
     {
         IntVector acc = IntVector.Zero(IntVector.SPECIES_128);
         var conversion_short = signed ? B2S : ZERO_EXTEND_B2S;
@@ -550,7 +550,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return Int4DotProductBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b));
     }
 
-    private static int Int4DotProductBody(ByteVectorLoader a, ByteVectorLoader b)
+    private static int Int4DotProductBody(IByteVectorLoader a, IByteVectorLoader b)
     {
         int i = 0;
         int res = 0;
@@ -569,7 +569,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return res;
     }
 
-    private static int Int4DotProductBody(ByteVectorLoader a, ByteVectorLoader b, int limit)
+    private static int Int4DotProductBody(IByteVectorLoader a, IByteVectorLoader b, int limit)
     {
         int sum = 0;
         // iterate in chunks to ensure we don't overflow the short accumulator
@@ -607,7 +607,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return Int4DotProductSinglePackedBody(new ArrayLoader(unpacked), new MemorySegmentLoader(packed));
     }
 
-    private static int Int4DotProductSinglePackedBody(ByteVectorLoader unpacked, ByteVectorLoader packed)
+    private static int Int4DotProductSinglePackedBody(IByteVectorLoader unpacked, IByteVectorLoader packed)
     {
         int i = 0;
         int res = 0;
@@ -630,7 +630,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return res;
     }
 
-    private static int Int4DotProductSinglePackedBody(ByteVectorLoader unpacked, ByteVectorLoader packed, int limit)
+    private static int Int4DotProductSinglePackedBody(IByteVectorLoader unpacked, IByteVectorLoader packed, int limit)
     {
         int sum = 0;
         // iterate in chunks to ensure we don't overflow the short accumulator
@@ -671,7 +671,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return Int4DotProductBothPackedBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b));
     }
 
-    private static int Int4DotProductBothPackedBody(ByteVectorLoader a, ByteVectorLoader b)
+    private static int Int4DotProductBothPackedBody(IByteVectorLoader a, IByteVectorLoader b)
     {
         int i = 0;
         int res = 0;
@@ -693,7 +693,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return res;
     }
 
-    private static int Int4DotProductBothPackedBody(ByteVectorLoader a, ByteVectorLoader b, int limit)
+    private static int Int4DotProductBothPackedBody(IByteVectorLoader a, IByteVectorLoader b, int limit)
     {
         int sum = 0;
         // iterate in chunks to ensure we don't overflow the short accumulator
@@ -739,7 +739,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return CosineBody(new ArrayLoader(a), new MemorySegmentLoader(b));
     }
 
-    private static float CosineBody(ByteVectorLoader a, ByteVectorLoader b)
+    private static float CosineBody(IByteVectorLoader a, IByteVectorLoader b)
     {
         int i = 0;
         int sum = 0;
@@ -787,7 +787,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized cosine body (512 bit vectors)
     /// </summary>
-    private static int[] CosineBody512(ByteVectorLoader a, ByteVectorLoader b, int limit)
+    private static int[] CosineBody512(IByteVectorLoader a, IByteVectorLoader b, int limit)
     {
         IntVector accSum = IntVector.Zero(INT_SPECIES);
         IntVector accNorm1 = IntVector.Zero(INT_SPECIES);
@@ -823,7 +823,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized cosine body (256 bit vectors)
     /// </summary>
-    private static int[] CosineBody256(ByteVectorLoader a, ByteVectorLoader b, int limit)
+    private static int[] CosineBody256(IByteVectorLoader a, IByteVectorLoader b, int limit)
     {
         IntVector accSum = IntVector.Zero(IntVector.SPECIES_256);
         IntVector accNorm1 = IntVector.Zero(IntVector.SPECIES_256);
@@ -855,7 +855,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized cosine body (128 bit vectors)
     /// </summary>
-    private static int[] CosineBody128(ByteVectorLoader a, ByteVectorLoader b, int limit)
+    private static int[] CosineBody128(IByteVectorLoader a, IByteVectorLoader b, int limit)
     {
         IntVector accSum = IntVector.Zero(IntVector.SPECIES_128);
         IntVector accNorm1 = IntVector.Zero(IntVector.SPECIES_128);
@@ -918,7 +918,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized square distance body
     /// </summary>
-    private static int SquareDistanceBody(ByteVectorLoader a, ByteVectorLoader b, bool signed)
+    private static int SquareDistanceBody(IByteVectorLoader a, IByteVectorLoader b, bool signed)
     {
         if (!(a.Length() == b.Length()))
             throw new InvalidOperationException("a.Length()==b.Length()");
@@ -963,7 +963,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized square distance body (256+ bit vectors)
     /// </summary>
-    private static int SquareDistanceBody256(ByteVectorLoader a, ByteVectorLoader b, int limit, bool signed)
+    private static int SquareDistanceBody256(IByteVectorLoader a, IByteVectorLoader b, int limit, bool signed)
     {
         IntVector acc = IntVector.Zero(INT_SPECIES);
         var conversion = signed ? B2I : ZERO_EXTEND_B2I;
@@ -986,7 +986,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
     /// <summary>
     /// vectorized square distance body (128 bit vectors)
     /// </summary>
-    private static int SquareDistanceBody128(ByteVectorLoader a, ByteVectorLoader b, int limit, bool signed)
+    private static int SquareDistanceBody128(IByteVectorLoader a, IByteVectorLoader b, int limit, bool signed)
     {
         // 128-bit implementation, which must "split up" vectors due to widening conversions
         // it doesn't help to do the overlapping read trick, due to 32-bit multiply in the formula
@@ -1027,7 +1027,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return Int4SquareDistanceBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b));
     }
 
-    private static int Int4SquareDistanceBody(ByteVectorLoader a, ByteVectorLoader b)
+    private static int Int4SquareDistanceBody(IByteVectorLoader a, IByteVectorLoader b)
     {
         int i = 0;
         int res = 0;
@@ -1047,7 +1047,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return res;
     }
 
-    private static int Int4SquareDistanceBody(ByteVectorLoader a, ByteVectorLoader b, int limit)
+    private static int Int4SquareDistanceBody(IByteVectorLoader a, IByteVectorLoader b, int limit)
     {
         int sum = 0;
         // iterate in chunks to ensure we don't overflow the short accumulator
@@ -1087,7 +1087,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return Int4SquareDistanceSinglePackedBody(new ArrayLoader(a), new MemorySegmentLoader(b));
     }
 
-    private static int Int4SquareDistanceSinglePackedBody(ByteVectorLoader unpacked, ByteVectorLoader packed)
+    private static int Int4SquareDistanceSinglePackedBody(IByteVectorLoader unpacked, IByteVectorLoader packed)
     {
         int i = 0;
         int res = 0;
@@ -1111,7 +1111,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return res;
     }
 
-    private static int Int4SquareDistanceSinglePackedBody(ByteVectorLoader unpacked, ByteVectorLoader packed, int limit)
+    private static int Int4SquareDistanceSinglePackedBody(IByteVectorLoader unpacked, IByteVectorLoader packed, int limit)
     {
         int sum = 0;
         // iterate in chunks to ensure we don't overflow the short accumulator
@@ -1154,7 +1154,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return Int4SquareDistanceBothPackedBody(new MemorySegmentLoader(a), new MemorySegmentLoader(b));
     }
 
-    private static int Int4SquareDistanceBothPackedBody(ByteVectorLoader a, ByteVectorLoader b)
+    private static int Int4SquareDistanceBothPackedBody(IByteVectorLoader a, IByteVectorLoader b)
     {
         int i = 0;
         int res = 0;
@@ -1177,7 +1177,7 @@ internal sealed class PanamaVectorUtilSupport : VectorUtilSupport
         return res;
     }
 
-    private static int Int4SquareDistanceBothPackedBody(ByteVectorLoader a, ByteVectorLoader b, int limit)
+    private static int Int4SquareDistanceBothPackedBody(IByteVectorLoader a, IByteVectorLoader b, int limit)
     {
         int sum = 0;
         // iterate in chunks to ensure we don't overflow the short accumulator

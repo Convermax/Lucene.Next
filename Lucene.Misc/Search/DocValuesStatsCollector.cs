@@ -6,7 +6,7 @@ namespace Lucene.Misc.Search;
 /// <summary>
 /// A <c>Collector</c> which computes statistics for a DocValues field.
 /// </summary>
-public class DocValuesStatsCollector : Collector
+public class DocValuesStatsCollector : ICollector
 {
     private readonly IDocValuesStats stats;
     /// <summary>
@@ -17,7 +17,7 @@ public class DocValuesStatsCollector : Collector
         this.stats = stats;
     }
 
-    public virtual LeafCollector GetLeafCollector(LeafReaderContext context)
+    public virtual ILeafCollector GetLeafCollector(LeafReaderContext context)
     {
         bool shouldProcess = stats.Init(context);
         if (!shouldProcess)
@@ -30,7 +30,7 @@ public class DocValuesStatsCollector : Collector
         return new AnonymousLeafCollector1(this);
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -49,7 +49,7 @@ public class DocValuesStatsCollector : Collector
         }
     }
 
-    private sealed class AnonymousLeafCollector1 : LeafCollector
+    private sealed class AnonymousLeafCollector1 : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {

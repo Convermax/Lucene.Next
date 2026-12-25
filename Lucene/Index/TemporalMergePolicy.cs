@@ -424,7 +424,7 @@ public class TemporalMergePolicy : MergePolicy
         this.segmentDateRangeOverrides = overrides;
     }
 
-    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? trigger, SegmentInfos segments, MergeContext context)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? trigger, SegmentInfos segments, IMergeContext context)
     {
         if (temporalField == null || temporalField.IsBlank() || segments.Count() == 0)
         {
@@ -469,7 +469,7 @@ public class TemporalMergePolicy : MergePolicy
         return FindMergeCandidates(windowBuckets, allRanges);
     }
 
-    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, IMergeContext mergeContext)
     {
         if (maxSegmentCount < 1)
         {
@@ -573,7 +573,7 @@ public class TemporalMergePolicy : MergePolicy
         return spec;
     }
 
-    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         if (mergeContext == null)
         {

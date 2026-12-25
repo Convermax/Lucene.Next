@@ -21,13 +21,13 @@ namespace Lucene.Analysis.Boost;
 public sealed class DelimitedBoostTokenFilter : TokenFilter
 {
     private readonly char delimiter;
-    private readonly CharTermAttribute termAtt;
-    private readonly BoostAttribute boostAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IBoostAttribute boostAtt;
     public DelimitedBoostTokenFilter(TokenStream input, char delimiter) : base(input)
     {
         this.delimiter = delimiter;
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        boostAtt = AddAttribute<BoostAttribute>(typeof(BoostAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        boostAtt = AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
     }
 
     public override bool IncrementToken()

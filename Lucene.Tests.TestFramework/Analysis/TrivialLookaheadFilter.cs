@@ -5,9 +5,9 @@ namespace Lucene.Tests.Analysis;
 
 public sealed class TrivialLookaheadFilter : LookaheadTokenFilter<TrivialLookaheadFilter.TestPosition>
 {
-    private readonly CharTermAttribute termAtt;
-    private new readonly PositionIncrementAttribute posIncAtt;
-    private new readonly OffsetAttribute offsetAtt;
+    private readonly ICharTermAttribute termAtt;
+    private new readonly IPositionIncrementAttribute posIncAtt;
+    private new readonly IOffsetAttribute offsetAtt;
     private int insertUpto;
     public class TestPosition : LookaheadTokenFilter.Position
     {
@@ -25,9 +25,9 @@ public sealed class TrivialLookaheadFilter : LookaheadTokenFilter<TrivialLookahe
 
     internal TrivialLookaheadFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
     }
 
     protected override TestPosition NewPosition()

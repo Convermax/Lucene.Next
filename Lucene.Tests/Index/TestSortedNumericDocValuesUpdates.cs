@@ -348,7 +348,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = Conf();
-        conf.SetIndexSort(new Sort(new SortedNumericSortField("val", SortField.Type.LONG)));
+        conf.SetIndexSort(new Sort(new SortedNumericSortField("val", SortFieldType.LONG)));
         IndexWriter writer = new IndexWriter(dir, conf);
         writer.AddDocument(Doc(0, 1));
         writer.Commit();
@@ -777,7 +777,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
                     selected.Sort(reverse ? Collections.ReverseOrder<long>() : Comparator.NaturalOrder<long>());
                     int n = TestUtil.NextInt(Random(), 1, 5); // fewer than numDocs, so the queue fills up
 
-                    Sort sort = new Sort(new SortedNumericSortField("val", SortField.Type.LONG, reverse, selector));
+                    Sort sort = new Sort(new SortedNumericSortField("val", SortFieldType.LONG, reverse, selector));
                     TopFieldDocs top = searcher.Search(MatchAllDocsQuery.INSTANCE, n, sort);
                     IList<long> actual = new List<long>();
                     foreach (ScoreDoc hit in top.scoreDocs)
@@ -953,7 +953,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
                 continue;
             }
 
-            Bits liveDocs = lr.GetLiveDocs();
+            IBits liveDocs = lr.GetLiveDocs();
             int doc;
             while ((doc = dv.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
             {

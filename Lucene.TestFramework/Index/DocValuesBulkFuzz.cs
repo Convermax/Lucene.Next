@@ -211,7 +211,7 @@ internal abstract class DocValuesBulkFuzz
         internal readonly LeafReader reader;
         internal readonly int maxDoc;
         internal readonly int[] ids;
-        internal readonly Bits liveDocs;
+        internal readonly IBits liveDocs;
         // the docs of the segment that have a value, which may include deleted docs
         internal readonly int[] docsWithValues;
 

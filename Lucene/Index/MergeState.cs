@@ -47,7 +47,7 @@ public class MergeState
     /// <summary>
     /// Live docs for each reader
     /// </summary>
-    public readonly Bits[] liveDocs;
+    public readonly IBits[] liveDocs;
     /// <summary>
     /// Postings to merge
     /// </summary>
@@ -101,7 +101,7 @@ public class MergeState
         pointsReaders = new PointsReader[numReaders];
         knnVectorsReaders = new KnnVectorsReader[numReaders];
         fieldInfos = new FieldInfos[numReaders];
-        liveDocs = new Bits[numReaders];
+        liveDocs = new IBits[numReaders];
         int numDocs = 0;
         for (int i = 0; i < numReaders; i++)
         {
@@ -168,7 +168,7 @@ public class MergeState
         for (int i = 0; i < numReaders; i++)
         {
             LeafReader reader = readers[i];
-            Bits liveDocs = reader.GetLiveDocs();
+            IBits liveDocs = reader.GetLiveDocs();
             PackedLongValues delDocMap;
             if (liveDocs != null)
             {
@@ -273,7 +273,7 @@ public class MergeState
     /// </summary>
     public delegate int DocMap(int docID);
 
-    internal static PackedLongValues RemoveDeletes(int maxDoc, Bits liveDocs)
+    internal static PackedLongValues RemoveDeletes(int maxDoc, IBits liveDocs)
     {
         PackedLongValues.Builder docMapBuilder = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
         int del = 0;
@@ -292,7 +292,7 @@ public class MergeState
     /// <summary>
     /// Create a new merge instance.
     /// </summary>
-    public MergeState(DocMap[] docMaps, SegmentInfo segmentInfo, FieldInfos mergeFieldInfos, StoredFieldsReader[] storedFieldsReaders, TermVectorsReader[] termVectorsReaders, NormsProducer[] normsProducers, DocValuesProducer[] docValuesProducers, FieldInfos[] fieldInfos, Bits[] liveDocs, FieldsProducer[] fieldsProducers, PointsReader[] pointsReaders, KnnVectorsReader[] knnVectorsReaders, int[] maxDocs, InfoStream infoStream, Executor intraMergeTaskExecutor, bool needsIndexSort, MergePolicy.OneMerge oneMerge)
+    public MergeState(DocMap[] docMaps, SegmentInfo segmentInfo, FieldInfos mergeFieldInfos, StoredFieldsReader[] storedFieldsReaders, TermVectorsReader[] termVectorsReaders, NormsProducer[] normsProducers, DocValuesProducer[] docValuesProducers, FieldInfos[] fieldInfos, IBits[] liveDocs, FieldsProducer[] fieldsProducers, PointsReader[] pointsReaders, KnnVectorsReader[] knnVectorsReaders, int[] maxDocs, InfoStream infoStream, Executor intraMergeTaskExecutor, bool needsIndexSort, MergePolicy.OneMerge oneMerge)
     {
         this.docMaps = docMaps;
         this.segmentInfo = segmentInfo;

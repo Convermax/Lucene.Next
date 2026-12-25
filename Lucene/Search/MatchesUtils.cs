@@ -5,7 +5,7 @@ using Lucene.Util;
 namespace Lucene.Search;
 
 /// <summary>
-/// Contains static functions that aid the implementation of <see cref="Matches"/> and <see cref="MatchesIterator"/> interfaces.
+/// Contains static functions that aid the implementation of <see cref="IMatches"/> and <see cref="IMatchesIterator"/> interfaces.
 /// </summary>
 public sealed class MatchesUtils
 {
@@ -18,17 +18,17 @@ public sealed class MatchesUtils
     /// Indicates a match with no term positions, for example on a Point or DocValues field, or a field
     /// indexed as docs and freqs only
     /// </summary>
-    public static readonly Matches MATCH_WITH_NO_TERMS = new AnonymousMatches();
-    private sealed class AnonymousMatches : Matches
+    public static readonly IMatches MATCH_WITH_NO_TERMS = new AnonymousMatches();
+    private sealed class AnonymousMatches : IMatches
     {
-        public MatchesIterator GetMatches(string field)
+        public IMatchesIterator GetMatches(string field)
         {
             return null;
         }
 
-        public ICollection<Matches> GetSubMatches()
+        public ICollection<IMatches> GetSubMatches()
         {
-            return Collections.EmptyList<Matches>();
+            return Collections.EmptyList<IMatches>();
         }
 
         public IEnumerator<string> GetEnumerator()
@@ -43,16 +43,16 @@ public sealed class MatchesUtils
     }
 
     /// <summary>
-    /// Amalgamate a collection of <see cref="Matches"/> into a single object
+    /// Amalgamate a collection of <see cref="IMatches"/> into a single object
     /// </summary>
-    public static Matches FromSubMatches(IList<Matches> subMatches)
+    public static IMatches FromSubMatches(IList<IMatches> subMatches)
     {
         if (subMatches == null || subMatches.IsEmpty())
         {
             return null;
         }
 
-        IList<Matches> sm = subMatches.Stream().Filter((m) => m != MATCH_WITH_NO_TERMS).ToList();
+        IList<IMatches> sm = subMatches.Stream().Filter((m) => m != MATCH_WITH_NO_TERMS).ToList();
         if (sm.IsEmpty())
         {
             return MATCH_WITH_NO_TERMS;
@@ -66,14 +66,14 @@ public sealed class MatchesUtils
         return new AnonymousMatches1(sm, subMatches);
     }
 
-    private sealed class AnonymousMatches1 : Matches
+    private sealed class AnonymousMatches1 : IMatches
     {
-        public MatchesIterator GetMatches(string field)
+        public IMatchesIterator GetMatches(string field)
         {
-            IList<MatchesIterator> subIterators = new List<MatchesIterator>(sm.Count);
-            foreach (Matches m in sm)
+            IList<IMatchesIterator> subIterators = new List<IMatchesIterator>(sm.Count);
+            foreach (IMatches m in sm)
             {
-                MatchesIterator it = m.GetMatches(field);
+                IMatchesIterator it = m.GetMatches(field);
                 if (it != null)
                 {
                     subIterators.Add(it);
@@ -90,7 +90,7 @@ public sealed class MatchesUtils
             return sm.Stream().FlatMap((m) => StreamSupport.Stream(m.Spliterator(), false)).Distinct().GetEnumerator();
         }
 
-        public ICollection<Matches> GetSubMatches()
+        public ICollection<IMatches> GetSubMatches()
         {
             return subMatches;
         }
@@ -100,9 +100,9 @@ public sealed class MatchesUtils
             return GetEnumerator();
         }
 
-        private readonly IList<Matches> sm;
-        private readonly IList<Matches> subMatches;
-        public AnonymousMatches1(IList<Matches> sm, IList<Matches> subMatches)
+        private readonly IList<IMatches> sm;
+        private readonly IList<IMatches> subMatches;
+        public AnonymousMatches1(IList<IMatches> sm, IList<IMatches> subMatches)
         {
             this.sm = sm;
             this.subMatches = subMatches;
@@ -112,9 +112,9 @@ public sealed class MatchesUtils
     /// <summary>
     /// Create a Matches for a single field
     /// </summary>
-    public static Matches ForField(string field, IOSupplier<MatchesIterator> mis)
+    public static IMatches ForField(string field, IOSupplier<IMatchesIterator> mis)
     {
-        MatchesIterator mi = mis();
+        IMatchesIterator mi = mis();
         if (mi == null)
         {
             return null;
@@ -123,10 +123,10 @@ public sealed class MatchesUtils
         return new AnonymousMatches2(field, mis, mi);
     }
 
-    private sealed class AnonymousMatches2 : Matches
+    private sealed class AnonymousMatches2 : IMatches
     {
         internal bool cached = true;
-        public MatchesIterator GetMatches(string f)
+        public IMatchesIterator GetMatches(string f)
         {
             if (Objects.Equals(field, f) == false)
             {
@@ -147,9 +147,9 @@ public sealed class MatchesUtils
             return Collections.Singleton(field).GetEnumerator();
         }
 
-        public ICollection<Matches> GetSubMatches()
+        public ICollection<IMatches> GetSubMatches()
         {
-            return Collections.EmptyList<Matches>();
+            return Collections.EmptyList<IMatches>();
         }
 
         IEnumerator IEnumerable.GetEnumerator()
@@ -158,9 +158,9 @@ public sealed class MatchesUtils
         }
 
         private readonly string field;
-        private readonly IOSupplier<MatchesIterator> mis;
-        private readonly MatchesIterator mi;
-        public AnonymousMatches2(string field, IOSupplier<MatchesIterator> mis, MatchesIterator mi)
+        private readonly IOSupplier<IMatchesIterator> mis;
+        private readonly IMatchesIterator mi;
+        public AnonymousMatches2(string field, IOSupplier<IMatchesIterator> mis, IMatchesIterator mi)
         {
             this.field = field;
             this.mis = mis;
@@ -171,20 +171,20 @@ public sealed class MatchesUtils
     /// <summary>
     /// Create a MatchesIterator that iterates in order over all matches in a set of subiterators
     /// </summary>
-    public static MatchesIterator Disjunction(IList<MatchesIterator> subMatches)
+    public static IMatchesIterator Disjunction(IList<IMatchesIterator> subMatches)
     {
         return DisjunctionMatchesIterator.FromSubIterators(subMatches);
     }
 
     /// <summary>
     /// <para>
-    /// Create a MatchesIterator that is a disjunction over a list of terms extracted from a <see cref="BytesRefIterator"/>.
+    /// Create a MatchesIterator that is a disjunction over a list of terms extracted from a <see cref="IBytesRefIterator"/>.
     /// </para>
     /// <para>
     /// Only terms that have at least one match in the given document will be included
     /// </para>
     /// </summary>
-    public static MatchesIterator Disjunction(LeafReaderContext context, int doc, Query query, string field, BytesRefIterator terms)
+    public static IMatchesIterator Disjunction(LeafReaderContext context, int doc, Query query, string field, IBytesRefIterator terms)
     {
         return DisjunctionMatchesIterator.FromTermsEnum(context, doc, query, field, terms);
     }

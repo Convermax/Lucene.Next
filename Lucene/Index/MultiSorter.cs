@@ -40,11 +40,11 @@ internal sealed class MultiSorter
             }
         }
 
-        IndexSorter.ComparableValues[] comparables = new IndexSorter.ComparableValues[fields.Length];
+        IIndexSorter.IComparableValues[] comparables = new IIndexSorter.IComparableValues[fields.Length];
         int[] reverseMuls = new int[fields.Length];
         for (int i = 0; i < fields.Length; i++)
         {
-            IndexSorter sorter = fields[i].GetIndexSorter();
+            IIndexSorter sorter = fields[i].GetIndexSorter();
             if (sorter == null)
             {
                 throw new ArgumentException("Cannot use sort field " + fields[i] + " for index sorting");
@@ -130,7 +130,7 @@ internal sealed class MultiSorter
         for (int i = 0; i < leafCount; i++)
         {
             PackedLongValues remapped = builders[i].Build();
-            Bits liveDocs = readers[i].GetLiveDocs();
+            IBits liveDocs = readers[i].GetLiveDocs();
             docMaps[i] = (docID) =>
             {
                 if (liveDocs == null || liveDocs[docID])
@@ -152,10 +152,10 @@ internal sealed class MultiSorter
     /// priority queue can compare it. When the segment uses document blocks, the value of the parent
     /// (last) document of <c>docID</c>'s block is used instead.
     /// </summary>
-    private static void SetComparableValues(IndexSorter.ComparableValues[] comparables, BitSet parents, int readerIndex, int docID)
+    private static void SetComparableValues(IIndexSorter.IComparableValues[] comparables, BitSet parents, int readerIndex, int docID)
     {
         int effectiveDocID = parents == null ? docID : parents.NextSetBit(docID);
-        foreach (IndexSorter.ComparableValues comparable in comparables)
+        foreach (IIndexSorter.IComparableValues comparable in comparables)
         {
             comparable.SetTopValue(readerIndex, effectiveDocID);
         }
@@ -182,10 +182,10 @@ internal sealed class MultiSorter
     private class LeafAndDocID
     {
         internal readonly int readerIndex;
-        internal readonly Bits liveDocs;
+        internal readonly IBits liveDocs;
         internal readonly int maxDoc;
         internal int docID;
-        public LeafAndDocID(int readerIndex, Bits liveDocs, int maxDoc)
+        public LeafAndDocID(int readerIndex, IBits liveDocs, int maxDoc)
         {
             this.readerIndex = readerIndex;
             this.liveDocs = liveDocs;

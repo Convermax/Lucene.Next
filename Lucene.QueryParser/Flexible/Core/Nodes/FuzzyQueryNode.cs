@@ -43,7 +43,7 @@ public class FuzzyQueryNode : FieldQueryNode
         return this.prefixLength;
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escaper)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
     {
         if (IsDefaultField(this.field))
         {

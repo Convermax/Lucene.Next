@@ -22,7 +22,7 @@ public class ScorerIndexSearcher : IndexSearcher
     {
     }
 
-    protected override void SearchLeaf(LeafReaderContext ctx, int minDocId, int maxDocId, Weight weight, Collector collector)
+    protected override void SearchLeaf(LeafReaderContext ctx, int minDocId, int maxDocId, Weight weight, ICollector collector)
     {
         Weight filterWeight = new AnonymousFilterWeight(weight);
         base.SearchLeaf(ctx, minDocId, maxDocId, filterWeight, collector);

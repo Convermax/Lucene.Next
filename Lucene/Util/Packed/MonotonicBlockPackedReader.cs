@@ -8,7 +8,7 @@ namespace Lucene.Util.Packed;
 /// Provides random access to a stream written with <see cref="MonotonicBlockPackedWriter"/>.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public class MonotonicBlockPackedReader : LongValues, Accountable
+public class MonotonicBlockPackedReader : LongValues, IAccountable
 {
     internal static long Expected(long origin, float average, int index)
     {

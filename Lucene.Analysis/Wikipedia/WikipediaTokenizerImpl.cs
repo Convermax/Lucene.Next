@@ -378,7 +378,7 @@ internal class WikipediaTokenizerImpl
     /// <summary>
     /// Fills Lucene token with the current token text.
     /// </summary>
-    internal void GetText(CharTermAttribute t)
+    internal void GetText(ICharTermAttribute t)
     {
         t.CopyBuffer(zzBuffer, zzStartRead, zzMarkedPos - zzStartRead);
     }

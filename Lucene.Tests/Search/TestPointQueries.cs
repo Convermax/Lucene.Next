@@ -2376,7 +2376,7 @@ public class TestPointQueries : LuceneTestCase
         }
 
         // Should rewrite to match all docs query if fully contained
-        w.AddDocument(ListUtils.Of<IndexableField>(new IntPoint("field", point), new SortedNumericDocValuesField("field", 1)));
+        w.AddDocument(ListUtils.Of<IIndexableField>(new IntPoint("field", point), new SortedNumericDocValuesField("field", 1)));
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         Query query = IntPoint.NewRangeQuery("field", lower, upper);

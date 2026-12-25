@@ -49,7 +49,7 @@ public abstract class NumericDocValues : DocValuesIterator
     /// <para>
     /// <b>NOTE</b>: This API doesn't allow callers to know which doc IDs have a value or not. If
     /// you need to exclude documents that don't have a value for this field, then you could apply a
-    /// <see cref="Lucene.Search.FieldExistsQuery"/> as a <see cref="Lucene.Search.BooleanClause.Occur.FILTER"/> clause. Another option is to fall back to
+    /// <see cref="Lucene.Search.FieldExistsQuery"/> as a <see cref="Lucene.Search.Occur.FILTER"/> clause. Another option is to fall back to
     /// using <c>AdvanceExact</c> and <see cref="LongValue()"/> on ranges of doc IDs that may not be
     /// dense, e.g.
     /// </para>

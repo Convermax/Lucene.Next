@@ -2,9 +2,9 @@ using Lucene.Search;
 
 namespace Lucene.Tests.Search;
 
-internal class AssertingMatchesIterator : MatchesIterator
+internal class AssertingMatchesIterator : IMatchesIterator
 {
-    private readonly MatchesIterator @in;
+    private readonly IMatchesIterator @in;
     private State state = State.UNPOSITIONED;
     private enum State
     {
@@ -13,7 +13,7 @@ internal class AssertingMatchesIterator : MatchesIterator
         EXHAUSTED
     }
 
-    internal AssertingMatchesIterator(MatchesIterator @in)
+    internal AssertingMatchesIterator(IMatchesIterator @in)
     {
         this.@in = @in;
     }
@@ -63,7 +63,7 @@ internal class AssertingMatchesIterator : MatchesIterator
         return @in.EndOffset();
     }
 
-    public virtual MatchesIterator GetSubMatches()
+    public virtual IMatchesIterator GetSubMatches()
     {
         if (Asserts.Enabled && !(state == State.ITERATING))
             throw new InvalidOperationException(Convert.ToString(state));

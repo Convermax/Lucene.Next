@@ -7,7 +7,7 @@ namespace Lucene.Util;
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class NamedSPILoader<S> : IEnumerable<S>
-    where S : class, NamedSPILoader<S>.NamedSPI
+    where S : class, NamedSPILoader<S>.INamedSPI
 {
     private volatile IDictionary<string, S> services = Collections.EmptyMap<string, S>();
     private readonly Type clazz;
@@ -25,7 +25,7 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
             classloader = clazzClassloader;
         }
 
-        if (clazzClassloader != null && !ClassLoaderUtils.IsParentClassLoader(clazzClassloader, classloader))
+        if (clazzClassloader != null && !IClassLoaderUtils.IsParentClassLoader(clazzClassloader, classloader))
         {
             Reload(clazzClassloader);
         }
@@ -68,7 +68,7 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
     }
 
     /// <summary>
-    /// Validates that a service name meets the requirements of <see cref="NamedSPI"/>
+    /// Validates that a service name meets the requirements of <see cref="INamedSPI"/>
     /// </summary>
     public static void CheckServiceName(string name)
     {
@@ -121,7 +121,7 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
     /// Names must be all ascii alphanumeric, and less than 128 characters in length.
     /// </para>
     /// </summary>
-    public interface NamedSPI
+    public interface INamedSPI
     {
         string GetName();
     }

@@ -5,7 +5,7 @@ public sealed class TestRuleIgnoreTestSuites : TestRule
     /// <summary>
     /// Marker interface for nested suites that should be ignored if executed in stand-alone mode.
     /// </summary>
-    public interface NestedTestSuite
+    public interface INestedTestSuite
     {
     }
 
@@ -22,7 +22,7 @@ public sealed class TestRuleIgnoreTestSuites : TestRule
     {
         public override void Evaluate()
         {
-            if (typeof(NestedTestSuite).IsAssignableFrom(d.GetTestClass()))
+            if (typeof(INestedTestSuite).IsAssignableFrom(d.GetTestClass()))
             {
                 LuceneTestCase.AssumeTrue("Nested suite class ignored (started as stand-alone).", IsRunningNested());
             }

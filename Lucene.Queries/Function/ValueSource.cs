@@ -395,7 +395,7 @@ public abstract class ValueSource : IEquatable<object>
 
     internal class ValueSourceSortField : SortField
     {
-        public ValueSourceSortField(ValueSource pclass, bool reverse) : base(pclass.Description(), SortField.Type.REWRITEABLE, reverse)
+        public ValueSourceSortField(ValueSource pclass, bool reverse) : base(pclass.Description(), SortFieldType.REWRITEABLE, reverse)
         {
             this.pclass = pclass;
         }
@@ -410,7 +410,7 @@ public abstract class ValueSource : IEquatable<object>
         private readonly ValueSource pclass;
     }
 
-    internal class ValueSourceComparatorSource : FieldComparatorSource
+    internal class ValueSourceComparatorSource : IFieldComparatorSource
     {
         private readonly Dictionary<object, object> context;
         public ValueSourceComparatorSource(ValueSource pclass, Dictionary<object, object> context)

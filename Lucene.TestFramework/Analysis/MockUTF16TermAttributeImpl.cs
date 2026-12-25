@@ -4,7 +4,7 @@ using Lucene.Util;
 
 namespace Lucene.Tests.Analysis;
 
-public class MockUTF16TermAttributeImpl : CharTermAttributeImpl
+public class MockUTF16TermAttributeImpl : CharTermAttribute
 {
     /// <summary>
     /// Factory that returns an instance of this class for CharTermAttribute

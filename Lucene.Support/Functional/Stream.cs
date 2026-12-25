@@ -18,7 +18,7 @@ public class Stream<T> : IDisposable
         consumed = true;
     }
 
-    public TOut Collect<TOut>(Collector<TOut, T, TOut> collector)
+    public TOut Collect<TOut>(ICollector<TOut, T, TOut> collector)
     {
         Consume();
         ArgumentNullException.ThrowIfNull(collector);

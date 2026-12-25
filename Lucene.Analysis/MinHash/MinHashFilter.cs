@@ -43,11 +43,11 @@ public class MinHashFilter : TokenFilter
     private readonly bool withRotation;
     private int endOffset;
     private bool exhausted = false;
-    private readonly CharTermAttribute termAttribute;
-    private readonly OffsetAttribute offsetAttribute;
-    private readonly TypeAttribute typeAttribute;
-    private readonly PositionIncrementAttribute posIncAttribute;
-    private readonly PositionLengthAttribute posLenAttribute;
+    private readonly ICharTermAttribute termAttribute;
+    private readonly IOffsetAttribute offsetAttribute;
+    private readonly ITypeAttribute typeAttribute;
+    private readonly IPositionIncrementAttribute posIncAttribute;
+    private readonly IPositionLengthAttribute posLenAttribute;
     static MinHashFilter()
     {
         for (int i = 0; i < HASH_CACHE_SIZE; i++)
@@ -74,11 +74,11 @@ public class MinHashFilter : TokenFilter
     /// <param name = "withRotation">whether rotate or not hashes while incrementing tokens</param>
     public MinHashFilter(TokenStream input, int hashCount, int bucketCount, int hashSetSize, bool withRotation) : base(input)
     {
-        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        typeAttribute = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
-        posIncAttribute = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLenAttribute = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        typeAttribute = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        posIncAttribute = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAttribute = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
         if (hashCount <= 0)
         {
             throw new ArgumentException("hashCount must be greater than zero");

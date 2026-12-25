@@ -7,7 +7,6 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 
@@ -353,8 +352,8 @@ public class TestPayloads : LuceneTestCase
     /// </summary>
     private class PayloadFilter : TokenFilter
     {
-        internal PayloadAttribute payloadAtt;
-        internal CharTermAttribute termAttribute;
+        internal IPayloadAttribute payloadAtt;
+        internal ICharTermAttribute termAttribute;
         private Dictionary<string, PayloadData> fieldToData;
         private string fieldName;
         private PayloadData payloadData;
@@ -363,8 +362,8 @@ public class TestPayloads : LuceneTestCase
         {
             this.fieldToData = fieldToData;
             this.fieldName = fieldName;
-            payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
-            termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+            termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -484,8 +483,8 @@ public class TestPayloads : LuceneTestCase
         private bool first;
         private ByteArrayPool pool;
         private string term;
-        internal CharTermAttribute termAtt;
-        internal PayloadAttribute payloadAtt;
+        internal ICharTermAttribute termAtt;
+        internal IPayloadAttribute payloadAtt;
         internal PoolingPayloadTokenStream(TestPayloads pclass, ByteArrayPool pool)
         {
             this.pclass = pclass;
@@ -494,8 +493,8 @@ public class TestPayloads : LuceneTestCase
             this.pclass.GenerateRandomData(payload);
             term = Encoding.UTF8.GetString(payload);
             first = true;
-            payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -590,7 +589,7 @@ public class TestPayloads : LuceneTestCase
         Token withPayload = new Token("withPayload", 0, 11);
         withPayload.SetPayload(new BytesRef("test"));
         ts = new CannedTokenStream(withPayload);
-        AssertTrue(ts.HasAttribute(typeof(PayloadAttribute)));
+        AssertTrue(ts.HasAttribute(typeof(IPayloadAttribute)));
         field.SetTokenStream(ts);
         writer.AddDocument(doc);
         ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
@@ -625,7 +624,7 @@ public class TestPayloads : LuceneTestCase
         Token withPayload = new Token("withPayload", 0, 11);
         withPayload.SetPayload(new BytesRef("test"));
         ts = new CannedTokenStream(withPayload);
-        AssertTrue(ts.HasAttribute(typeof(PayloadAttribute)));
+        AssertTrue(ts.HasAttribute(typeof(IPayloadAttribute)));
         Field field2 = new Field("field", ts, TextField.TYPE_NOT_STORED);
         doc.Add(field2);
         ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);

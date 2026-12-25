@@ -8,10 +8,10 @@ namespace Lucene.Analysis.Ar;
 public sealed class ArabicNormalizationFilter : TokenFilter
 {
     private readonly ArabicNormalizer normalizer = new ArabicNormalizer();
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     public ArabicNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

@@ -214,12 +214,12 @@ public class TestFeatureSort : LuceneTestCase
         {
             if (topDocs == null)
             {
-                topDocs = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, new Sort(new SortField("float", SortField.Type.FLOAT, true)));
+                topDocs = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, new Sort(new SortField("float", SortFieldType.FLOAT, true)));
                 featureTopDocs = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, new Sort(FeatureField.NewFeatureSort("feature", "foo")));
             }
             else
             {
-                topDocs = searcher.SearchAfter(topDocs.scoreDocs[topDocs.scoreDocs.Length - 1], MatchAllDocsQuery.INSTANCE, 10, new Sort(new SortField("float", SortField.Type.FLOAT, true)));
+                topDocs = searcher.SearchAfter(topDocs.scoreDocs[topDocs.scoreDocs.Length - 1], MatchAllDocsQuery.INSTANCE, 10, new Sort(new SortField("float", SortFieldType.FLOAT, true)));
                 featureTopDocs = searcher.SearchAfter(featureTopDocs.scoreDocs[featureTopDocs.scoreDocs.Length - 1], MatchAllDocsQuery.INSTANCE, 10, new Sort(FeatureField.NewFeatureSort("feature", "foo")));
             }
 

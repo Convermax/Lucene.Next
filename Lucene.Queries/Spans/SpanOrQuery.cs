@@ -81,7 +81,7 @@ public sealed class SpanOrQuery : SpanQuery
             return;
         }
 
-        QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.SHOULD, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
         foreach (SpanQuery q in clauses)
         {
             q.Visit(v);
@@ -413,7 +413,7 @@ public sealed class SpanOrQuery : SpanQuery
                 return topPositionSpans.Width();
             }
 
-            public override void Collect(SpanCollector collector)
+            public override void Collect(ISpanCollector collector)
             {
                 if (topPositionSpans != null)
                     topPositionSpans.Collect(collector);

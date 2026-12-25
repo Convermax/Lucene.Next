@@ -151,7 +151,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         IndexReader r = MaybeWrapWithMergingReader(DirectoryReader.Open(w));
         StoredFields storedFields = r.StoredFields();
         Document doc2 = storedFields.Document(0);
-        IEnumerator<IndexableField> it = doc2.GetFields().GetEnumerator();
+        IEnumerator<IIndexableField> it = doc2.GetFields().GetEnumerator();
         AssertTrue(it.MoveNext());
         Field f = (Field)it.Current;
         AssertEquals(f.Name(), "zzz");
@@ -191,7 +191,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         IndexReader ir = DirectoryReader.Open(dir);
         StoredFields storedFields = ir.StoredFields();
         Document doc2 = storedFields.Document(0);
-        IndexableField f2 = doc2.GetField("binary");
+        IIndexableField f2 = doc2.GetField("binary");
         b = f2.BinaryValue().bytes;
         AssertTrue(b != null);
         AssertEquals(17, b.Length, 17);
@@ -336,7 +336,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         {
             string fldName = fld.Name();
             Document sDoc = storedFields.Document(docID, Collections.Singleton(fldName));
-            IndexableField sField = sDoc.GetField(fldName);
+            IIndexableField sField = sDoc.GetField(fldName);
             if (typeof(Field).Equals(fld.GetType()))
             {
                 AssertEquals(fld.BinaryValue(), sField.BinaryValue());
@@ -637,12 +637,12 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             }
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return null;
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }
@@ -667,7 +667,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             return new DummyFilterDirectoryReader(@in);
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }
@@ -806,7 +806,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             AssertEquals("" + i, 1, topDocs.totalHits.value);
             Document doc = storedFields.Document(topDocs.scoreDocs[0].doc);
             AssertNotNull(doc);
-            IndexableField[] fieldValues = doc.GetFields("fld");
+            IIndexableField[] fieldValues = doc.GetFields("fld");
             AssertEquals(docs[i].GetFields("fld").Length, fieldValues.Length);
             if (fieldValues.Length > 0)
             {
@@ -914,15 +914,15 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         {
             sortFields = new SortField[]
             {
-                new SortField("sort-1", SortField.Type.LONG),
-                new SortField("sort-2", SortField.Type.INT)
+                new SortField("sort-1", SortFieldType.LONG),
+                new SortField("sort-2", SortFieldType.INT)
             };
         }
         else
         {
             sortFields = new SortField[]
             {
-                new SortField("sort-1", SortField.Type.LONG)
+                new SortField("sort-1", SortFieldType.LONG)
             };
         }
 
@@ -998,12 +998,12 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
                         TopDocs hits = searcher.Search(new TermQuery(new Term("id", testID)), 1);
                         AssertEquals(1, hits.totalHits.value);
-                        IList<IndexableField> expectedFields = docs[testID].GetFields().Stream().Filter((f) => f.FieldType().IsStored).ToList();
+                        IList<IIndexableField> expectedFields = docs[testID].GetFields().Stream().Filter((f) => f.FieldType().IsStored).ToList();
                         Document actualDoc = actualStoredFields.Document(hits.scoreDocs[0].doc);
                         AssertEquals(expectedFields.Count, actualDoc.GetFields().Count);
-                        foreach (IndexableField expectedField in expectedFields)
+                        foreach (IIndexableField expectedField in expectedFields)
                         {
-                            IndexableField[] actualFields = actualDoc.GetFields(expectedField.Name());
+                            IIndexableField[] actualFields = actualDoc.GetFields(expectedField.Name());
                             AssertEquals(1, actualFields.Length);
                             AssertEquals(expectedField.StringValue(), actualFields[0].StringValue());
                         }
@@ -1094,11 +1094,11 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                     // Only keep stored fields
                     Document doc = docs.NextDoc();
                     Document storedDoc = new Document();
-                    foreach (IndexableField field in doc.GetFields())
+                    foreach (IIndexableField field in doc.GetFields())
                     {
                         if (field.FieldType().IsStored)
                         {
-                            IndexableField storedField = field;
+                            IIndexableField storedField = field;
                             if (field.StringValue() != null)
                             {
                                 // Disable indexing

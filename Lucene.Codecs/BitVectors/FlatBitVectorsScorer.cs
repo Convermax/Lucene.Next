@@ -8,9 +8,9 @@ namespace Lucene.Codecs.BitVectors;
 /// <summary>
 /// A bit vector scorer for scoring byte vectors.
 /// </summary>
-public class FlatBitVectorsScorer : FlatVectorsScorer
+public class FlatBitVectorsScorer : IFlatVectorsScorer
 {
-    public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
+    public virtual IRandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
         if (vectorValues is ByteVectorValues byteVectorValues)
         {
@@ -20,12 +20,12 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
         throw new ArgumentException("vectorValues must be an instance of ByteVectorValues");
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
+    public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
         throw new ArgumentException("bit vectors do not support float[] targets");
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
+    public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
         if (vectorValues is ByteVectorValues byteVectorValues)
         {
@@ -35,12 +35,12 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
         throw new ArgumentException("vectorValues must be an instance of ByteVectorValues");
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
+    public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
     {
         throw new ArgumentException("bit vectors do not support short[] targets");
     }
 
-    internal class BitRandomVectorScorer : UpdateableRandomVectorScorer, HasKnnVectorValues
+    internal class BitRandomVectorScorer : IUpdateableRandomVectorScorer, IHasKnnVectorValues
     {
         private readonly ByteVectorValues vectorValues;
         private readonly int bitDimensions;
@@ -72,7 +72,7 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
             return vectorValues.OrdToDoc(ord);
         }
 
-        public virtual Bits GetAcceptOrds(Bits acceptDocs)
+        public virtual IBits GetAcceptOrds(IBits acceptDocs)
         {
             return vectorValues.GetAcceptOrds(acceptDocs);
         }
@@ -83,7 +83,7 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
         }
     }
 
-    internal class BitRandomVectorScorerSupplier : RandomVectorScorerSupplier
+    internal class BitRandomVectorScorerSupplier : IRandomVectorScorerSupplier
     {
         protected readonly ByteVectorValues vectorValues;
         protected readonly ByteVectorValues targetVectors;
@@ -93,13 +93,13 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
             this.targetVectors = vectorValues.Copy();
         }
 
-        public virtual UpdateableRandomVectorScorer Scorer()
+        public virtual IUpdateableRandomVectorScorer Scorer()
         {
             byte[] query = new byte[vectorValues.Dimension()];
             return new BitRandomVectorScorer(vectorValues, query);
         }
 
-        public virtual RandomVectorScorerSupplier Copy()
+        public virtual IRandomVectorScorerSupplier Copy()
         {
             return new BitRandomVectorScorerSupplier(vectorValues);
         }

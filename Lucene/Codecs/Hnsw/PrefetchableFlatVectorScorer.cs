@@ -6,7 +6,7 @@ namespace Lucene.Codecs.Hnsw;
 
 /// <summary>
 /// <para>
-/// A <see cref="FlatVectorsScorer"/> wrapper that enables prefetching of vector data before scoring.
+/// A <see cref="IFlatVectorsScorer"/> wrapper that enables prefetching of vector data before scoring.
 /// </para>
 /// <para>
 /// This implementation demonstrates how to use prefetch operations with KNN search to preload
@@ -19,42 +19,42 @@ namespace Lucene.Codecs.Hnsw;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class PrefetchableFlatVectorScorer : FlatVectorsScorer
+public class PrefetchableFlatVectorScorer : IFlatVectorsScorer
 {
-    private readonly FlatVectorsScorer flatVectorsScorer;
+    private readonly IFlatVectorsScorer flatVectorsScorer;
 
     /// <summary>
     /// Constructs a new prefetchable scorer wrapper.
     /// </summary>
     /// <param name="flatVectorsScorer">the underlying scorer to delegate to</param>
-    public PrefetchableFlatVectorScorer(FlatVectorsScorer flatVectorsScorer)
+    public PrefetchableFlatVectorScorer(IFlatVectorsScorer flatVectorsScorer)
     {
         this.flatVectorsScorer = flatVectorsScorer;
     }
 
-    public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
+    public virtual IRandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
         return new PrefetchableRandomVectorScorerSupplier(
             flatVectorsScorer.GetRandomVectorScorerSupplier(similarityFunction, vectorValues),
             vectorValues);
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
+    public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
         return new PrefetchableRandomVectorScorer(
-            (RandomVectorScorer.AbstractRandomVectorScorer)
+            (IRandomVectorScorer.AbstractRandomVectorScorer)
                 flatVectorsScorer.GetRandomVectorScorer(similarityFunction, vectorValues, target));
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
+    public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
-        return new PrefetchableRandomVectorScorer((RandomVectorScorer.AbstractRandomVectorScorer)flatVectorsScorer.GetRandomVectorScorer(similarityFunction, vectorValues, target));
+        return new PrefetchableRandomVectorScorer((IRandomVectorScorer.AbstractRandomVectorScorer)flatVectorsScorer.GetRandomVectorScorer(similarityFunction, vectorValues, target));
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
+    public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)
     {
         return new PrefetchableRandomVectorScorer(
-            (RandomVectorScorer.AbstractRandomVectorScorer)
+            (IRandomVectorScorer.AbstractRandomVectorScorer)
                 flatVectorsScorer.GetRandomVectorScorer(similarityFunction, vectorValues, target));
     }
 
@@ -64,12 +64,12 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
     }
 
     /// <summary>
-    /// A supplier that wraps another <see cref="RandomVectorScorerSupplier"/> to provide prefetchable
+    /// A supplier that wraps another <see cref="IRandomVectorScorerSupplier"/> to provide prefetchable
     /// scorers.
     /// </summary>
-    internal class PrefetchableRandomVectorScorerSupplier : RandomVectorScorerSupplier
+    internal class PrefetchableRandomVectorScorerSupplier : IRandomVectorScorerSupplier
     {
-        private readonly RandomVectorScorerSupplier randomVectorScorerSupplier;
+        private readonly IRandomVectorScorerSupplier randomVectorScorerSupplier;
         private readonly KnnVectorValues vectorValues;
 
         /// <summary>
@@ -77,18 +77,18 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
         /// </summary>
         /// <param name="randomVectorScorerSupplier">the underlying scorer supplier to delegate to</param>
         /// <param name="vectorValues">the vector values for prefetching</param>
-        public PrefetchableRandomVectorScorerSupplier(RandomVectorScorerSupplier randomVectorScorerSupplier, KnnVectorValues vectorValues)
+        public PrefetchableRandomVectorScorerSupplier(IRandomVectorScorerSupplier randomVectorScorerSupplier, KnnVectorValues vectorValues)
         {
             this.randomVectorScorerSupplier = randomVectorScorerSupplier;
             this.vectorValues = vectorValues;
         }
 
-        public UpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer Scorer()
         {
             return new PrefetchableUpdatableRandomVectorScorer(this.randomVectorScorerSupplier.Scorer(), vectorValues);
         }
 
-        public RandomVectorScorerSupplier Copy()
+        public IRandomVectorScorerSupplier Copy()
         {
             return new PrefetchableRandomVectorScorerSupplier(randomVectorScorerSupplier.Copy(), vectorValues.Copy());
         }
@@ -96,21 +96,21 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
 
     /// <summary>
     /// <para>
-    /// A <see cref="RandomVectorScorer"/> that prefetches vector data before bulk scoring operations.
+    /// A <see cref="IRandomVectorScorer"/> that prefetches vector data before bulk scoring operations.
     /// </para>
     /// <para>
     /// This scorer delegates all operations to an underlying scorer, but intercepts <c>BulkScore</c> to prefetch the required vectors before scoring.
     /// </para>
     /// </summary>
-    internal class PrefetchableRandomVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer, RandomVectorScorer
+    internal class PrefetchableRandomVectorScorer : IRandomVectorScorer.AbstractRandomVectorScorer, IRandomVectorScorer
     {
-        private readonly RandomVectorScorer.AbstractRandomVectorScorer @delegate;
+        private readonly IRandomVectorScorer.AbstractRandomVectorScorer @delegate;
 
         /// <summary>
         /// Constructs a new prefetchable random vector scorer.
         /// </summary>
         /// <param name="delegate">the underlying scorer to delegate to</param>
-        public PrefetchableRandomVectorScorer(RandomVectorScorer.AbstractRandomVectorScorer @delegate)
+        public PrefetchableRandomVectorScorer(IRandomVectorScorer.AbstractRandomVectorScorer @delegate)
             : base(@delegate.Values())
         {
             this.@delegate = @delegate;
@@ -138,7 +138,7 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
         public virtual float BulkScore(int[] nodes, float[] scores, int numNodes)
         {
             Values().Prefetch(nodes, numNodes);
-            return ((RandomVectorScorer)@delegate).BulkScore(nodes, scores, numNodes);
+            return ((IRandomVectorScorer)@delegate).BulkScore(nodes, scores, numNodes);
         }
 
         public override int MaxOrd()
@@ -151,7 +151,7 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
             return @delegate.OrdToDoc(ord);
         }
 
-        public override Bits GetAcceptOrds(Bits acceptDocs)
+        public override IBits GetAcceptOrds(IBits acceptDocs)
         {
             return @delegate.GetAcceptOrds(acceptDocs);
         }
@@ -167,20 +167,20 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
     /// An updateable random vector scorer that prefetches vector data before bulk scoring.
     /// </para>
     /// <para>
-    /// This scorer wraps an <see cref="UpdateableRandomVectorScorer"/> and adds prefetching capability to
+    /// This scorer wraps an <see cref="IUpdateableRandomVectorScorer"/> and adds prefetching capability to
     /// improve performance during bulk scoring operations.
     /// </para>
     /// </summary>
-    internal class PrefetchableUpdatableRandomVectorScorer : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer, UpdateableRandomVectorScorer
+    internal class PrefetchableUpdatableRandomVectorScorer : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer, IUpdateableRandomVectorScorer
     {
-        private readonly UpdateableRandomVectorScorer @delegate;
+        private readonly IUpdateableRandomVectorScorer @delegate;
 
         /// <summary>
         /// Constructs a new prefetchable updateable scorer.
         /// </summary>
         /// <param name="delegate">the underlying scorer to delegate to</param>
         /// <param name="vectorValues">the vector values for prefetching</param>
-        internal PrefetchableUpdatableRandomVectorScorer(UpdateableRandomVectorScorer @delegate, KnnVectorValues vectorValues)
+        internal PrefetchableUpdatableRandomVectorScorer(IUpdateableRandomVectorScorer @delegate, KnnVectorValues vectorValues)
             : base(vectorValues)
         {
             this.@delegate = @delegate;
@@ -212,7 +212,7 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
         public virtual float BulkScore(int[] nodes, float[] scores, int numNodes)
         {
             Values().Prefetch(nodes, numNodes);
-            return ((RandomVectorScorer)@delegate).BulkScore(nodes, scores, numNodes);
+            return ((IRandomVectorScorer)@delegate).BulkScore(nodes, scores, numNodes);
         }
 
         public override int MaxOrd()
@@ -225,7 +225,7 @@ public class PrefetchableFlatVectorScorer : FlatVectorsScorer
             return @delegate.OrdToDoc(ord);
         }
 
-        public override Bits GetAcceptOrds(Bits acceptDocs)
+        public override IBits GetAcceptOrds(IBits acceptDocs)
         {
             return @delegate.GetAcceptOrds(acceptDocs);
         }

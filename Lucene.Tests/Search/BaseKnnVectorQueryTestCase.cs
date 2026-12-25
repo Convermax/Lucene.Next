@@ -760,7 +760,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                     ExpectThrows(typeof(NotSupportedException), () => searcher.Search(GetThrowingKnnVectorQuery("field", RandomVector(dimension), 10, filter1), numDocs));
                     // Test an unrestrictive filter and check we use approximate search
                     Query filter3 = IntPoint.NewRangeQuery("tag", lower, numDocs);
-                    results = searcher.Search(GetThrowingKnnVectorQuery("field", RandomVector(dimension), 5, filter3), numDocs, new Sort(new SortField("tag", SortField.Type.INT)));
+                    results = searcher.Search(GetThrowingKnnVectorQuery("field", RandomVector(dimension), 5, filter3), numDocs, new Sort(new SortField("tag", SortFieldType.INT)));
                     AssertEquals(5, results.totalHits.value);
                     AssertEquals(results.totalHits.value, results.scoreDocs.Length);
                     foreach (ScoreDoc scoreDoc in results.scoreDocs)
@@ -1031,28 +1031,28 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
-            KnnCollectorManager @delegate = KnnCollectorManager.Create(new TopKnnCollectorManager(3, searcher).NewCollector);
+            IKnnCollectorManager @delegate = IKnnCollectorManager.Create(new TopKnnCollectorManager(3, searcher).NewCollector);
             // A collector manager with no timeout
             TimeLimitingKnnCollectorManager noTimeoutManager = new TimeLimitingKnnCollectorManager(@delegate, null);
-            KnnCollector noTimeoutCollector = noTimeoutManager.NewCollector(int.MaxValue, null, searcher.leafContexts[0]);
+            IKnnCollector noTimeoutCollector = noTimeoutManager.NewCollector(int.MaxValue, null, searcher.leafContexts[0]);
             // Check that a normal collector is created without timeout
             AssertThat(noTimeoutCollector, Not(InstanceOf(typeof(TimeLimitingKnnCollectorManager.TimeLimitingKnnCollector))));
             noTimeoutCollector.Collect(0, 0);
             AssertFalse(noTimeoutCollector.EarlyTerminated());
             // Check that results are complete
             TopDocs noTimeoutTopDocs = noTimeoutCollector.TopDocs();
-            AssertEquals(TotalHits.Relation.EQUAL_TO, noTimeoutTopDocs.totalHits.relation);
+            AssertEquals(TotalHitsRelation.EQUAL_TO, noTimeoutTopDocs.totalHits.relation);
             AssertEquals(1, noTimeoutTopDocs.scoreDocs.Length);
             // A collector manager that immediately times out
             TimeLimitingKnnCollectorManager timeoutManager = new TimeLimitingKnnCollectorManager(@delegate, () => true);
-            KnnCollector timeoutCollector = timeoutManager.NewCollector(int.MaxValue, null, searcher.leafContexts[0]);
+            IKnnCollector timeoutCollector = timeoutManager.NewCollector(int.MaxValue, null, searcher.leafContexts[0]);
             // Check that a time limiting collector is created, which returns partial results
             AssertThat(timeoutCollector, Not(InstanceOf(typeof(TopKnnCollector))));
             timeoutCollector.Collect(0, 0);
             AssertTrue(timeoutCollector.EarlyTerminated());
             // Check that partial results are returned
             TopDocs timeoutTopDocs = timeoutCollector.TopDocs();
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, timeoutTopDocs.totalHits.relation);
+            AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, timeoutTopDocs.totalHits.relation);
             AssertEquals(1, timeoutTopDocs.scoreDocs.Length);
         }
     }
@@ -1228,7 +1228,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             return new NoLiveDocsDirectoryReader(@in);
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return @in.GetReaderCacheHelper();
         }
@@ -1245,17 +1245,17 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             return 0;
         }
 
-        public override Bits GetLiveDocs()
+        public override IBits GetLiveDocs()
         {
-            return new Bits.MatchNoBits(@in.MaxDoc());
+            return new IBits.MatchNoBits(@in.MaxDoc());
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return @in.GetReaderCacheHelper();
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return @in.GetCoreCacheHelper();
         }

@@ -13,8 +13,8 @@ namespace Lucene.Search;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class MaxScoreCache
 {
-    private readonly ImpactsSource impactsSource;
-    private readonly BulkSimScorer bulkScorer;
+    private readonly IImpactsSource impactsSource;
+    private readonly IBulkSimScorer bulkScorer;
     private readonly float globalMaxScore;
     private float[] maxScoreCache;
     private int[] maxScoreCacheUpTo;
@@ -22,7 +22,7 @@ public sealed class MaxScoreCache
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public MaxScoreCache(ImpactsSource impactsSource, Similarity.SimScorer scorer)
+    public MaxScoreCache(IImpactsSource impactsSource, Similarity.SimScorer scorer)
     {
         this.impactsSource = impactsSource;
         this.bulkScorer = scorer.AsBulkSimScorer();
@@ -32,7 +32,7 @@ public sealed class MaxScoreCache
     }
 
     /// <summary>
-    /// Implement the contract of <see cref="Scorer.AdvanceShallow(int)"/> based on the wrapped <see cref="ImpactsSource"/>.
+    /// Implement the contract of <see cref="Scorer.AdvanceShallow(int)"/> based on the wrapped <see cref="IImpactsSource"/>.
     /// </summary>
     /// <seealso cref="Scorer.AdvanceShallow(int)"/>
     public int AdvanceShallow(int target)

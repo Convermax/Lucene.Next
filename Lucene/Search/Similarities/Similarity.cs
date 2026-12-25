@@ -100,7 +100,7 @@ public abstract class Similarity
     /// Expert constructor that allows adjustment of <see cref="GetDiscountOverlaps()"/> at index-time.
     /// </para>
     /// <para>
-    /// Overlap tokens are tokens such as synonyms, that have a <see cref="Lucene.Analysis.TokenAttributes.PositionIncrementAttribute"/>
+    /// Overlap tokens are tokens such as synonyms, that have a <see cref="Lucene.Analysis.TokenAttributes.IPositionIncrementAttribute"/>
     /// of zero from the analysis chain.
     /// </para>
     /// <para>
@@ -228,14 +228,14 @@ public abstract class Similarity
         public abstract float Score(float freq, long norm);
         /// <summary>
         /// <para>
-        /// Return a <see cref="Lucene.Search.Similarities.Similarity.BulkSimScorer"/> that produces the exact same scores as this <see cref="Lucene.Search.Similarities.Similarity.SimScorer"/>
+        /// Return a <see cref="Lucene.Search.Similarities.Similarity.IBulkSimScorer"/> that produces the exact same scores as this <see cref="Lucene.Search.Similarities.Similarity.SimScorer"/>
         /// but is more efficient at bulk-computing scores.
         /// </para>
         /// <para>
         /// <b>NOTE</b>: The returned instance is not thread-safe.
         /// </para>
         /// </summary>
-        public virtual BulkSimScorer AsBulkSimScorer()
+        public virtual IBulkSimScorer AsBulkSimScorer()
         {
             return new DefaultBulkSimScorer(this);
         }
@@ -256,7 +256,7 @@ public abstract class Similarity
     /// <summary>
     /// Specialization of <see cref="SimScorer"/> for bulk-computation of scores.
     /// </summary>
-    public interface BulkSimScorer
+    public interface IBulkSimScorer
     {
         /// <summary>
         /// <para>
@@ -275,7 +275,7 @@ public abstract class Similarity
         void Score(int size, float[] freqs, long[] norms, float[] scores);
     }
 
-    private class DefaultBulkSimScorer : BulkSimScorer
+    private class DefaultBulkSimScorer : IBulkSimScorer
     {
         private readonly Similarity.SimScorer scorer;
         internal DefaultBulkSimScorer(Similarity.SimScorer scorer)

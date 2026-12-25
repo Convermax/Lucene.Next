@@ -772,7 +772,7 @@ public class MultiDocValues
         }
         else
         {
-            IndexReader.CacheHelper cacheHelper = r.GetReaderCacheHelper();
+            IndexReader.ICacheHelper cacheHelper = r.GetReaderCacheHelper();
             IndexReader.CacheKey owner = cacheHelper == null ? null : cacheHelper.GetKey();
             OrdinalMap mapping = OrdinalMap.Build(owner, values, PackedInts.DEFAULT);
             return new MultiSortedDocValues(values, starts, mapping, totalCost);
@@ -831,7 +831,7 @@ public class MultiDocValues
         }
         else
         {
-            IndexReader.CacheHelper cacheHelper = r.GetReaderCacheHelper();
+            IndexReader.ICacheHelper cacheHelper = r.GetReaderCacheHelper();
             IndexReader.CacheKey owner = cacheHelper == null ? null : cacheHelper.GetKey();
             OrdinalMap mapping = OrdinalMap.Build(owner, values, PackedInts.DEFAULT);
             return new MultiSortedSetDocValues(values, starts, mapping, totalCost);

@@ -11,7 +11,7 @@ public sealed class ForceMergePolicy : FilterMergePolicy
     {
     }
 
-    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         return null;
     }

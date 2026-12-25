@@ -100,7 +100,7 @@ public sealed class BoostQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        query.Visit(visitor.GetSubVisitor(BooleanClause.Occur.MUST, this));
+        query.Visit(visitor.GetSubVisitor(Occur.MUST, this));
     }
 
     public override string ToString(string field)

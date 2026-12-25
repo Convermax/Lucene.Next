@@ -11,7 +11,7 @@ namespace Lucene.Search;
 /// avoid the use of the priority queue entirely by passing null to <c>TopDocsCollector(PriorityQueue)</c>. In that case however, you might want to consider overriding
 /// all methods, in order to avoid a NullPointerException.
 /// </summary>
-public abstract class TopDocsCollector<T> : Collector
+public abstract class TopDocsCollector<T> : ICollector
     where T : ScoreDoc
 {
     /// <summary>
@@ -19,7 +19,7 @@ public abstract class TopDocsCollector<T> : Collector
     /// (enough) results.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static readonly TopDocs EMPTY_TOPDOCS = new TopDocs(new TotalHits(0, TotalHits.Relation.EQUAL_TO), new ScoreDoc[0]);
+    public static readonly TopDocs EMPTY_TOPDOCS = new TopDocs(new TotalHits(0, TotalHitsRelation.EQUAL_TO), new ScoreDoc[0]);
     /// <summary>
     /// The priority queue which holds the top documents. Note that different implementations of
     /// PriorityQueue give different meaning to 'top documents'. HitQueue for example aggregates the
@@ -34,7 +34,7 @@ public abstract class TopDocsCollector<T> : Collector
     /// <summary>
     /// Whether <c>TotalHits</c> is exact or a lower bound.
     /// </summary>
-    protected TotalHits.Relation totalHitsRelation = TotalHits.Relation.EQUAL_TO;
+    protected TotalHitsRelation totalHitsRelation = TotalHitsRelation.EQUAL_TO;
     protected TopDocsCollector(PriorityQueue<T> pq)
     {
         this.pq = pq;
@@ -167,7 +167,7 @@ public abstract class TopDocsCollector<T> : Collector
         }
     }
 
-    public abstract LeafCollector GetLeafCollector(LeafReaderContext context);
+    public abstract ILeafCollector GetLeafCollector(LeafReaderContext context);
     public abstract ScoreMode ScoreMode();
 }
 
@@ -176,5 +176,5 @@ public interface IDocCollectorBase
     int GetTotalHits();
     TopDocs TopDocs(int start);
     TopDocs TopDocs(int start, int howMany);
-    LeafCollector GetLeafCollector(LeafReaderContext context);
+    ILeafCollector GetLeafCollector(LeafReaderContext context);
 }

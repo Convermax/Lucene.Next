@@ -1,9 +1,9 @@
 namespace Lucene.Store;
 
 /// <summary>
-/// An <see cref="IndexInput"/> implementing <see cref="RandomAccessInput"/> and backed by a <see cref="ByteBuffersDataInput"/>.
+/// An <see cref="IndexInput"/> implementing <see cref="IRandomAccessInput"/> and backed by a <see cref="ByteBuffersDataInput"/>.
 /// </summary>
-public sealed class ByteBuffersIndexInput : IndexInput, RandomAccessInput
+public sealed class ByteBuffersIndexInput : IndexInput, IRandomAccessInput
 {
     private ByteBuffersDataInput @in;
     public ByteBuffersIndexInput(ByteBuffersDataInput @in, string resourceDescription) : base(resourceDescription)
@@ -52,7 +52,7 @@ public sealed class ByteBuffersIndexInput : IndexInput, RandomAccessInput
         @in.ReadBytes(b, offset, len);
     }
 
-    public override RandomAccessInput RandomAccessSlice(long offset, long length)
+    public override IRandomAccessInput RandomAccessSlice(long offset, long length)
     {
         EnsureOpen();
         return Slice("", offset, length);

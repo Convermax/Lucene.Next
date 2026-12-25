@@ -40,7 +40,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
         return totalHitsThreshold == int.MaxValue ? Lucene.Search.ScoreMode.COMPLETE : Search.ScoreMode.TOP_SCORES;
     }
 
-    public override LeafCollector GetLeafCollector(LeafReaderContext context)
+    public override ILeafCollector GetLeafCollector(LeafReaderContext context)
     {
         int docBase = context.docBase;
         ScoreDoc after = this.after;
@@ -60,7 +60,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
         return new AnonymousLeafCollector(this, afterScore, afterDoc, docBase);
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         private Scorable scorer;
         private long topCode;
@@ -91,7 +91,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
             if (this.pclass.after != null && (score > afterScore || (score == afterScore && doc <= afterDoc)))
             {
                 // hit was collected on a previous page
-                if (this.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO)
+                if (this.pclass.totalHitsRelation == TotalHitsRelation.EQUAL_TO)
                 {
                     // we just reached totalHitsThreshold, we can start setting the min
                     // competitive score now
@@ -144,7 +144,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
                 {
                     scorer.SetMinCompetitiveScore(score);
                     minCompetitiveScore = score;
-                    this.pclass.totalHitsRelation = TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO;
+                    this.pclass.totalHitsRelation = TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
                 }
             }
         }
@@ -161,7 +161,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
                 if (localMinScore > minCompetitiveScore)
                 {
                     scorer.SetMinCompetitiveScore(localMinScore);
-                    this.pclass.totalHitsRelation = TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO;
+                    this.pclass.totalHitsRelation = TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
                     minCompetitiveScore = localMinScore;
                     if (this.pclass.minScoreAcc != null)
                     {

@@ -20,8 +20,8 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsWriter));
     private readonly SegmentWriteState segmentWriteState;
     private readonly IndexOutput meta, vectorData;
-    private readonly IOFunction<FieldInfo, FlatFieldVectorsWriter> fieldWriterFactory;
-    private record FieldData(FlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo)
+    private readonly IOFunction<FieldInfo, IFlatFieldVectorsWriter> fieldWriterFactory;
+    private record FieldData(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo)
     {
     }
 
@@ -34,7 +34,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     /// </summary>
     /// <param name="state">the segment write state</param>
     /// <param name="scorer">the flat vectors scorer used to score vectors at index-build time</param>
-    public Lucene99FlatVectorsWriter(SegmentWriteState state, FlatVectorsScorer scorer) : this(state, scorer, DefaultFieldWriter<object>.Create)
+    public Lucene99FlatVectorsWriter(SegmentWriteState state, IFlatVectorsScorer scorer) : this(state, scorer, DefaultFieldWriter<object>.Create)
     {
     }
 
@@ -53,7 +53,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     /// <param name="scorer">the flat vectors scorer used to score vectors at index-build time</param>
     /// <param name="strategyFactory">the per-field storage factory; receives the <see cref="FieldInfo"/> for the
     ///     field being added and returns the <c>FlatFieldVectorsWriter</c> that will back it</param>
-    public Lucene99FlatVectorsWriter(SegmentWriteState state, FlatVectorsScorer scorer, IOFunction<FieldInfo, FlatFieldVectorsWriter> strategyFactory) : base(scorer)
+    public Lucene99FlatVectorsWriter(SegmentWriteState state, IFlatVectorsScorer scorer, IOFunction<FieldInfo, IFlatFieldVectorsWriter> strategyFactory) : base(scorer)
     {
         segmentWriteState = state;
         fieldWriterFactory = strategyFactory;
@@ -74,7 +74,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         }
     }
 
-    public override FlatFieldVectorsWriter AddField(FieldInfo fieldInfo)
+    public override IFlatFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
         var newFieldWriter = fieldWriterFactory(fieldInfo);
         fields.Add(new FieldData(newFieldWriter, fieldInfo));
@@ -141,7 +141,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         return output.AlignFilePointer(4096);
     }
 
-    private void WriteField(FlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int maxDoc)
+    private void WriteField(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int maxDoc)
     {
         // write vector values
         VectorEncoding encoding = fieldInfo.GetVectorEncoding();
@@ -163,7 +163,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         WriteMeta(fieldInfo, maxDoc, vectorDataOffset, vectorDataLength, fieldWriter.GetDocsWithFieldSet());
     }
 
-    private void WriteFloat32Vectors(FlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo)
+    private void WriteFloat32Vectors(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo)
     {
         byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(float)];
         foreach (object v in fieldWriter.GetVectors())
@@ -173,7 +173,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         }
     }
 
-    private void WriteFloat16Vectors(FlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo)
+    private void WriteFloat16Vectors(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo)
     {
         byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(short)];
         foreach (object v in fieldWriter.GetVectors())
@@ -183,7 +183,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         }
     }
 
-    private void WriteByteVectors(FlatFieldVectorsWriter fieldWriter)
+    private void WriteByteVectors(IFlatFieldVectorsWriter fieldWriter)
     {
         foreach (object v in fieldWriter.GetVectors())
         {
@@ -192,7 +192,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         }
     }
 
-    private void WriteSortingField(FlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
+    private void WriteSortingField(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
         var docsWithFieldSet = fieldWriter.GetDocsWithFieldSet();
         // new ord to old ord
@@ -219,7 +219,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         WriteMeta(fieldInfo, maxDoc, vectorDataOffset, vectorDataLength, newDocsWithField);
     }
 
-    private void WriteSortedFloat32Vectors(FlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int[] ordMap)
+    private void WriteSortedFloat32Vectors(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int[] ordMap)
     {
         byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(float)];
         foreach (int ordinal in ordMap)
@@ -230,7 +230,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         }
     }
 
-    private void WriteSortedFloat16Vectors(FlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int[] ordMap)
+    private void WriteSortedFloat16Vectors(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int[] ordMap)
     {
         byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(short)];
         foreach (int ordinal in ordMap)
@@ -241,7 +241,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         }
     }
 
-    private void WriteSortedByteVectors(FlatFieldVectorsWriter fieldWriter, int[] ordMap)
+    private void WriteSortedByteVectors(IFlatFieldVectorsWriter fieldWriter, int[] ordMap)
     {
         foreach (int ordinal in ordMap)
         {
@@ -343,7 +343,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         {
             KnnVectorValues values = sources[i];
             MergeState.DocMap docMap = docMaps[i];
-            IndexInput slice = ((HasIndexSlice)values).GetSlice().Clone();
+            IndexInput slice = ((IHasIndexSlice)values).GetSlice().Clone();
             slice.Seek(0);
             vectorData.CopyBytes(slice, slice.Length());
             KnnVectorValues.DocIndexIterator iterator = values.GetEnumerator();
@@ -379,7 +379,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         }
 
         Type declaringClass = values.GetType().DeclaringType;
-        return (declaringClass == typeof(OffHeapFloatVectorValues) || declaringClass == typeof(OffHeapFloat16VectorValues) || declaringClass == typeof(OffHeapByteVectorValues)) && values.Dimension() == dimension && ((HasIndexSlice)values).GetSlice().Length() == values.Size() * vectorByteLength;
+        return (declaringClass == typeof(OffHeapFloatVectorValues) || declaringClass == typeof(OffHeapFloat16VectorValues) || declaringClass == typeof(OffHeapByteVectorValues)) && values.Dimension() == dimension && ((IHasIndexSlice)values).GetSlice().Length() == values.Size() * vectorByteLength;
     }
 
     private void WriteMeta(FieldInfo field, int maxDoc, long vectorDataOffset, long vectorDataLength, DocsWithFieldSet docsWithField)
@@ -476,7 +476,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         private readonly List<T> vectors;
         private bool finished;
         private int lastDocID = -1;
-        internal static FlatFieldVectorsWriter Create(FieldInfo fieldInfo)
+        internal static IFlatFieldVectorsWriter Create(FieldInfo fieldInfo)
         {
             int dim = fieldInfo.GetVectorDimension();
             return fieldInfo.GetVectorEncoding() switch
@@ -637,7 +637,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         }
     }
 
-    private interface FieldWriter : FlatFieldVectorsWriter
+    private interface IFieldWriter : IFlatFieldVectorsWriter
     {
     }
 }

@@ -19,10 +19,10 @@ namespace Lucene.Analysis.Miscellaneous;
 public sealed class ConcatenatingTokenStream : TokenStream
 {
     private readonly TokenStream[] sources;
-    private readonly OffsetAttribute[] sourceOffsets;
-    private readonly PositionIncrementAttribute[] sourceIncrements;
-    private readonly OffsetAttribute offsetAtt;
-    private readonly PositionIncrementAttribute posIncAtt;
+    private readonly IOffsetAttribute[] sourceOffsets;
+    private readonly IPositionIncrementAttribute[] sourceIncrements;
+    private readonly IOffsetAttribute offsetAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
     private int currentSource;
     private int offsetIncrement;
     private int initialPositionIncrement = 1;
@@ -33,14 +33,14 @@ public sealed class ConcatenatingTokenStream : TokenStream
     public ConcatenatingTokenStream(params TokenStream[] sources) : base(CombineSources(sources))
     {
         this.sources = sources;
-        this.offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        this.posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        this.sourceOffsets = new OffsetAttribute[sources.Length];
-        this.sourceIncrements = new PositionIncrementAttribute[sources.Length];
+        this.offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        this.posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        this.sourceOffsets = new IOffsetAttribute[sources.Length];
+        this.sourceIncrements = new IPositionIncrementAttribute[sources.Length];
         for (int i = 0; i < sources.Length; i++)
         {
-            this.sourceOffsets[i] = sources[i].AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-            this.sourceIncrements[i] = sources[i].AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            this.sourceOffsets[i] = sources[i].AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            this.sourceIncrements[i] = sources[i].AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
     }
 
@@ -54,7 +54,7 @@ public sealed class ConcatenatingTokenStream : TokenStream
                 IEnumerator<Type> it = sources[i].GetAttributeClassesIterator();
                 while (it.MoveNext())
                 {
-                    @base.AddAttribute<Lucene.Util.Attribute>(it.Current);
+                    @base.AddAttribute<Lucene.Util.IAttribute>(it.Current);
                 }
 
                 // check attributes can be captured
@@ -78,7 +78,7 @@ public sealed class ConcatenatingTokenStream : TokenStream
                 return false;
             sources[currentSource].End();
             initialPositionIncrement = sourceIncrements[currentSource].GetPositionIncrement();
-            OffsetAttribute att = sourceOffsets[currentSource];
+            IOffsetAttribute att = sourceOffsets[currentSource];
             if (att != null)
                 offsetIncrement += att.EndOffset();
             currentSource++;

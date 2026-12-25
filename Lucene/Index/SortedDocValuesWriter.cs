@@ -12,7 +12,7 @@ namespace Lucene.Index;
 /// Buffers up pending byte[] per doc, deref and sorting via int ord, then flushes when segment
 /// flushes.
 /// </summary>
-internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
+internal class SortedDocValuesWriter : IDocValuesWriter<SortedDocValues>
 {
     internal readonly BytesRefHash hash;
     private readonly PackedLongValues.Builder pending;

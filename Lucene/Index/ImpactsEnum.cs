@@ -4,7 +4,7 @@ namespace Lucene.Index;
 /// Extension of <see cref="PostingsEnum"/> which also provides information about upcoming impacts.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public abstract class ImpactsEnum : PostingsEnum, ImpactsSource
+public abstract class ImpactsEnum : PostingsEnum, IImpactsSource
 {
     /// <summary>
     /// Sole constructor.

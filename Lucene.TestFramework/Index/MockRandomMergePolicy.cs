@@ -24,7 +24,7 @@ public class MockRandomMergePolicy : MergePolicy
         doNonBulkMerges = v;
     }
 
-    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         MergePolicy.MergeSpecification mergeSpec = null;
         IList<SegmentCommitInfo> segments = new List<SegmentCommitInfo>();
@@ -57,7 +57,7 @@ public class MockRandomMergePolicy : MergePolicy
         return mergeSpec;
     }
 
-    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, IMergeContext mergeContext)
     {
         IList<SegmentCommitInfo> eligibleSegments = new List<SegmentCommitInfo>();
         foreach (SegmentCommitInfo info in segmentInfos)
@@ -109,12 +109,12 @@ public class MockRandomMergePolicy : MergePolicy
         return mergeSpec;
     }
 
-    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         return FindMerges(null, segmentInfos, mergeContext);
     }
 
-    public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         MergePolicy.MergeSpecification mergeSpecification = FindMerges(null, segmentInfos, mergeContext);
         if (mergeSpecification == null)
@@ -211,12 +211,12 @@ public class MockRandomMergePolicy : MergePolicy
             {
             }
 
-            public override CacheHelper GetCoreCacheHelper()
+            public override ICacheHelper GetCoreCacheHelper()
             {
                 return @in.GetCoreCacheHelper();
             }
 
-            public override CacheHelper GetReaderCacheHelper()
+            public override ICacheHelper GetReaderCacheHelper()
             {
                 return @in.GetReaderCacheHelper();
             }

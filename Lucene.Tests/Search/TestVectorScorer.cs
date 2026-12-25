@@ -18,7 +18,7 @@ public class TestVectorScorer : LuceneTestCase
             if (Asserts.Enabled && !(reader.Leaves().Count == 1))
                 throw new InvalidOperationException("reader.Leaves().Count==1");
             LeafReaderContext context = reader.Leaves()[0];
-            VectorScorer vectorScorer;
+            IVectorScorer vectorScorer;
             switch (encoding)
             {
                 case VectorEncoding.BYTE:
@@ -53,7 +53,7 @@ public class TestVectorScorer : LuceneTestCase
         bits.Set(5);
         bits.Set(7);
         BitSetIterator sharedIterator = new BitSetIterator(bits, bits.Cardinality());
-        VectorScorer scorer = new AnonymousVectorScorer(sharedIterator);
+        IVectorScorer scorer = new AnonymousVectorScorer(sharedIterator);
 
         AssertEquals(-1, scorer.GetEnumerator().DocID());
         scorer.Bulk(null); // constructing a Bulk must not have any observable side effect
@@ -66,7 +66,7 @@ public class TestVectorScorer : LuceneTestCase
         AssertEquals(-1, scorer.GetEnumerator().DocID());
     }
 
-    private sealed class AnonymousVectorScorer(BitSetIterator sharedIterator) : VectorScorer
+    private sealed class AnonymousVectorScorer(BitSetIterator sharedIterator) : IVectorScorer
     {
         public float Score()
         {

@@ -1,6 +1,6 @@
 using Lucene.Search;
 using Lucene.Util;
-using static Lucene.Search.SortField.Type;
+using static Lucene.Search.SortFieldType;
 
 namespace Lucene.Index;
 
@@ -23,7 +23,7 @@ public abstract class SegmentOrder
     {
         SortField primarySort = sort.GetSort()[0];
         object missingValue = primarySort.GetMissingValue();
-        SortField.Type type = primarySort.GetType();
+        SortFieldType type = primarySort.GetType();
         if (primarySort is SortedNumericSortField snsf)
         {
             type = snsf.GetNumericType();
@@ -59,7 +59,7 @@ public abstract class SegmentOrder
         {
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return reader.GetReaderCacheHelper();
         }

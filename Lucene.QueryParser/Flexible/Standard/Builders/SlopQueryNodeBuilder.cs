@@ -21,13 +21,13 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// using <c>QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID</c> and applies the slop value defined in the
 /// <see cref="SlopQueryNode"/>.
 /// </summary>
-public class SlopQueryNodeBuilder : StandardQueryBuilder
+public class SlopQueryNodeBuilder : IStandardQueryBuilder
 {
     public SlopQueryNodeBuilder()
     {
     }
 
-    public virtual Query Build(QueryNode queryNode)
+    public virtual Query Build(IQueryNode queryNode)
     {
         SlopQueryNode phraseSlopNode = (SlopQueryNode)(queryNode);
         Query query = (Query)(phraseSlopNode.GetChild().GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID));
@@ -57,7 +57,7 @@ public class SlopQueryNodeBuilder : StandardQueryBuilder
         return query;
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

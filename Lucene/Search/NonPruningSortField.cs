@@ -53,7 +53,7 @@ public sealed class NonPruningSortField : SortField
     /// Not supported: this SortField is for searching only. Index with the wrapped <see cref="GetDelegate()">delegate</see> instead.
     /// </summary>
     /// <exception cref="NotSupportedException">always</exception>
-    public override IndexSorter GetIndexSorter()
+    public override IIndexSorter GetIndexSorter()
     {
         throw new NotSupportedException("withoutPruning sort fields can only be used at search time, not as an index sort");
     }

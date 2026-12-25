@@ -10,7 +10,7 @@ namespace Lucene.Analysis.Payloads;
 /// NOTE: This interface is subject to change
 /// </para>
 /// </summary>
-public interface PayloadEncoder
+public interface IPayloadEncoder
 {
     BytesRef Encode(char[] buffer);
     /// <summary>

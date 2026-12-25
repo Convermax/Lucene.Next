@@ -7,13 +7,13 @@ namespace Lucene.Analysis.Hi;
 /// </summary>
 public sealed class HindiStemFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
-    private readonly KeywordAttribute keywordAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IKeywordAttribute keywordAtt;
     private readonly HindiStemmer stemmer = new HindiStemmer();
     public HindiStemFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
     }
 
     public override bool IncrementToken()

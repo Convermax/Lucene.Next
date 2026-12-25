@@ -37,7 +37,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
             return FieldInfos.EMPTY;
         }
 
-        public override Bits GetLiveDocs()
+        public override IBits GetLiveDocs()
         {
             return null;
         }
@@ -107,15 +107,15 @@ public class TestSegmentToThreadMapping : LuceneTestCase
             return null;
         }
 
-        public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void SearchNearestVectors(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
         }
 
-        public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void SearchNearestVectors(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
         }
 
-        public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void SearchNearestVectors(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
         }
 
@@ -137,12 +137,12 @@ public class TestSegmentToThreadMapping : LuceneTestCase
             return new LeafMetaData(Version.LATEST.major, Version.LATEST, null, false);
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return null;
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }

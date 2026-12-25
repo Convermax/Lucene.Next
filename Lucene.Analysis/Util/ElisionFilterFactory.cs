@@ -21,7 +21,7 @@ namespace Lucene.Analysis.Util;
 /// <para>Since: 3.1</para>
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
-public class ElisionFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class ElisionFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -51,7 +51,7 @@ public class ElisionFilterFactory : TokenFilterFactory, ResourceLoaderAware
         throw DefaultCtorException();
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         if (articlesFile == null)
         {

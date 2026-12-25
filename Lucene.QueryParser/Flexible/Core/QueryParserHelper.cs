@@ -27,15 +27,15 @@ namespace Lucene.QueryParsers.Flexible.Core;
 /// phases.
 /// </para>
 /// </summary>
-/// <seealso cref="QueryNodeProcessor"/>
-/// <seealso cref="SyntaxParser"/>
-/// <seealso cref="QueryBuilder"/>
+/// <seealso cref="IQueryNodeProcessor"/>
+/// <seealso cref="ISyntaxParser"/>
+/// <seealso cref="IQueryBuilder"/>
 /// <seealso cref="QueryConfigHandler"/>
 public class QueryParserHelper
 {
-    private QueryNodeProcessor processor;
-    private SyntaxParser syntaxParser;
-    private QueryBuilder builder;
+    private IQueryNodeProcessor processor;
+    private ISyntaxParser syntaxParser;
+    private IQueryBuilder builder;
     private QueryConfigHandler config;
     /// <summary>
     /// Creates a query parser helper object using the specified configuration, text parser, processor
@@ -46,11 +46,11 @@ public class QueryParserHelper
     /// <param name="syntaxParser">the text parser that will be initially set to this helper</param>
     /// <param name="processor">the query processor that will be initially set to this helper</param>
     /// <param name="builder">the query builder that will be initially set to this helper</param>
-    /// <seealso cref="QueryNodeProcessor"/>
-    /// <seealso cref="SyntaxParser"/>
-    /// <seealso cref="QueryBuilder"/>
+    /// <seealso cref="IQueryNodeProcessor"/>
+    /// <seealso cref="ISyntaxParser"/>
+    /// <seealso cref="IQueryBuilder"/>
     /// <seealso cref="QueryConfigHandler"/>
-    public QueryParserHelper(QueryConfigHandler queryConfigHandler, SyntaxParser syntaxParser, QueryNodeProcessor processor, QueryBuilder builder)
+    public QueryParserHelper(QueryConfigHandler queryConfigHandler, ISyntaxParser syntaxParser, IQueryNodeProcessor processor, IQueryBuilder builder)
     {
         this.syntaxParser = syntaxParser;
         this.config = queryConfigHandler;
@@ -68,9 +68,9 @@ public class QueryParserHelper
     /// </summary>
     /// <returns>the actual processor used to process the query node tree, <c>null</c> if no
     ///     processor is used</returns>
-    /// <seealso cref="QueryNodeProcessor"/>
-    /// <seealso cref="SetQueryNodeProcessor(QueryNodeProcessor)"/>
-    public virtual QueryNodeProcessor GetQueryNodeProcessor()
+    /// <seealso cref="IQueryNodeProcessor"/>
+    /// <seealso cref="SetQueryNodeProcessor(IQueryNodeProcessor)"/>
+    public virtual IQueryNodeProcessor GetQueryNodeProcessor()
     {
         return processor;
     }
@@ -83,8 +83,8 @@ public class QueryParserHelper
     /// <param name="processor">the processor that will be used to process the query node tree, this argument
     ///     can be <c>null</c></param>
     /// <seealso cref="GetQueryNodeProcessor()"/>
-    /// <seealso cref="QueryNodeProcessor"/>
-    public virtual void SetQueryNodeProcessor(QueryNodeProcessor processor)
+    /// <seealso cref="IQueryNodeProcessor"/>
+    public virtual void SetQueryNodeProcessor(IQueryNodeProcessor processor)
     {
         this.processor = processor;
         this.processor.SetQueryConfigHandler(GetQueryConfigHandler());
@@ -95,8 +95,8 @@ public class QueryParserHelper
     /// </summary>
     /// <param name="syntaxParser">the text parser that will be used to parse the query string</param>
     /// <seealso cref="GetSyntaxParser()"/>
-    /// <seealso cref="SyntaxParser"/>
-    public virtual void SetSyntaxParser(SyntaxParser syntaxParser)
+    /// <seealso cref="ISyntaxParser"/>
+    public virtual void SetSyntaxParser(ISyntaxParser syntaxParser)
     {
         if (syntaxParser == null)
         {
@@ -112,8 +112,8 @@ public class QueryParserHelper
     /// </summary>
     /// <param name="queryBuilder">the query builder used to build something from the query node tree</param>
     /// <seealso cref="GetQueryBuilder()"/>
-    /// <seealso cref="QueryBuilder"/>
-    public virtual void SetQueryBuilder(QueryBuilder queryBuilder)
+    /// <seealso cref="IQueryBuilder"/>
+    public virtual void SetQueryBuilder(IQueryBuilder queryBuilder)
     {
         if (queryBuilder == null)
         {
@@ -141,21 +141,21 @@ public class QueryParserHelper
     /// by this builder is returned by <see cref="Parse(string, string)"/>.
     /// </summary>
     /// <returns>the query builder</returns>
-    /// <seealso cref="SetQueryBuilder(QueryBuilder)"/>
-    /// <seealso cref="QueryBuilder"/>
-    public virtual QueryBuilder GetQueryBuilder()
+    /// <seealso cref="SetQueryBuilder(IQueryBuilder)"/>
+    /// <seealso cref="IQueryBuilder"/>
+    public virtual IQueryBuilder GetQueryBuilder()
     {
         return this.builder;
     }
 
     /// <summary>
     /// Returns the text parser used to build a query node tree from a query string. The default text
-    /// parser instance returned by this method is a <see cref="SyntaxParser"/>.
+    /// parser instance returned by this method is a <see cref="ISyntaxParser"/>.
     /// </summary>
     /// <returns>the text parse used to build query node trees.</returns>
-    /// <seealso cref="SyntaxParser"/>
-    /// <seealso cref="SetSyntaxParser(SyntaxParser)"/>
-    public virtual SyntaxParser GetSyntaxParser()
+    /// <seealso cref="ISyntaxParser"/>
+    /// <seealso cref="SetSyntaxParser(ISyntaxParser)"/>
+    public virtual ISyntaxParser GetSyntaxParser()
     {
         return this.syntaxParser;
     }
@@ -170,7 +170,7 @@ public class QueryParserHelper
     public virtual void SetQueryConfigHandler(QueryConfigHandler config)
     {
         this.config = config;
-        QueryNodeProcessor processor = GetQueryNodeProcessor();
+        IQueryNodeProcessor processor = GetQueryNodeProcessor();
         if (processor != null)
         {
             processor.SetQueryConfigHandler(config);
@@ -197,8 +197,8 @@ public class QueryParserHelper
     /// <exception cref="QueryNodeException">if something wrong happens along the three phases</exception>
     public virtual object Parse(string query, string defaultField)
     {
-        QueryNode queryTree = GetSyntaxParser().Parse(query, defaultField);
-        QueryNodeProcessor processor = GetQueryNodeProcessor();
+        IQueryNode queryTree = GetSyntaxParser().Parse(query, defaultField);
+        IQueryNodeProcessor processor = GetQueryNodeProcessor();
         if (processor != null)
         {
             queryTree = processor.Process(queryTree);

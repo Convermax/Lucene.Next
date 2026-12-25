@@ -57,7 +57,7 @@ public class TestFloatVectorSimilarityQuery : BaseVectorSimilarityQueryTestCase<
         {
         }
 
-        internal override VectorScorer CreateVectorScorer(LeafReaderContext context)
+        internal override IVectorScorer CreateVectorScorer(LeafReaderContext context)
         {
             throw new NotSupportedException();
         }

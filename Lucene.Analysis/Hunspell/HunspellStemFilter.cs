@@ -9,7 +9,7 @@ namespace Lucene.Analysis.Hunspell;
 /// word having multiple stems, this filter can emit multiple tokens for each consumed token
 /// </para>
 /// <para>
-/// Note: This filter is aware of the <see cref="KeywordAttribute"/>. To prevent certain terms from
+/// Note: This filter is aware of the <see cref="IKeywordAttribute"/>. To prevent certain terms from
 /// being passed to the stemmer <c>KeywordAttribute.IsKeyword()</c> should be set to <c>true</c> in a previous <see cref="Lucene.Analysis.TokenStream"/>.
 /// </para>
 /// <para>
@@ -19,9 +19,9 @@ namespace Lucene.Analysis.Hunspell;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class HunspellStemFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncAtt;
-    private readonly KeywordAttribute keywordAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
+    private readonly IKeywordAttribute keywordAtt;
     private readonly Stemmer stemmer;
     private IList<CharsRef> buffer;
     private State savedState;
@@ -53,9 +53,9 @@ public sealed class HunspellStemFilter : TokenFilter
     /// <param name = "longestOnly">true if only the longest term should be output.</param>
     public HunspellStemFilter(TokenStream input, Dictionary dictionary, bool dedup, bool longestOnly) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
 
         // don't waste time deduping if longestOnly is set
         this.dedup = dedup && longestOnly == false;

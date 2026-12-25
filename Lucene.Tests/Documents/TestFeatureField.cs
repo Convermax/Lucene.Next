@@ -5,7 +5,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 using static Lucene.Support.MatcherAssert.Matchers;
 
@@ -394,7 +393,7 @@ public class TestFeatureField : LuceneTestCase
         FeatureField.LinearFunction func = new FeatureField.LinearFunction();
         // weight = 2
         Similarity.SimScorer scorer = func.Scorer(2F);
-        Similarity.BulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
+        Similarity.IBulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         DoTestBulkScorer(scorer, bulkScorer);
     }
 
@@ -403,7 +402,7 @@ public class TestFeatureField : LuceneTestCase
         FeatureField.LogFunction func = new FeatureField.LogFunction(4.5F);
         // weight = 3
         Similarity.SimScorer scorer = func.Scorer(3F);
-        Similarity.BulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
+        Similarity.IBulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         DoTestBulkScorer(scorer, bulkScorer);
     }
 
@@ -411,7 +410,7 @@ public class TestFeatureField : LuceneTestCase
     {
         FeatureField.SaturationFunction func = new FeatureField.SaturationFunction("foo", "bar", 4.5F);
         Similarity.SimScorer scorer = func.Scorer(3F);
-        Similarity.BulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
+        Similarity.IBulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         DoTestBulkScorer(scorer, bulkScorer);
     }
 
@@ -419,11 +418,11 @@ public class TestFeatureField : LuceneTestCase
     {
         FeatureField.SigmoidFunction func = new FeatureField.SigmoidFunction(4.5F, 0.6F);
         Similarity.SimScorer scorer = func.Scorer(3F);
-        Similarity.BulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
+        Similarity.IBulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         DoTestBulkScorer(scorer, bulkScorer);
     }
 
-    private void DoTestBulkScorer(Similarity.SimScorer scorer, Similarity.BulkSimScorer bulkScorer)
+    private void DoTestBulkScorer(Similarity.SimScorer scorer, Similarity.IBulkSimScorer bulkScorer)
     {
         Random random = Random();
         int iters = AtLeast(3);

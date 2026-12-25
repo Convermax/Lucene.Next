@@ -25,7 +25,7 @@ namespace Lucene.Codecs.Bloom;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class FuzzySet : Accountable
+public class FuzzySet : IAccountable
 {
     /// <summary>
     /// Result from <see cref="Lucene.Codecs.Bloom.FuzzySet.Contains(BytesRef)"/>: can never return definitively YES (always

@@ -3,7 +3,6 @@ using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 
@@ -17,9 +16,9 @@ public class TestFieldsReader : LuceneTestCase
         testDoc = new Document();
         fieldInfos = new FieldInfos.Builder(new FieldInfos.FieldNumbers(null, null));
         DocHelper.SetupDoc(testDoc);
-        foreach (IndexableField field in testDoc.GetFields())
+        foreach (IIndexableField field in testDoc.GetFields())
         {
-            IndexableFieldType ift = field.FieldType();
+            IIndexableFieldType ift = field.FieldType();
             fieldInfos.Add(new FieldInfo(field.Name(), -1, false, ift.OmitNorms, false, ift.IndexOptions, ift.DocValuesType(), ift.DocValuesSkipIndexType(), -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, false, false));
         }
 
@@ -65,7 +64,7 @@ public class TestFieldsReader : LuceneTestCase
         AssertTrue(field.FieldType().IndexOptions == IndexOptions.DOCS);
         DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor(DocHelper.TEXT_FIELD_3_KEY);
         reader.StoredFields().Document(0, visitor);
-        IList<IndexableField> fields = visitor.GetDocument().GetFields();
+        IList<IIndexableField> fields = visitor.GetDocument().GetFields();
         AssertEquals(1, fields.Count);
         AssertEquals(DocHelper.TEXT_FIELD_3_KEY, fields[0].Name());
         reader.Dispose();

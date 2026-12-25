@@ -19,20 +19,20 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// <summary>
 /// Builds a <see cref="PhraseQuery"/> object from a <see cref="TokenizedPhraseQueryNode"/> object.
 /// </summary>
-public class PhraseQueryNodeBuilder : StandardQueryBuilder
+public class PhraseQueryNodeBuilder : IStandardQueryBuilder
 {
     public PhraseQueryNodeBuilder()
     {
     }
 
-    public virtual Query Build(QueryNode queryNode)
+    public virtual Query Build(IQueryNode queryNode)
     {
         TokenizedPhraseQueryNode phraseNode = (TokenizedPhraseQueryNode)(queryNode);
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
-        IList<QueryNode> children = phraseNode.GetChildren();
+        IList<IQueryNode> children = phraseNode.GetChildren();
         if (children != null)
         {
-            foreach (QueryNode child in children)
+            foreach (IQueryNode child in children)
             {
                 TermQuery termQuery = (TermQuery)(child.GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID));
                 FieldQueryNode termNode = (FieldQueryNode)(child);
@@ -43,7 +43,7 @@ public class PhraseQueryNodeBuilder : StandardQueryBuilder
         return builder.Build();
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

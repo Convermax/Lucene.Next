@@ -173,7 +173,7 @@ public sealed class ConstantScoreScorer : Scorer
     // disjunctions, can cover a full inner scoring window in a single call.
     private static readonly int BATCH_SIZE = 4096;
 
-    public override void NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
+    public override void NextDocsAndScores(int upTo, IBits liveDocs, DocAndFloatFeatureBuffer buffer)
     {
         DocIdSetIterator iterator = GetEnumerator();
         buffer.GrowNoCopy(BATCH_SIZE);

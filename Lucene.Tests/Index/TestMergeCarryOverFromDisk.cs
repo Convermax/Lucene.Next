@@ -443,7 +443,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
                 LeafReader leaf = ctx.Reader();
                 NumericDocValues ndv = leaf.GetNumericDocValues("ndv");
                 SortedNumericDocValues snv = leaf.GetSortedNumericDocValues("snv");
-                Bits liveDocs = leaf.GetLiveDocs();
+                IBits liveDocs = leaf.GetLiveDocs();
                 for (int d = 0; d < leaf.MaxDoc(); d++)
                 {
                     if (liveDocs != null && liveDocs.Get(d) == false)

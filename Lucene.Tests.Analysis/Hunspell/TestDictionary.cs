@@ -330,16 +330,16 @@ public class TestDictionary : LuceneTestCase
     {
         Dictionary dic = LoadDictionary("morphdata.aff", "morphdata.dic");
         AssertNull(dic.LookupEntries("nonexistent"));
-        DictEntries simpleNoun = dic.LookupEntries("simplenoun");
+        IDictEntries simpleNoun = dic.LookupEntries("simplenoun");
         AssertEquals(1, simpleNoun.Count);
         AssertEquals(Collections.EmptyList<string>(), simpleNoun.GetMorphologicalValues(0, "aa:"));
         AssertEquals(new List<string> { "42" }, simpleNoun.GetMorphologicalValues(0, "fr:"));
         AssertEquals(new List<string> { "42" }, simpleNoun[0].GetMorphologicalValues("fr:"));
         AssertEquals("A", simpleNoun[0].GetFlags());
-        DictEntries lay = dic.LookupEntries("lay");
+        IDictEntries lay = dic.LookupEntries("lay");
         string actual = IntStream.Range(0, 3).MapToObj(lay.GetMorphologicalData).Sorted().Collect(Collectors.Joining("; "));
         AssertEquals("is:past_2 po:verb st:lie; is:present po:verb; po:noun", actual);
-        DictEntries sing = dic.LookupEntries("sing");
+        IDictEntries sing = dic.LookupEntries("sing");
         AssertEquals(1, sing.Count);
         AssertEquals(Arrays.AsList("sang", "sung"), sing.GetMorphologicalValues(0, "al:"));
         AssertEquals("al:abaléar po:verbo ts:transitiva", dic.LookupEntries("unsupported1").GetMorphologicalData(0));

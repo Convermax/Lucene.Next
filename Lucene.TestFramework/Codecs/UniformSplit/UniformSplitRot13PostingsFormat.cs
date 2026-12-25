@@ -59,7 +59,7 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
 
     private sealed class AnonymousUniformSplitTermsWriter : UniformSplitTermsWriter
     {
-        protected override void WriteDictionary(IndexDictionary.Builder dictionaryBuilder)
+        protected override void WriteDictionary(IIndexDictionary.IBuilder dictionaryBuilder)
         {
             this.pclass.RecordBlockEncodingCall();
             base.WriteDictionary(dictionaryBuilder);
@@ -115,7 +115,7 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
         };
     }
 
-    private sealed class AnonymousWritableBytes : WritableBytes
+    private sealed class AnonymousWritableBytes : IWritableBytes
     {
         public long Size()
         {

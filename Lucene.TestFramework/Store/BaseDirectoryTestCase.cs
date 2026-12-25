@@ -986,7 +986,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             output.Dispose();
             // slice
             IndexInput input = dir.OpenInput("longs", NewIOContext(Random()));
-            RandomAccessInput slice = input.RandomAccessSlice(0, input.Length());
+            IRandomAccessInput slice = input.RandomAccessSlice(0, input.Length());
             AssertEquals(input.Length(), slice.Length());
             for (int i = 0; i < longs.Length; i++)
             {
@@ -997,7 +997,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             for (int i = 1; i < longs.Length; i++)
             {
                 long offset = i * 8L;
-                RandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
+                IRandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
                 AssertEquals(input.Length() - offset, subslice.Length());
                 for (int j = i; j < longs.Length; j++)
                 {
@@ -1017,7 +1017,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 o.CopyBytes(input, input.Length());
                 o.Dispose();
                 IndexInput padded = dir.OpenInput(name, NewIOContext(Random()));
-                RandomAccessInput whole = padded.RandomAccessSlice(i, padded.Length() - i);
+                IRandomAccessInput whole = padded.RandomAccessSlice(i, padded.Length() - i);
                 AssertEquals(padded.Length() - i, whole.Length());
                 for (int j = 0; j < longs.Length; j++)
                 {
@@ -1047,7 +1047,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             output.Dispose();
             // slice
             IndexInput input = dir.OpenInput("ints", NewIOContext(Random()));
-            RandomAccessInput slice = input.RandomAccessSlice(0, input.Length());
+            IRandomAccessInput slice = input.RandomAccessSlice(0, input.Length());
             AssertEquals(input.Length(), slice.Length());
             for (int i = 0; i < ints.Length; i++)
             {
@@ -1058,7 +1058,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             for (int i = 1; i < ints.Length; i++)
             {
                 long offset = i * 4L;
-                RandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
+                IRandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
                 AssertEquals(input.Length() - offset, subslice.Length());
                 for (int j = i; j < ints.Length; j++)
                 {
@@ -1078,7 +1078,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 o.CopyBytes(input, input.Length());
                 o.Dispose();
                 IndexInput padded = dir.OpenInput(name, NewIOContext(Random()));
-                RandomAccessInput whole = padded.RandomAccessSlice(i, padded.Length() - i);
+                IRandomAccessInput whole = padded.RandomAccessSlice(i, padded.Length() - i);
                 AssertEquals(padded.Length() - i, whole.Length());
                 for (int j = 0; j < ints.Length; j++)
                 {
@@ -1108,7 +1108,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             output.Dispose();
             // slice
             IndexInput input = dir.OpenInput("shorts", NewIOContext(Random()));
-            RandomAccessInput slice = input.RandomAccessSlice(0, input.Length());
+            IRandomAccessInput slice = input.RandomAccessSlice(0, input.Length());
             AssertEquals(input.Length(), slice.Length());
             for (int i = 0; i < shorts.Length; i++)
             {
@@ -1119,7 +1119,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             for (int i = 1; i < shorts.Length; i++)
             {
                 long offset = i * 2L;
-                RandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
+                IRandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
                 AssertEquals(input.Length() - offset, subslice.Length());
                 for (int j = i; j < shorts.Length; j++)
                 {
@@ -1139,7 +1139,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 o.CopyBytes(input, input.Length());
                 o.Dispose();
                 IndexInput padded = dir.OpenInput(name, NewIOContext(Random()));
-                RandomAccessInput whole = padded.RandomAccessSlice(i, padded.Length() - i);
+                IRandomAccessInput whole = padded.RandomAccessSlice(i, padded.Length() - i);
                 AssertEquals(padded.Length() - i, whole.Length());
                 for (int j = 0; j < shorts.Length; j++)
                 {
@@ -1169,13 +1169,13 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             output.Dispose();
             // slice
             IndexInput input = dir.OpenInput("bytes", NewIOContext(Random()));
-            RandomAccessInput slice = input.RandomAccessSlice(0, input.Length());
+            IRandomAccessInput slice = input.RandomAccessSlice(0, input.Length());
             AssertEquals(input.Length(), slice.Length());
             AssertBytes(slice, bytes, 0);
             // subslices
             for (int offset = 1; offset < bytes.Length; offset++)
             {
-                RandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
+                IRandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
                 AssertEquals(input.Length() - offset, subslice.Length());
                 AssertBytes(subslice, bytes, offset);
             }
@@ -1192,7 +1192,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 o.CopyBytes(input, input.Length());
                 o.Dispose();
                 IndexInput padded = dir.OpenInput(name, NewIOContext(Random()));
-                RandomAccessInput whole = padded.RandomAccessSlice(i, padded.Length() - i);
+                IRandomAccessInput whole = padded.RandomAccessSlice(i, padded.Length() - i);
                 AssertEquals(padded.Length() - i, whole.Length());
                 AssertBytes(whole, bytes, 0);
                 padded.Dispose();
@@ -1202,7 +1202,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         }
     }
 
-    protected virtual void AssertBytes(RandomAccessInput slice, byte[] bytes, int bytesOffset)
+    protected virtual void AssertBytes(IRandomAccessInput slice, byte[] bytes, int bytesOffset)
     {
         int toRead = bytes.Length - bytesOffset;
         for (int i = 0; i < toRead; i++)

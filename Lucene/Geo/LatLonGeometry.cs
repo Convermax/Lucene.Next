@@ -8,7 +8,7 @@ public abstract class LatLonGeometry : Geometry
     /// <summary>
     /// Creates a Component2D from the provided LatLonGeometry array
     /// </summary>
-    public static Component2D Create(params LatLonGeometry[] latLonGeometries)
+    public static IComponent2D Create(params LatLonGeometry[] latLonGeometries)
     {
         if (latLonGeometries == null)
         {
@@ -30,7 +30,7 @@ public abstract class LatLonGeometry : Geometry
             return latLonGeometries[0].ToComponent2D();
         }
 
-        Component2D[] components = new Component2D[latLonGeometries.Length];
+        IComponent2D[] components = new IComponent2D[latLonGeometries.Length];
         for (int i = 0; i < latLonGeometries.Length; i++)
         {
             if (latLonGeometries[i] == null)

@@ -18,10 +18,10 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// <summary>
 /// Builder for <see cref="DisjunctionMaxQuery"/>
 /// </summary>
-public class DisjunctionMaxQueryBuilder : QueryBuilder
+public class DisjunctionMaxQueryBuilder : IQueryBuilder
 {
-    private readonly QueryBuilder factory;
-    public DisjunctionMaxQueryBuilder(QueryBuilder factory)
+    private readonly IQueryBuilder factory;
+    public DisjunctionMaxQueryBuilder(IQueryBuilder factory)
     {
         this.factory = factory;
     }

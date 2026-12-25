@@ -3,7 +3,7 @@ using System.Collections.ObjectModel;
 namespace Lucene.Analysis.Hunspell;
 
 /// <summary>
-/// A <see cref="FragmentChecker"/> based on all character n-grams possible in a certain language, keeping
+/// A <see cref="IFragmentChecker"/> based on all character n-grams possible in a certain language, keeping
 /// them in a relatively memory-efficient, but probabilistic data structure. The n-gram length should
 /// be 2, 3 or 4.
 /// </summary>
@@ -11,7 +11,7 @@ namespace Lucene.Analysis.Hunspell;
 /// <para>See <c>FromAllSimpleWords</c> (for enumerating the whole dictionary automatically)</para>
 /// <para>See <c>FromWords</c> (for creating an instance from a precomputed set of all word forms or n-grams)</para>
 /// </remarks>
-public class NGramFragmentChecker : FragmentChecker
+public class NGramFragmentChecker : IFragmentChecker
 {
     private readonly int n;
     private readonly JavaBitSet hashes;

@@ -24,7 +24,7 @@ public sealed class MergingDirectoryReaderWrapper : FilterDirectoryReader
         return new MergingDirectoryReaderWrapper(@in);
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         // doesn't change the content: can delegate
         return @in.GetReaderCacheHelper();

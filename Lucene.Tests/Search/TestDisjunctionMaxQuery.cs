@@ -257,14 +257,14 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         {
             DisjunctionMaxQuery q1 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "albino"), Tq("dek", "albino")), 0.0F);
             // true,false);
-            q.Add(q1, BooleanClause.Occur.MUST);
+            q.Add(q1, Occur.MUST);
             QueryUtils.Check(Random(), q1, s);
         }
 
         {
             DisjunctionMaxQuery q2 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "elephant"), Tq("dek", "elephant")), 0.0F);
             // true,false);
-            q.Add(q2, BooleanClause.Occur.MUST);
+            q.Add(q2, Occur.MUST);
             QueryUtils.Check(Random(), q2, s);
         }
 
@@ -292,13 +292,13 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         {
             DisjunctionMaxQuery q1 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "albino"), Tq("dek", "albino")), 0.0F);
             // false,false);
-            q.Add(q1, BooleanClause.Occur.SHOULD);
+            q.Add(q1, Occur.SHOULD);
         }
 
         {
             DisjunctionMaxQuery q2 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "elephant"), Tq("dek", "elephant")), 0.0F);
             // false,false);
-            q.Add(q2, BooleanClause.Occur.SHOULD);
+            q.Add(q2, Occur.SHOULD);
         }
 
         QueryUtils.Check(Random(), q.Build(), s);
@@ -330,13 +330,13 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         {
             DisjunctionMaxQuery q1 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "albino"), Tq("dek", "albino")), 0.01F);
             // false,false);
-            q.Add(q1, BooleanClause.Occur.SHOULD);
+            q.Add(q1, Occur.SHOULD);
         }
 
         {
             DisjunctionMaxQuery q2 = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "elephant"), Tq("dek", "elephant")), 0.01F);
             // false,false);
-            q.Add(q2, BooleanClause.Occur.SHOULD);
+            q.Add(q2, Occur.SHOULD);
         }
 
         QueryUtils.Check(Random(), q.Build(), s);
@@ -373,13 +373,13 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         {
             DisjunctionMaxQuery q1 = new DisjunctionMaxQuery(Arrays.AsList<Query>(Tq("hed", "albino", 1.5F), Tq("dek", "albino")), 0.01F);
             // false,false);
-            q.Add(q1, BooleanClause.Occur.SHOULD);
+            q.Add(q1, Occur.SHOULD);
         }
 
         {
             DisjunctionMaxQuery q2 = new DisjunctionMaxQuery(Arrays.AsList<Query>(Tq("hed", "elephant", 1.5F), Tq("dek", "elephant")), 0.01F);
             // false,false);
-            q.Add(q2, BooleanClause.Occur.SHOULD);
+            q.Add(q2, Occur.SHOULD);
         }
 
         QueryUtils.Check(Random(), q.Build(), s);
@@ -416,7 +416,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         Query sub2 = Tq("hed", "elephant");
         DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 1.0F);
         Query rewritten = s.Rewrite(q);
-        Query expected = new BooleanQuery.Builder().Add(sub1, BooleanClause.Occur.SHOULD).Add(sub2, BooleanClause.Occur.SHOULD).Build();
+        Query expected = new BooleanQuery.Builder().Add(sub1, Occur.SHOULD).Add(sub2, Occur.SHOULD).Build();
         AssertEquals(expected, rewritten);
     }
 
@@ -630,7 +630,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
             float tieBreaker = Random().NextFloat();
             Query query = new DisjunctionMaxQuery(clauses, tieBreaker);
             CheckHits.CheckTopScores(Random(), query, searcher);
-            query = new BooleanQuery.Builder().Add(new DisjunctionMaxQuery(clauses, tieBreaker), BooleanClause.Occur.MUST).Add(Tq("field", "c"), BooleanClause.Occur.FILTER).Build();
+            query = new BooleanQuery.Builder().Add(new DisjunctionMaxQuery(clauses, tieBreaker), Occur.MUST).Add(Tq("field", "c"), Occur.FILTER).Build();
             CheckHits.CheckTopScores(Random(), query, searcher);
         }
 

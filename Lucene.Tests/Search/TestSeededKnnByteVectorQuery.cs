@@ -171,7 +171,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
 
                     // Restrictive seed query -- 6 documents
                     Query seed2 = IntPoint.NewRangeQuery("tag", 1, 6);
-                    int seedCount = searcher.Count(new BooleanQuery.Builder().Add(seed2, BooleanClause.Occur.MUST).Add(new FieldExistsQuery("field"), BooleanClause.Occur.MUST).Build());
+                    int seedCount = searcher.Count(new BooleanQuery.Builder().Add(seed2, Occur.MUST).Add(new FieldExistsQuery("field"), Occur.MUST).Build());
                     byteVectorQuery = new KnnByteVectorQuery("field", FloatToBytes(RandomVector(dimension)), k, null);
                     query = new AssertingSeededKnnVectorQuery(byteVectorQuery, seed2, null, seedCount > 0 ? seedCalls : null);
                     results = searcher.Search(query, n);
@@ -225,7 +225,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
             return rewritten.Rewrite(indexSearcher);
         }
 
-        protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+        protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, IKnnCollectorManager knnCollectorManager)
         {
             return @delegate.ApproximateSearch(context, acceptDocs, visitedLimit, new AssertingSeededCollectorManager(new SeededCollectorManager(knnCollectorManager, this), this));
         }
@@ -237,9 +237,9 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
                 this.pclass = pclass;
             }
 
-            public override KnnCollector NewCollector(int numVisited, KnnSearchStrategy searchStrategy, LeafReaderContext context)
+            public override IKnnCollector NewCollector(int numVisited, KnnSearchStrategy searchStrategy, LeafReaderContext context)
             {
-                KnnCollector knnCollector = knnCollectorManager.NewCollector(numVisited, searchStrategy, context);
+                IKnnCollector knnCollector = knnCollectorManager.NewCollector(numVisited, searchStrategy, context);
                 if (knnCollector.GetSearchStrategy() is KnnSearchStrategy.Seeded seeded)
                 {
                     if (this.pclass.seedCalls is null && seeded.NumberOfEntryPoints() > 0)
@@ -261,9 +261,9 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
             private readonly AssertingSeededKnnVectorQuery pclass;
         }
 
-        internal class AssertingKnnCollector : KnnCollector.Decorator
+        internal class AssertingKnnCollector : IKnnCollector.Decorator
         {
-            public AssertingKnnCollector(AssertingSeededKnnVectorQuery pclass, KnnCollector collector) : base(collector)
+            public AssertingKnnCollector(AssertingSeededKnnVectorQuery pclass, IKnnCollector collector) : base(collector)
             {
                 this.pclass = pclass;
             }

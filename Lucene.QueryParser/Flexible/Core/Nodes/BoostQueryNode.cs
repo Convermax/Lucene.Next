@@ -33,7 +33,7 @@ public class BoostQueryNode : QueryNodeImpl
     /// </summary>
     /// <param name = "query">the query to be boosted</param>
     /// <param name = "value">the boost value, it may vary from 0.0 to 1.0</param>
-    public BoostQueryNode(QueryNode query, float value)
+    public BoostQueryNode(IQueryNode query, float value)
     {
         if (query == null)
         {
@@ -49,9 +49,9 @@ public class BoostQueryNode : QueryNodeImpl
     /// <summary>
     /// </summary>
     /// <returns>the single child which this node boosts</returns>
-    public virtual QueryNode GetChild()
+    public virtual IQueryNode GetChild()
     {
-        IList<QueryNode> children = GetChildren();
+        IList<IQueryNode> children = GetChildren();
         if (children == null || children.IsEmpty())
         {
             return null;
@@ -87,14 +87,14 @@ public class BoostQueryNode : QueryNodeImpl
         return "<boost value='" + GetValueString() + "'>" + "\n" + GetChild().ToString() + "\n</boost>";
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChild() == null)
             return "";
         return GetChild().ToQueryString(escapeSyntaxParser) + "^" + GetValueString();
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         BoostQueryNode clone = (BoostQueryNode)(base.CloneTree());
         clone.value = this.value;

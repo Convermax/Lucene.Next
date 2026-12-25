@@ -9,11 +9,11 @@ internal class ModifyingSuggester
     private readonly LinkedHashSet<Suggestion> result;
     private readonly string misspelled;
     private readonly WordCase wordCase;
-    private readonly FragmentChecker.FragmentChecker fragmentChecker;
+    private readonly IFragmentChecker.FragmentChecker fragmentChecker;
     private readonly bool proceedPastRep;
     private readonly char[] tryChars;
     private readonly Hunspell speller;
-    internal ModifyingSuggester(Hunspell speller, LinkedHashSet<Suggestion> result, string misspelled, WordCase wordCase, FragmentChecker.FragmentChecker checker, bool proceedPastRep)
+    internal ModifyingSuggester(Hunspell speller, LinkedHashSet<Suggestion> result, string misspelled, WordCase wordCase, IFragmentChecker.FragmentChecker checker, bool proceedPastRep)
     {
         this.speller = speller;
         tryChars = speller.dictionary.tryChars.ToCharArray();

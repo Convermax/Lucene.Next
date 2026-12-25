@@ -109,13 +109,13 @@ public class AssertingSimilarity : Similarity
             return explanation;
         }
 
-        public override BulkSimScorer AsBulkSimScorer()
+        public override IBulkSimScorer AsBulkSimScorer()
         {
-            BulkSimScorer bulkScorer = @delegate.AsBulkSimScorer();
+            IBulkSimScorer bulkScorer = @delegate.AsBulkSimScorer();
             return new AnonymousBulkSimScorer(bulkScorer);
         }
 
-        private sealed class AnonymousBulkSimScorer : BulkSimScorer
+        private sealed class AnonymousBulkSimScorer : IBulkSimScorer
         {
             public void Score(int size, float[] freqs, long[] norms, float[] scores)
             {
@@ -138,8 +138,8 @@ public class AssertingSimilarity : Similarity
                 }
             }
 
-            private readonly BulkSimScorer bulkScorer;
-            public AnonymousBulkSimScorer(BulkSimScorer bulkScorer)
+            private readonly IBulkSimScorer bulkScorer;
+            public AnonymousBulkSimScorer(IBulkSimScorer bulkScorer)
             {
                 this.bulkScorer = bulkScorer;
             }

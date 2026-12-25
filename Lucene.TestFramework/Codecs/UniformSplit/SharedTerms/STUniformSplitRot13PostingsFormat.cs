@@ -19,7 +19,7 @@ public class STUniformSplitRot13PostingsFormat : UniformSplitRot13PostingsFormat
 
     private sealed class AnonymousSTUniformSplitTermsWriter : STUniformSplitTermsWriter
     {
-        protected override void WriteDictionary(IndexDictionary.Builder dictionaryBuilder)
+        protected override void WriteDictionary(IIndexDictionary.IBuilder dictionaryBuilder)
         {
             this.pclass.RecordBlockEncodingCall();
             base.WriteDictionary(dictionaryBuilder);

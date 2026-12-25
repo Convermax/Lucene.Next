@@ -20,7 +20,7 @@ public class Test2BPostings : LuceneTestCase
             ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
-        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE);
         iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         IndexWriter w = new IndexWriter(dir, iwc);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
@@ -53,12 +53,12 @@ public class Test2BPostings : LuceneTestCase
 
     public sealed class MyTokenStream : TokenStream
     {
-        private readonly CharTermAttribute termAtt;
+        private readonly ICharTermAttribute termAtt;
         internal int index;
 
         public MyTokenStream()
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         public override bool IncrementToken()

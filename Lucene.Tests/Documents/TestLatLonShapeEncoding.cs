@@ -40,7 +40,7 @@ public class TestLatLonShapeEncoding : BaseShapeEncodingTestCase
         return GeoTestUtil.NextPolygon();
     }
 
-    protected override Component2D CreatePolygon2D(object polygon)
+    protected override IComponent2D CreatePolygon2D(object polygon)
     {
         return LatLonGeometry.Create((Polygon)polygon);
     }

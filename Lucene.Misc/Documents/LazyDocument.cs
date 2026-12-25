@@ -39,7 +39,7 @@ public class LazyDocument
     /// this method are all backed by a single StoredDocument per LazyDocument instance.
     /// </para>
     /// </summary>
-    public virtual IndexableField GetField(FieldInfo fieldInfo)
+    public virtual IIndexableField GetField(FieldInfo fieldInfo)
     {
         fieldNames.Add(fieldInfo.name);
         IList<LazyField> values = fields[fieldInfo.number];
@@ -92,7 +92,7 @@ public class LazyDocument
     {
         Document d = GetDocument();
         IList<LazyField> lazyValues = fields[fieldNum];
-        IndexableField[] realValues = d.GetFields(name);
+        IIndexableField[] realValues = d.GetFields(name);
         if (Asserts.Enabled && !(realValues.Length <= lazyValues.Count))
             throw new InvalidOperationException("More lazy values then real values for field: " + name);
         for (int i = 0; i < lazyValues.Count; i++)
@@ -109,11 +109,11 @@ public class LazyDocument
     /// Lazy-loaded field
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public class LazyField : IndexableField
+    public class LazyField : IIndexableField
     {
         private string name;
         private int fieldNum;
-        internal volatile IndexableField realValue = null;
+        internal volatile IIndexableField realValue = null;
         internal LazyField(LazyDocument pclass, string name, int fieldNum)
         {
             this.pclass = pclass;
@@ -130,7 +130,7 @@ public class LazyDocument
             return null != realValue;
         }
 
-        private IndexableField GetRealValue()
+        private IIndexableField GetRealValue()
         {
             if (null == realValue)
             {
@@ -169,7 +169,7 @@ public class LazyDocument
             return GetRealValue().NumericValue();
         }
 
-        public virtual IndexableFieldType FieldType()
+        public virtual IIndexableFieldType FieldType()
         {
             return GetRealValue().FieldType();
         }

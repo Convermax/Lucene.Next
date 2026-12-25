@@ -22,7 +22,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Config;
 /// </para>
 /// <para>
 /// <see cref="QueryConfigHandler"/> should be extended by classes that intend to provide configuration
-/// to <see cref="QueryNodeProcessor"/> objects.
+/// to <see cref="IQueryNodeProcessor"/> objects.
 /// </para>
 /// <para>
 /// The class that extends <see cref="QueryConfigHandler"/> should also provide <see cref="FieldConfig"/>
@@ -30,11 +30,11 @@ namespace Lucene.QueryParsers.Flexible.Core.Config;
 /// </para>
 /// </summary>
 /// <seealso cref="FieldConfig"/>
-/// <seealso cref="FieldConfigListener"/>
+/// <seealso cref="IFieldConfigListener"/>
 /// <seealso cref="QueryConfigHandler"/>
 public abstract class QueryConfigHandler : AbstractQueryConfig
 {
-    private readonly Collection<FieldConfigListener> listeners = new List();
+    private readonly Collection<IFieldConfigListener> listeners = new List();
     /// <summary>
     /// Returns an implementation of <see cref="FieldConfig"/> for a specific field name. If the implemented
     /// <see cref="QueryConfigHandler"/> does not know a specific field name, it may return <c>null</c>
@@ -45,7 +45,7 @@ public abstract class QueryConfigHandler : AbstractQueryConfig
     public virtual FieldConfig GetFieldConfig(string fieldName)
     {
         FieldConfig fieldConfig = new FieldConfig(StringUtils.ToString(fieldName));
-        foreach (FieldConfigListener listener in this.listeners)
+        foreach (IFieldConfigListener listener in this.listeners)
         {
             listener.BuildFieldConfig(fieldConfig);
         }
@@ -57,7 +57,7 @@ public abstract class QueryConfigHandler : AbstractQueryConfig
     /// Adds a listener. The added listeners are called in the order they are added.
     /// </summary>
     /// <param name = "listener">the listener to be added</param>
-    public virtual void AddFieldConfigListener(FieldConfigListener listener)
+    public virtual void AddFieldConfigListener(IFieldConfigListener listener)
     {
         this.listeners.Add(listener);
     }

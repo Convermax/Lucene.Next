@@ -7,7 +7,7 @@ namespace Lucene.Util.Bkd;
 /// Reads points from disk in a fixed-with format, previously written with <see cref="OfflinePointWriter"/>.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public sealed class OfflinePointReader : PointReader
+public sealed class OfflinePointReader : IPointReader
 {
     internal long countLeft;
     internal readonly IndexInput @in;
@@ -108,7 +108,7 @@ public sealed class OfflinePointReader : PointReader
         return true;
     }
 
-    public PointValue PointValue()
+    public IPointValue PointValue()
     {
         pointValue.SetOffset(offset);
         return pointValue;
@@ -134,7 +134,7 @@ public sealed class OfflinePointReader : PointReader
     /// <summary>
     /// Reusable implementation for a point value offline
     /// </summary>
-    internal class OfflinePointValue : PointValue
+    internal class OfflinePointValue : IPointValue
     {
         internal readonly BytesRef packedValue;
         internal readonly BytesRef packedValueDocID;

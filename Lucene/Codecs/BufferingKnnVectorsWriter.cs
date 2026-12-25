@@ -11,7 +11,7 @@ namespace Lucene.Codecs;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 {
-    private readonly IList<FieldWriter> fields = new List<FieldWriter>();
+    private readonly IList<IFieldWriter> fields = new List<IFieldWriter>();
     /// <summary>
     /// Sole constructor
     /// </summary>
@@ -19,9 +19,9 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     {
     }
 
-    public override KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
+    public override IKnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
-        FieldWriter newField;
+        IFieldWriter newField;
         switch (fieldInfo.GetVectorEncoding())
         {
             case VectorEncoding.FLOAT32:
@@ -75,7 +75,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 
     public override void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
-        foreach (FieldWriter fieldData in fields)
+        foreach (IFieldWriter fieldData in fields)
         {
             switch (fieldData.fieldInfo.GetVectorEncoding())
             {
@@ -219,7 +219,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     public override long RamBytesUsed()
     {
         long total = 0;
-        foreach (FieldWriter field in fields)
+        foreach (IFieldWriter field in fields)
         {
             total += field.RamBytesUsed();
         }
@@ -262,7 +262,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     /// Write the provided byte vector field
     /// </summary>
     protected abstract void WriteField(FieldInfo fieldInfo, ByteVectorValues byteVectorValues, int maxDoc);
-    private abstract class FieldWriter<T> : KnnFieldVectorsWriter<T>, FieldWriter
+    private abstract class FieldWriter<T> : KnnFieldVectorsWriter<T>, IFieldWriter
     {
         public FieldInfo fieldInfo { get; private set; }
         private readonly int dim;
@@ -303,7 +303,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         }
     }
 
-    private interface FieldWriter : KnnFieldVectorsWriter
+    private interface IFieldWriter : IKnnFieldVectorsWriter
     {
         FieldInfo fieldInfo { get; }
         DocsWithFieldSet docsWithField { get; }

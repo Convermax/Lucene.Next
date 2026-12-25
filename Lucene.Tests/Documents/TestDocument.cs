@@ -131,7 +131,7 @@ public class TestDocument : LuceneTestCase
     {
         Document doc = MakeDocumentWithFields();
         AssertThat(doc.GetFields(), HasSize(10));
-        IList<IndexableField> fields = doc.GetFields();
+        IList<IIndexableField> fields = doc.GetFields();
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
         {
             fields.Add(new StringField("name", "value", Field.Store.NO));
@@ -222,10 +222,10 @@ public class TestDocument : LuceneTestCase
 
     private void DoAssert(Document doc, bool fromIndex)
     {
-        IndexableField[] keywordFieldValues = doc.GetFields("keyword");
-        IndexableField[] textFieldValues = doc.GetFields("text");
-        IndexableField[] unindexedFieldValues = doc.GetFields("unindexed");
-        IndexableField[] unstoredFieldValues = doc.GetFields("unstored");
+        IIndexableField[] keywordFieldValues = doc.GetFields("keyword");
+        IIndexableField[] textFieldValues = doc.GetFields("text");
+        IIndexableField[] unindexedFieldValues = doc.GetFields("unindexed");
+        IIndexableField[] unstoredFieldValues = doc.GetFields("unstored");
         AssertThat(keywordFieldValues, ArrayWithSize(2));
         AssertThat(textFieldValues, ArrayWithSize(2));
         AssertThat(unindexedFieldValues, ArrayWithSize(2));

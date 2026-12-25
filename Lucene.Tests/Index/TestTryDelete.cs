@@ -3,7 +3,6 @@ using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 

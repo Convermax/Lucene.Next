@@ -138,7 +138,7 @@ public sealed class FieldReader : Terms
         // System.out.println("intersect: " + compiled.type + " a=" + compiled.automaton);
         // TODO: we could push "it's a range" or "it's a prefix" down into IntersectTermsEnum?
         // can we optimize knowing that...?
-        if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
+        if (compiled.type != CompiledAutomaton.AutomatonType.NORMAL)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }

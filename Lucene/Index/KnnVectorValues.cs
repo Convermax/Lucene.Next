@@ -99,7 +99,7 @@ public abstract class KnnVectorValues
     /// <summary>
     /// Returns a Bits accepting docs accepted by the argument and having a vector value
     /// </summary>
-    public virtual Bits GetAcceptOrds(Bits acceptDocs)
+    public virtual IBits GetAcceptOrds(IBits acceptDocs)
     {
         // FIXME: change default to return acceptDocs and provide this impl
         // somewhere more specialized (in every non-dense impl).
@@ -111,7 +111,7 @@ public abstract class KnnVectorValues
         return new AnonymousBits(this, acceptDocs);
     }
 
-    private sealed class AnonymousBits : Bits
+    private sealed class AnonymousBits : IBits
     {
         public bool Get(int index)
         {
@@ -124,8 +124,8 @@ public abstract class KnnVectorValues
         }
 
         private readonly KnnVectorValues pclass;
-        private readonly Bits acceptDocs;
-        public AnonymousBits(KnnVectorValues pclass, Bits acceptDocs)
+        private readonly IBits acceptDocs;
+        public AnonymousBits(KnnVectorValues pclass, IBits acceptDocs)
         {
             this.pclass = pclass;
             this.acceptDocs = acceptDocs;

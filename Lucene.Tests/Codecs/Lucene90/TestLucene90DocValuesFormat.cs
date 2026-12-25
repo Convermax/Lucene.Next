@@ -347,7 +347,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             for (int i = 0; i < reader.MaxDoc(); ++i)
             {
                 Document doc = storedFields.Document(i);
-                IndexableField valueField = doc.GetField("value");
+                IIndexableField valueField = doc.GetField("value");
                 long? value = valueField == null ? null : valueField.NumericValue().LongValue();
                 if (value == null)
                 {
@@ -364,7 +364,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                     AssertEquals(new BytesRef(Convert.ToString(value)), binary.BinaryValue());
                 }
 
-                IndexableField[] valuesFields = doc.GetFields("values");
+                IIndexableField[] valuesFields = doc.GetFields("values");
                 if (valuesFields.Length == 0)
                 {
                     AssertTrue(sortedNumeric.DocID() + " vs " + i, sortedNumeric.DocID() < i);
@@ -372,7 +372,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                 else
                 {
                     HashSet<long> valueSet = new HashSet<long>();
-                    foreach (IndexableField sf in valuesFields)
+                    foreach (IIndexableField sf in valuesFields)
                     {
                         valueSet.Add(sf.NumericValue().LongValue());
                     }

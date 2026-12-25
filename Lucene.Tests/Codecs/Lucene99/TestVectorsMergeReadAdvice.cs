@@ -43,7 +43,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                     foreach (Open open in sequential)
                     {
                         AssertTrue(open.ToString(), open.read);
-                        AssertEquals(open.ToString(), IOContext.Context.MERGE, open.context.DoContext());
+                        AssertEquals(open.ToString(), UsageContext.MERGE, open.context.DoContext());
                         AssertEquals("keeps the format's hints: " + open, format is Lucene104HnswScalarQuantizedVectorsFormat, open.context.Hints().Contains(NoReuseHint.INSTANCE));
                     }
                 }
@@ -207,7 +207,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                 FloatVectorValues values = vectors.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL);
                 sequential = SequentialOpens(opens);
                 AssertEquals(JavaText.Format(opens), 1, sequential.Count);
-                AssertEquals(IOContext.Context.DEFAULT, sequential[0].context.DoContext());
+                AssertEquals(UsageContext.DEFAULT, sequential[0].context.DoContext());
                 AssertEquals(random.Size(), values.Size());
                 for (int ord = 0; ord < random.Size(); ord++)
                 {
@@ -327,7 +327,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
             vectors.GetFloatVectorValues("field", DataAccessHint.SEQUENTIAL);
             IList<Open> sequential = SequentialOpens(opens);
             AssertEquals(JavaText.Format(opens), 1, sequential.Count);
-            AssertEquals(IOContext.Context.MERGE, sequential[0].context.DoContext());
+            AssertEquals(UsageContext.MERGE, sequential[0].context.DoContext());
         }
     }
 
@@ -359,8 +359,8 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                     }
                 }
 
-                IList<IOContext.Context> contexts = SequentialOpens(opens).Stream().Map(o => o.context.DoContext()).ToList();
-                AssertEquals(JavaText.Format(opens), mergeFirst ? ListUtils.Of(IOContext.Context.MERGE, IOContext.Context.DEFAULT) : ListUtils.Of(IOContext.Context.DEFAULT, IOContext.Context.MERGE), contexts);
+                IList<UsageContext> contexts = SequentialOpens(opens).Stream().Map(o => o.context.DoContext()).ToList();
+                AssertEquals(JavaText.Format(opens), mergeFirst ? ListUtils.Of(UsageContext.MERGE, UsageContext.DEFAULT) : ListUtils.Of(UsageContext.DEFAULT, UsageContext.MERGE), contexts);
             }
 
             AssertAllClosed(opens);
@@ -386,7 +386,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
                 if (mergesApart)
                 {
                     AssertEquals(JavaText.Format(dir.opens), 1, sequential.Count);
-                    AssertEquals(IOContext.Context.DEFAULT, sequential[0].context.DoContext());
+                    AssertEquals(UsageContext.DEFAULT, sequential[0].context.DoContext());
                 }
                 else
                 {
@@ -418,12 +418,12 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
 
     private sealed class AnonymousFilterLeafReader(LeafReader leaf) : FilterLeafReader(leaf)
     {
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return null;
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }
@@ -590,7 +590,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
 
         public override bool IsEfficientFor(IOContext other)
         {
-            if (mergesApart && (other.DoContext() == IOContext.Context.MERGE) != (context.DoContext() == IOContext.Context.MERGE))
+            if (mergesApart && (other.DoContext() == UsageContext.MERGE) != (context.DoContext() == UsageContext.MERGE))
             {
                 return false;
             }

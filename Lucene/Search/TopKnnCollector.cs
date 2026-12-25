@@ -49,7 +49,7 @@ public class TopKnnCollector : AbstractKnnCollector
             queue.Pop();
         }
 
-        TotalHits.Relation relation = EarlyTerminated() ? TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO : TotalHits.Relation.EQUAL_TO;
+        TotalHitsRelation relation = EarlyTerminated() ? TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO : TotalHitsRelation.EQUAL_TO;
         return new TopDocs(new TotalHits(VisitedCount(), relation), scoreDocs);
     }
 

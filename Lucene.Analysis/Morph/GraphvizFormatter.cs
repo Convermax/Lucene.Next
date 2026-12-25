@@ -6,7 +6,7 @@ namespace Lucene.Analysis.Morph;
 /// Outputs the dot (graphviz) string for the viterbi lattice.
 /// </summary>
 public class GraphvizFormatter<T>
-    where T : MorphData
+    where T : IMorphData
 {
     private static readonly string BOS_LABEL = "BOS";
     private static readonly string EOS_LABEL = "EOS";
@@ -30,7 +30,7 @@ public class GraphvizFormatter<T>
     }
 
     // Backtraces another incremental fragment:
-    public virtual void OnBacktrace(DictionaryProvider<T> dictProvider, Viterbi.WrappedPositionArray<Viterbi.Position> positions, int lastBackTracePos, Viterbi.Position endPosData, int fromIDX, char[] fragment, bool isEnd)
+    public virtual void OnBacktrace(IDictionaryProvider<T> dictProvider, Viterbi.WrappedPositionArray<Viterbi.Position> positions, int lastBackTracePos, Viterbi.Position endPosData, int fromIDX, char[] fragment, bool isEnd)
     {
         SetBestPathMap(positions, lastBackTracePos, endPosData, fromIDX);
         sb.Append(FormatNodes(dictProvider, positions, lastBackTracePos, endPosData, fragment));
@@ -66,7 +66,7 @@ public class GraphvizFormatter<T>
         }
     }
 
-    private string FormatNodes(DictionaryProvider<T> dictProvider, Viterbi.WrappedPositionArray<Viterbi.Position> positions, int startPos, Viterbi.Position endPosData, char[] fragment)
+    private string FormatNodes(IDictionaryProvider<T> dictProvider, Viterbi.WrappedPositionArray<Viterbi.Position> positions, int startPos, Viterbi.Position endPosData, char[] fragment)
     {
         StringBuilder sb = new StringBuilder();
         // Output nodes
@@ -109,7 +109,7 @@ public class GraphvizFormatter<T>
                     attrs = "";
                 }
 
-                Dictionary<T> dict = dictProvider[posData.GetBackType(idx)];
+                IDictionary<T> dict = dictProvider[posData.GetBackType(idx)];
                 int wordCost = dict.GetWordCost(posData.GetBackID(idx));
                 int bgCost = costs.Get(backPosData.GetLastRightID(posData.GetBackIndex(idx)), dict.GetLeftId(posData.GetBackID(idx)));
                 string surfaceForm = new string(fragment, posData.GetBackPos(idx) - startPos, pos - posData.GetBackPos(idx));
@@ -150,10 +150,10 @@ public class GraphvizFormatter<T>
     /// <summary>
     /// <see cref="Dictionary{TKey, TValue}"/> provider
     /// </summary>
-    public interface DictionaryProvider<T>
-        where T : MorphData
+    public interface IDictionaryProvider<T>
+        where T : IMorphData
     {
-        Dictionary<T> Get(TokenType type);
-        Dictionary<T> this[TokenType type] { get; }
+        IDictionary<T> Get(TokenType type);
+        IDictionary<T> this[TokenType type] { get; }
     }
 }

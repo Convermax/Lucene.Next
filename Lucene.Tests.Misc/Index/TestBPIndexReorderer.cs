@@ -377,7 +377,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLongConsumer : BPIndexReorderer.LongConsumer
+    private sealed class AnonymousLongConsumer : BPIndexReorderer.ILongConsumer
     {
         internal int total = 0;
         private IList<Entry> entryList;

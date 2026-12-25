@@ -347,7 +347,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             // This Directory is only supposed to be used during merging,
             // so all writes should have MERGE context, else there is a bug
             // somewhere that is failing to pass down the right IOContext:
-            if (Asserts.Enabled && !(context.DoContext() == IOContext.Context.MERGE))
+            if (Asserts.Enabled && !(context.DoContext() == UsageContext.MERGE))
                 throw new InvalidOperationException("got context=" + context.DoContext());
             return new RateLimitedIndexOutput(rateLimiter, @in.CreateOutput(name, context));
         }
@@ -637,7 +637,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         }
     }
 
-    public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+    public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
     {
         lock (this)
         {
@@ -711,7 +711,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// false to tell caller not to kick off any new merges.
     /// </para>
     /// </summary>
-    protected virtual bool MaybeStall(MergeSource mergeSource)
+    protected virtual bool MaybeStall(IMergeSource mergeSource)
     {
         lock (this)
         {
@@ -770,7 +770,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// Does the actual merge, by calling <c>lucene.index.MergeScheduler.MergeSource.Merge</c>
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-    protected virtual void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+    protected virtual void DoMerge(IMergeSource mergeSource, MergePolicy.OneMerge merge)
     {
         mergeSource.Merge(merge);
     }
@@ -778,7 +778,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Create and return a new MergeThread
     /// </summary>
-    protected virtual MergeThread GetMergeThread(MergeSource mergeSource, MergePolicy.OneMerge merge)
+    protected virtual MergeThread GetMergeThread(IMergeSource mergeSource, MergePolicy.OneMerge merge)
     {
         lock (this)
         {
@@ -793,7 +793,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// Called when a merge thread finishes.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    protected virtual void RunOnMergeFinished(MergeSource mergeSource, MergePolicy.OneMerge merge, MergeRateLimiter rateLimiter)
+    protected virtual void RunOnMergeFinished(IMergeSource mergeSource, MergePolicy.OneMerge merge, MergeRateLimiter rateLimiter)
     {
         lock (this)
         {
@@ -830,13 +830,13 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// </summary>
     protected internal class MergeThread : ThreadWrapper, IComparable<MergeThread>
     {
-        internal readonly MergeSource mergeSource;
+        internal readonly IMergeSource mergeSource;
         internal readonly MergePolicy.OneMerge merge;
         internal readonly MergeRateLimiter rateLimiter;
         /// <summary>
         /// Sole constructor.
         /// </summary>
-        public MergeThread(ConcurrentMergeScheduler pclass, MergeSource mergeSource, MergePolicy.OneMerge merge)
+        public MergeThread(ConcurrentMergeScheduler pclass, IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             this.pclass = pclass;
             this.mergeSource = mergeSource;

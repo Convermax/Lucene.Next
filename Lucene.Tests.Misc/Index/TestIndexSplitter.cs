@@ -4,7 +4,6 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Misc.Index;
 

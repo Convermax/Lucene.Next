@@ -3,15 +3,15 @@ using Lucene.Util;
 namespace Lucene.Analysis.TokenAttributes;
 
 /// <summary>
-/// Default implementation of <see cref="PositionLengthAttribute"/>.
+/// Default implementation of <see cref="IPositionLengthAttribute"/>.
 /// </summary>
-public class PositionLengthAttributeImpl : AttributeImpl, PositionLengthAttribute
+public class PositionLengthAttribute : AttributeImpl, IPositionLengthAttribute
 {
     private int positionLength = 1;
     /// <summary>
     /// Initializes this attribute with position length of 1.
     /// </summary>
-    public PositionLengthAttributeImpl()
+    public PositionLengthAttribute()
     {
     }
 
@@ -42,7 +42,7 @@ public class PositionLengthAttributeImpl : AttributeImpl, PositionLengthAttribut
             return true;
         }
 
-        if (other is PositionLengthAttributeImpl _other)
+        if (other is PositionLengthAttribute _other)
         {
             return positionLength == _other.positionLength;
         }
@@ -57,12 +57,12 @@ public class PositionLengthAttributeImpl : AttributeImpl, PositionLengthAttribut
 
     public override void CopyTo(AttributeImpl target)
     {
-        PositionLengthAttribute t = (PositionLengthAttribute)target;
+        IPositionLengthAttribute t = (IPositionLengthAttribute)target;
         t.SetPositionLength(positionLength);
     }
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector(typeof(PositionLengthAttribute), "positionLength", positionLength);
+        reflector(typeof(IPositionLengthAttribute), "positionLength", positionLength);
     }
 }

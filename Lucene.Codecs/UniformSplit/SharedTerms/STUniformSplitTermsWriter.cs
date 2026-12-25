@@ -57,14 +57,14 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
     private void WriteSegment(SharedTermsWriter termsWriter)
     {
         STBlockWriter blockWriter = new STBlockWriter(blockOutput, targetNumBlockLines, deltaNumLines, blockEncoder);
-        IndexDictionary.Builder dictionaryBuilder = new FSTDictionary.Builder();
+        IIndexDictionary.IBuilder dictionaryBuilder = new FSTDictionary.Builder();
         ICollection<FieldMetadata> fieldMetadataList = termsWriter(blockWriter, dictionaryBuilder);
         blockWriter.FinishLastBlock(dictionaryBuilder);
         int fieldsNumber = WriteFieldMetadataList(fieldMetadataList);
         WriteDictionary(fieldsNumber, dictionaryBuilder);
     }
 
-    private ICollection<FieldMetadata> WriteSingleSegment(Fields fields, NormsProducer normsProducer, STBlockWriter blockWriter, IndexDictionary.Builder dictionaryBuilder)
+    private ICollection<FieldMetadata> WriteSingleSegment(Fields fields, NormsProducer normsProducer, STBlockWriter blockWriter, IIndexDictionary.IBuilder dictionaryBuilder)
     {
         IList<FieldMetadata> fieldMetadataList = CreateFieldMetadataList(new FieldsIterator(fields, fieldInfos), maxDoc);
         PriorityQueue<TermIterator<FieldTerms>> fieldTermsQueue = CreateFieldTermsQueue(fields, fieldMetadataList);
@@ -181,7 +181,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         return fieldsNumber;
     }
 
-    protected virtual void WriteDictionary(int fieldsNumber, IndexDictionary.Builder dictionaryBuilder)
+    protected virtual void WriteDictionary(int fieldsNumber, IIndexDictionary.IBuilder dictionaryBuilder)
     {
         if (fieldsNumber > 0)
         {
@@ -235,7 +235,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         WriteSegment((blockWriter, dictionaryBuilder) => MergeSegments(mergeState, normsProducer, segmentTermsList, blockWriter, dictionaryBuilder));
     }
 
-    private ICollection<FieldMetadata> MergeSegments(MergeState mergeState, NormsProducer normsProducer, IList<TermIterator<SegmentTerms>> segmentTermsList, STBlockWriter blockWriter, IndexDictionary.Builder dictionaryBuilder)
+    private ICollection<FieldMetadata> MergeSegments(MergeState mergeState, NormsProducer normsProducer, IList<TermIterator<SegmentTerms>> segmentTermsList, STBlockWriter blockWriter, IIndexDictionary.IBuilder dictionaryBuilder)
     {
         IList<FieldMetadata> fieldMetadataList = CreateFieldMetadataList(mergeState.mergeFieldInfos.GetEnumerator(), mergeState.segmentInfo.MaxDoc());
         Dictionary<string, MergingFieldTerms> fieldTermsMap = CreateMergingFieldTermsMap(fieldMetadataList, mergeState.fieldsProducers.Length);
@@ -322,7 +322,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         groupedFieldTerms.Sort(Comparator.ComparingInt<MergingFieldTerms>((fieldTerms) => fieldTerms.fieldMetadata.GetFieldInfo().number));
     }
 
-    private delegate ICollection<FieldMetadata> SharedTermsWriter(STBlockWriter blockWriter, IndexDictionary.Builder dictionaryBuilder);
+    private delegate ICollection<FieldMetadata> SharedTermsWriter(STBlockWriter blockWriter, IIndexDictionary.IBuilder dictionaryBuilder);
 
     internal sealed class SegmentPostings
     {

@@ -63,16 +63,16 @@ public class TestPrefixInBooleanQuery : LuceneTestCase, IDisposable
     public virtual void TestTermBooleanQuery()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "tangfulin")), BooleanClause.Occur.SHOULD);
-        query.Add(new TermQuery(new Term(FIELD, "notexistnames")), BooleanClause.Occur.SHOULD);
+        query.Add(new TermQuery(new Term(FIELD, "tangfulin")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term(FIELD, "notexistnames")), Occur.SHOULD);
         AssertEquals("Number of matched documents", 2, searcher.Search(query.Build(), 1000).totalHits.value);
     }
 
     public virtual void TestPrefixBooleanQuery()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new PrefixQuery(new Term(FIELD, "tang")), BooleanClause.Occur.SHOULD);
-        query.Add(new TermQuery(new Term(FIELD, "notexistnames")), BooleanClause.Occur.SHOULD);
+        query.Add(new PrefixQuery(new Term(FIELD, "tang")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term(FIELD, "notexistnames")), Occur.SHOULD);
         AssertEquals("Number of matched documents", 2, searcher.Search(query.Build(), 1000).totalHits.value);
     }
 }

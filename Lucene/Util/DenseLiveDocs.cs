@@ -4,7 +4,7 @@ namespace Lucene.Util;
 
 /// <summary>
 /// <para>
-/// <see cref="LiveDocs"/> implementation optimized for dense deletions.
+/// <see cref="ILiveDocs"/> implementation optimized for dense deletions.
 /// </para>
 /// <para>
 /// This implementation stores LIVE documents using <see cref="FixedBitSet"/>, which is the traditional
@@ -33,7 +33,7 @@ namespace Lucene.Util;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public sealed class DenseLiveDocs : LiveDocs
+public sealed class DenseLiveDocs : ILiveDocs
 {
     private readonly FixedBitSet liveDocs;
     private readonly int maxDoc;

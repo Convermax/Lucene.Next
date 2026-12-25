@@ -161,7 +161,7 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
                     // Restrictive seed query -- 6 documents
                     Query seed2 = IntPoint.NewRangeQuery("tag", 1, 6);
-                    int seedCount = searcher.Count(new BooleanQuery.Builder().Add(seed2, BooleanClause.Occur.MUST).Add(new FieldExistsQuery("field"), BooleanClause.Occur.MUST).Build());
+                    int seedCount = searcher.Count(new BooleanQuery.Builder().Add(seed2, Occur.MUST).Add(new FieldExistsQuery("field"), Occur.MUST).Build());
                     query = new TestSeededKnnByteVectorQuery.AssertingSeededKnnVectorQuery(knnFloatVectorQuery, seed2, null, seedCount > 0 ? seedCalls : null);
                     results = searcher.Search(query, n);
                     AssertEquals(seedCalls.Get(), seedCount > 0 ? 2 : 1);

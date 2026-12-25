@@ -138,7 +138,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
             // these confusing errors about open files:
             ExpectThrows<Exception>(typeof(Exception), () => DirectoryReader.Open(dirCopy).Dispose());
             // CheckIndex should also fail:
-            ExpectThrows<Exception>(typeof(Exception), () => TestUtil.CheckIndex(dirCopy, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null));
+            ExpectThrows<Exception>(typeof(Exception), () => TestUtil.CheckIndex(dirCopy, CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null));
         }
     }
 }

@@ -3,15 +3,15 @@ using Lucene.Util;
 namespace Lucene.Analysis.TokenAttributes;
 
 /// <summary>
-/// Default implementation of <see cref="KeywordAttribute"/>.
+/// Default implementation of <see cref="IKeywordAttribute"/>.
 /// </summary>
-public sealed class KeywordAttributeImpl : AttributeImpl, KeywordAttribute
+public sealed class KeywordAttribute : AttributeImpl, IKeywordAttribute
 {
     private bool keyword;
     /// <summary>
     /// Initialize this attribute with the keyword value as false.
     /// </summary>
-    public KeywordAttributeImpl()
+    public KeywordAttribute()
     {
     }
 
@@ -22,7 +22,7 @@ public sealed class KeywordAttributeImpl : AttributeImpl, KeywordAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        KeywordAttribute attr = (KeywordAttribute)target;
+        IKeywordAttribute attr = (IKeywordAttribute)target;
         attr.SetKeyword(keyword);
     }
 
@@ -37,7 +37,7 @@ public sealed class KeywordAttributeImpl : AttributeImpl, KeywordAttribute
             return true;
         if (GetType() != obj.GetType())
             return false;
-        KeywordAttributeImpl other = (KeywordAttributeImpl)obj;
+        KeywordAttribute other = (KeywordAttribute)obj;
         return keyword == other.keyword;
     }
 
@@ -53,6 +53,6 @@ public sealed class KeywordAttributeImpl : AttributeImpl, KeywordAttribute
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector(typeof(KeywordAttribute), "keyword", keyword);
+        reflector(typeof(IKeywordAttribute), "keyword", keyword);
     }
 }

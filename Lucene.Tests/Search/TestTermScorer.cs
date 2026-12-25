@@ -7,7 +7,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 using static Lucene.Support.MatcherAssert.Matchers;
 
@@ -185,12 +184,12 @@ public class TestTermScorer : LuceneTestCase
             return null;
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return @in.GetCoreCacheHelper();
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return @in.GetReaderCacheHelper();
         }
@@ -250,7 +249,7 @@ public class TestTermScorer : LuceneTestCase
         TermQuery termQuery = new TermQuery(allTerm);
         Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.TOP_SCORES, 1F);
         LeafReaderContext context = indexSearcher.GetIndexReader().Leaves()[0];
-        Bits liveDocs = context.Reader().GetLiveDocs();
+        IBits liveDocs = context.Reader().GetLiveDocs();
         Scorer scorer1 = weight.Scorer(context);
         Scorer scorer2 = weight.Scorer(context);
         scorer1.GetEnumerator().NextDoc();
@@ -283,7 +282,7 @@ public class TestTermScorer : LuceneTestCase
 
         Scorer scorer3 = weight.Scorer(context);
         scorer3.GetEnumerator().NextDoc();
-        scorer3.NextDocsAndScores(DocIdSetIterator.NO_MORE_DOCS, new Bits.MatchNoBits(context.Reader().MaxDoc()), buffer);
+        scorer3.NextDocsAndScores(DocIdSetIterator.NO_MORE_DOCS, new IBits.MatchNoBits(context.Reader().MaxDoc()), buffer);
         AssertEquals(0, buffer.size);
     }
 }

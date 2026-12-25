@@ -71,7 +71,7 @@ public class Lucene90PointsWriter : PointsWriter
 
     public override void WriteField(FieldInfo fieldInfo, PointsReader reader)
     {
-        PointValues.PointTree values = reader.GetValues(fieldInfo.name).GetPointTree();
+        PointValues.IPointTree values = reader.GetValues(fieldInfo.name).GetPointTree();
         BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), maxPointsInLeafNode);
         using (BKDWriter writer = new BKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Size(), Lucene90PointsFormat.BkdVersion(version)))
         {

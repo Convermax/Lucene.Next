@@ -63,7 +63,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
         return (float)maxWindowScore;
     }
 
-    public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+    public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         max = Math.Min(max, maxDoc);
         collector.SetScorer(scorable);
@@ -93,7 +93,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
     /// Score a window of doc IDs by first finding agreement between all iterators and only then
     /// compute scores and call the collector until dynamic pruning kicks in.
     /// </summary>
-    private int ScoreDocFirstUntilDynamicPruning(LeafCollector collector, Bits acceptDocs, int min, int max)
+    private int ScoreDocFirstUntilDynamicPruning(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         int doc = lead.DocID();
         if (doc < min)
@@ -150,7 +150,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
     /// we can skip advancing other clauses if the global score so far is not high enough for a doc to
     /// have a chance of being competitive.
     /// </summary>
-    private void ScoreWindowScoreFirst(LeafCollector collector, Bits acceptDocs, int min, int max, float maxWindowScore)
+    private void ScoreWindowScoreFirst(ILeafCollector collector, IBits acceptDocs, int min, int max, float maxWindowScore)
     {
         if (maxWindowScore < scorable.minCompetitiveScore)
         {

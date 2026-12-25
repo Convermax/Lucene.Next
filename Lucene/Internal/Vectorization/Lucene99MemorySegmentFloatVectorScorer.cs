@@ -16,7 +16,7 @@ using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
-internal abstract class Lucene99MemorySegmentFloatVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
+internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorScorer.AbstractRandomVectorScorer
 {
     internal readonly FloatVectorValues values;
     internal readonly int vectorByteSize;
@@ -31,7 +31,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : RandomVectorSco
     {
         input = FilterIndexInput.UnwrapOnlyTest(input);
         MemorySegment seg;
-        if (!(input is MemorySegmentAccessInput msInput && (seg = msInput.SegmentSliceOrNull(0L, msInput.Length())) != null))
+        if (!(input is IMemorySegmentAccessInput msInput && (seg = msInput.SegmentSliceOrNull(0L, msInput.Length())) != null))
         {
             return Optional.Empty();
         }

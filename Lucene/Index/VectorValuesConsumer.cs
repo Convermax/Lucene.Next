@@ -14,7 +14,7 @@ internal class VectorValuesConsumer
     private readonly Directory directory;
     private readonly SegmentInfo segmentInfo;
     private readonly InfoStream infoStream;
-    private Accountable accountable = Accountable.NULL_ACCOUNTABLE;
+    private IAccountable accountable = IAccountable.NULL_ACCOUNTABLE;
     private KnnVectorsWriter writer;
     internal VectorValuesConsumer(Codec codec, Directory directory, SegmentInfo segmentInfo, InfoStream infoStream)
     {
@@ -40,7 +40,7 @@ internal class VectorValuesConsumer
         }
     }
 
-    public virtual KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
+    public virtual IKnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
         InitKnnVectorsWriter(fieldInfo.name);
         return writer.AddField(fieldInfo);
@@ -66,7 +66,7 @@ internal class VectorValuesConsumer
         IOUtils.CloseWhileHandlingException(writer);
     }
 
-    public virtual Accountable GetAccountable()
+    public virtual IAccountable GetAccountable()
     {
         return accountable;
     }

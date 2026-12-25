@@ -18,11 +18,11 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
 /// <summary>
 /// This interface should be implemented by every class that wants to build <see cref="Query"/> objects
-/// from <see cref="QueryNode"/> objects.
+/// from <see cref="IQueryNode"/> objects.
 /// </summary>
-/// <seealso cref="QueryBuilder"/>
+/// <seealso cref="IQueryBuilder"/>
 /// <seealso cref="QueryTreeBuilder"/>
-public interface StandardQueryBuilder : QueryBuilder
+public interface IStandardQueryBuilder : IQueryBuilder
 {
-    Query Build(QueryNode queryNode);
+    Query Build(IQueryNode queryNode);
 }

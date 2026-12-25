@@ -86,12 +86,12 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         // this impl does not change deletes or data so we can delegate the
         // CacheHelpers
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return @in.GetReaderCacheHelper();
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return @in.GetCoreCacheHelper();
         }
@@ -448,27 +448,27 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         private class ExitableAcceptDocs : AcceptDocs
         {
             private readonly AcceptDocs @in;
-            private Bits bits;
+            private IBits bits;
             internal ExitableAcceptDocs(AcceptDocs @in, ExitableFilterAtomicReader pclass)
             {
                 this.pclass = pclass;
                 this.@in = @in;
             }
 
-            public override Bits Bits()
+            public override IBits Bits()
             {
                 if (bits == null)
                 {
                     // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
                     // match all docs to allow timeout checking.
-                    Bits updatedAcceptDocs = @in.Bits() == null ? new Bits.MatchAllBits(this.pclass.MaxDoc()) : @in.Bits();
+                    IBits updatedAcceptDocs = @in.Bits() == null ? new IBits.MatchAllBits(this.pclass.MaxDoc()) : @in.Bits();
                     bits = new AnonymousBits(this, updatedAcceptDocs);
                 }
 
                 return bits;
             }
 
-            private sealed class AnonymousBits : Bits
+            private sealed class AnonymousBits : IBits
             {
                 private static readonly int MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK = 16;
                 private int calls;
@@ -490,10 +490,10 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 private readonly ExitableAcceptDocs pclass;
                 private readonly // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
                 // match all docs to allow timeout checking.
-                Bits updatedAcceptDocs;
+                IBits updatedAcceptDocs;
                 public AnonymousBits(ExitableAcceptDocs pclass, // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
                 // match all docs to allow timeout checking.
-                Bits updatedAcceptDocs)
+                IBits updatedAcceptDocs)
                 {
                     this.pclass = pclass;
                     this.updatedAcceptDocs = updatedAcceptDocs;
@@ -549,19 +549,19 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             private readonly ExitableFilterAtomicReader pclass;
         }
 
-        public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void SearchNearestVectors(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             AcceptDocs timeoutCheckingAcceptDocs = new ExitableAcceptDocs(acceptDocs, this);
             @in.SearchNearestVectors(field, target, knnCollector, timeoutCheckingAcceptDocs);
         }
 
-        public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void SearchNearestVectors(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             AcceptDocs timeoutCheckingAcceptDocs = new ExitableAcceptDocs(acceptDocs, this);
             @in.SearchNearestVectors(field, target, knnCollector, timeoutCheckingAcceptDocs);
         }
 
-        public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void SearchNearestVectors(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             AcceptDocs timeoutCheckingAcceptDocs = new ExitableAcceptDocs(acceptDocs, this);
             @in.SearchNearestVectors(field, target, knnCollector, timeoutCheckingAcceptDocs);
@@ -635,7 +635,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return CreateExitableIterator(vectorValues.GetEnumerator(), this.pclass.queryTimeout);
             }
 
-            public override VectorScorer Scorer(float[] target)
+            public override IVectorScorer Scorer(float[] target)
             {
                 return vectorValues.Scorer(target);
             }
@@ -690,7 +690,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return CreateExitableIterator(vectorValues.GetEnumerator(), this.pclass.queryTimeout);
             }
 
-            public override VectorScorer Scorer(short[] target)
+            public override IVectorScorer Scorer(short[] target)
             {
                 return vectorValues.Scorer(target);
             }
@@ -744,7 +744,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return CreateExitableIterator(vectorValues.GetEnumerator(), this.pclass.queryTimeout);
             }
 
-            public override VectorScorer Scorer(byte[] target)
+            public override IVectorScorer Scorer(byte[] target)
             {
                 return vectorValues.Scorer(target);
             }
@@ -858,7 +858,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             }
         }
 
-        public override PointValues.PointTree GetPointTree()
+        public override PointValues.IPointTree GetPointTree()
         {
             CheckAndThrow();
             return new ExitablePointTree(@in, @in.GetPointTree(), queryTimeout);
@@ -907,15 +907,15 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         }
     }
 
-    private class ExitablePointTree : PointValues.PointTree
+    private class ExitablePointTree : PointValues.IPointTree
     {
         private static readonly int MAX_CALLS_BEFORE_QUERY_TIMEOUT_CHECK = 16;
         private readonly PointValues pointValues;
-        private readonly PointValues.PointTree @in;
+        private readonly PointValues.IPointTree @in;
         private readonly ExitableIntersectVisitor exitableIntersectVisitor;
         private readonly QueryTimeout queryTimeout;
         private int calls;
-        internal ExitablePointTree(PointValues pointValues, PointValues.PointTree @in, QueryTimeout queryTimeout)
+        internal ExitablePointTree(PointValues pointValues, PointValues.IPointTree @in, QueryTimeout queryTimeout)
         {
             this.pointValues = pointValues;
             this.@in = @in;
@@ -947,7 +947,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             }
         }
 
-        public virtual PointValues.PointTree Clone()
+        public virtual PointValues.IPointTree Clone()
         {
             CheckAndThrow();
             return new ExitablePointTree(pointValues, @in.Clone(), queryTimeout);
@@ -1182,7 +1182,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         return new ExitableDirectoryReader(@in, queryTimeout);
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         return @in.GetReaderCacheHelper();
     }

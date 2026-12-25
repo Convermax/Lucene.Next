@@ -7,7 +7,6 @@ using Lucene.Tests.Codecs.Asserting;
 using Lucene.Tests.Codecs.BlockTerms;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Codecs.PerField;
 

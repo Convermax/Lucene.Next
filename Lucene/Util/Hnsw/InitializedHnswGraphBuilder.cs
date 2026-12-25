@@ -96,7 +96,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// the surrounding merge has been aborted, or null</param>
     /// <returns>a new builder initialized with the provided graph structure</returns>
     /// <exception cref="IOException">if an I/O error occurs during graph initialization</exception>
-    public static InitializedHnswGraphBuilder FromGraph(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, BitSet initializedNodes, int totalNumberOfVectors, IORunnable abortCheck)
+    public static InitializedHnswGraphBuilder FromGraph(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, BitSet initializedNodes, int totalNumberOfVectors, IORunnable abortCheck)
     {
         InitializedHnswGraphBuilder builder = new InitializedHnswGraphBuilder(scorerSupplier, beamWidth, seed, new OnHeapHnswGraph(initializerGraph.MaxConn(), totalNumberOfVectors), initializedNodes);
 
@@ -110,9 +110,9 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     }
 
     /// <summary>
-    /// Same as <see cref="FromGraph(RandomVectorScorerSupplier, int, long, HnswGraph, int[], BitSet, int, IORunnable)"/> but without an abort check.
+    /// Same as <see cref="FromGraph(IRandomVectorScorerSupplier, int, long, HnswGraph, int[], BitSet, int, IORunnable)"/> but without an abort check.
     /// </summary>
-    public static InitializedHnswGraphBuilder FromGraph(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, BitSet initializedNodes, int totalNumberOfVectors)
+    public static InitializedHnswGraphBuilder FromGraph(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, BitSet initializedNodes, int totalNumberOfVectors)
     {
         return FromGraph(scorerSupplier, beamWidth, seed, initializerGraph, newOrdMap, initializedNodes, totalNumberOfVectors, null);
     }
@@ -133,22 +133,22 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// the surrounding merge has been aborted, or null</param>
     /// <returns>a fully initialized on-heap HNSW graph</returns>
     /// <exception cref="IOException">if an I/O error occurs during graph initialization</exception>
-    public static OnHeapHnswGraph InitGraph(HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, int beamWidth, RandomVectorScorerSupplier scorerSupplier, IORunnable abortCheck)
+    public static OnHeapHnswGraph InitGraph(HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, int beamWidth, IRandomVectorScorerSupplier scorerSupplier, IORunnable abortCheck)
     {
         InitializedHnswGraphBuilder builder = FromGraph(scorerSupplier, beamWidth, randSeed, initializerGraph, newOrdMap, null, totalNumberOfVectors, abortCheck);
         return builder.GetGraph();
     }
 
     /// <summary>
-    /// Same as <see cref="InitGraph(HnswGraph, int[], int, int, RandomVectorScorerSupplier, IORunnable)"/>
+    /// Same as <see cref="InitGraph(HnswGraph, int[], int, int, IRandomVectorScorerSupplier, IORunnable)"/>
     /// but without an abort check.
     /// </summary>
-    public static OnHeapHnswGraph InitGraph(HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, int beamWidth, RandomVectorScorerSupplier scorerSupplier)
+    public static OnHeapHnswGraph InitGraph(HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, int beamWidth, IRandomVectorScorerSupplier scorerSupplier)
     {
         return InitGraph(initializerGraph, newOrdMap, totalNumberOfVectors, beamWidth, scorerSupplier, null);
     }
 
-    private InitializedHnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph initializedGraph, BitSet initializedNodes) : base(scorerSupplier, beamWidth, seed, initializedGraph)
+    private InitializedHnswGraphBuilder(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph initializedGraph, BitSet initializedNodes) : base(scorerSupplier, beamWidth, seed, initializedGraph)
     {
         this.initializedNodes = initializedNodes;
         this.seed = seed;
@@ -166,7 +166,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// <param name = "abortCheck">optional check invoked during pruning; may be null</param>
     /// <returns>the pruned graph and its deferred repair/rebalance state</returns>
     /// <exception cref = "IOException">if an I/O error occurs while pruning</exception>
-    internal static PrunedGraph PruneGraph(RandomVectorScorerSupplier scorerSupplier, int beamWidth, HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, IORunnable abortCheck)
+    internal static PrunedGraph PruneGraph(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, IORunnable abortCheck)
     {
         InitializedHnswGraphBuilder builder = new InitializedHnswGraphBuilder(scorerSupplier, beamWidth, randSeed, new OnHeapHnswGraph(initializerGraph.MaxConn(), totalNumberOfVectors), null);
         if (abortCheck != null)

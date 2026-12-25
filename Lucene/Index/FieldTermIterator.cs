@@ -7,7 +7,7 @@ namespace Lucene.Index;
 /// <c>Next</c> to see if the field changed, but <c>==</c> can be used since the iterator
 /// implementation ensures it will use the same String instance for a given field.
 /// </summary>
-public abstract class FieldTermIterator : BytesRefIterator
+public abstract class FieldTermIterator : IBytesRefIterator
 {
     /// <summary>
     /// Returns current field. This method should not be called after iteration is done. Note that you

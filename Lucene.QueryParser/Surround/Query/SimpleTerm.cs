@@ -6,7 +6,7 @@ namespace Lucene.QueryParsers.Surround.Query;
 /// <summary>
 /// Base class for queries that expand to sets of simple terms.
 /// </summary>
-public abstract class SimpleTerm : SrndQuery, DistanceSubQuery
+public abstract class SimpleTerm : SrndQuery, IDistanceSubQuery
 {
     public SimpleTerm(bool q)
     {
@@ -53,11 +53,11 @@ public abstract class SimpleTerm : SrndQuery, DistanceSubQuery
         return r.ToString();
     }
 
-    public abstract void VisitMatchingTerms(IndexReader reader, string fieldName, MatchingTermVisitor mtv);
+    public abstract void VisitMatchingTerms(IndexReader reader, string fieldName, IMatchingTermVisitor mtv);
     /// <summary>
     /// Callback to visit each matching term during "rewrite" in <c>VisitMatchingTerm(Term)</c>
     /// </summary>
-    public interface MatchingTermVisitor
+    public interface IMatchingTermVisitor
     {
         void VisitMatchingTerm(Term t);
     }
@@ -72,7 +72,7 @@ public abstract class SimpleTerm : SrndQuery, DistanceSubQuery
         VisitMatchingTerms(sncf.GetIndexReader(), sncf.GetFieldName(), new AnonymousMatchingTermVisitor(this, sncf));
     }
 
-    private sealed class AnonymousMatchingTermVisitor : MatchingTermVisitor
+    private sealed class AnonymousMatchingTermVisitor : IMatchingTermVisitor
     {
         private SimpleTerm pclass;
         private SpanNearClauseFactory sncf;

@@ -16,16 +16,16 @@ using System.Diagnostics;
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
 /// <summary>
-/// A <see cref="QueryNodeImpl"/> is the default implementation of the interface <see cref="QueryNode"/>
+/// A <see cref="QueryNodeImpl"/> is the default implementation of the interface <see cref="IQueryNode"/>
 /// </summary>
-public abstract class QueryNodeImpl : QueryNode, ICloneable
+public abstract class QueryNodeImpl : IQueryNode, ICloneable
 {
     /* index default field */
     // TODO remove PLAINTEXT_FIELD_NAME replacing it with configuration APIs
     public static readonly string PLAINTEXT_FIELD_NAME = "_plain";
     private bool isLeaf = true;
     private Dictionary<string, object> tags = new Dictionary();
-    private IList<QueryNode> clauses = null;
+    private IList<IQueryNode> clauses = null;
     protected virtual void Allocate()
     {
         if (this.clauses == null)
@@ -38,7 +38,7 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
         }
     }
 
-    public void Add(QueryNode child)
+    public void Add(IQueryNode child)
     {
         if (IsLeaf() || this.clauses == null || child == null)
         {
@@ -49,14 +49,14 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
         ((QueryNodeImpl)(child)).SetParent(this);
     }
 
-    public void Add(IList<QueryNode> children)
+    public void Add(IList<IQueryNode> children)
     {
         if (IsLeaf() || this.clauses == null)
         {
             throw new ArgumentException(NLS.GetLocalizedMessage(QueryParserMessages.NODE_ACTION_NOT_SUPPORTED));
         }
 
-        foreach (QueryNode child in children)
+        foreach (IQueryNode child in children)
         {
             Add(child);
         }
@@ -67,7 +67,7 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
         return this.isLeaf;
     }
 
-    public void Set(IList<QueryNode> children)
+    public void Set(IList<IQueryNode> children)
     {
         if (IsLeaf() || this.clauses == null)
         {
@@ -77,13 +77,13 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
         }
 
         // reset parent value
-        foreach (QueryNode child in children)
+        foreach (IQueryNode child in children)
         {
             child.RemoveFromParent();
         }
 
-        List<QueryNode> existingChildren = new List(GetChildren());
-        foreach (QueryNode existingChild in existingChildren)
+        List<IQueryNode> existingChildren = new List(GetChildren());
+        foreach (IQueryNode existingChild in existingChildren)
         {
             existingChild.RemoveFromParent();
         }
@@ -94,7 +94,7 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
         Add(children);
     }
 
-    public virtual QueryNode CloneTree()
+    public virtual IQueryNode CloneTree()
     {
         QueryNodeImpl clone = (QueryNodeImpl)(base.Clone());
         clone.isLeaf = this.isLeaf;
@@ -103,8 +103,8 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
         // copy children
         if (this.clauses != null)
         {
-            IList<QueryNode> localClauses = new List();
-            foreach (QueryNode clause in this.clauses)
+            IList<IQueryNode> localClauses = new List();
+            foreach (IQueryNode clause in this.clauses)
             {
                 localClauses.Add(clause.CloneTree());
             }
@@ -115,7 +115,7 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
         return clone;
     }
 
-    public virtual QueryNode Clone()
+    public virtual IQueryNode Clone()
     {
         return CloneTree();
     }
@@ -129,7 +129,7 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
     /// </summary>
     /// <returns>a List for QueryNode object. Returns null, for nodes that do not contain children. All
     ///     leaf Nodes return null.</returns>
-    public IList<QueryNode> GetChildren()
+    public IList<IQueryNode> GetChildren()
     {
         if (IsLeaf() || this.clauses == null)
         {
@@ -162,8 +162,8 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
         return this.tags[tagName.ToLowerCase(Locale.ROOT)];
     }
 
-    private QueryNode parent = null;
-    private void SetParent(QueryNode parent)
+    private IQueryNode parent = null;
+    private void SetParent(IQueryNode parent)
     {
         if (this.parent != parent)
         {
@@ -172,7 +172,7 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
         }
     }
 
-    public virtual QueryNode GetParent()
+    public virtual IQueryNode GetParent()
     {
         return this.parent;
     }
@@ -230,9 +230,9 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
         return (Dictionary<string, object>)(this.tags.Clone());
     }
 
-    public virtual void RemoveChildren(QueryNode childNode)
+    public virtual void RemoveChildren(IQueryNode childNode)
     {
-        IEnumerator<QueryNode> it = this.clauses.GetEnumerator();
+        IEnumerator<IQueryNode> it = this.clauses.GetEnumerator();
         while (it.HasNext())
         {
             if (it.Next() == childNode)
@@ -248,13 +248,13 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
     {
         if (this.parent != null)
         {
-            QueryNode parent = this.parent;
+            IQueryNode parent = this.parent;
             this.parent = null;
             parent.RemoveChildren(this);
         }
     }
 
-    public abstract ICharSequence ToQueryString(Lucene.QueryParsers.Flexible.Core.Parser.EscapeQuerySyntax escapeSyntaxParser);
+    public abstract ICharSequence ToQueryString(Lucene.QueryParsers.Flexible.Core.Parser.IEscapeQuerySyntax escapeSyntaxParser);
     object System.ICloneable.Clone()
     {
         return Clone();

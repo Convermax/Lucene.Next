@@ -55,7 +55,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         }
     }
 
-    protected override void UpdateDocuments(Term id, IReadOnlyList<IEnumerable<IndexableField>> docs)
+    protected override void UpdateDocuments(Term id, IReadOnlyList<IEnumerable<IIndexableField>> docs)
     {
         long gen = genWriter.UpdateDocuments(id, docs);
         // Randomly verify the update "took":
@@ -87,7 +87,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         lastGens.Set(gen);
     }
 
-    protected override void AddDocuments(Term id, IReadOnlyList<IEnumerable<IndexableField>> docs)
+    protected override void AddDocuments(Term id, IReadOnlyList<IEnumerable<IIndexableField>> docs)
     {
         long gen = genWriter.AddDocuments(docs);
         // Randomly verify the add "took":
@@ -119,7 +119,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         lastGens.Set(gen);
     }
 
-    protected override void AddDocument(Term id, IEnumerable<IndexableField> doc)
+    protected override void AddDocument(Term id, IEnumerable<IIndexableField> doc)
     {
         long gen = genWriter.AddDocument(doc);
         // Randomly verify the add "took":
@@ -151,7 +151,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         lastGens.Set(gen);
     }
 
-    protected override void UpdateDocument(Term id, IEnumerable<IndexableField> doc)
+    protected override void UpdateDocument(Term id, IEnumerable<IIndexableField> doc)
     {
         long gen = genWriter.UpdateDocument(id, doc);
         // Randomly verify the update "took":
@@ -450,7 +450,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             this.signal = signal;
         }
 
-        public override long UpdateDocument(Term term, IEnumerable<IndexableField> doc)
+        public override long UpdateDocument(Term term, IEnumerable<IIndexableField> doc)
         {
             long result = base.UpdateDocument(term, doc);
             try
@@ -517,7 +517,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         dir.Dispose();
     }
 
-    private sealed class AnonymousRefreshListener : ReferenceManager<IndexSearcher>.RefreshListener
+    private sealed class AnonymousRefreshListener : ReferenceManager<IndexSearcher>.IRefreshListener
     {
         private AtomicBoolean afterRefreshCalled;
 
@@ -562,7 +562,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         IndexWriterConfig config = new IndexWriterConfig(new MockAnalyzer(Random()));
         config.SetCommitOnClose(true);
         config.SetIndexDeletionPolicy(sdp);
-        config.SetOpenMode(IndexWriterConfig.OpenMode.CREATE_OR_APPEND);
+        config.SetOpenMode(OpenMode.CREATE_OR_APPEND);
         IndexWriter iw = new IndexWriter(dir, config);
         SearcherManager sm = new SearcherManager(iw, new SearcherFactory());
         ControlledRealTimeReopenThread<IndexSearcher> controlledRealTimeReopenThread = new ControlledRealTimeReopenThread<IndexSearcher>(iw, sm, maxStale, Duration.OfSeconds(0));

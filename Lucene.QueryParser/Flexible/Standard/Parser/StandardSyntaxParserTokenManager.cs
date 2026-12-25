@@ -16,7 +16,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 /// <summary>
 /// Token Manager.
 /// </summary>
-public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
+public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
 {
     // Debug output.
     // (debugStream omitted).
@@ -2655,7 +2655,7 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
     /// <summary>
     /// Constructor.
     /// </summary>
-    public StandardSyntaxParserTokenManager(CharStream stream)
+    public StandardSyntaxParserTokenManager(ICharStream stream)
     {
         input_stream = stream;
     }
@@ -2663,7 +2663,7 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
     /// <summary>
     /// Constructor.
     /// </summary>
-    public StandardSyntaxParserTokenManager(CharStream stream, int lexState)
+    public StandardSyntaxParserTokenManager(ICharStream stream, int lexState)
     {
         ReInit(stream);
         SwitchTo(lexState);
@@ -2672,7 +2672,7 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
     /// <summary>
     /// Reinitialise parser.
     /// </summary>
-    public virtual void ReInit(CharStream stream)
+    public virtual void ReInit(ICharStream stream)
     {
         jjmatchedPos = jjnewStateCnt = 0;
         curLexState = defaultLexState;
@@ -2691,7 +2691,7 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
     /// <summary>
     /// Reinitialise parser.
     /// </summary>
-    public virtual void ReInit(CharStream stream, int lexState)
+    public virtual void ReInit(ICharStream stream, int lexState)
     {
         ReInit(stream);
         SwitchTo(lexState);
@@ -2796,7 +2796,7 @@ public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
     {
         0x0L
     };
-    protected CharStream input_stream;
+    protected ICharStream input_stream;
     private readonly int[] jjrounds = new int[199];
     private readonly int[] jjstateSet = new int[2 * 199];
     private readonly StringBuilder jjimage = new StringBuilder();

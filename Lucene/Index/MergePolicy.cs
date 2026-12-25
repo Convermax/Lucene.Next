@@ -28,21 +28,6 @@ namespace Lucene.Index;
 public abstract class MergePolicy
 {
     /// <summary>
-    /// Enum representing the unit of measurement used by a merge policy for segment size.
-    /// </summary>
-    public enum SizeUnit
-    {
-        /// <summary>
-        /// Size measured in bytes
-        /// </summary>
-        BYTES,
-        /// <summary>
-        /// Size measured in document count
-        /// </summary>
-        DOCS
-    }
-
-    /// <summary>
     /// Progress and state for an executing merge. This class encapsulates the logic to pause and
     /// resume the merge thread or to abort the merge entirely.
     /// </summary>
@@ -925,7 +910,7 @@ public abstract class MergePolicy
     /// <param name="mergeTrigger">the event that triggered the merge</param>
     /// <param name="segmentInfos">the total set of segments in the index</param>
     /// <param name="mergeContext">the IndexWriter to find the merges on</param>
-    public abstract MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext);
+    public abstract MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext);
     /// <summary>
     /// <para>
     /// Define the set of merge operations to perform on provided codec readers in <see cref="IndexWriter.AddIndexes(CodecReader[])"/>.
@@ -959,14 +944,14 @@ public abstract class MergePolicy
     ///     that means this segment was an original segment present in the to-be-merged index; else, it
     ///     was a segment produced by a cascaded merge.</param>
     /// <param name="mergeContext">the MergeContext to find the merges on</param>
-    public abstract MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext);
+    public abstract MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, IMergeContext mergeContext);
     /// <summary>
     /// Determine what set of merge operations is necessary in order to expunge all deletes from the
     /// index.
     /// </summary>
     /// <param name = "segmentInfos">the total set of segments in the index</param>
     /// <param name = "mergeContext">the MergeContext to find the merges on</param>
-    public abstract MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext);
+    public abstract MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, IMergeContext mergeContext);
     /// <summary>
     /// <para>
     /// Identifies merges that we want to execute (synchronously) on commit. By default, this will
@@ -990,7 +975,7 @@ public abstract class MergePolicy
     /// <param name="segmentInfos">the total set of segments in the index (while preparing the commit)</param>
     /// <param name="mergeContext">the MergeContext to find the merges on, which should be used to determine
     ///     which segments are already in a registered merge (see <c>MergeContext.GetMergingSegments()</c>).</param>
-    public virtual MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public virtual MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         // This returns natural merges that contain segments below the minimum size
         MergePolicy.MergeSpecification mergeSpec = FindMerges(mergeTrigger, segmentInfos, mergeContext);
@@ -1030,7 +1015,7 @@ public abstract class MergePolicy
     /// Return the byte size of the provided <see cref="SegmentCommitInfo"/>, prorated by percentage of
     /// non-deleted documents.
     /// </summary>
-    protected internal virtual long Size(SegmentCommitInfo info, MergeContext mergeContext)
+    protected internal virtual long Size(SegmentCommitInfo info, IMergeContext mergeContext)
     {
         long byteSize = info.SizeInBytes();
         int delCount = mergeContext.NumDeletesToMerge(info);
@@ -1067,7 +1052,7 @@ public abstract class MergePolicy
     /// Returns true if this single info is already fully merged (has no pending deletes, is in the
     /// same dir as the writer, and matches the current compound file setting
     /// </summary>
-    protected bool IsMerged(SegmentInfos infos, SegmentCommitInfo info, MergeContext mergeContext)
+    protected bool IsMerged(SegmentInfos infos, SegmentCommitInfo info, IMergeContext mergeContext)
     {
         if (Asserts.Enabled && !(mergeContext != null))
             throw new InvalidOperationException("mergeContext!=null");
@@ -1112,15 +1097,15 @@ public abstract class MergePolicy
     /// <summary>
     /// Builds a String representation of the given SegmentCommitInfo instances
     /// </summary>
-    protected string SegString(MergeContext mergeContext, IEnumerable<SegmentCommitInfo> infos)
+    protected string SegString(IMergeContext mergeContext, IEnumerable<SegmentCommitInfo> infos)
     {
         return StreamSupport.Stream(infos.Spliterator(), false).Map((info) => info.ToString(mergeContext.NumDeletedDocs(info) - info.GetDelCount())).Collect(Collectors.Joining(" "));
     }
 
     /// <summary>
-    /// Print a debug message to <see cref="MergeContext"/>'s <c>infoStream</c>.
+    /// Print a debug message to <see cref="IMergeContext"/>'s <c>infoStream</c>.
     /// </summary>
-    protected void Message(string message, MergeContext mergeContext)
+    protected void Message(string message, IMergeContext mergeContext)
     {
         if (Verbose(mergeContext))
         {
@@ -1131,8 +1116,8 @@ public abstract class MergePolicy
     /// <summary>
     /// Returns <c>true</c> if the info-stream is in verbose mode
     /// </summary>
-    /// <seealso cref="Message(string, MergeContext)"/>
-    protected bool Verbose(MergeContext mergeContext)
+    /// <seealso cref="Message(string, IMergeContext)"/>
+    protected bool Verbose(IMergeContext mergeContext)
     {
         return mergeContext.GetInfoStream().IsEnabled("MP");
     }
@@ -1144,7 +1129,7 @@ public abstract class MergePolicy
     /// merge policy's selection processes.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public interface MergeContext
+    public interface IMergeContext
     {
         /// <summary>
         /// Returns the number of deletes a merge would claim back if the given segment is merged.
@@ -1170,15 +1155,15 @@ public abstract class MergePolicy
     {
         internal readonly CodecReader codecReader;
         internal readonly SegmentReader reader;
-        internal readonly Bits hardLiveDocs;
-        internal MergeReader(SegmentReader reader, Bits hardLiveDocs)
+        internal readonly IBits hardLiveDocs;
+        internal MergeReader(SegmentReader reader, IBits hardLiveDocs)
         {
             this.codecReader = reader;
             this.reader = reader;
             this.hardLiveDocs = hardLiveDocs;
         }
 
-        internal MergeReader(CodecReader reader, Bits hardLiveDocs)
+        internal MergeReader(CodecReader reader, IBits hardLiveDocs)
         {
             if (typeof(SegmentReader).IsAssignableFrom(reader.GetType()))
             {
@@ -1288,4 +1273,19 @@ public abstract class MergePolicy
             return String.Format(Locale.ROOT, "MergeObserver: {0} merges\n{1}", NumMerges(), spec.ToString());
         }
     }
+}
+
+/// <summary>
+/// Enum representing the unit of measurement used by a merge policy for segment size.
+/// </summary>
+public enum SizeUnit
+{
+    /// <summary>
+    /// Size measured in bytes
+    /// </summary>
+    BYTES,
+    /// <summary>
+    /// Size measured in document count
+    /// </summary>
+    DOCS
 }

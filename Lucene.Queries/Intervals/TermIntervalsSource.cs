@@ -129,7 +129,7 @@ internal class TermIntervalsSource : IntervalsSource
         }
     }
 
-    public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
+    public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
         Terms terms = ctx.Reader().Terms(field);
         if (terms == null)
@@ -151,7 +151,7 @@ internal class TermIntervalsSource : IntervalsSource
         return Matches(te, doc, field);
     }
 
-    internal static IntervalMatchesIterator Matches(TermsEnum te, int doc, string field)
+    internal static IIntervalMatchesIterator Matches(TermsEnum te, int doc, string field)
     {
         TermQuery query = new TermQuery(new Term(field, te.Term()));
         PostingsEnum pe = te.Postings(null, PostingsEnum.OFFSETS);
@@ -163,7 +163,7 @@ internal class TermIntervalsSource : IntervalsSource
         return new AnonymousIntervalMatchesIterator(pe, query);
     }
 
-    private sealed class AnonymousIntervalMatchesIterator : IntervalMatchesIterator
+    private sealed class AnonymousIntervalMatchesIterator : IIntervalMatchesIterator
     {
         public int Gaps()
         {
@@ -210,7 +210,7 @@ internal class TermIntervalsSource : IntervalsSource
             return pe.EndOffset();
         }
 
-        public MatchesIterator GetSubMatches()
+        public IMatchesIterator GetSubMatches()
         {
             return null;
         }

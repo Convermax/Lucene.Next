@@ -51,8 +51,8 @@ public class TestSimilarity : LuceneTestCase
         Term c = new Term("field", "c");
         AssertScore(searcher, new TermQuery(b), 1.0F);
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(a), BooleanClause.Occur.SHOULD);
-        bq.Add(new TermQuery(b), BooleanClause.Occur.SHOULD);
+        bq.Add(new TermQuery(a), Occur.SHOULD);
+        bq.Add(new TermQuery(b), Occur.SHOULD);
         // System.out.println(bq.toString("field"));
         searcher.Search(bq.Build(), new AnonymousCollectorManager());
         PhraseQuery pq = new PhraseQuery(a.Field(), a.Bytes(), c.Bytes());
@@ -80,7 +80,7 @@ public class TestSimilarity : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, JavaVoid>
+    private sealed class AnonymousCollectorManager : ICollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {
@@ -117,8 +117,8 @@ public class TestSimilarity : LuceneTestCase
         AssertScore(searcher, new TermQuery(b), 1F);
         AssertScore(searcher, new TermQuery(c), 1F);
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(a), BooleanClause.Occur.SHOULD);
-        bq.Add(new TermQuery(b), BooleanClause.Occur.SHOULD);
+        bq.Add(new TermQuery(a), Occur.SHOULD);
+        bq.Add(new TermQuery(b), Occur.SHOULD);
         // System.out.println(bq.toString("field"));
         searcher.Search(bq.Build(), new AnonymousCollectorManager1());
         reader.Dispose();
@@ -148,7 +148,7 @@ public class TestSimilarity : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager1 : CollectorManager<SimpleCollector, JavaVoid>
+    private sealed class AnonymousCollectorManager1 : ICollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {
@@ -200,14 +200,14 @@ public class TestSimilarity : LuceneTestCase
                 AssertScore(searcher, new TermQuery(b), int.MaxValue);
                 AssertScore(searcher, new TermQuery(c), 1F);
                 BooleanQuery.Builder bq = new BooleanQuery.Builder();
-                bq.Add(new TermQuery(a), BooleanClause.Occur.SHOULD);
-                bq.Add(new TermQuery(b), BooleanClause.Occur.SHOULD);
+                bq.Add(new TermQuery(a), Occur.SHOULD);
+                bq.Add(new TermQuery(b), Occur.SHOULD);
                 // BooleanScorer takes the sum of scores of disjunctive terms
                 // but loss of floating precision means MAX_VALUE + 17 == MAX_VALUE.
                 AssertResults(searcher, bq.Build(), new float[] { 17F, (float)int.MaxValue });
                 bq = new BooleanQuery.Builder();
-                bq.Add(new TermQuery(b), BooleanClause.Occur.SHOULD);
-                bq.Add(new TermQuery(d), BooleanClause.Occur.SHOULD);
+                bq.Add(new TermQuery(b), Occur.SHOULD);
+                bq.Add(new TermQuery(d), Occur.SHOULD);
                 // here we see we can sum max int value twice; there are no problems with overflow
                 AssertResults(searcher, bq.Build(), new float[] { -1, 2 * (float)int.MaxValue });
             }
@@ -216,7 +216,7 @@ public class TestSimilarity : LuceneTestCase
 
     private static void AssertResults(IndexSearcher searcher, Query query, float[] scores)
     {
-        CollectorManager<SimpleCollector, int> collector = new AnonymousCollectorManager2(scores);
+        ICollectorManager<SimpleCollector, int> collector = new AnonymousCollectorManager2(scores);
         int expectedCount = 0;
         foreach (float score in scores)
         {
@@ -254,7 +254,7 @@ public class TestSimilarity : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager2 : CollectorManager<SimpleCollector, int>
+    private sealed class AnonymousCollectorManager2 : ICollectorManager<SimpleCollector, int>
     {
         private readonly float[] scores;
         internal readonly LongAdder count = new LongAdder();
@@ -295,7 +295,7 @@ public class TestSimilarity : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager3 : CollectorManager<SimpleCollector, JavaVoid>
+    private sealed class AnonymousCollectorManager3 : ICollectorManager<SimpleCollector, JavaVoid>
     {
         private float score;
 

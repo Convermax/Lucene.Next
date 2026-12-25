@@ -22,14 +22,14 @@ namespace Lucene.Search;
 /// Query q2 = new ConstantScoreQuery(bq);
 /// </code>
 /// <para>
-/// Unless a custom <see cref="Lucene.Search.MultiTermQuery.RewriteMethod"/> is provided, this query executes like a
+/// Unless a custom <see cref="Lucene.Search.RewriteMethod"/> is provided, this query executes like a
 /// regular disjunction where there are few terms. However, when there are many terms, instead of
 /// merging iterators on the fly, it will populate a bit set with matching docs for the least-costly
 /// terms and maintain a size-limited set of more costly iterators that are merged on the fly. For
 /// more details, see <see cref="MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE"/>.
 /// </para>
 /// <para>
-/// Users may also provide a custom <see cref="Lucene.Search.MultiTermQuery.RewriteMethod"/> to define different
+/// Users may also provide a custom <see cref="Lucene.Search.RewriteMethod"/> to define different
 /// execution behavior, such as relying on doc values (see: <see cref="MultiTermQuery.DOC_VALUES_REWRITE"/>), or if scores are required (see: <see cref="MultiTermQuery.SCORING_BOOLEAN_REWRITE"/>). See <see cref="MultiTermQuery"/> documentation for more
 /// rewrite options.
 /// </para>
@@ -37,7 +37,7 @@ namespace Lucene.Search;
 /// NOTE: This query produces scores that are equal to its boost
 /// </para>
 /// </summary>
-public class TermInSetQuery : MultiTermQuery, Accountable
+public class TermInSetQuery : MultiTermQuery, IAccountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermInSetQuery));
     private new readonly string field;
@@ -51,7 +51,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     /// <summary>
     /// Creates a new <see cref="Lucene.Search.TermInSetQuery"/> from the given collection of terms.
     /// </summary>
-    public TermInSetQuery(MultiTermQuery.RewriteMethod rewriteMethod, string field, ICollection<BytesRef> terms) : base(field, rewriteMethod)
+    public TermInSetQuery(RewriteMethod rewriteMethod, string field, ICollection<BytesRef> terms) : base(field, rewriteMethod)
     {
         this.field = field;
         this.termData = PackTerms(field, terms);
@@ -66,7 +66,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     /// <param name="indexRewriteMethod">rewrite method used for indexed query.</param>
     /// <param name="terms">collection of <see cref="BytesRef"/>. Note: passing <see cref="SortedSet{T}"/> with default
     ///     comparator let to bypass terms sorting.</param>
-    public static IndexOrDocValuesQuery NewIndexOrDocValuesQuery(MultiTermQuery.RewriteMethod indexRewriteMethod, string field, ICollection<BytesRef> terms)
+    public static IndexOrDocValuesQuery NewIndexOrDocValuesQuery(RewriteMethod indexRewriteMethod, string field, ICollection<BytesRef> terms)
     {
         PrefixCodedTerms packed = PackTerms(field, terms);
         Query indexQuery = new TermInSetQuery(indexRewriteMethod, field, packed);
@@ -78,7 +78,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     {
     }
 
-    private TermInSetQuery(MultiTermQuery.RewriteMethod rewrite, string field, PrefixCodedTerms termData) : base(field, rewrite)
+    private TermInSetQuery(RewriteMethod rewrite, string field, PrefixCodedTerms termData) : base(field, rewrite)
     {
         this.field = field;
         this.termData = termData;
@@ -149,10 +149,10 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     /// Get an iterator over the encoded terms for query inspection.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual BytesRefIterator GetBytesRefIterator()
+    public virtual IBytesRefIterator GetBytesRefIterator()
     {
         PrefixCodedTerms.TermIterator iterator = this.termData.GetEnumerator();
-        return BytesRefIterator.Create(() => iterator.Next());
+        return IBytesRefIterator.Create(() => iterator.Next());
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -234,12 +234,12 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         return BASE_RAM_BYTES_USED + termData.RamBytesUsed();
     }
 
-    public virtual ICollection<Accountable> GetChildResources()
+    public virtual ICollection<IAccountable> GetChildResources()
     {
-        return Collections.EmptyList<Accountable>();
+        return Collections.EmptyList<IAccountable>();
     }
 
-    protected override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+    protected internal override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
     {
         return new SetEnum(this, terms.GetEnumerator());
     }

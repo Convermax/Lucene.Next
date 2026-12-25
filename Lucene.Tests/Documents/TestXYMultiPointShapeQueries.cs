@@ -56,7 +56,7 @@ public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
             return this;
         }
 
-        public override bool TestComponentQuery(Component2D query, object shape)
+        public override bool TestComponentQuery(IComponent2D query, object shape)
         {
             XYPoint[] points = (XYPoint[])shape;
             foreach (XYPoint p in points)

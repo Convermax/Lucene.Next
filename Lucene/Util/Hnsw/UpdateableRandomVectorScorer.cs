@@ -3,11 +3,11 @@ using Lucene.Index;
 namespace Lucene.Util.Hnsw;
 
 /// <summary>
-/// Just like a <see cref="RandomVectorScorer"/> but allows the scoring ordinal to be changed. Useful
+/// Just like a <see cref="IRandomVectorScorer"/> but allows the scoring ordinal to be changed. Useful
 /// during indexing operations
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public interface UpdateableRandomVectorScorer : RandomVectorScorer
+public interface IUpdateableRandomVectorScorer : IRandomVectorScorer
 {
     /// <summary>
     /// Changes the scoring ordinal to the given node. If the same scorer object is being used
@@ -19,7 +19,7 @@ public interface UpdateableRandomVectorScorer : RandomVectorScorer
     /// <summary>
     /// Creates a default scorer for random access vectors.
     /// </summary>
-    internal abstract class AbstractUpdateableRandomVectorScorer : UpdateableRandomVectorScorer, HasKnnVectorValues
+    internal abstract class AbstractUpdateableRandomVectorScorer : IUpdateableRandomVectorScorer, IHasKnnVectorValues
     {
         private readonly KnnVectorValues values;
         /// <summary>
@@ -41,7 +41,7 @@ public interface UpdateableRandomVectorScorer : RandomVectorScorer
             return values.OrdToDoc(ord);
         }
 
-        public virtual Bits GetAcceptOrds(Bits acceptDocs)
+        public virtual IBits GetAcceptOrds(IBits acceptDocs)
         {
             return values.GetAcceptOrds(acceptDocs);
         }

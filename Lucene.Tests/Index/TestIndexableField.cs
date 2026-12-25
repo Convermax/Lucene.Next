@@ -10,11 +10,11 @@ namespace Lucene.Index;
 
 public class TestIndexableField : LuceneTestCase
 {
-    private class MyField : IndexableField
+    private class MyField : IIndexableField
     {
         private readonly int counter;
-        private readonly IndexableFieldType fieldType;
-        private sealed class AnonymousIndexableFieldType : IndexableFieldType
+        private readonly IIndexableFieldType fieldType;
+        private sealed class AnonymousIndexableFieldType : IIndexableFieldType
         {
             public bool IsStored => (this.pclass.counter & 1) == 0 || (this.pclass.counter % 10) == 3;
 
@@ -149,7 +149,7 @@ public class TestIndexableField : LuceneTestCase
             return null;
         }
 
-        public virtual IndexableFieldType FieldType()
+        public virtual IIndexableFieldType FieldType()
         {
             return fieldType;
         }
@@ -207,7 +207,7 @@ public class TestIndexableField : LuceneTestCase
 
             int finalBaseCount = baseCount;
             baseCount += fieldCount - 1;
-            IEnumerable<IndexableField> d = new AnonymousIEnumerable(fieldCount, finalDocCount, finalBaseCount);
+            IEnumerable<IIndexableField> d = new AnonymousIEnumerable(fieldCount, finalDocCount, finalBaseCount);
             w.AddDocument(d);
         }
 
@@ -249,7 +249,7 @@ public class TestIndexableField : LuceneTestCase
                 // stored:
                 if (stored)
                 {
-                    IndexableField f = doc.GetField(name);
+                    IIndexableField f = doc.GetField(name);
                     AssertNotNull("doc " + id + " doesn't have field f" + counter, f);
                     if (binary)
                     {
@@ -299,14 +299,14 @@ public class TestIndexableField : LuceneTestCase
                     }
 
                     BooleanQuery.Builder bq = new BooleanQuery.Builder();
-                    bq.Add(new TermQuery(new Term("id", "" + id)), BooleanClause.Occur.MUST);
-                    bq.Add(new TermQuery(new Term(name, "text")), BooleanClause.Occur.MUST);
+                    bq.Add(new TermQuery(new Term("id", "" + id)), Occur.MUST);
+                    bq.Add(new TermQuery(new Term(name, "text")), Occur.MUST);
                     TopDocs hits2 = s.Search(bq.Build(), 1);
                     AssertEquals(1, hits2.totalHits.value);
                     AssertEquals(docID, hits2.scoreDocs[0].doc);
                     bq = new BooleanQuery.Builder();
-                    bq.Add(new TermQuery(new Term("id", "" + id)), BooleanClause.Occur.MUST);
-                    bq.Add(new TermQuery(new Term(name, "" + counter)), BooleanClause.Occur.MUST);
+                    bq.Add(new TermQuery(new Term("id", "" + id)), Occur.MUST);
+                    bq.Add(new TermQuery(new Term(name, "" + counter)), Occur.MUST);
                     TopDocs hits3 = s.Search(bq.Build(), 1);
                     AssertEquals(1, hits3.totalHits.value);
                     AssertEquals(docID, hits3.scoreDocs[0].doc);
@@ -320,13 +320,13 @@ public class TestIndexableField : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<IndexableField>
+    private sealed class AnonymousIEnumerator : IEnumerator<IIndexableField>
     {
         internal int fieldUpto;
         private int fieldCount;
         private int finalDocCount;
         private int finalBaseCount;
-        private IndexableField current;
+        private IIndexableField current;
 
         public AnonymousIEnumerator(int fieldCount, int finalDocCount, int finalBaseCount)
         {
@@ -335,7 +335,7 @@ public class TestIndexableField : LuceneTestCase
             this.finalBaseCount = finalBaseCount;
         }
 
-        public IndexableField Current => current;
+        public IIndexableField Current => current;
         object IEnumerator.Current => current;
 
         public bool MoveNext()
@@ -358,7 +358,7 @@ public class TestIndexableField : LuceneTestCase
         public void Dispose() { }
     }
 
-    private sealed class AnonymousIEnumerable : IEnumerable<IndexableField>
+    private sealed class AnonymousIEnumerable : IEnumerable<IIndexableField>
     {
         private readonly int fieldCount;
         private readonly int finalDocCount;
@@ -371,7 +371,7 @@ public class TestIndexableField : LuceneTestCase
             this.finalBaseCount = finalBaseCount;
         }
 
-        public IEnumerator<IndexableField> GetEnumerator()
+        public IEnumerator<IIndexableField> GetEnumerator()
         {
             return new AnonymousIEnumerator(fieldCount, finalDocCount, finalBaseCount);
         }
@@ -379,7 +379,7 @@ public class TestIndexableField : LuceneTestCase
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
-    private class CustomField : IndexableField
+    private class CustomField : IIndexableField
     {
         public virtual BytesRef BinaryValue()
         {
@@ -411,7 +411,7 @@ public class TestIndexableField : LuceneTestCase
             return null;
         }
 
-        public virtual IndexableFieldType FieldType()
+        public virtual IIndexableFieldType FieldType()
         {
             FieldType ft = new FieldType(StoredField.TYPE);
             ft.SetStoreTermVectors(true);

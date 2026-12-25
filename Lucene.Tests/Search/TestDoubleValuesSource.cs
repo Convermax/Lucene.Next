@@ -5,7 +5,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.SortField.Type;
+using static Lucene.Search.SortFieldType;
 
 namespace Lucene.Search;
 
@@ -100,10 +100,10 @@ public class TestDoubleValuesSource : LuceneTestCase
 
     public virtual void TestSimpleFieldEquivalences()
     {
-        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("int", SortField.Type.INT, Random().NextBoolean())));
-        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("long", SortField.Type.LONG, Random().NextBoolean())));
-        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("float", SortField.Type.FLOAT, Random().NextBoolean())));
-        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("double", SortField.Type.DOUBLE, Random().NextBoolean())));
+        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("int", SortFieldType.INT, Random().NextBoolean())));
+        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("long", SortFieldType.LONG, Random().NextBoolean())));
+        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("float", SortFieldType.FLOAT, Random().NextBoolean())));
+        CheckSorts(MatchAllDocsQuery.INSTANCE, new Sort(new SortField("double", SortFieldType.DOUBLE, Random().NextBoolean())));
     }
 
     public virtual void TestHashCodeAndEquals()
@@ -137,11 +137,11 @@ public class TestDoubleValuesSource : LuceneTestCase
         bool reversed = Random().NextBoolean();
         SortField[] fields = new SortField[]
         {
-            new SortField("int", SortField.Type.INT, reversed),
-            new SortField("long", SortField.Type.LONG, reversed),
-            new SortField("float", SortField.Type.FLOAT, reversed),
-            new SortField("double", SortField.Type.DOUBLE, reversed),
-            new SortField("score", SortField.Type.SCORE)
+            new SortField("int", SortFieldType.INT, reversed),
+            new SortField("long", SortFieldType.LONG, reversed),
+            new SortField("float", SortFieldType.FLOAT, reversed),
+            new SortField("double", SortFieldType.DOUBLE, reversed),
+            new SortField("score", SortFieldType.SCORE)
         };
         Collections.Shuffle(Arrays.AsList(fields), Random());
         int numSorts = TestUtil.NextInt(Random(), 1, fields.Length);
@@ -158,7 +158,7 @@ public class TestDoubleValuesSource : LuceneTestCase
             if (Random().NextInt(3) > 0)
             {
                 SortField s = original[i];
-                bool reverse = s.GetType() == SortField.Type.SCORE || s.GetReverse();
+                bool reverse = s.GetType() == SortFieldType.SCORE || s.GetReverse();
                 switch (s.GetType())
                 {
                     case INT:
@@ -214,7 +214,7 @@ public class TestDoubleValuesSource : LuceneTestCase
     {
         MatchAllDocsQuery.INSTANCE,
         new TermQuery(new Term("oddeven", "odd")),
-        new BooleanQuery.Builder().Add(new TermQuery(new Term("english", "one")), BooleanClause.Occur.MUST).Add(new TermQuery(new Term("english", "two")), BooleanClause.Occur.MUST).Build()
+        new BooleanQuery.Builder().Add(new TermQuery(new Term("english", "one")), Occur.MUST).Add(new TermQuery(new Term("english", "two")), Occur.MUST).Build()
     };
     public virtual void TestExplanations()
     {
@@ -280,7 +280,7 @@ public class TestDoubleValuesSource : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, JavaVoid>
+    private sealed class AnonymousCollectorManager : ICollectorManager<SimpleCollector, JavaVoid>
     {
         private DoubleValuesSource vs;
         private DoubleValuesSource rewritten;
@@ -359,7 +359,7 @@ public class TestDoubleValuesSource : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager1 : CollectorManager<SimpleCollector, JavaVoid>
+    private sealed class AnonymousCollectorManager1 : ICollectorManager<SimpleCollector, JavaVoid>
     {
         private DoubleValuesSource vs;
 

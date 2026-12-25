@@ -25,7 +25,7 @@ public class MultiValuedFloatFieldSource : FloatFieldSource
 
     public override SortField GetSortField(bool reverse)
     {
-        return new SortedNumericSortField(field, SortField.Type.FLOAT, reverse, selector, missingValue);
+        return new SortedNumericSortField(field, SortFieldType.FLOAT, reverse, selector, missingValue);
     }
 
     public override string Description()
@@ -36,7 +36,7 @@ public class MultiValuedFloatFieldSource : FloatFieldSource
     protected override NumericDocValues GetNumericDocValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         SortedNumericDocValues sortedDv = Index.DocValues.GetSortedNumeric(readerContext.Reader(), field);
-        return SortedNumericSelector.Wrap(sortedDv, selector, SortField.Type.FLOAT);
+        return SortedNumericSelector.Wrap(sortedDv, selector, SortFieldType.FLOAT);
     }
 
     public override bool Equals(object o)

@@ -59,7 +59,7 @@ public class TestSearch : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(directory);
         IndexSearcher searcher = NewSearcher(reader);
         ScoreDoc[] hits = null;
-        Sort sort = new Sort(SortField.FIELD_SCORE, new SortField("id", SortField.Type.INT));
+        Sort sort = new Sort(SortField.FIELD_SCORE, new SortField("id", SortFieldType.INT));
         foreach (Query query in BuildQueries())
         {
             @out.Println("Query: " + query.ToString("contents"));
@@ -86,16 +86,16 @@ public class TestSearch : LuceneTestCase
     {
         IList<Query> queries = new List<Query>();
         BooleanQuery.Builder booleanAB = new BooleanQuery.Builder();
-        booleanAB.Add(new TermQuery(new Term("contents", "a")), BooleanClause.Occur.SHOULD);
-        booleanAB.Add(new TermQuery(new Term("contents", "b")), BooleanClause.Occur.SHOULD);
+        booleanAB.Add(new TermQuery(new Term("contents", "a")), Occur.SHOULD);
+        booleanAB.Add(new TermQuery(new Term("contents", "b")), Occur.SHOULD);
         queries.Add(booleanAB.Build());
         PhraseQuery phraseAB = new PhraseQuery("contents", "a", "b");
         queries.Add(phraseAB);
         PhraseQuery phraseABC = new PhraseQuery("contents", "a", "b", "c");
         queries.Add(phraseABC);
         BooleanQuery.Builder booleanAC = new BooleanQuery.Builder();
-        booleanAC.Add(new TermQuery(new Term("contents", "a")), BooleanClause.Occur.SHOULD);
-        booleanAC.Add(new TermQuery(new Term("contents", "c")), BooleanClause.Occur.SHOULD);
+        booleanAC.Add(new TermQuery(new Term("contents", "a")), Occur.SHOULD);
+        booleanAC.Add(new TermQuery(new Term("contents", "c")), Occur.SHOULD);
         queries.Add(booleanAC.Build());
         PhraseQuery phraseAC = new PhraseQuery("contents", "a", "c");
         queries.Add(phraseAC);

@@ -215,7 +215,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
             int topN = TestUtil.NextInt(Random(), 1, reader.MaxDoc());
             // sort by distance, then ID
             SortField distanceSort = LatLonDocValuesField.NewDistanceSort("field", lat, lon);
-            Sort sort = new Sort(distanceSort, new SortField("id", SortField.Type.INT));
+            Sort sort = new Sort(distanceSort, new SortField("id", SortFieldType.INT));
             TopDocs topDocs = searcher.Search(MatchAllDocsQuery.INSTANCE, topN, sort);
             for (int resultNumber = 0; resultNumber < topN; resultNumber++)
             {

@@ -251,7 +251,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         }
 
         private readonly Analyzer @delegate;
-        public AnonymousAnalyzerWrapper(Analyzer.ReuseStrategy reuseStrategy, Analyzer @delegate) : base(reuseStrategy)
+        public AnonymousAnalyzerWrapper(ReuseStrategy reuseStrategy, Analyzer @delegate) : base(reuseStrategy)
         {
             this.@delegate = @delegate;
         }
@@ -315,7 +315,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         private readonly // LUCENE-5324: check that it is possible to change the wrapper's gaps
         int positionGap;
         private readonly int offsetGap;
-        public AnonymousDelegatingAnalyzerWrapper(Analyzer.ReuseStrategy fallbackStrategy, Analyzer @delegate, // LUCENE-5324: check that it is possible to change the wrapper's gaps
+        public AnonymousDelegatingAnalyzerWrapper(ReuseStrategy fallbackStrategy, Analyzer @delegate, // LUCENE-5324: check that it is possible to change the wrapper's gaps
         int positionGap, int offsetGap) : base(fallbackStrategy)
         {
             this.@delegate = @delegate;

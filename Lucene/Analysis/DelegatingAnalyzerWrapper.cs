@@ -13,7 +13,7 @@ namespace Lucene.Analysis;
 /// data structures, which can become expensive memory wise.
 /// </para>
 /// <para>
-/// <b>Please note:</b> This analyzer uses a private <see cref="Lucene.Analysis.Analyzer.ReuseStrategy"/>, which is
+/// <b>Please note:</b> This analyzer uses a private <see cref="Lucene.Analysis.ReuseStrategy"/>, which is
 /// returned by <c>GetReuseStrategy()</c>. This strategy is used when delegating. If you wrap this
 /// analyzer again and reuse this strategy, no delegation is done and the given fallback is used.
 /// </para>

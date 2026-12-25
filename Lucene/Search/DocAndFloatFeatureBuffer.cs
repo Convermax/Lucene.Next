@@ -42,9 +42,9 @@ public sealed class DocAndFloatFeatureBuffer
     }
 
     /// <summary>
-    /// Remove entries from this buffer if their bit is unset in the given <see cref="Bits"/>.
+    /// Remove entries from this buffer if their bit is unset in the given <see cref="IBits"/>.
     /// </summary>
-    public void Apply(Bits liveDocs)
+    public void Apply(IBits liveDocs)
     {
         int newSize = 0;
         for (int i = 0; i < size; ++i)

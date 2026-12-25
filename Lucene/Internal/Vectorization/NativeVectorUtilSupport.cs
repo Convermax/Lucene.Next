@@ -40,16 +40,16 @@ namespace Lucene.Internal.Vectorization;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-internal sealed class NativeVectorUtilSupport : VectorUtilSupport
+internal sealed class NativeVectorUtilSupport : IVectorUtilSupport
 {
-    private readonly VectorUtilSupport delegateVectorUtilSupport;
+    private readonly IVectorUtilSupport delegateVectorUtilSupport;
     public static readonly AddressLayout POINTER = ValueLayout.ADDRESS;
     private static readonly Linker LINKER = Linker.NativeLinker();
     private static readonly SymbolLookup SYMBOL_LOOKUP;
     private static bool isLibraryLoaded;
     // TODO: Make this dynamic?
     public static readonly string NATIVE_VECTOR_LIBRARY_NAME = "dotProduct";
-    public NativeVectorUtilSupport(VectorUtilSupport vectorUtilSupport)
+    public NativeVectorUtilSupport(IVectorUtilSupport vectorUtilSupport)
     {
         this.delegateVectorUtilSupport = vectorUtilSupport;
     }

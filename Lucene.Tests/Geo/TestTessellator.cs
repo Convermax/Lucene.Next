@@ -623,7 +623,7 @@ public class TestTessellator : LuceneTestCase
         CheckMultiPolygon(polygons, 1e-11);
     }
 
-    private class TestCountingMonitor : Tessellator.Monitor
+    private class TestCountingMonitor : Tessellator.IMonitor
     {
         internal int count = 0;
         internal int splitsStarted = 0;

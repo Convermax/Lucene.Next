@@ -159,7 +159,7 @@ public class TestFullPrecisionFloatVectorSimilarityValuesSource : LuceneTestCase
                     }
 
                     StoredFields storedFields = ctx.Reader().StoredFields();
-                    VectorScorer quantizedScorer = ctx.Reader().GetFloatVectorValues(KNN_FIELD).Scorer(queryVector);
+                    IVectorScorer quantizedScorer = ctx.Reader().GetFloatVectorValues(KNN_FIELD).Scorer(queryVector);
                     DocIdSetIterator disi = quantizedScorer.GetEnumerator();
                     while (disi.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
                     {

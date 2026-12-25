@@ -52,7 +52,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     }
 
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-    public override Bits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
+    public override IBits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
     {
         long gen = info.GetDelGen();
         string name = IndexFileNames.FileNameFromGeneration(info.info.name, EXTENSION, gen);
@@ -85,9 +85,9 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     /// deletion rate.
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-    private Bits ReadLiveDocs(IndexInput input, int maxDoc, double deletionRate, int expectedDelCount)
+    private IBits ReadLiveDocs(IndexInput input, int maxDoc, double deletionRate, int expectedDelCount)
     {
-        Bits liveDocs;
+        IBits liveDocs;
         int actualDelCount;
         if (deletionRate <= SPARSE_DENSE_THRESHOLD)
         {
@@ -151,7 +151,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     }
 
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-    public override void WriteLiveDocs(Bits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
+    public override void WriteLiveDocs(IBits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
     {
         long gen = info.GetNextDelGen();
         string name = IndexFileNames.FileNameFromGeneration(info.info.name, EXTENSION, gen);
@@ -169,7 +169,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
         }
     }
 
-    private int WriteBits(IndexOutput output, Bits bits)
+    private int WriteBits(IndexOutput output, IBits bits)
     {
         int delCount = bits.Length();
         // Copy bits in batches of 1024 bits at once using Bits#applyMask, which is faster than checking

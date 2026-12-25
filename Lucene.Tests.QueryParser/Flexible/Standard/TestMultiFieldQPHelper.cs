@@ -66,7 +66,7 @@ public class TestMultiFieldQPHelper : LuceneTestCase
             "b",
             "t"
         };
-        Lucene.Search.BooleanClause.Occur[] occur = new[]
+        Lucene.Search.Occur[] occur = new[]
         {
             Occur.SHOULD,
             Occur.SHOULD
@@ -231,10 +231,10 @@ public class TestMultiFieldQPHelper : LuceneTestCase
             "b",
             "t"
         };
-        BooleanClause.Occur[] flags = new[]
+        Occur[] flags = new[]
         {
-            BooleanClause.Occur.MUST,
-            BooleanClause.Occur.MUST_NOT
+            Occur.MUST,
+            Occur.MUST_NOT
         };
         Query q = QueryParserUtil.Parse("one", fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+b:one -t:one", q.ToString());
@@ -243,9 +243,9 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         // expected exception, array length differs
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            BooleanClause.Occur[] flags2 = new[]
+            Occur[] flags2 = new[]
             {
-                BooleanClause.Occur.MUST
+                Occur.MUST
             };
             QueryParserUtil.Parse("blah", fields, flags2, new MockAnalyzer(Random()));
         }));
@@ -258,10 +258,10 @@ public class TestMultiFieldQPHelper : LuceneTestCase
             "b",
             "t"
         };
-        BooleanClause.Occur[] flags = new[]
+        Occur[] flags = new[]
         {
-            BooleanClause.Occur.MUST,
-            BooleanClause.Occur.MUST_NOT
+            Occur.MUST,
+            Occur.MUST_NOT
         };
         StandardQueryParser parser = new StandardQueryParser();
         parser.SetMultiFields(fields);
@@ -274,9 +274,9 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         // expected exception, array length differs
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            BooleanClause.Occur[] flags2 = new[]
+            Occur[] flags2 = new[]
             {
-                BooleanClause.Occur.MUST
+                Occur.MUST
             };
             QueryParserUtil.Parse("blah", fields, flags2, new MockAnalyzer(Random()));
         }));
@@ -296,20 +296,20 @@ public class TestMultiFieldQPHelper : LuceneTestCase
             "f2",
             "f3"
         };
-        BooleanClause.Occur[] flags = new[]
+        Occur[] flags = new[]
         {
-            BooleanClause.Occur.MUST,
-            BooleanClause.Occur.MUST_NOT,
-            BooleanClause.Occur.SHOULD
+            Occur.MUST,
+            Occur.MUST_NOT,
+            Occur.SHOULD
         };
         Query q = QueryParserUtil.Parse(queries, fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+f1:one -f2:two f3:three", q.ToString());
         // expected exception, array length differs
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            BooleanClause.Occur[] flags2 = new[]
+            Occur[] flags2 = new[]
             {
-                BooleanClause.Occur.MUST
+                Occur.MUST
             };
             QueryParserUtil.Parse(queries, fields, flags2, new MockAnalyzer(Random()));
         }));
@@ -327,19 +327,19 @@ public class TestMultiFieldQPHelper : LuceneTestCase
             "b",
             "t"
         };
-        BooleanClause.Occur[] flags = new[]
+        Occur[] flags = new[]
         {
-            BooleanClause.Occur.MUST,
-            BooleanClause.Occur.MUST_NOT
+            Occur.MUST,
+            Occur.MUST_NOT
         };
         Query q = QueryParserUtil.Parse(queries, fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+b:one -t:two", q.ToString());
         // expected exception, array length differs
         ExpectThrows(typeof(ArgumentException), (() =>
         {
-            BooleanClause.Occur[] flags2 = new[]
+            Occur[] flags2 = new[]
             {
-                BooleanClause.Occur.MUST
+                Occur.MUST
             };
             QueryParserUtil.Parse(queries, fields, flags2, new MockAnalyzer(Random()));
         }));

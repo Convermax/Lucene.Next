@@ -21,12 +21,12 @@ namespace Lucene.QueryParsers.Flexible.Spans;
 
 public class SpansValidatorQueryNodeProcessor : QueryNodeProcessorImpl
 {
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         if (!((node is BooleanQueryNode && !(node is AndQueryNode)) || node.GetType() == typeof(FieldQueryNode)))
         {
@@ -36,7 +36,7 @@ public class SpansValidatorQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

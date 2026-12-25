@@ -28,13 +28,13 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 public class IntervalQueryNodeProcessor : QueryNodeProcessorImpl
 {
     private Analyzer analyzer;
-    public override QueryNode Process(QueryNode queryTree)
+    public override IQueryNode Process(IQueryNode queryTree)
     {
         this.analyzer = GetQueryConfigHandler()[ConfigurationKeys.ANALYZER];
         return base.Process(queryTree);
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         if (node is IntervalQueryNode intervalQueryNode)
         {
@@ -49,12 +49,12 @@ public class IntervalQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

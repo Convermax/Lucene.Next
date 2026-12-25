@@ -3,10 +3,10 @@ using Lucene.Index;
 namespace Lucene.Util.Hnsw;
 
 /// <summary>
-/// A <see cref="RandomVectorScorer"/> for scoring random nodes in batches against an abstract query. This
+/// A <see cref="IRandomVectorScorer"/> for scoring random nodes in batches against an abstract query. This
 /// class isn't thread-safe and should be used by a single thread.
 /// </summary>
-public interface RandomVectorScorer
+public interface IRandomVectorScorer
 {
     /// <summary>
     /// Returns the score between the query and the provided node.
@@ -53,11 +53,11 @@ public interface RandomVectorScorer
     }
 
     /// <summary>
-    /// Returns the <see cref="Lucene.Util.Bits"/> representing live documents. By default, this is an identity function.
+    /// Returns the <see cref="Lucene.Util.IBits"/> representing live documents. By default, this is an identity function.
     /// </summary>
     /// <param name="acceptDocs">the accept docs</param>
     /// <returns>the accept docs</returns>
-    Bits GetAcceptOrds(Bits acceptDocs)
+    IBits GetAcceptOrds(IBits acceptDocs)
     {
         return acceptDocs;
     }
@@ -65,7 +65,7 @@ public interface RandomVectorScorer
     /// <summary>
     /// Creates a default scorer for random access vectors.
     /// </summary>
-    internal abstract class AbstractRandomVectorScorer : RandomVectorScorer, HasKnnVectorValues
+    internal abstract class AbstractRandomVectorScorer : IRandomVectorScorer, IHasKnnVectorValues
     {
         private readonly KnnVectorValues values;
         /// <summary>
@@ -87,7 +87,7 @@ public interface RandomVectorScorer
             return values.OrdToDoc(ord);
         }
 
-        public virtual Bits GetAcceptOrds(Bits acceptDocs)
+        public virtual IBits GetAcceptOrds(IBits acceptDocs)
         {
             return values.GetAcceptOrds(acceptDocs);
         }

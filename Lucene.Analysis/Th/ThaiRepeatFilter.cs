@@ -14,9 +14,9 @@ public sealed class ThaiRepeatFilter : TokenFilter
     /// </summary>
     public const char MAIYAMOK = '\u0E46';
 
-    private readonly CharTermAttribute termAtt;
-    private readonly OffsetAttribute offsetAtt;
-    private readonly PositionIncrementAttribute posIncAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IOffsetAttribute offsetAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
 
     private readonly CharsRefBuilder lastTerm = new CharsRefBuilder();
     private int pendingRepeats = 0;
@@ -31,9 +31,9 @@ public sealed class ThaiRepeatFilter : TokenFilter
     /// <param name="input">the input <see cref="TokenStream"/></param>
     public ThaiRepeatFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
     }
 
     public override bool IncrementToken()

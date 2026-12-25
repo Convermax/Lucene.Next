@@ -195,12 +195,12 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
             this.scoreMode = scoreMode;
         }
 
-        public override Matches Matches(LeafReaderContext context, int doc)
+        public override IMatches Matches(LeafReaderContext context, int doc)
         {
-            IList<Matches> mis = new List<Matches>();
+            IList<IMatches> mis = new List<IMatches>();
             foreach (Weight weight in weights)
             {
-                Matches mi = weight.Matches(context, doc);
+                IMatches mi = weight.Matches(context, doc);
                 if (mi != null)
                 {
                     mis.Add(mi);
@@ -479,7 +479,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
 
     public override void Visit(QueryVisitor visitor)
     {
-        QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.SHOULD, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
         foreach (Query q in clauses)
         {
             q.Visit(v);

@@ -7,7 +7,6 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 
@@ -184,7 +183,7 @@ public class TestDoc : LuceneTestCase
                 @out.Print("  term=" + fieldInfo.name + ":" + tis.Term());
                 @out.Println("    DF=" + tis.DocFreq());
                 PostingsEnum positions = tis.Postings(null, PostingsEnum.POSITIONS);
-                Bits liveDocs = reader.GetLiveDocs();
+                IBits liveDocs = reader.GetLiveDocs();
                 while (positions.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
                 {
                     if (liveDocs != null && liveDocs[positions.DocID()] == false)

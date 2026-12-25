@@ -338,7 +338,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
         internal LongValues values;
     }
 
-    private class LongValuesComparatorSource : FieldComparatorSource
+    private class LongValuesComparatorSource : IFieldComparatorSource
     {
         private readonly LongValuesSource producer;
         internal readonly long missingValue;
@@ -387,7 +387,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
                 this.pclass = pclass;
             }
 
-            public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+            public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
             {
                 LongValuesHolder holder = new LongValuesHolder();
                 return new AnonymousLongLeafComparator(context, this.pclass, holder, this);

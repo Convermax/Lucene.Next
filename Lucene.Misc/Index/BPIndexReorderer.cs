@@ -599,7 +599,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// </summary>
     private sealed class ForwardIndex : ICloneable, IDisposable
     {
-        private readonly RandomAccessInput startOffsets;
+        private readonly IRandomAccessInput startOffsets;
         private readonly IndexInput startOffsetsInput, terms;
         private readonly int maxTerm;
         private long endOffset = -1;
@@ -733,7 +733,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         return new ForwardIndex(startOffsets, termIDsInput, maxTerm);
     }
 
-    private sealed class AnonymousLongConsumer : LongConsumer
+    private sealed class AnonymousLongConsumer : ILongConsumer
     {
         internal int prevDoc = -1;
         internal int bufferLen = 0;
@@ -1205,7 +1205,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             }
         }
 
-        private void Consume(string fileName, LongConsumer consumer)
+        private void Consume(string fileName, ILongConsumer consumer)
         {
             using (IndexInput @in = directory.OpenInput(fileName, IOContext.READONCE))
             {
@@ -1219,7 +1219,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             consumer.OnFinish();
         }
 
-        private void Consume(string fileName, long indexFP, LongConsumer consumer)
+        private void Consume(string fileName, long indexFP, ILongConsumer consumer)
         {
             using (IndexInput index = directory.OpenInput(fileName, IOContext.READONCE))
             using (IndexInput value = directory.OpenInput(fileName, IOContext.READONCE))
@@ -1252,12 +1252,12 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             }
         }
 
-        private LongConsumer Consumer(int shift)
+        private ILongConsumer Consumer(int shift)
         {
             return new AnonymousLongConsumer1(this, shift);
         }
 
-        private sealed class AnonymousLongConsumer1 : LongConsumer
+        private sealed class AnonymousLongConsumer1 : ILongConsumer
         {
             public void Accept(long value)
             {
@@ -1283,7 +1283,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             }
         }
 
-        internal virtual void SortAndConsume(string fileName, int maxDoc, LongConsumer consumer)
+        internal virtual void SortAndConsume(string fileName, int maxDoc, ILongConsumer consumer)
         {
             int bitsRequired = PackedInts.BitsRequired(maxDoc);
             string sourceFileName = fileName;
@@ -1320,7 +1320,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         }
     }
 
-    internal interface LongConsumer
+    internal interface ILongConsumer
     {
         void Accept(long value);
         void OnFinish()

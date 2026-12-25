@@ -17,7 +17,7 @@ namespace Lucene.Analysis.TokenAttributes;
 /// </para>
 /// </summary>
 /// <remarks>See <c>Lucene.Index.PostingsEnum</c></remarks>
-public interface PayloadAttribute : Lucene.Util.Attribute
+public interface IPayloadAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
     /// Returns this Token's payload.

@@ -50,12 +50,12 @@ public class PayloadHelper
     {
         private readonly string fieldName;
         private int numSeen = 0;
-        private readonly PayloadAttribute payloadAtt;
+        private readonly IPayloadAttribute payloadAtt;
         public PayloadFilter(PayloadHelper pclass, TokenStream input, string fieldName) : base(input)
         {
             this.pclass = pclass;
             this.fieldName = fieldName;
-            payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         }
 
         public override bool IncrementToken()

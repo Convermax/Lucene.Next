@@ -90,11 +90,11 @@ public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
 
     private class PositionFilter : TokenFilter
     {
-        private readonly PositionIncrementAttribute posIncrAtt;
+        private readonly IPositionIncrementAttribute posIncrAtt;
         private bool started;
         internal PositionFilter(TokenStream input) : base(input)
         {
-            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         public override bool IncrementToken()
@@ -227,8 +227,8 @@ public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
             TokenStream tk = new KeywordTokenizer();
             ((Tokenizer)tk).SetReader(new StringReader(s));
             tk = new EdgeNGramTokenFilter(tk, minGram, maxGram, preserveOriginal);
-            CharTermAttribute termAtt = tk.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            OffsetAttribute offsetAtt = tk.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            ICharTermAttribute termAtt = tk.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            IOffsetAttribute offsetAtt = tk.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
             tk.Reset();
             if (codePointCount < minGram && preserveOriginal)
             {
@@ -264,7 +264,7 @@ public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
     {
         TokenStream source = WhitespaceMockTokenizer("seventeen one two three four");
         TokenStream input = new EdgeNGramTokenFilter(source, 8, 8, false);
-        PositionIncrementAttribute posIncAtt = input.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        IPositionIncrementAttribute posIncAtt = input.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         input.Reset();
         while (input.IncrementToken())
         {

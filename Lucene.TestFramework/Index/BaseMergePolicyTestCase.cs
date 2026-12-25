@@ -12,7 +12,7 @@ namespace Lucene.Tests.Index;
 
 public abstract class BaseMergePolicyTestCase : LuceneTestCase
 {
-    private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
+    private static readonly IIndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
     /// <summary>
     /// Create a new {@link MergePolicy} instance.
     /// </summary>
@@ -70,7 +70,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
 
     private sealed class AnonymousSerialMergeScheduler : SerialMergeScheduler
     {
-        public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+        public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
         {
             lock (this)
             {
@@ -106,7 +106,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
         using (Directory directory = NewDirectory())
         {
-            MergePolicy.MergeContext context = new MockMergeContext((_) => 0);
+            MergePolicy.IMergeContext context = new MockMergeContext((_) => 0);
             int numSegs = Random().NextInt(10);
             for (int i = 0; i < numSegs; i++)
             {
@@ -126,7 +126,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
     /// <summary>
     /// Simple mock merge context for tests
     /// </summary>
-    public sealed class MockMergeContext : MergePolicy.MergeContext
+    public sealed class MockMergeContext : MergePolicy.IMergeContext
     {
         private readonly ToIntFunction<SegmentCommitInfo> numDeletesFunc;
         private readonly InfoStream infoStream = new AnonymousNullInfoStream();
@@ -380,7 +380,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
     {
         IOStats stats = new IOStats();
         AtomicInt64 segNameGenerator = new AtomicInt64();
-        MergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
+        IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
         // 5kB
         double avgDocSizeMB = 5.0 / 1024;
@@ -436,7 +436,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
     {
         IOStats stats = new IOStats();
         AtomicInt64 segNameGenerator = new AtomicInt64();
-        MergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
+        IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
         // 5kB
         double avgDocSizeMB = 5.0 / 1024;
@@ -510,7 +510,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         MergePolicy mergePolicy = MergePolicy();
         IOStats stats = new IOStats();
         AtomicInt64 segNameGenerator = new AtomicInt64();
-        MergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
+        IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
         // Both the docs per flush and doc size are small because these are the typical cases that used
         // to trigger pathological O(n^2) merging due to floor segment sizes

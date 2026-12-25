@@ -27,7 +27,7 @@ public sealed class AssertingAcceptDocs : AcceptDocs
         this.acceptDocs = acceptDocs;
     }
 
-    public override Bits Bits()
+    public override IBits Bits()
     {
         if (Asserts.Enabled && !(Thread.CurrentThread == creationThread))
             throw new InvalidOperationException("Usage of AcceptDocs should be confined to a single thread");

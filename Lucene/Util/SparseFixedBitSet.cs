@@ -15,7 +15,7 @@ namespace Lucene.Util;
 /// </list>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public class SparseFixedBitSet : BitSet, Bits
+public class SparseFixedBitSet : BitSet, IBits
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(SparseFixedBitSet));
     private static readonly long SINGLE_ELEMENT_ARRAY_BYTES_USED = RamUsageEstimator.SizeOf(new long[1]);

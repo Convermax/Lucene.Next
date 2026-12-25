@@ -17,7 +17,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsFormat));
     private readonly IntObjectHashMap<FieldEntry> fields;
-    private readonly FlatVectorsScorer vectorScorer;
+    private readonly IFlatVectorsScorer vectorScorer;
     private readonly IndexInput vectorData;
     private readonly FieldInfos fieldInfos;
     private readonly IOContext dataContext;
@@ -38,7 +38,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     /// </summary>
     /// <param name = "state">the segment read state</param>
     /// <param name = "scorer">the flat vectors scorer</param>
-    public Lucene99FlatVectorsReader(SegmentReadState state, FlatVectorsScorer scorer)
+    public Lucene99FlatVectorsReader(SegmentReadState state, IFlatVectorsScorer scorer)
     {
         this.fields = new IntObjectHashMap<FieldEntry>();
         int versionMeta = ReadMetadata(state);
@@ -307,24 +307,24 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         return OffHeapFloat16VectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData);
     }
 
-    public override FlatVectorsScorer GetFlatVectorScorer(string field)
+    public override IFlatVectorsScorer GetFlatVectorScorer(string field)
     {
         return vectorScorer;
     }
 
-    public override RandomVectorScorer GetRandomVectorScorer(string field, float[] target)
+    public override IRandomVectorScorer GetRandomVectorScorer(string field, float[] target)
     {
         FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT32);
         return vectorScorer.GetRandomVectorScorer(fieldEntry.similarityFunction, OffHeapFloatVectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData), target);
     }
 
-    public override RandomVectorScorer GetRandomVectorScorer(string field, byte[] target)
+    public override IRandomVectorScorer GetRandomVectorScorer(string field, byte[] target)
     {
         FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.BYTE);
         return vectorScorer.GetRandomVectorScorer(fieldEntry.similarityFunction, OffHeapByteVectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData), target);
     }
 
-    public override RandomVectorScorer GetRandomVectorScorer(string field, short[] target)
+    public override IRandomVectorScorer GetRandomVectorScorer(string field, short[] target)
     {
         FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT16);
         return vectorScorer.GetRandomVectorScorer(fieldEntry.similarityFunction, OffHeapFloat16VectorValues.Load(fieldEntry.similarityFunction, vectorScorer, fieldEntry.ordToDoc, fieldEntry.vectorEncoding, fieldEntry.dimension, fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength, vectorData), target);

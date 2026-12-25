@@ -19,7 +19,7 @@ internal class NoMatchIntervalsSource : IntervalsSource
         return null;
     }
 
-    public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
+    public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
         return null;
     }

@@ -42,7 +42,7 @@ namespace Lucene.Analysis.Synonym;
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
 /// <seealso cref="SolrSynonymParser">SolrSynonymParser: default format</seealso>
-public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class SynonymGraphFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -102,7 +102,7 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
         return map.fst == null ? input : new SynonymGraphFilter(input, map, ignoreCase);
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         TokenizerFactory factory = tokenizerFactory == null ? null : LoadTokenizerFactory(loader, tokenizerFactory);
         Analyzer analyzer;
@@ -160,7 +160,7 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
     /// <summary>
     /// Load synonyms with the given <see cref="Lucene.Analysis.Synonym.SynonymMap.Parser"/> class.
     /// </summary>
-    protected virtual SynonymMap LoadSynonyms(ResourceLoader loader, string cname, bool dedup, Analyzer analyzer)
+    protected virtual SynonymMap LoadSynonyms(IResourceLoader loader, string cname, bool dedup, Analyzer analyzer)
     {
         var decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
         SynonymMap.Parser parser;
@@ -185,13 +185,13 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
     }
 
     // (there are no tests for this functionality)
-    private TokenizerFactory LoadTokenizerFactory(ResourceLoader loader, string cname)
+    private TokenizerFactory LoadTokenizerFactory(IResourceLoader loader, string cname)
     {
         Type clazz = loader.FindClass<TokenizerFactory>(cname, typeof(TokenizerFactory));
         try
         {
             TokenizerFactory tokFactory = clazz.GetConstructor(typeof(Dictionary<string, string>)).NewInstance<TokenizerFactory>(tokArgs);
-            if (tokFactory is ResourceLoaderAware rla)
+            if (tokFactory is IResourceLoaderAware rla)
             {
                 rla.Inform(loader);
             }
@@ -204,13 +204,13 @@ public class SynonymGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
         }
     }
 
-    private Analyzer LoadAnalyzer(ResourceLoader loader, string cname)
+    private Analyzer LoadAnalyzer(IResourceLoader loader, string cname)
     {
         Type clazz = loader.FindClass<Analyzer>(cname, typeof(Analyzer));
         try
         {
             Analyzer analyzer = clazz.GetConstructor().NewInstance<Analyzer>();
-            if (analyzer is ResourceLoaderAware rla)
+            if (analyzer is IResourceLoaderAware rla)
             {
                 rla.Inform(loader);
             }

@@ -136,15 +136,15 @@ public class TestTermVectorsReader : LuceneTestCase
     private class MyTokenizer : Tokenizer
     {
         private int tokenUpto;
-        private readonly CharTermAttribute termAtt;
-        private readonly PositionIncrementAttribute posIncrAtt;
-        private readonly OffsetAttribute offsetAtt;
+        private readonly ICharTermAttribute termAtt;
+        private readonly IPositionIncrementAttribute posIncrAtt;
+        private readonly IOffsetAttribute offsetAtt;
         public MyTokenizer(TestTermVectorsReader pclass) : base()
         {
             this.pclass = pclass;
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         }
 
         public override bool IncrementToken()

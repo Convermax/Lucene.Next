@@ -33,7 +33,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(clause1.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector(FixedBitSet result)
@@ -77,7 +77,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(acceptDocs.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector1 : LeafCollector
+    private sealed class AnonymousLeafCollector1 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector1(FixedBitSet result)
@@ -119,7 +119,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(0, collector.count);
     }
 
-    private sealed class AnonymousLeafCollector2 : LeafCollector
+    private sealed class AnonymousLeafCollector2 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector2(FixedBitSet result)
@@ -162,7 +162,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(expected.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector3 : LeafCollector
+    private sealed class AnonymousLeafCollector3 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector3(FixedBitSet result)
@@ -223,7 +223,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(expected.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector4 : LeafCollector
+    private sealed class AnonymousLeafCollector4 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector4(FixedBitSet result)
@@ -258,7 +258,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(maxDoc, collector.count);
     }
 
-    private sealed class AnonymousLeafCollector5 : LeafCollector
+    private sealed class AnonymousLeafCollector5 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector5(FixedBitSet result)
@@ -299,7 +299,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(acceptDocs.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector6 : LeafCollector
+    private sealed class AnonymousLeafCollector6 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector6(FixedBitSet result)
@@ -339,7 +339,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(clause1.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector7 : LeafCollector
+    private sealed class AnonymousLeafCollector7 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector7(FixedBitSet result)
@@ -389,7 +389,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(expected.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector8 : LeafCollector
+    private sealed class AnonymousLeafCollector8 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector8(FixedBitSet result)
@@ -429,7 +429,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         scorer.Score(new AnonymousLeafCollector9(result), null, 0, DocIdSetIterator.NO_MORE_DOCS);
     }
 
-    private sealed class AnonymousLeafCollector9 : LeafCollector
+    private sealed class AnonymousLeafCollector9 : ILeafCollector
     {
         private readonly FixedBitSet result;
         private Scorable scorable;
@@ -503,7 +503,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector10 : LeafCollector
+    private sealed class AnonymousLeafCollector10 : ILeafCollector
     {
         private readonly int[] collectedViaRange;
         public AnonymousLeafCollector10(int[] collectedViaRange)
@@ -566,7 +566,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         // Same range as adjacent width-1 windows must collect exactly the same docs.
         FixedBitSet perDoc = new FixedBitSet(maxDoc);
         BulkScorer scorer = NewTwoPhaseScorer(maxDoc, matching);
-        LeafCollector collector = CollectInto(perDoc);
+        ILeafCollector collector = CollectInto(perDoc);
         for (int doc = 0; doc < maxDoc; doc++)
         {
             scorer.Score(collector, null, doc, doc + 1);
@@ -600,12 +600,12 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
     /// <summary>
     /// A collector that records every collected doc, whichever collection path delivers it.
     /// </summary>
-    private static LeafCollector CollectInto(FixedBitSet bitSet)
+    private static ILeafCollector CollectInto(FixedBitSet bitSet)
     {
         return new AnonymousLeafCollector23(bitSet);
     }
 
-    private sealed class AnonymousLeafCollector23(FixedBitSet bitSet) : LeafCollector
+    private sealed class AnonymousLeafCollector23(FixedBitSet bitSet) : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -622,7 +622,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         }
     }
 
-    private class CountingLeafCollector : LeafCollector
+    private class CountingLeafCollector : ILeafCollector
     {
         internal int count;
         public virtual void SetScorer(Scorable scorer)
@@ -660,7 +660,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(30000, collector.count);
     }
 
-    private sealed class AnonymousLeafCollector11 : LeafCollector
+    private sealed class AnonymousLeafCollector11 : ILeafCollector
     {
         private bool called = false;
         private int expected = 30000;
@@ -725,7 +725,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(expected.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector12 : LeafCollector
+    private sealed class AnonymousLeafCollector12 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector12(FixedBitSet result)
@@ -791,7 +791,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector13 : LeafCollector
+    private sealed class AnonymousLeafCollector13 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector13(FixedBitSet result)
@@ -847,7 +847,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(expected.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector14 : LeafCollector
+    private sealed class AnonymousLeafCollector14 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector14(FixedBitSet result)
@@ -904,7 +904,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(expected.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector15 : LeafCollector
+    private sealed class AnonymousLeafCollector15 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector15(FixedBitSet result)
@@ -961,7 +961,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(expected.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector16 : LeafCollector
+    private sealed class AnonymousLeafCollector16 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector16(FixedBitSet result)
@@ -1018,7 +1018,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(expected.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector17 : LeafCollector
+    private sealed class AnonymousLeafCollector17 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector17(FixedBitSet result)
@@ -1058,7 +1058,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(30000, collector.count);
     }
 
-    private sealed class AnonymousLeafCollector18 : LeafCollector
+    private sealed class AnonymousLeafCollector18 : ILeafCollector
     {
         private int expected = 30000;
         public void SetScorer(Scorable scorer)
@@ -1159,7 +1159,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector22(FixedBitSet result) : LeafCollector
+    private sealed class AnonymousLeafCollector22(FixedBitSet result) : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -1189,7 +1189,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(30000, collector.count);
     }
 
-    private sealed class AnonymousLeafCollector19 : LeafCollector
+    private sealed class AnonymousLeafCollector19 : ILeafCollector
     {
         private int expected = 30000;
         public void SetScorer(Scorable scorer)
@@ -1245,7 +1245,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(expected.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector20 : LeafCollector
+    private sealed class AnonymousLeafCollector20 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector20(FixedBitSet result)
@@ -1293,7 +1293,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         AssertEquals(expected.Cardinality(), collector.count);
     }
 
-    private sealed class AnonymousLeafCollector21 : LeafCollector
+    private sealed class AnonymousLeafCollector21 : ILeafCollector
     {
         private readonly FixedBitSet result;
         public AnonymousLeafCollector21(FixedBitSet result)

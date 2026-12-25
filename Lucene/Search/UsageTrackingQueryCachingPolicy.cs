@@ -3,11 +3,11 @@ using Lucene.Util;
 namespace Lucene.Search;
 
 /// <summary>
-/// A <see cref="QueryCachingPolicy"/> that tracks usage statistics of recently-used filters in order to
+/// A <see cref="IQueryCachingPolicy"/> that tracks usage statistics of recently-used filters in order to
 /// decide on which filters are worth caching.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class UsageTrackingQueryCachingPolicy : QueryCachingPolicy
+public class UsageTrackingQueryCachingPolicy : IQueryCachingPolicy
 {
     // the hash code that we use as a sentinel in the ring buffer.
     private static readonly int SENTINEL = int.MinValue;

@@ -16,7 +16,7 @@ internal abstract class VectorSimilarityValuesSource : DoubleValuesSource
 
     public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
     {
-        VectorScorer scorer = GetScorer(ctx);
+        IVectorScorer scorer = GetScorer(ctx);
         if (scorer == null)
         {
             return DoubleValues.EMPTY;
@@ -38,16 +38,16 @@ internal abstract class VectorSimilarityValuesSource : DoubleValuesSource
             return doc >= iterator.DocID() && (iterator.DocID() == doc || iterator.Advance(doc) == doc);
         }
 
-        private readonly VectorScorer scorer;
+        private readonly IVectorScorer scorer;
         private readonly DocIdSetIterator iterator;
-        public AnonymousDoubleValues(VectorScorer scorer, DocIdSetIterator iterator)
+        public AnonymousDoubleValues(IVectorScorer scorer, DocIdSetIterator iterator)
         {
             this.scorer = scorer;
             this.iterator = iterator;
         }
     }
 
-    protected abstract VectorScorer GetScorer(LeafReaderContext ctx);
+    protected abstract IVectorScorer GetScorer(LeafReaderContext ctx);
     public override bool NeedsScores()
     {
         return false;

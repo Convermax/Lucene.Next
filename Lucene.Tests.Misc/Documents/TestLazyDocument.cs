@@ -89,7 +89,7 @@ public class TestLazyDocument : LuceneTestCase
             int numFieldValues = 0;
             Dictionary<string, int> fieldValueCounts = new Dictionary<string, int>();
             // at this point, all FIELDS should be Lazy and unrealized
-            foreach (IndexableField f in d)
+            foreach (IIndexableField f in d)
             {
                 numFieldValues++;
                 if (f.Name().Equals("never_load"))
@@ -127,12 +127,12 @@ public class TestLazyDocument : LuceneTestCase
 
             // pick a single field name to load a single value
             string fieldName = FIELDS[Random().NextInt(FIELDS.Length)];
-            IndexableField[] fieldValues = d.GetFields(fieldName);
+            IIndexableField[] fieldValues = d.GetFields(fieldName);
             AssertEquals("#vals in field: " + fieldName, NUM_VALUES, fieldValues.Length);
             int valNum = Random().NextInt(fieldValues.Length);
             AssertEquals(id + "_" + fieldName + "_" + valNum, fieldValues[valNum].StringValue());
             // now every value of fieldName should be loaded
-            foreach (IndexableField f in d)
+            foreach (IIndexableField f in d)
             {
                 if (f.Name().Equals("never_load"))
                 {
@@ -163,7 +163,7 @@ public class TestLazyDocument : LuceneTestCase
             // ensure we have all the values we expect now, and that
             // adding one more lazy field didn't "unload" the existing LazyField's
             // we already loaded.
-            foreach (IndexableField f in d)
+            foreach (IIndexableField f in d)
             {
                 if (f.Name().Equals("never_load"))
                 {

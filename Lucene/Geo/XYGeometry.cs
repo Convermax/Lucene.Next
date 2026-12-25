@@ -8,7 +8,7 @@ public abstract class XYGeometry : Geometry
     /// <summary>
     /// Creates a Component2D from the provided XYGeometries array
     /// </summary>
-    public static Component2D Create(params XYGeometry[] xyGeometries)
+    public static IComponent2D Create(params XYGeometry[] xyGeometries)
     {
         if (xyGeometries == null)
         {
@@ -30,7 +30,7 @@ public abstract class XYGeometry : Geometry
             return xyGeometries[0].ToComponent2D();
         }
 
-        Component2D[] components = new Component2D[xyGeometries.Length];
+        IComponent2D[] components = new IComponent2D[xyGeometries.Length];
         for (int i = 0; i < xyGeometries.Length; i++)
         {
             if (xyGeometries[i] == null)

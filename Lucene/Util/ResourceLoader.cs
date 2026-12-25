@@ -5,7 +5,7 @@ namespace Lucene.Util;
 /// <summary>
 /// Abstraction for loading resources (streams, files, and classes).
 /// </summary>
-public interface ResourceLoader
+public interface IResourceLoader
 {
     /// <summary>
     /// Opens a named resource

@@ -116,7 +116,7 @@ public sealed class FunctionScoreQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        @in.Visit(visitor.GetSubVisitor(BooleanClause.Occur.MUST, this));
+        @in.Visit(visitor.GetSubVisitor(Occur.MUST, this));
     }
 
     public override string ToString(string field)
@@ -151,7 +151,7 @@ public sealed class FunctionScoreQuery : Query
             this.boost = boost;
         }
 
-        public override Matches Matches(LeafReaderContext context, int doc)
+        public override IMatches Matches(LeafReaderContext context, int doc)
         {
             return inner.Matches(context, doc);
         }

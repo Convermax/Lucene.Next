@@ -34,7 +34,7 @@ public class BulkScorerWrapperScorer : Scorer
         i = -1;
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         internal Scorable scorer;
         public void SetScorer(Scorable scorer)

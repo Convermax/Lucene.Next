@@ -6,7 +6,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
@@ -113,7 +112,7 @@ public class TestSynonymQuery : LuceneTestCase
         TopDocs topDocs = searcher.Search(query, collectorManager);
         if (topDocs.totalHits.value < totalHitsThreshold)
         {
-            AssertEquals(new TotalHits(11, TotalHits.Relation.EQUAL_TO), topDocs.totalHits);
+            AssertEquals(new TotalHits(11, TotalHitsRelation.EQUAL_TO), topDocs.totalHits);
         }
 
         // All docs must have the same score
@@ -171,7 +170,7 @@ public class TestSynonymQuery : LuceneTestCase
         TopDocs topDocs = searcher.Search(query, collectorManager);
         if (topDocs.totalHits.value < totalHitsThreshold)
         {
-            AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
+            AssertEquals(TotalHitsRelation.EQUAL_TO, topDocs.totalHits.relation);
             AssertEquals(22, topDocs.totalHits.value);
         }
         else if (searcher.GetSlices().Length == 1)
@@ -179,7 +178,7 @@ public class TestSynonymQuery : LuceneTestCase
             // The relation changes only once a single collector has counted more hits than the
             // threshold. With several slices each collector may see too few hits for that, and the
             // count then stays exact.
-            AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
+            AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
         }
 
         // All docs must have the same score
@@ -199,9 +198,9 @@ public class TestSynonymQuery : LuceneTestCase
         impacts1.Reset(42, new Impact[][] { new Impact[] { new Impact(3, 10), new Impact(5, 12), new Impact(8, 13) }, new Impact[] { new Impact(5, 11), new Impact(8, 13), new Impact(12, 14) } }, new int[] { 110, 945 });
         DummyImpactsEnum impacts2 = new DummyImpactsEnum();
         impacts2.Reset(45, new Impact[][] { new Impact[] { new Impact(2, 10), new Impact(6, 13) }, new Impact[] { new Impact(3, 9), new Impact(5, 11), new Impact(7, 13) } }, new int[] { 90, 1000 });
-        ImpactsSource mergedImpacts = SynonymQuery.MergeImpacts(new ImpactsEnum[] { impacts1, impacts2 }, new float[] { 1F, 1F });
+        IImpactsSource mergedImpacts = SynonymQuery.MergeImpacts(new ImpactsEnum[] { impacts1, impacts2 }, new float[] { 1F, 1F });
         AssertEquals(new Impact[][] { new Impact[] { new Impact(5, 10), new Impact(7, 12), new Impact(14, 13) }, new Impact[] { new Impact(int.MaxValue, 1) } }, new int[] { 90, 1000 }, mergedImpacts.GetImpacts());
-        ImpactsSource mergedBoostedImpacts = SynonymQuery.MergeImpacts(new ImpactsEnum[] { impacts1, impacts2 }, new float[] { 0.3F, 0.9F });
+        IImpactsSource mergedBoostedImpacts = SynonymQuery.MergeImpacts(new ImpactsEnum[] { impacts1, impacts2 }, new float[] { 0.3F, 0.9F });
         AssertEquals(new Impact[][] { new Impact[] { new Impact(3, 10), new Impact(4, 12), new Impact(9, 13) }, new Impact[] { new Impact(int.MaxValue, 1) } }, new int[] { 90, 1000 }, mergedBoostedImpacts.GetImpacts());
         // docID is > the first doIdUpTo of impacts1
         impacts2.Reset(112, new Impact[][] { new Impact[] { new Impact(2, 10), new Impact(6, 13) }, new Impact[] { new Impact(3, 9), new Impact(5, 11), new Impact(7, 13) } }, new int[] { 150, 1000 });

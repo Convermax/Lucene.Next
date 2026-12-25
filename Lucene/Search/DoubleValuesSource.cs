@@ -501,7 +501,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// </para>
     /// <para>
     /// Note: If you intend to call <see cref="Scorable.Score()"/> on the provided <c>scorer</c>
-    /// separately, you may want to consider wrapping the collector with <see cref="ScoreCachingWrappingScorer.Wrap(LeafCollector)"/> to avoid computing the actual score multiple
+    /// separately, you may want to consider wrapping the collector with <see cref="ScoreCachingWrappingScorer.Wrap(ILeafCollector)"/> to avoid computing the actual score multiple
     /// times.
     /// </para>
     /// </summary>
@@ -729,7 +729,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
         internal DoubleValues values;
     }
 
-    private class DoubleValuesComparatorSource : FieldComparatorSource
+    private class DoubleValuesComparatorSource : IFieldComparatorSource
     {
         private readonly DoubleValuesSource producer;
         internal readonly double missingValue;
@@ -778,7 +778,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                 this.pclass = pclass;
             }
 
-            public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+            public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
             {
                 DoubleValuesHolder holder = new DoubleValuesHolder();
                 return new AnonymousDoubleLeafComparator(context, pclass, holder, this);

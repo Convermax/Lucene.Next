@@ -16,15 +16,15 @@ public class TestCustomTermFreq : LuceneTestCase
     {
         private readonly string[] terms;
         private readonly int[] termFreqs;
-        private readonly CharTermAttribute termAtt;
-        private readonly TermFrequencyAttribute termFreqAtt;
+        private readonly ICharTermAttribute termAtt;
+        private readonly ITermFrequencyAttribute termFreqAtt;
         private int upto;
         public CannedTermFreqs(string[] terms, int[] termFreqs)
         {
             this.terms = terms;
             this.termFreqs = termFreqs;
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            termFreqAtt = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            termFreqAtt = AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
             if (Asserts.Enabled && !(terms.Length == termFreqs.Length))
                 throw new InvalidOperationException("terms.length==termFreqs.length");
         }

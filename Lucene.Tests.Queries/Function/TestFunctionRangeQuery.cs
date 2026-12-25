@@ -121,7 +121,7 @@ public class TestFunctionRangeQuery : FunctionTestSetup
     {
         Query rq1 = new FunctionRangeQuery(INT_VALUESOURCE, 2, 4, true, true);
         Query rq2 = new FunctionRangeQuery(INT_VALUESOURCE, 8, 10, true, true);
-        Query bq = new BooleanQuery.Builder().Add(rq1, BooleanClause.Occur.SHOULD).Add(rq2, BooleanClause.Occur.SHOULD).Build();
+        Query bq = new BooleanQuery.Builder().Add(rq1, Occur.SHOULD).Add(rq2, Occur.SHOULD).Build();
         ScoreDoc[] scoreDocs = indexSearcher.Search(bq, N_DOCS).scoreDocs;
         ExpectScores(scoreDocs, 10, 9, 8, 4, 3, 2);
     }

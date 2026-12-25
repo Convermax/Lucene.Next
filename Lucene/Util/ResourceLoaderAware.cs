@@ -1,14 +1,14 @@
 namespace Lucene.Util;
 
 /// <summary>
-/// Interface for a component that needs to be initialized by an implementation of <see cref="ResourceLoader"/>.
+/// Interface for a component that needs to be initialized by an implementation of <see cref="IResourceLoader"/>.
 /// </summary>
-/// <seealso cref="ResourceLoader"/>
-public interface ResourceLoaderAware
+/// <seealso cref="IResourceLoader"/>
+public interface IResourceLoaderAware
 {
     /// <summary>
     /// Initializes this component with the provided ResourceLoader (used for loading classes, files,
     /// etc).
     /// </summary>
-    void Inform(ResourceLoader loader);
+    void Inform(IResourceLoader loader);
 }

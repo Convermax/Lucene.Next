@@ -21,7 +21,7 @@ public class AndQueryNode : BooleanQueryNode
     /// <summary>
     /// </summary>
     /// <param name = "clauses">- the query nodes to be and'ed</param>
-    public AndQueryNode(IList<QueryNode> clauses) : base(clauses)
+    public AndQueryNode(IList<IQueryNode> clauses) : base(clauses)
     {
         if ((clauses == null) || (clauses.Count == 0))
         {
@@ -35,7 +35,7 @@ public class AndQueryNode : BooleanQueryNode
             return "<boolean operation='and'/>";
         StringBuilder sb = new StringBuilder();
         sb.Append("<boolean operation='and'>");
-        foreach (QueryNode child in GetChildren())
+        foreach (IQueryNode child in GetChildren())
         {
             sb.Append("\n");
             sb.Append(child.ToString());
@@ -45,13 +45,13 @@ public class AndQueryNode : BooleanQueryNode
         return sb.ToString();
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChildren() == null || GetChildren().Count == 0)
             return "";
         StringBuilder sb = new StringBuilder();
         string filler = "";
-        foreach (QueryNode child in GetChildren())
+        foreach (IQueryNode child in GetChildren())
         {
             sb.Append(filler).Append(child.ToQueryString(escapeSyntaxParser));
             filler = " AND ";

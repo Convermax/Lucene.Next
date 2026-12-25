@@ -23,7 +23,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
 public class TestAbstractRangeQueryNode : LuceneTestCase
 {
-    private static readonly EscapeQuerySyntax escaper = new EscapeQuerySyntaxImpl();
+    private static readonly IEscapeQuerySyntax escaper = new EscapeQuerySyntaxImpl();
     private static readonly StandardQueryParser parser = new StandardQueryParser();
     /* GITHUB#7865 bug in toQueryString() */
     public virtual void TestTermRangeQueryNode()

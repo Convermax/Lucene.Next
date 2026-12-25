@@ -40,7 +40,7 @@ public class TestFilterReadersForwardVectorPrefetch : LuceneTestCase
         {
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                Sort sort = new Sort(new SortField(SORT_FIELD, SortField.Type.LONG, true));
+                Sort sort = new Sort(new SortField(SORT_FIELD, SortFieldType.LONG, true));
                 CodecReader sorting = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(GetOnlyLeafReader(reader)), sort);
                 AssertPrefetchReachesStore("SortingCodecReader", dir, sorting);
             }

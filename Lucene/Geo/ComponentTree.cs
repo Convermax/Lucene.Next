@@ -1,6 +1,6 @@
 using Lucene.Index;
 using Lucene.Util;
-using static Lucene.Geo.Component2D;
+using static Lucene.Geo.IComponent2D;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
@@ -13,10 +13,10 @@ namespace Lucene.Geo;
 /// Construction takes <c>O(n log n)</c> time for sorting and tree construction.
 /// </para>
 /// </summary>
-internal sealed class ComponentTree : Component2D
+internal sealed class ComponentTree : IComponent2D
 {
-    private static readonly IComparer<Component2D> X_COMPARATOR = Comparator.ComparingDouble<Component2D>(v => v.GetMinX()).ThenComparingDouble<Component2D>(v => v.GetMaxX());
-    private static readonly IComparer<Component2D> Y_COMPARATOR = Comparator.ComparingDouble<Component2D>(v => v.GetMinY()).ThenComparingDouble<Component2D>(v => v.GetMaxY());
+    private static readonly IComparer<IComponent2D> X_COMPARATOR = Comparator.ComparingDouble<IComponent2D>(v => v.GetMinX()).ThenComparingDouble<IComponent2D>(v => v.GetMaxX());
+    private static readonly IComparer<IComponent2D> Y_COMPARATOR = Comparator.ComparingDouble<IComponent2D>(v => v.GetMinY()).ThenComparingDouble<IComponent2D>(v => v.GetMaxY());
     private static readonly bool ROOT_SPLITX = false;
     /// <summary>
     /// minimum Y of this geometry's bounding box area
@@ -42,8 +42,8 @@ internal sealed class ComponentTree : Component2D
     /// <summary>
     /// root node of edge tree
     /// </summary>
-    private readonly Component2D component;
-    private ComponentTree(Component2D component)
+    private readonly IComponent2D component;
+    private ComponentTree(IComponent2D component)
     {
         this.minY = component.GetMinY();
         this.maxY = component.GetMaxY();
@@ -294,7 +294,7 @@ internal sealed class ComponentTree : Component2D
     /// <summary>
     /// Creates tree from provided components
     /// </summary>
-    internal static Component2D Create(Component2D[] components)
+    internal static IComponent2D Create(IComponent2D[] components)
     {
         if (components.Length == 1)
         {
@@ -303,7 +303,7 @@ internal sealed class ComponentTree : Component2D
 
         ComponentTree root = CreateTree(components, 0, components.Length - 1, ROOT_SPLITX);
         // pull up min values for the root node so it contains a consistent bounding box
-        foreach (Component2D component in components)
+        foreach (IComponent2D component in components)
         {
             root.minY = Math.Min(root.minY, component.GetMinY());
             root.minX = Math.Min(root.minX, component.GetMinX());
@@ -315,7 +315,7 @@ internal sealed class ComponentTree : Component2D
     /// <summary>
     /// Creates tree from sorted components (with range low and high inclusive)
     /// </summary>
-    private static ComponentTree CreateTree(Component2D[] components, int low, int high, bool splitX)
+    private static ComponentTree CreateTree(IComponent2D[] components, int low, int high, bool splitX)
     {
         if (low > high)
         {
@@ -355,17 +355,17 @@ internal sealed class ComponentTree : Component2D
         return newNode;
     }
 
-    Component2D.WithinRelation Component2D.WithinPoint(double x, double y)
+    IComponent2D.WithinRelation IComponent2D.WithinPoint(double x, double y)
     {
         return WithinPoint(x, y);
     }
 
-    Component2D.WithinRelation Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
+    IComponent2D.WithinRelation IComponent2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         return WithinLine(minX, maxX, minY, maxY, aX, aY, ab, bX, bY);
     }
 
-    Component2D.WithinRelation Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
+    IComponent2D.WithinRelation IComponent2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         return WithinTriangle(minX, maxX, minY, maxY, aX, aY, ab, bX, bY, bc, cX, cY, ca);
     }

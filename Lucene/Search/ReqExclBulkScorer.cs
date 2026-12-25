@@ -55,7 +55,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
         return (windowCost / 128) < leapFrogCost;
     }
 
-    public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+    public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         int upTo = windowBits == null ? ScoreLeapFrog(collector, acceptDocs, min, max) : ScoreWindowed(collector, acceptDocs, min, max);
         if (upTo == max)
@@ -66,7 +66,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
         return upTo;
     }
 
-    private int ScoreLeapFrog(LeafCollector collector, Bits acceptDocs, int min, int max)
+    private int ScoreLeapFrog(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         int upTo = min;
         int exclDoc = exclApproximation.DocID();
@@ -100,7 +100,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
         return upTo;
     }
 
-    private int ScoreWindowed(LeafCollector collector, Bits acceptDocs, int min, int max)
+    private int ScoreWindowed(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         FixedBitSet windowMask = windowBits.windowMask;
 
@@ -151,7 +151,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
         return req.Cost();
     }
 
-    internal sealed class WindowBits : Bits
+    internal sealed class WindowBits : IBits
     {
         internal readonly FixedBitSet windowMask = new FixedBitSet(WINDOW_SIZE);
         private int windowBase;

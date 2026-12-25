@@ -19,7 +19,7 @@ internal class LatLonDocValuesQuery : Query
     private readonly string field;
     private readonly LatLonGeometry[] geometries;
     private readonly ShapeField.QueryRelation queryRelation;
-    private readonly Component2D component2D;
+    private readonly IComponent2D component2D;
     internal LatLonDocValuesQuery(string field, ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries)
     {
         if (field == null)
@@ -270,7 +270,7 @@ internal class LatLonDocValuesQuery : Query
 
     private TwoPhaseIterator Contains(SortedNumericDocValues values, LatLonGeometry[] geometries)
     {
-        IList<Component2D> component2Ds = new List<Component2D>(geometries.Length);
+        IList<IComponent2D> component2Ds = new List<IComponent2D>(geometries.Length);
         for (int i = 0; i < geometries.Length; i++)
         {
             component2Ds.Add(LatLonGeometry.Create(geometries[i]));
@@ -283,27 +283,27 @@ internal class LatLonDocValuesQuery : Query
     {
         public override bool Matches()
         {
-            Component2D.WithinRelation answer = Component2D.WithinRelation.DISJOINT;
+            IComponent2D.WithinRelation answer = IComponent2D.WithinRelation.DISJOINT;
             for (int i = 0, count = values.DocValueCount(); i < count; ++i)
             {
                 long value = values.NextValue();
                 double lat = GeoEncodingUtils.DecodeLatitude((int)(value >>> 32));
                 double lon = GeoEncodingUtils.DecodeLongitude((int)(value & 0xFFFFFFFF));
-                foreach (Component2D component2D in component2Ds)
+                foreach (IComponent2D component2D in component2Ds)
                 {
-                    Component2D.WithinRelation relation = component2D.WithinPoint(lon, lat);
-                    if (relation == Component2D.WithinRelation.NOTWITHIN)
+                    IComponent2D.WithinRelation relation = component2D.WithinPoint(lon, lat);
+                    if (relation == IComponent2D.WithinRelation.NOTWITHIN)
                     {
                         return false;
                     }
-                    else if (relation != Component2D.WithinRelation.DISJOINT)
+                    else if (relation != IComponent2D.WithinRelation.DISJOINT)
                     {
                         answer = relation;
                     }
                 }
             }
 
-            return answer == Component2D.WithinRelation.CANDIDATE;
+            return answer == IComponent2D.WithinRelation.CANDIDATE;
         }
 
         public override float MatchCost()
@@ -313,8 +313,8 @@ internal class LatLonDocValuesQuery : Query
         }
 
         private readonly SortedNumericDocValues values;
-        private readonly IList<Component2D> component2Ds;
-        public AnonymousTwoPhaseIterator3(SortedNumericDocValues values, IList<Component2D> component2Ds) : base(values)
+        private readonly IList<IComponent2D> component2Ds;
+        public AnonymousTwoPhaseIterator3(SortedNumericDocValues values, IList<IComponent2D> component2Ds) : base(values)
         {
             this.values = values;
             this.component2Ds = component2Ds;

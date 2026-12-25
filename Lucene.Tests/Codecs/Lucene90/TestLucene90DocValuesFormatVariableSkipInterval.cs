@@ -56,7 +56,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
     {
         IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec());
         bool reverse = Random().NextBoolean();
-        config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.LONG, reverse)));
+        config.SetIndexSort(new Sort(new SortField("dv", SortFieldType.LONG, reverse)));
         using (Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {
@@ -109,7 +109,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
 
     public virtual void TestNumericValuesFromSkipper()
     {
-        DoTestValuesFromSkipper(new SortField("dv", SortField.Type.LONG), v => NumericDocValuesField.IndexedField("dv", v), leaf =>
+        DoTestValuesFromSkipper(new SortField("dv", SortFieldType.LONG), v => NumericDocValuesField.IndexedField("dv", v), leaf =>
         {
             NumericDocValues values = leaf.GetNumericDocValues("dv");
             AssertEquals("SkipperNumericDocValues", values.GetType().GetSimpleName());
@@ -119,12 +119,12 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
 
     public virtual void TestSortedNumericValuesFromSkipper()
     {
-        DoTestValuesFromSkipper(new SortedNumericSortField("dv", SortField.Type.LONG), v => SortedNumericDocValuesField.IndexedField("dv", v), leaf => leaf.GetSortedNumericDocValues("dv"));
+        DoTestValuesFromSkipper(new SortedNumericSortField("dv", SortFieldType.LONG), v => SortedNumericDocValuesField.IndexedField("dv", v), leaf => leaf.GetSortedNumericDocValues("dv"));
     }
 
     public virtual void TestSortedValuesFromSkipper()
     {
-        DoTestValuesFromSkipper(new SortField("dv", SortField.Type.STRING), v => SortedDocValuesField.IndexedField("dv", ToBytes(v)), leaf => OrdsAsValues(DocValues.Singleton(leaf.GetSortedDocValues("dv"))));
+        DoTestValuesFromSkipper(new SortField("dv", SortFieldType.STRING), v => SortedDocValuesField.IndexedField("dv", ToBytes(v)), leaf => OrdsAsValues(DocValues.Singleton(leaf.GetSortedDocValues("dv"))));
     }
 
     public virtual void TestSortedSetValuesFromSkipper()
@@ -317,7 +317,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
     public virtual void TestSkipperAllEqualValueWithGaps()
     {
         IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec());
-        config.SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG, false)));
+        config.SetIndexSort(new Sort(new SortField("sort", SortFieldType.LONG, false)));
         using (Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {
@@ -366,7 +366,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
     public virtual void TestSkipperAllEqualValueWithMultiValues()
     {
         IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec());
-        config.SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG, false)));
+        config.SetIndexSort(new Sort(new SortField("sort", SortFieldType.LONG, false)));
         using (Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {

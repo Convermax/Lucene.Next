@@ -16,7 +16,7 @@ namespace Lucene.Codecs.Lucene99;
 /// Reads vectors from the index segments along with index data structures supporting KNN search.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVectorsReader, HnswGraphProvider
+public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVectorsReader, IHnswGraphProvider
 {
     private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99HnswVectorsFormat));
     // Number of ordinals to score at a time when scoring exhaustively rather than using HNSW.
@@ -228,40 +228,40 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         return fieldEntry;
     }
 
-    public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT32);
         Search(fieldEntry, knnCollector, acceptDocs, () => flatVectorsReader.GetRandomVectorScorer(field, target));
     }
 
-    public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.BYTE);
         Search(fieldEntry, knnCollector, acceptDocs, () => flatVectorsReader.GetRandomVectorScorer(field, target));
     }
 
-    public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT16);
         Search(fieldEntry, knnCollector, acceptDocs, () => flatVectorsReader.GetRandomVectorScorer(field, target));
     }
 
-    private void Search(FieldEntry fieldEntry, KnnCollector knnCollector, AcceptDocs acceptDocs, IOSupplier<RandomVectorScorer> scorerSupplier)
+    private void Search(FieldEntry fieldEntry, IKnnCollector knnCollector, AcceptDocs acceptDocs, IOSupplier<IRandomVectorScorer> scorerSupplier)
     {
         if (fieldEntry.size == 0 || knnCollector.K() == 0)
         {
             return;
         }
 
-        RandomVectorScorer scorer = scorerSupplier();
-        KnnCollector collector = new OrdinalTranslatedKnnCollector(knnCollector, scorer.OrdToDoc);
+        IRandomVectorScorer scorer = scorerSupplier();
+        IKnnCollector collector = new OrdinalTranslatedKnnCollector(knnCollector, scorer.OrdToDoc);
         // Take into account if quantized? E.g. some scorer cost?
         // Use approximate cardinality as this is good enough, but ensure we don't exceed the graph
         // size as that is illogical
         int graphSize = (fieldEntry.vectorIndexLength == 0) ? 0 : fieldEntry.size;
         int filteredDocCount = Math.Min(acceptDocs.Cost(), graphSize);
-        Bits accepted = acceptDocs.Bits();
-        Bits acceptedOrds = scorer.GetAcceptOrds(accepted);
+        IBits accepted = acceptDocs.Bits();
+        IBits acceptedOrds = scorer.GetAcceptOrds(accepted);
         int numVectors = scorer.MaxOrd();
         bool doHnsw = knnCollector.K() < numVectors;
         // The approximate number of vectors that would be visited if we did not filter
@@ -371,7 +371,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
 
     public BaseQuantizedByteVectorValues GetQuantizedVectorValues(string field)
     {
-        if (flatVectorsReader is QuantizedVectorsReader qvr)
+        if (flatVectorsReader is IQuantizedVectorsReader qvr)
         {
             return qvr.GetQuantizedVectorValues(field);
         }
@@ -381,7 +381,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
 
     public ScalarQuantizer GetQuantizationState(string field)
     {
-        if (flatVectorsReader is QuantizedVectorsReader qvr)
+        if (flatVectorsReader is IQuantizedVectorsReader qvr)
         {
             return qvr.GetQuantizationState(field);
         }
@@ -389,9 +389,9 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         return null;
     }
 
-    public CloseableRandomVectorScorerSupplier GetRandomVectorScorerSupplierForMerge(FieldInfo fieldInfo, SegmentWriteState segmentWriteState)
+    public ICloseableRandomVectorScorerSupplier GetRandomVectorScorerSupplierForMerge(FieldInfo fieldInfo, SegmentWriteState segmentWriteState)
     {
-        if (flatVectorsReader is QuantizedVectorsReader qvr)
+        if (flatVectorsReader is IQuantizedVectorsReader qvr)
         {
             return qvr.GetRandomVectorScorerSupplierForMerge(fieldInfo, segmentWriteState);
         }
@@ -480,7 +480,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
             this.numLevels = entry.numLevels;
             this.entryNode = numLevels > 1 ? nodesByLevel[numLevels - 1][0] : 0;
             this.size = entry.size;
-            RandomAccessInput addressesData = vectorIndex.RandomAccessSlice(entry.offsetsOffset, entry.offsetsLength);
+            IRandomAccessInput addressesData = vectorIndex.RandomAccessSlice(entry.offsetsOffset, entry.offsetsLength);
             this.graphLevelNodeOffsets = DirectMonotonicReader.GetInstance(entry.offsetsMeta, addressesData);
             this.currentNeighborsBuffer = new int[entry.M * 2];
             this.maxConn = entry.M;

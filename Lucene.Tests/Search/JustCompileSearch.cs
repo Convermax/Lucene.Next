@@ -89,7 +89,7 @@ internal sealed class JustCompileSearch
     //    }
     //}
 
-    internal sealed class JustCompileFieldComparatorSource : FieldComparatorSource
+    internal sealed class JustCompileFieldComparatorSource : IFieldComparatorSource
     {
         public FieldComparator NewComparator(string fieldname, int numHits, Pruning pruning, bool reversed)
         {
@@ -179,7 +179,7 @@ internal sealed class JustCompileSearch
         {
         }
 
-        public override LeafCollector GetLeafCollector(LeafReaderContext context)
+        public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             throw new NotSupportedException(UNSUPPORTED_MSG);
         }

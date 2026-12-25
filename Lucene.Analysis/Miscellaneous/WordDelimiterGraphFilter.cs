@@ -145,11 +145,11 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     private int bufferedPos;
     // holds text for each buffered part, or null if it's a simple slice of the original term
     private char[][] bufferedTermParts = new char[4][];
-    private readonly CharTermAttribute termAttribute;
-    private readonly KeywordAttribute keywordAttribute;
-    private readonly OffsetAttribute offsetAttribute;
-    private readonly PositionIncrementAttribute posIncAttribute;
-    private readonly PositionLengthAttribute posLenAttribute;
+    private readonly ICharTermAttribute termAttribute;
+    private readonly IKeywordAttribute keywordAttribute;
+    private readonly IOffsetAttribute offsetAttribute;
+    private readonly IPositionIncrementAttribute posIncAttribute;
+    private readonly IPositionLengthAttribute posLenAttribute;
     // used for iterating word delimiter breaks
     private readonly WordDelimiterIterator iterator;
     // used for concatenating runs of similar typed subwords (word,number)
@@ -181,11 +181,11 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     {
         concat = new WordDelimiterConcatenation(this);
         concatAll = new WordDelimiterConcatenation(this);
-        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAttribute = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
-        offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        posIncAttribute = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLenAttribute = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAttribute = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        posIncAttribute = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAttribute = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
         if ((configurationFlags & ~(GENERATE_WORD_PARTS | GENERATE_NUMBER_PARTS | CATENATE_WORDS | CATENATE_NUMBERS | CATENATE_ALL | PRESERVE_ORIGINAL | SPLIT_ON_CASE_CHANGE | SPLIT_ON_NUMERICS | STEM_ENGLISH_POSSESSIVE | IGNORE_KEYWORDS)) != 0)
         {
             throw new ArgumentException("flags contains unrecognized flag: " + configurationFlags);

@@ -14,7 +14,6 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Automaton;
-using static Lucene.Index.IndexWriterConfig;
 using static Lucene.Index.MergePolicy;
 using static Lucene.Tests.Index.DocHelper;
 
@@ -658,15 +657,15 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousTokenStream : TokenStream
     {
-        internal readonly CharTermAttribute termAtt;
-        internal readonly PositionIncrementAttribute posIncrAtt;
+        internal readonly ICharTermAttribute termAtt;
+        internal readonly IPositionIncrementAttribute posIncrAtt;
         internal readonly IEnumerator<string> terms = Arrays.AsList("a", "b", "c").GetEnumerator();
         internal bool first = true;
 
         public AnonymousTokenStream()
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         public override bool IncrementToken()
@@ -1121,7 +1120,7 @@ public class TestIndexWriter : LuceneTestCase
         IndexReader ir = DirectoryReader.Open(dir);
         StoredFields storedFields = ir.StoredFields();
         Document doc2 = storedFields.Document(0);
-        IndexableField f3 = doc2.GetField("binary");
+        IIndexableField f3 = doc2.GetField("binary");
         b = f3.BinaryValue().bytes;
         AssertNotNull(b);
         AssertEquals(17, b.Length);
@@ -1151,7 +1150,7 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         private readonly MockTokenizer field1;
-        public AnonymousField(string name, byte[] b, int offset, int length, IndexableFieldType customType, MockTokenizer field1) : base(name, b, offset, length, customType)
+        public AnonymousField(string name, byte[] b, int offset, int length, IIndexableFieldType customType, MockTokenizer field1) : base(name, b, offset, length, customType)
         {
             this.field1 = field1;
         }
@@ -1420,10 +1419,10 @@ public class TestIndexWriter : LuceneTestCase
     {
         private string[] tokens;
         private int upto;
-        private readonly CharTermAttribute termAtt;
+        private readonly ICharTermAttribute termAtt;
         public StringSplitTokenizer() : base()
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -2050,7 +2049,7 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         // add broken doc
-        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () => iw.AddDocument((IEnumerable<IndexableField>)null));
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () => iw.AddDocument((IEnumerable<IIndexableField>)null));
         // ensure good docs are still ok
         IndexReader ir = iw.GetReader();
         AssertEquals(3, ir.NumDocs());
@@ -2095,14 +2094,14 @@ public class TestIndexWriter : LuceneTestCase
             for (int j = 0; j < numDocs; j++)
             {
                 string id = Convert.ToString(docId++);
-                IList<IndexableField> fields = new List<IndexableField>();
+                IList<IIndexableField> fields = new List<IIndexableField>();
                 fields.Add(new StringField("id", id, Field.Store.YES));
                 fields.Add(new StringField("foo", TestUtil.RandomSimpleString(Random()), Field.Store.NO));
                 docId++;
                 bool success = false;
                 try
                 {
-                    w.AddDocument(new RandomFailingIterable<IndexableField>(fields, Random()));
+                    w.AddDocument(new RandomFailingIterable<IIndexableField>(fields, Random()));
                     success = true;
                 }
                 catch (Exception e)
@@ -2126,7 +2125,7 @@ public class TestIndexWriter : LuceneTestCase
         foreach (LeafReaderContext leafReaderContext in leaves)
         {
             LeafReader ar = leafReaderContext.Reader();
-            Bits liveDocs = ar.GetLiveDocs();
+            IBits liveDocs = ar.GetLiveDocs();
             int maxDoc = ar.MaxDoc();
             StoredFields storedFields = ar.StoredFields();
             for (int i = 0; i < maxDoc; i++)
@@ -2157,14 +2156,14 @@ public class TestIndexWriter : LuceneTestCase
             for (int j = 0; j < numDocs; j++)
             {
                 string id = Convert.ToString(docId++);
-                IList<IndexableField> fields = new List<IndexableField>();
+                IList<IIndexableField> fields = new List<IIndexableField>();
                 fields.Add(new StringField("id", id, Field.Store.YES));
                 fields.Add(new StringField("foo", TestUtil.RandomSimpleString(Random()), Field.Store.NO));
                 docId++;
                 bool success = false;
                 try
                 {
-                    w.AddDocument(new RandomFailingIterable<IndexableField>(fields, Random()));
+                    w.AddDocument(new RandomFailingIterable<IIndexableField>(fields, Random()));
                     success = true;
                 }
                 catch (Exception e)
@@ -2188,7 +2187,7 @@ public class TestIndexWriter : LuceneTestCase
         foreach (LeafReaderContext leafReaderContext in leaves)
         {
             LeafReader ar = leafReaderContext.Reader();
-            Bits liveDocs = ar.GetLiveDocs();
+            IBits liveDocs = ar.GetLiveDocs();
             int maxDoc = ar.MaxDoc();
             StoredFields storedFields = ar.StoredFields();
             for (int i = 0; i < maxDoc; i++)
@@ -2585,7 +2584,7 @@ public class TestIndexWriter : LuceneTestCase
             this.closeStarted = closeStarted;
         }
 
-        protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override void DoMerge(IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             mergeStarted.CountDown();
             try
@@ -2696,7 +2695,7 @@ public class TestIndexWriter : LuceneTestCase
         // Make sure CheckIndex includes id output:
         MemoryStream bos = new MemoryStream(1024);
         CheckIndex checker = new CheckIndex(d);
-        checker.SetLevel(CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS);
+        checker.SetLevel(CheckIndexLevel.MIN_LEVEL_FOR_INTEGRITY_CHECKS);
         checker.SetInfoStream(new StreamWriter(bos, Encoding.UTF8), false);
         CheckIndex.Status indexStatus = checker.DoCheckIndex(null);
         string s = bos.ToString(Encoding.UTF8);
@@ -3768,17 +3767,17 @@ public class TestIndexWriter : LuceneTestCase
         {
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return @in.GetCoreCacheHelper();
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return @in.GetReaderCacheHelper();
         }
 
-        public override Bits GetLiveDocs()
+        public override IBits GetLiveDocs()
         {
             // everything is live
             return null;
@@ -4174,8 +4173,8 @@ public class TestIndexWriter : LuceneTestCase
                 {
                     Terms id = sr.Terms("id");
                     TermsEnum iterator = id.GetEnumerator();
-                    Bits hardLiveDocs = sr.GetHardLiveDocs();
-                    Bits liveDocs = sr.GetLiveDocs();
+                    IBits hardLiveDocs = sr.GetHardLiveDocs();
+                    IBits liveDocs = sr.GetLiveDocs();
                     foreach (int dId in uniqueDocs)
                     {
                         bool mustBeHardDeleted = dId % 2 == 0;
@@ -4214,7 +4213,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             for (int newMajor = Version.MIN_SUPPORTED_MAJOR; newMajor <= Version.LATEST.major; newMajor++)
             {
-                foreach (IndexWriterConfig.OpenMode openMode in Enum.GetValues<OpenMode>())
+                foreach (OpenMode openMode in Enum.GetValues<OpenMode>())
                 {
                     using (Directory dir = NewDirectory())
                     {
@@ -4940,7 +4939,7 @@ public class TestIndexWriter : LuceneTestCase
             return true;
         }
 
-        public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
         {
             IList<SegmentCommitInfo> fullyDeletedSegments = segmentInfos.AsList().Stream().Filter((s) => s.info.MaxDoc() - s.GetDelCount() == 0).ToList();
             if (fullyDeletedSegments.IsEmpty())

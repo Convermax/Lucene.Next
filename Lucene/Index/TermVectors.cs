@@ -41,7 +41,7 @@ public abstract class TermVectors
     /// </para>
     /// <para>
     /// The returned Fields instance acts like a single-document inverted index (the docID will be
-    /// 0). If offsets are available they are in an <see cref="Lucene.Analysis.TokenAttributes.OffsetAttribute"/> available from the <see cref="PostingsEnum"/>.
+    /// 0). If offsets are available they are in an <see cref="Lucene.Analysis.TokenAttributes.IOffsetAttribute"/> available from the <see cref="PostingsEnum"/>.
     /// </para>
     /// </summary>
     public abstract Fields Get(int doc);
@@ -51,7 +51,7 @@ public abstract class TermVectors
     /// </para>
     /// <para>
     /// The returned Terms instance acts like a single-document inverted index (the docID will be
-    /// 0). If offsets are available they are in an <see cref="Lucene.Analysis.TokenAttributes.OffsetAttribute"/> available from the <see cref="PostingsEnum"/>.
+    /// 0). If offsets are available they are in an <see cref="Lucene.Analysis.TokenAttributes.IOffsetAttribute"/> available from the <see cref="PostingsEnum"/>.
     /// </para>
     /// </summary>
     public Terms Get(int doc, string field)

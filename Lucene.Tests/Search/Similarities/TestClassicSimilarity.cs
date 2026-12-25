@@ -3,7 +3,6 @@ using Lucene.Index;
 using Lucene.Tests.Search.Similarities;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search.Similarities;
 

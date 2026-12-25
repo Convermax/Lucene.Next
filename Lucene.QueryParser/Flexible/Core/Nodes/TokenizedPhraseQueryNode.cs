@@ -17,7 +17,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 /// A <see cref="TokenizedPhraseQueryNode"/> represents a node created by a code that
 /// tokenizes/lemmatizes/analyzes.
 /// </summary>
-public class TokenizedPhraseQueryNode : QueryNodeImpl, FieldableNode
+public class TokenizedPhraseQueryNode : QueryNodeImpl, IFieldableNode
 {
     public TokenizedPhraseQueryNode()
     {
@@ -27,12 +27,12 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, FieldableNode
 
     public override string ToString()
     {
-        IList<QueryNode> children = GetChildren();
+        IList<IQueryNode> children = GetChildren();
         if (children == null || children.IsEmpty())
             return "<tokenizedphrase/>";
         StringBuilder sb = new StringBuilder();
         sb.Append("<tokenizedphrase>");
-        foreach (QueryNode child in children)
+        foreach (IQueryNode child in children)
         {
             sb.Append("\n");
             sb.Append(child.ToString());
@@ -43,14 +43,14 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, FieldableNode
     }
 
     // This text representation is not re-parseable
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        IList<QueryNode> children = GetChildren();
+        IList<IQueryNode> children = GetChildren();
         if (children == null || children.IsEmpty())
             return "";
         StringBuilder sb = new StringBuilder();
         string filler = "";
-        foreach (QueryNode child in children)
+        foreach (IQueryNode child in children)
         {
             sb.Append(filler).Append(child.ToQueryString(escapeSyntaxParser));
             filler = ",";
@@ -59,7 +59,7 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, FieldableNode
         return "[TP[" + sb + "]]";
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         TokenizedPhraseQueryNode clone = (TokenizedPhraseQueryNode)(base.CloneTree());
         return clone;
@@ -67,12 +67,12 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, FieldableNode
 
     public virtual ICharSequence GetField()
     {
-        IList<QueryNode> children = GetChildren();
+        IList<IQueryNode> children = GetChildren();
         if (children != null)
         {
-            foreach (QueryNode child in children)
+            foreach (IQueryNode child in children)
             {
-                if (child is FieldableNode fieldableNode)
+                if (child is IFieldableNode fieldableNode)
                 {
                     return fieldableNode.GetField();
                 }
@@ -84,12 +84,12 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, FieldableNode
 
     public virtual void SetField(ICharSequence fieldName)
     {
-        IList<QueryNode> children = GetChildren();
+        IList<IQueryNode> children = GetChildren();
         if (children != null)
         {
-            foreach (QueryNode child in children)
+            foreach (IQueryNode child in children)
             {
-                if (child is FieldableNode fieldableNode)
+                if (child is IFieldableNode fieldableNode)
                 {
                     fieldableNode.SetField(fieldName);
                 }

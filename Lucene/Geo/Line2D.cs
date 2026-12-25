@@ -1,5 +1,5 @@
 using Lucene.Index;
-using static Lucene.Geo.Component2D;
+using static Lucene.Geo.IComponent2D;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
@@ -14,7 +14,7 @@ namespace Lucene.Geo;
 /// faster than brute force.
 /// </para>
 /// </summary>
-internal sealed class Line2D : Component2D
+internal sealed class Line2D : IComponent2D
 {
     /// <summary>
     /// minimum Y of this geometry's bounding box area
@@ -76,7 +76,7 @@ internal sealed class Line2D : Component2D
 
     public bool Contains(double x, double y)
     {
-        if (Component2D.ContainsPoint(x, y, this.minX, this.maxX, this.minY, this.maxY))
+        if (IComponent2D.ContainsPoint(x, y, this.minX, this.maxX, this.minY, this.maxY))
         {
             return tree.IsPointOnLine(x, y);
         }
@@ -86,12 +86,12 @@ internal sealed class Line2D : Component2D
 
     public PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
     {
-        if (Component2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
+        if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
             return Relation.CELL_OUTSIDE_QUERY;
         }
 
-        if (Component2D.Within(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
+        if (IComponent2D.Within(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -106,7 +106,7 @@ internal sealed class Line2D : Component2D
 
     public bool IntersectsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
     {
-        if (Component2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
+        if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
             return false;
         }
@@ -116,12 +116,12 @@ internal sealed class Line2D : Component2D
 
     public bool IntersectsTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, double cX, double cY)
     {
-        if (Component2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
+        if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
             return false;
         }
 
-        return Component2D.PointInTriangle(minX, maxX, minY, maxY, tree.x1, tree.y1, aX, aY, bX, bY, cX, cY) || tree.CrossesTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, true);
+        return IComponent2D.PointInTriangle(minX, maxX, minY, maxY, tree.x1, tree.y1, aX, aY, bX, bY, cX, cY) || tree.CrossesTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, true);
     }
 
     public bool ContainsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
@@ -152,7 +152,7 @@ internal sealed class Line2D : Component2D
 
     public WithinRelation WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
-        if (Component2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
+        if (IComponent2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
             return WithinRelation.DISJOINT;
         }
@@ -205,7 +205,7 @@ internal sealed class Line2D : Component2D
         }
 
         // Check if shape is within the triangle
-        if (Component2D.PointInTriangle(minX, maxX, minY, maxY, tree.x1, tree.y1, aX, aY, bX, bY, cX, cY) == true)
+        if (IComponent2D.PointInTriangle(minX, maxX, minY, maxY, tree.x1, tree.y1, aX, aY, bX, bY, cX, cY) == true)
         {
             return WithinRelation.CANDIDATE;
         }
@@ -216,7 +216,7 @@ internal sealed class Line2D : Component2D
     /// <summary>
     /// create a Line2D from the provided LatLon Linestring
     /// </summary>
-    internal static Component2D Create(Line line)
+    internal static IComponent2D Create(Line line)
     {
         return new Line2D(line);
     }
@@ -224,22 +224,22 @@ internal sealed class Line2D : Component2D
     /// <summary>
     /// create a Line2D from the provided XY Linestring
     /// </summary>
-    internal static Component2D Create(XYLine line)
+    internal static IComponent2D Create(XYLine line)
     {
         return new Line2D(line);
     }
 
-    Component2D.WithinRelation Component2D.WithinPoint(double x, double y)
+    IComponent2D.WithinRelation IComponent2D.WithinPoint(double x, double y)
     {
         return WithinPoint(x, y);
     }
 
-    Component2D.WithinRelation Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
+    IComponent2D.WithinRelation IComponent2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         return WithinLine(minX, maxX, minY, maxY, aX, aY, ab, bX, bY);
     }
 
-    Component2D.WithinRelation Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
+    IComponent2D.WithinRelation IComponent2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         return WithinTriangle(minX, maxX, minY, maxY, aX, aY, ab, bX, bY, bc, cX, cY, ca);
     }

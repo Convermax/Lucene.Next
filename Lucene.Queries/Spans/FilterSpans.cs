@@ -109,7 +109,7 @@ public abstract class FilterSpans : Spans
         return @in.Width();
     }
 
-    public override void Collect(SpanCollector collector)
+    public override void Collect(ISpanCollector collector)
     {
         @in.Collect(collector);
     }

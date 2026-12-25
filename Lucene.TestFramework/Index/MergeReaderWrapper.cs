@@ -193,7 +193,7 @@ internal class MergeReaderWrapper : LeafReader
         return @in.GetFieldInfos();
     }
 
-    public override Bits GetLiveDocs()
+    public override IBits GetLiveDocs()
     {
         return @in.GetLiveDocs();
     }
@@ -236,17 +236,17 @@ internal class MergeReaderWrapper : LeafReader
         return @in.GetByteVectorValues(fieldName);
     }
 
-    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
 
-    public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
 
-    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
@@ -272,12 +272,12 @@ internal class MergeReaderWrapper : LeafReader
         @in.Dispose();
     }
 
-    public override CacheHelper GetCoreCacheHelper()
+    public override ICacheHelper GetCoreCacheHelper()
     {
         return @in.GetCoreCacheHelper();
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         return @in.GetReaderCacheHelper();
     }

@@ -1,7 +1,7 @@
 using System.Globalization;
 using Lucene.QueryParsers.CharStreams;
 using Lucene.QueryParsers.Surround.Query;
-using static Lucene.QueryParsers.Surround.Parser.QueryParserConstants;
+using static Lucene.QueryParsers.Surround.Parser.IQueryParserConstants;
 
 namespace Lucene.QueryParsers.Surround.Parser;
 
@@ -28,7 +28,7 @@ namespace Lucene.QueryParsers.Surround.Parser;
 /// b.
 /// </para>
 /// </summary>
-public class QueryParser : QueryParserConstants
+public class QueryParser : IQueryParserConstants
 {
     internal static readonly int MINIMUM_PREFIX_LENGTH = 3;
     internal static readonly int MINIMUM_CHARS_IN_TRUNC = 3;
@@ -752,7 +752,7 @@ public class QueryParser : QueryParserConstants
     /// <summary>
     /// Constructor with user supplied CharStream.
     /// </summary>
-    public QueryParser(CharStream stream)
+    public QueryParser(ICharStream stream)
     {
         token_source = new QueryParserTokenManager(stream);
         token = new Token();
@@ -767,7 +767,7 @@ public class QueryParser : QueryParserConstants
     /// <summary>
     /// Reinitialise.
     /// </summary>
-    public virtual void ReInit(CharStream stream)
+    public virtual void ReInit(ICharStream stream)
     {
         token_source.ReInit(stream);
         token = new Token();

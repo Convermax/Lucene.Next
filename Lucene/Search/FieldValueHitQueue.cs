@@ -159,16 +159,16 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
     }
 
     /// <summary>
-    /// Returns a single <see cref="LeafFieldComparator"/> over all the sort fields. If the segment's index
+    /// Returns a single <see cref="ILeafFieldComparator"/> over all the sort fields. If the segment's index
     /// sort starts with the search sort, the comparator terminates collection once the queue is full
     /// of competitive hits and the hits threshold has been reached.
     /// </summary>
     /// <param name="paging">whether a top value has been set on the comparators</param>
-    internal virtual LeafFieldComparator GetLeafComparator(LeafReaderContext context, bool paging)
+    internal virtual ILeafFieldComparator GetLeafComparator(LeafReaderContext context, bool paging)
     {
-        LeafFieldComparator[] leafComparators = GetComparators(context);
+        ILeafFieldComparator[] leafComparators = GetComparators(context);
         int[] reverseMuls = GetReverseMul();
-        LeafFieldComparator comparator;
+        ILeafFieldComparator comparator;
         int reverseMul;
         if (leafComparators.Length == 1)
         {
@@ -252,9 +252,9 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
         return sortField is NonPruningSortField np ? np.GetDelegate() : sortField;
     }
 
-    public virtual LeafFieldComparator[] GetComparators(LeafReaderContext context)
+    public virtual ILeafFieldComparator[] GetComparators(LeafReaderContext context)
     {
-        LeafFieldComparator[] comparators = new LeafFieldComparator[lessThan.comparators.Length];
+        ILeafFieldComparator[] comparators = new ILeafFieldComparator[lessThan.comparators.Length];
         for (int i = 0; i < comparators.Length; ++i)
         {
             comparators[i] = lessThan.comparators[i].GetLeafComparator(context);

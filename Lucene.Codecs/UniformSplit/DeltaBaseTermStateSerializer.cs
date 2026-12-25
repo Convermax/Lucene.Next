@@ -18,7 +18,7 @@ namespace Lucene.Codecs.UniformSplit;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class DeltaBaseTermStateSerializer : Accountable
+public class DeltaBaseTermStateSerializer : IAccountable
 {
     private static readonly long RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(DeltaBaseTermStateSerializer));
     private static readonly long INT_BLOCK_TERM_STATE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntBlockTermState));

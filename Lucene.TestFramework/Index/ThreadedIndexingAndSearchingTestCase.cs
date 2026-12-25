@@ -11,8 +11,8 @@ namespace Lucene.Tests.Index;
 
 public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 {
-    private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
-    private static readonly SegmentReaderAccess SEGMENT_READER_ACCESS = TestSecrets.GetSegmentReaderAccess();
+    private static readonly IIndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
+    private static readonly ISegmentReaderAccess SEGMENT_READER_ACCESS = TestSecrets.GetSegmentReaderAccess();
     protected readonly AtomicBoolean failed = new AtomicBoolean();
     protected readonly AtomicInt32 addCount = new AtomicInt32();
     protected readonly AtomicInt32 delCount = new AtomicInt32();
@@ -46,22 +46,22 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         return @in;
     }
 
-    protected virtual void UpdateDocuments(Term id, IReadOnlyList<IEnumerable<IndexableField>> docs)
+    protected virtual void UpdateDocuments(Term id, IReadOnlyList<IEnumerable<IIndexableField>> docs)
     {
         writer.UpdateDocuments(id, docs);
     }
 
-    protected virtual void AddDocuments(Term id, IReadOnlyList<IEnumerable<IndexableField>> docs)
+    protected virtual void AddDocuments(Term id, IReadOnlyList<IEnumerable<IIndexableField>> docs)
     {
         writer.AddDocuments(docs);
     }
 
-    protected virtual void AddDocument(Term id, IEnumerable<IndexableField> doc)
+    protected virtual void AddDocument(Term id, IEnumerable<IIndexableField> doc)
     {
         writer.AddDocument(doc);
     }
 
-    protected virtual void UpdateDocument(Term term, IEnumerable<IndexableField> doc)
+    protected virtual void UpdateDocument(Term term, IEnumerable<IIndexableField> doc)
     {
         writer.UpdateDocument(term, doc);
     }
@@ -548,7 +548,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             var core = SEGMENT_READER_ACCESS.GetCore((SegmentReader)reader);
             warmed.Put(core, true);
             int maxDoc = reader.MaxDoc();
-            Bits liveDocs = reader.GetLiveDocs();
+            IBits liveDocs = reader.GetLiveDocs();
             long sum = 0;
             int inc = Math.Max(1, maxDoc / 50);
             StoredFields storedFields = reader.StoredFields();
@@ -769,8 +769,8 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
     private long RunQuery(IndexSearcher s, Query q)
     {
         s.Search(q, 10);
-        long hitCount = s.Search(q, 10, new Sort(new SortField("titleDV", SortField.Type.STRING))).totalHits.value;
-        Sort dvSort = new Sort(new SortField("titleDV", SortField.Type.STRING));
+        long hitCount = s.Search(q, 10, new Sort(new SortField("titleDV", SortFieldType.STRING))).totalHits.value;
+        Sort dvSort = new Sort(new SortField("titleDV", SortFieldType.STRING));
         long hitCount2 = s.Search(q, 10, dvSort).totalHits.value;
         AssertEquals(hitCount, hitCount2);
         return hitCount;

@@ -3,7 +3,6 @@ using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 using static Lucene.Support.MatcherAssert.Matchers;
 
@@ -722,7 +721,7 @@ public class TestFieldExistsQuery : LuceneTestCase
             using (IndexReader reader = iw.GetReader())
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                BooleanClause.Occur occur = Random().NextBoolean() ? Occur.MUST : Occur.FILTER;
+                Occur occur = Random().NextBoolean() ? Occur.MUST : Occur.FILTER;
                 BooleanQuery booleanQuery = new BooleanQuery.Builder().Add(new TermQuery(new Term("field", "value1")), occur).Add(new FieldExistsQuery("vector"), Occur.FILTER).Build();
                 int count = searcher.Count(booleanQuery);
                 AssertThat(count, LessThanOrEqualTo(numVectors));

@@ -18,5 +18,5 @@ public abstract class DocIdSetBulkIterator
     /// Iterate over documents contained in this iterator and call <c>LeafCollector.Collect</c> on
     /// them.
     /// </summary>
-    public abstract void Iterate(LeafCollector collector, Bits acceptDocs, int min, int max);
+    public abstract void Iterate(ILeafCollector collector, IBits acceptDocs, int min, int max);
 }

@@ -54,12 +54,12 @@ public class TestAssertingLeafCollector : LuceneTestCase
         }
     }
 
-    private static LeafCollector ScoreCallingCollector()
+    private static ILeafCollector ScoreCallingCollector()
     {
         return new AnonymousLeafCollector();
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         private Scorable scorer;
         public void SetScorer(Scorable scorer)

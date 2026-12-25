@@ -347,7 +347,7 @@ public class PhraseQuery : Query
             return;
         }
 
-        QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.MUST, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.MUST, this);
         v.ConsumeTerms(this, terms);
     }
 

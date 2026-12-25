@@ -120,12 +120,12 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
      */
     private sealed class LargePosIncTokenFilter : TokenFilter
     {
-        private CharTermAttribute termAtt;
-        private PositionIncrementAttribute posIncAtt;
+        private ICharTermAttribute termAtt;
+        private IPositionIncrementAttribute posIncAtt;
         public LargePosIncTokenFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         public override bool IncrementToken()
@@ -247,11 +247,11 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousKeywordMarkerFilter : KeywordMarkerFilter
     {
-        private readonly CharTermAttribute term;
+        private readonly ICharTermAttribute term;
 
         public AnonymousKeywordMarkerFilter(TokenStream @in) : base(@in)
         {
-            term = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            term = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         protected override bool IsKeyword()

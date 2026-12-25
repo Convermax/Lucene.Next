@@ -16,7 +16,7 @@ internal sealed class FeatureSortField : SortField
     /// feature in a <see cref="FeatureField"/>.
     /// </summary>
     /// <param name="featureName">The name of the feature to use for the sort value</param>
-    public FeatureSortField(string field, string featureName) : base(Objects.RequireNonNull(field), SortField.Type.CUSTOM, true)
+    public FeatureSortField(string field, string featureName) : base(Objects.RequireNonNull(field), SortFieldType.CUSTOM, true)
     {
         this.featureName = Objects.RequireNonNull(featureName);
     }

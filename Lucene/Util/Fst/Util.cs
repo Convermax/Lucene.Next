@@ -52,7 +52,7 @@ public sealed class Util
     public static T Get<T>(FST<T> fst, BytesRef input)
         where T : class
     {
-        if (Asserts.Enabled && !(fst.metadata.inputType == FST.INPUT_TYPE.BYTE1))
+        if (Asserts.Enabled && !(fst.metadata.inputType == FST.InputType.BYTE1))
             throw new InvalidOperationException("fst.metadata.inputType==FST.INPUT_TYPE.BYTE1");
         FST.BytesReader fstReader = fst.GetBytesReader();
         // TODO: would be nice not to alloc this on every lookup

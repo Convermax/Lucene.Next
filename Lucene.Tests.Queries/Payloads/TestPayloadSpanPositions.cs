@@ -11,7 +11,7 @@ namespace Lucene.Queries.Payloads;
 
 public class TestPayloadSpanPositions : LuceneTestCase
 {
-    internal class PayloadSpanCollector : SpanCollector
+    internal class PayloadSpanCollector : ISpanCollector
     {
         internal IList<BytesRef> payloads = new List<BytesRef>();
         public virtual void CollectLeaf(PostingsEnum postings, int position, Term term)

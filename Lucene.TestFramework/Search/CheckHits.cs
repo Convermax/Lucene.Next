@@ -63,7 +63,7 @@ public class CheckHits : JUnitAssert
         }
     }
 
-    private class SetCollectorManager : CollectorManager<SetCollector, ISet<int>>
+    private class SetCollectorManager : ICollectorManager<SetCollector, ISet<int>>
     {
         public virtual SetCollector NewCollector()
         {
@@ -278,7 +278,7 @@ public class CheckHits : JUnitAssert
         searcher.Search(query, new AnonymousCollectorManager(query, defaultFieldName, searcher, deep));
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<ExplanationAsserter, JavaVoid>
+    private sealed class AnonymousCollectorManager : ICollectorManager<ExplanationAsserter, JavaVoid>
     {
         private Query query;
         private string defaultFieldName;
@@ -315,7 +315,7 @@ public class CheckHits : JUnitAssert
         searcher.Search(query, new AnonymousCollectorManager1(query, searcher));
     }
 
-    private sealed class AnonymousCollectorManager1 : CollectorManager<MatchesAsserter, JavaVoid>
+    private sealed class AnonymousCollectorManager1 : ICollectorManager<MatchesAsserter, JavaVoid>
     {
         private Query query;
         private IndexSearcher searcher;
@@ -502,7 +502,7 @@ public class CheckHits : JUnitAssert
             base.Search(q, new AnonymousCollectorManager2(q, this));
         }
 
-        private sealed class AnonymousCollectorManager2 : CollectorManager<ExplanationAsserter, JavaVoid>
+        private sealed class AnonymousCollectorManager2 : ICollectorManager<ExplanationAsserter, JavaVoid>
         {
             private Query q;
             private ExplanationAssertingSearcher pclass;
@@ -530,7 +530,7 @@ public class CheckHits : JUnitAssert
             return base.Search(query, n, sort);
         }
 
-        public override T Search<C, T>(Query query, CollectorManager<C, T> collectorManager)
+        public override T Search<C, T>(Query query, ICollectorManager<C, T> collectorManager)
         //where C : Collector
         {
             CheckExplanations(query);
@@ -637,7 +637,7 @@ public class CheckHits : JUnitAssert
 
         public override void Collect(int doc)
         {
-            Matches matches = this.weight.Matches(context, doc);
+            IMatches matches = this.weight.Matches(context, doc);
             AssertNotNull("Unexpected null Matches object in doc" + doc + " for query " + this.weight.GetQuery(), matches);
             if (collectedOnce && lastCheckedDoc != doc - 1)
             {

@@ -4,7 +4,7 @@ using Lucene.Util;
 
 namespace Lucene.Tests.Util;
 
-internal class FieldToType : BeforeAfterCallback
+internal class FieldToType : IBeforeAfterCallback
 {
     private readonly Dictionary<string, FieldType> fieldToType = new Dictionary<string, FieldType>();
     public virtual void After()

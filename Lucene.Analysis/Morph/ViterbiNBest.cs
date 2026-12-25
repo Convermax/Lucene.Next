@@ -10,13 +10,13 @@ namespace Lucene.Analysis.Morph;
 /// </summary>
 public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.PositionNBest>
     where T : Token
-    where U : MorphData
+    where U : IMorphData
 {
-    protected readonly EnumMap<TokenType, Dictionary<U>> dictionaryMap = new EnumMap<TokenType, Dictionary<U>>(typeof(TokenType));
+    protected readonly EnumMap<TokenType, IDictionary<U>> dictionaryMap = new EnumMap<TokenType, IDictionary<U>>(typeof(TokenType));
     // Allowable cost difference for N-best output:
     private int nBestCost = 0;
     protected Lattice<U> lattice = null;
-    protected ViterbiNBest(TokenInfoFST fst, FST.BytesReader fstReader, BinaryDictionary<MorphData> dictionary, TokenInfoFST userFST, FST.BytesReader userFSTReader, Dictionary<MorphData> userDictionary, ConnectionCosts costs) : base(fst, fstReader, dictionary, userFST, userFSTReader, userDictionary, costs, typeof(ViterbiNBest<T, U>.PositionNBest))
+    protected ViterbiNBest(TokenInfoFST fst, FST.BytesReader fstReader, BinaryDictionary<IMorphData> dictionary, TokenInfoFST userFST, FST.BytesReader userFSTReader, IDictionary<IMorphData> userDictionary, ConnectionCosts costs) : base(fst, fstReader, dictionary, userFST, userFSTReader, userDictionary, costs, typeof(ViterbiNBest<T, U>.PositionNBest))
     {
     }
 
@@ -243,10 +243,10 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
     /// Yet another lattice data structure for keeping n-best path.
     /// </summary>
     protected sealed class Lattice<U>
-        where U : MorphData
+        where U : IMorphData
     {
         private char[] fragment;
-        private EnumMap<TokenType, Dictionary<U>> dictionaryMap;
+        private EnumMap<TokenType, IDictionary<U>> dictionaryMap;
         private bool useEOS;
         private int rootCapacity = 0;
         private int rootSize = 0;
@@ -388,7 +388,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             }
             else
             {
-                Dictionary<U> dic = dictionaryMap[dicType];
+                IDictionary<U> dic = dictionaryMap[dicType];
                 nodeWordCost[node] = dic.GetWordCost(wordID);
                 nodeLeftID[node] = dic.GetLeftId(wordID);
                 nodeRightID[node] = dic.GetRightId(wordID);
@@ -438,7 +438,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             return count;
         }
 
-        internal void Setup(char[] fragment, EnumMap<TokenType, Dictionary<U>> dictionaryMap, WrappedPositionArray<PositionNBest> positions, int prevOffset, int endOffset, bool useEOS)
+        internal void Setup(char[] fragment, EnumMap<TokenType, IDictionary<U>> dictionaryMap, WrappedPositionArray<PositionNBest> positions, int prevOffset, int endOffset, bool useEOS)
         {
             if (Asserts.Enabled && !(positions[prevOffset].GetCount() == 1))
                 throw new InvalidOperationException("positions[prevOffset].GetCount()==1");

@@ -144,8 +144,8 @@ public class TestStopFilter : BaseTokenStreamTestCase
 
     private void DoTestStopwordsPositions(StopFilter stopfilter, IList<int> stopwordPositions, int numberOfTokens)
     {
-        CharTermAttribute termAtt = stopfilter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        stopfilter.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        ICharTermAttribute termAtt = stopfilter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        stopfilter.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         stopfilter.Reset();
         Log("Test stopwords positions:");
         for (int i = 0; i < numberOfTokens; i++)

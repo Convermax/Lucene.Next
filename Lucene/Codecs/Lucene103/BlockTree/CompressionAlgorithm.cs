@@ -47,6 +47,7 @@ internal static class CompressionAlgorithmStatics
             BY_CODE[(int)alg] = alg;
         }
     }
+
     /// <summary>
     /// /**
     /// Look up a <see cref="CompressionAlgorithm"/> by its <c>CompressionAlgorithm.Code</c>.

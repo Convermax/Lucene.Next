@@ -4,7 +4,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
@@ -131,9 +130,9 @@ public class TestConstantScoreQuery : LuceneTestCase
         AssertArrayEquals(new int[] { 2, 5 }, range);
     }
 
-    private sealed class CollectOnceBulkScorer(Action<LeafCollector> collect, long cost) : BulkScorer
+    private sealed class CollectOnceBulkScorer(Action<ILeafCollector> collect, long cost) : BulkScorer
     {
-        public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+        public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
         {
             collector.SetScorer(new UnitScorable());
             collect(collector);
@@ -146,7 +145,7 @@ public class TestConstantScoreQuery : LuceneTestCase
         }
     }
 
-    private sealed class StreamCollector(int[] collected, int[] count) : LeafCollector
+    private sealed class StreamCollector(int[] collected, int[] count) : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -169,7 +168,7 @@ public class TestConstantScoreQuery : LuceneTestCase
         }
     }
 
-    private sealed class RangeCollector(int[] range) : LeafCollector
+    private sealed class RangeCollector(int[] range) : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {

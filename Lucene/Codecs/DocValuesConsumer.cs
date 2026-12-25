@@ -771,7 +771,7 @@ public abstract class DocValuesConsumer : IDisposable
         for (int sub = 0; sub < numReaders; sub++)
         {
             SortedDocValues dv = dvs[sub];
-            Bits liveDocs = mergeState.liveDocs[sub];
+            IBits liveDocs = mergeState.liveDocs[sub];
             if (liveDocs == null)
             {
                 liveTerms[sub] = dv.TermsEnum();
@@ -1015,7 +1015,7 @@ public abstract class DocValuesConsumer : IDisposable
         for (int sub = 0; sub < liveTerms.Length; sub++)
         {
             SortedSetDocValues dv = toMerge[sub];
-            Bits liveDocs = mergeState.liveDocs[sub];
+            IBits liveDocs = mergeState.liveDocs[sub];
             if (liveDocs == null)
             {
                 liveTerms[sub] = dv.TermsEnum();

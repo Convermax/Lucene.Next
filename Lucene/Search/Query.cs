@@ -91,7 +91,7 @@ public abstract class Query : IEquatable<Query>
     /// <summary>
     /// <para>
     /// Override and implement query instance equivalence properly in a subclass. This is required so
-    /// that <see cref="QueryCache"/> works properly.
+    /// that <see cref="IQueryCache"/> works properly.
     /// </para>
     /// <para>
     /// Typically a query will be equal to another only if it's an instance of the same class and
@@ -106,7 +106,7 @@ public abstract class Query : IEquatable<Query>
     /// <summary>
     /// <para>
     /// Override and implement query instance equivalence properly in a subclass. This is required so
-    /// that <see cref="QueryCache"/> works properly.
+    /// that <see cref="IQueryCache"/> works properly.
     /// </para>
     /// <para>
     /// Typically a query will be equal to another only if it's an instance of the same class and
@@ -130,7 +130,7 @@ public abstract class Query : IEquatable<Query>
     }
 
     /// <summary>
-    /// Override and implement query hash code properly in a subclass. This is required so that <see cref="QueryCache"/> works properly.
+    /// Override and implement query hash code properly in a subclass. This is required so that <see cref="IQueryCache"/> works properly.
     /// </summary>
     /// <seealso cref="Equals(object)"/>
     public abstract override int GetHashCode();

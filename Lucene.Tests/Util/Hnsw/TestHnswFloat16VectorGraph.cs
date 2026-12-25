@@ -106,7 +106,7 @@ public class TestHnswFloat16VectorGraph : HnswGraphTestCase<short[]>
         int nDoc = 1000;
         similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
         Float16VectorValues vectors = CircularVectorValues(nDoc);
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());
         OnHeapHnswGraph hnsw = builder.Build(vectors.Size());
 
@@ -117,7 +117,7 @@ public class TestHnswFloat16VectorGraph : HnswGraphTestCase<short[]>
             acceptOrds.Set(i);
         }
 
-        KnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), 10, hnsw, acceptOrds, int.MaxValue);
+        IKnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), 10, hnsw, acceptOrds, int.MaxValue);
 
         TopDocs nodes = nn.TopDocs();
         AssertEquals("Number of found results is not equal to [10].", 10, nodes.scoreDocs.Length);

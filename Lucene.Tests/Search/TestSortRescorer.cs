@@ -58,7 +58,7 @@ public class TestSortRescorer : LuceneTestCase
         AssertEquals("1", r.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
         AssertEquals("2", r.StoredFields().Document(hits.scoreDocs[2].doc)["id"]);
         // Now, rescore:
-        Sort sort = new Sort(new SortField("popularity", SortField.Type.INT, true));
+        Sort sort = new Sort(new SortField("popularity", SortFieldType.INT, true));
         Rescorer rescorer = new SortRescorer(sort);
         hits = rescorer.Rescore(searcher, hits, 10);
         AssertEquals(3, hits.totalHits.value);
@@ -133,7 +133,7 @@ public class TestSortRescorer : LuceneTestCase
         int numHits = TestUtil.NextInt(Random(), 1, numDocs);
         bool reverse = Random().NextBoolean();
         TopDocs hits = s.Search(new TermQuery(new Term("field", "a")), numHits);
-        Rescorer rescorer = new SortRescorer(new Sort(new SortField("num", SortField.Type.INT, reverse)));
+        Rescorer rescorer = new SortRescorer(new Sort(new SortField("num", SortFieldType.INT, reverse)));
         TopDocs hits2 = rescorer.Rescore(s, hits, numHits);
         int[] expected = new int[numHits];
         for (int i = 0; i < numHits; i++)

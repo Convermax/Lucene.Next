@@ -685,7 +685,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             PairOutputs<Long, Long> outputsOuter = new PairOutputs<Long, Long>(posIntOutputs, posIntOutputs);
             PairOutputs<Long, Long> outputsInner = new PairOutputs<Long, Long>(posIntOutputs, posIntOutputs);
             PairOutputs<LongPair, LongPair> outputs = new PairOutputs<LongPair, LongPair>(outputsOuter, outputsInner);
-            fstCompiler = new FSTCompiler.Builder<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+            fstCompiler = new FSTCompiler.Builder<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>(FST.InputType.BYTE1, outputs).Build();
             IndexInput @in = this.pclass.@in.Clone();
             @in.Seek(termsStart);
             BytesRefBuilder lastTerm = new BytesRefBuilder();

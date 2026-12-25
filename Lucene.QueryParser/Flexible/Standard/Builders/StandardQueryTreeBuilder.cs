@@ -25,7 +25,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// </summary>
 /// <seealso cref="QueryTreeBuilder"/>
 /// <seealso cref="StandardQueryNodeProcessorPipeline"/>
-public class StandardQueryTreeBuilder : QueryTreeBuilder, StandardQueryBuilder
+public class StandardQueryTreeBuilder : QueryTreeBuilder, IStandardQueryBuilder
 {
     public StandardQueryTreeBuilder()
     {
@@ -51,7 +51,7 @@ public class StandardQueryTreeBuilder : QueryTreeBuilder, StandardQueryBuilder
         SetBuilder(typeof(IntervalQueryNode), new IntervalQueryNodeBuilder());
     }
 
-    public override Query Build(QueryNode queryNode)
+    public override Query Build(IQueryNode queryNode)
     {
         return (Query)(base.Build(queryNode));
     }

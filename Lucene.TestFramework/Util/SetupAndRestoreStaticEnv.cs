@@ -16,7 +16,7 @@ using static Lucene.Tests.Util.LuceneTestCaseParent;
 
 namespace Lucene.Tests.Util;
 
-public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
+public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
 {
     private readonly Func<Random> randomSupplier;
     private readonly Func<Type> targetClassSupplier;

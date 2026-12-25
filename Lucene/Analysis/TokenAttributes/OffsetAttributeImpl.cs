@@ -3,16 +3,16 @@ using Lucene.Util;
 namespace Lucene.Analysis.TokenAttributes;
 
 /// <summary>
-/// Default implementation of <see cref="OffsetAttribute"/>.
+/// Default implementation of <see cref="IOffsetAttribute"/>.
 /// </summary>
-public class OffsetAttributeImpl : AttributeImpl, OffsetAttribute
+public class OffsetAttribute : AttributeImpl, IOffsetAttribute
 {
     private int startOffset;
     private int endOffset;
     /// <summary>
     /// Initialize this attribute with startOffset and endOffset of 0.
     /// </summary>
-    public OffsetAttributeImpl()
+    public OffsetAttribute()
     {
     }
 
@@ -52,7 +52,7 @@ public class OffsetAttributeImpl : AttributeImpl, OffsetAttribute
             return true;
         }
 
-        if (other is OffsetAttributeImpl o)
+        if (other is OffsetAttribute o)
         {
             return o.startOffset == startOffset && o.endOffset == endOffset;
         }
@@ -69,13 +69,13 @@ public class OffsetAttributeImpl : AttributeImpl, OffsetAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        OffsetAttribute t = (OffsetAttribute)target;
+        IOffsetAttribute t = (IOffsetAttribute)target;
         t.SetOffset(startOffset, endOffset);
     }
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector(typeof(OffsetAttribute), "startOffset", startOffset);
-        reflector(typeof(OffsetAttribute), "endOffset", endOffset);
+        reflector(typeof(IOffsetAttribute), "startOffset", startOffset);
+        reflector(typeof(IOffsetAttribute), "endOffset", endOffset);
     }
 }

@@ -111,7 +111,7 @@ public class TestStringsToAutomaton : LuceneTestCase
         foreach (BytesRef t in expected)
         {
             string readable = isBinary ? t.ToString() : t.Utf8ToString();
-            AssertTrue(readable + " should be found but wasn't", ((ByteRunnable)runAutomaton).Run(t.bytes, t.offset, t.length));
+            AssertTrue(readable + " should be found but wasn't", ((IByteRunnable)runAutomaton).Run(t.bytes, t.offset, t.length));
         }
 
         // Make sure every term produced by the automaton is expected
@@ -160,7 +160,7 @@ public class TestStringsToAutomaton : LuceneTestCase
         }
     }
 
-    private sealed class TermIterator : BytesRefIterator
+    private sealed class TermIterator : IBytesRefIterator
     {
         private readonly IEnumerator<BytesRef> it;
         internal TermIterator(ICollection<BytesRef> terms)

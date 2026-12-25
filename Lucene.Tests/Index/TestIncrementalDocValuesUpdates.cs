@@ -430,7 +430,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         RandomLongValues randomValues = RandomLongValues.Random(Random());
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig conf = IncrementalConfig().SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.LONG)));
+            IndexWriterConfig conf = IncrementalConfig().SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.LONG)));
             using (IndexWriter w = new IndexWriter(dir, conf))
             {
                 int numDocs = AtLeast(40);

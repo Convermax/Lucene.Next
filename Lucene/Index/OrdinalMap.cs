@@ -15,9 +15,9 @@ namespace Lucene.Index;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public class OrdinalMap : Accountable
+public class OrdinalMap : IAccountable
 {
-    private class SegmentMap : Accountable
+    private class SegmentMap : IAccountable
     {
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(SegmentMap));
         /// <summary>
@@ -450,9 +450,9 @@ public class OrdinalMap : Accountable
         return ramBytesUsed;
     }
 
-    public virtual ICollection<Accountable> GetChildResources()
+    public virtual ICollection<IAccountable> GetChildResources()
     {
-        IList<Accountable> resources = new List<Accountable>();
+        IList<IAccountable> resources = new List<IAccountable>();
         resources.Add(Accountables.NamedAccountable("segment map", segmentMap));
         // TODO: would be nice to return the ordinal and segment maps too, but it's not straightforward
         //  because of optimizations.

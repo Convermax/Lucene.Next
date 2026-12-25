@@ -112,8 +112,8 @@ public class TestFixedShingleFilter : BaseTokenStreamTestCase
         // increment of 1, not 0.
         TokenStream ts = new CannedTokenStream(new Token("Wi-Fi", 1, 0, 5, 2), new Token("Wi", 0, 0, 2), new Token("Fi", 1, 3, 5));
         using FixedShingleFilter filter = new FixedShingleFilter(ts, 2);
-        CharTermAttribute termAtt = filter.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        PositionIncrementAttribute posIncAtt = filter.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        ICharTermAttribute termAtt = filter.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        IPositionIncrementAttribute posIncAtt = filter.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         filter.Reset();
         AssertTrue(filter.IncrementToken());
         AssertEquals("Wi Fi", termAtt.ToString());

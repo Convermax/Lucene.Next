@@ -63,12 +63,12 @@ public class TestLatLonPointShapeQueries : BaseLatLonShapeTestCase
         {
         }
 
-        public override bool TestComponentQuery(Component2D query, object shape)
+        public override bool TestComponentQuery(IComponent2D query, object shape)
         {
             Point p = (Point)shape;
             if (queryRelation == QueryRelation.CONTAINS)
             {
-                return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", p.GetLat(), p.GetLon())) == Component2D.WithinRelation.CANDIDATE;
+                return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", p.GetLat(), p.GetLon())) == IComponent2D.WithinRelation.CANDIDATE;
             }
 
             return TestComponentQuery(query, LatLonShape.CreateIndexableFields("dummy", p.GetLat(), p.GetLon()));

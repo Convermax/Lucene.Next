@@ -66,9 +66,9 @@ public class ReversePathHierarchyTokenizer : Tokenizer
 
     public ReversePathHierarchyTokenizer(AttributeFactory factory, int bufferSize, char delimiter, char replacement, int skip) : base(factory)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         if (bufferSize < 0)
         {
             throw new ArgumentException("bufferSize cannot be negative");
@@ -94,9 +94,9 @@ public class ReversePathHierarchyTokenizer : Tokenizer
     private readonly char delimiter;
     private readonly char replacement;
     private readonly int skip;
-    private readonly CharTermAttribute termAtt;
-    private readonly OffsetAttribute offsetAtt;
-    private readonly PositionIncrementAttribute posIncAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IOffsetAttribute offsetAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
     private int endPosition = 0;
     private int finalOffset = 0;
     private int skipped = 0;

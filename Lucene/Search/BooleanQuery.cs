@@ -2,7 +2,6 @@ using System.Collections;
 using System.Text;
 using Lucene.Index;
 using Lucene.Search.Similarities;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
@@ -94,7 +93,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         /// </summary>
         /// <exception cref="Lucene.Search.IndexSearcher.TooManyClauses">if the new number of clauses exceeds the maximum clause
         ///     number</exception>
-        public virtual BooleanQuery.Builder Add(Query query, BooleanClause.Occur occur)
+        public virtual BooleanQuery.Builder Add(Query query, Occur occur)
         {
             return Add(new BooleanClause(query, occur));
         }
@@ -113,12 +112,12 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     private readonly IList<BooleanClause> clauses;
     // WARNING: Do not let clauseSets escape from this class as it breaks immutability:
     // used for equals/hashCode
-    private readonly Dictionary<BooleanClause.Occur, ICollection<Query>> clauseSets;
+    private readonly Dictionary<Occur, ICollection<Query>> clauseSets;
     private BooleanQuery(int minimumNumberShouldMatch, IList<BooleanClause> clauses)
     {
         this.minimumNumberShouldMatch = minimumNumberShouldMatch;
         this.clauses = clauses;
-        clauseSets = new EnumMap<BooleanClause.Occur, ICollection<Query>>(typeof(BooleanClause.Occur));
+        clauseSets = new EnumMap<Occur, ICollection<Query>>(typeof(Occur));
         // duplicates matter for SHOULD and MUST, but not for FILTER and MUST_NOT
         // in the order of the enum, which is how Java's EnumMap lists them
         clauseSets.Put(Occur.MUST, new Multiset<Query>());
@@ -150,7 +149,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     /// <summary>
     /// Return the collection of queries for the given <see cref="Occur"/>.
     /// </summary>
-    public virtual ICollection<Query> GetClauses(BooleanClause.Occur occur)
+    public virtual ICollection<Query> GetClauses(Occur occur)
     {
         // turn this immutable here, because we need to preserve the correct collection types for
         // equals/hashCode!
@@ -242,7 +241,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                 rewritten = bq2.RewriteNoScoring();
             }
 
-            BooleanClause.Occur occur = clause.occur;
+            Occur occur = clause.occur;
             if (occur == Occur.SHOULD && keepShould == false)
             {
                 // ignore clause
@@ -325,7 +324,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             foreach (BooleanClause clause in this)
             {
                 Query query = clause.query;
-                BooleanClause.Occur occur = clause.occur;
+                Occur occur = clause.occur;
                 Query rewritten;
                 if (occur == Occur.FILTER || occur == Occur.MUST_NOT)
                 {
@@ -392,7 +391,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                 rewritten.SetMinimumNumberShouldMatch(minimumNumberShouldMatch);
                 foreach (var entry in clauseSets.EntrySet())
                 {
-                    BooleanClause.Occur occur = entry.GetKey();
+                    Occur occur = entry.GetKey();
                     foreach (Query query in entry.GetValue())
                     {
                         rewritten.Add(query, occur);
@@ -635,7 +634,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                         actuallyRewritten = true;
                         foreach (BooleanClause innerClause in innerQuery)
                         {
-                            BooleanClause.Occur innerOccur = innerClause.occur;
+                            Occur innerOccur = innerClause.occur;
                             if (innerOccur == Occur.FILTER || innerOccur == Occur.MUST_NOT || outerClause.occur == Occur.MUST)
                             {
                                 builder.Add(innerClause);
@@ -723,7 +722,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     public override void Visit(QueryVisitor visitor)
     {
         QueryVisitor sub = visitor.GetSubVisitor(Occur.MUST, this);
-        foreach (BooleanClause.Occur occur in clauseSets.KeySet())
+        foreach (Occur occur in clauseSets.KeySet())
         {
             if (clauseSets[occur].Count > 0)
             {
@@ -856,7 +855,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     /// </summary>
     /// <returns>a rewritten <see cref="BooleanQuery"/> if duplicates were found, or <c>null</c> if no
     ///     deduplication was needed.</returns>
-    private Query DeduplicateClauses(IndexSearcher indexSearcher, BooleanClause.Occur occur)
+    private Query DeduplicateClauses(IndexSearcher indexSearcher, Occur occur)
     {
         Dictionary<Query, double> boosts = new Dictionary<Query, double>();
         HashSet<Query> boostedClauses = new HashSet<Query>();

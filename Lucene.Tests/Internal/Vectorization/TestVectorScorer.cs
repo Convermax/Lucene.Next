@@ -13,8 +13,8 @@ namespace Lucene.Internal.Vectorization;
 public class TestVectorScorer : LuceneTestCase
 {
     private static readonly double DELTA = 1E-5;
-    internal static readonly FlatVectorsScorer DEFAULT_SCORER = DefaultFlatVectorScorer.INSTANCE;
-    internal static readonly FlatVectorsScorer MEMSEG_SCORER = VectorizationProvider.Lookup(true).GetLucene99FlatVectorsScorer();
+    internal static readonly IFlatVectorsScorer DEFAULT_SCORER = DefaultFlatVectorScorer.INSTANCE;
+    internal static readonly IFlatVectorsScorer MEMSEG_SCORER = VectorizationProvider.Lookup(true).GetLucene99FlatVectorsScorer();
     public TestVectorScorer()
     {
         AssumeTrue("Test only works when the Memory segment scorer is present.", MEMSEG_SCORER.GetType() != DEFAULT_SCORER.GetType());
@@ -270,7 +270,7 @@ public class TestVectorScorer : LuceneTestCase
     }
 
     // A callable that scores the given ord and scorer and asserts the expected result.
-    record AssertingScoreCallable(UpdateableRandomVectorScorer scorer, int target, int ord, float expectedScore)
+    record AssertingScoreCallable(IUpdateableRandomVectorScorer scorer, int target, int ord, float expectedScore)
     {
         public virtual Optional<Exception> Call()
         {

@@ -27,7 +27,7 @@ internal abstract class ContainSpans : ConjunctionSpans
         return sourceSpans.Width();
     }
 
-    public override void Collect(SpanCollector collector)
+    public override void Collect(ISpanCollector collector)
     {
         bigSpans.Collect(collector);
         littleSpans.Collect(collector);

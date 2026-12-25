@@ -7,7 +7,6 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Index;
 
@@ -177,7 +176,7 @@ public class TestOmitTf : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, JavaVoid>
+    private sealed class AnonymousCollectorManager : ICollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {
@@ -200,7 +199,7 @@ public class TestOmitTf : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager1 : CollectorManager<SimpleCollector, JavaVoid>
+    private sealed class AnonymousCollectorManager1 : ICollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {
@@ -224,7 +223,7 @@ public class TestOmitTf : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager2 : CollectorManager<SimpleCollector, JavaVoid>
+    private sealed class AnonymousCollectorManager2 : ICollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {
@@ -248,7 +247,7 @@ public class TestOmitTf : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager3 : CollectorManager<SimpleCollector, JavaVoid>
+    private sealed class AnonymousCollectorManager3 : ICollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {

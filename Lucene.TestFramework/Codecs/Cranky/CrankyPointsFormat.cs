@@ -117,9 +117,9 @@ internal class CrankyPointsFormat : PointsFormat
             return new AnonymousPointValues(this, @delegate);
         }
 
-        private sealed class AnonymousPointTree : PointValues.PointTree
+        private sealed class AnonymousPointTree : PointValues.IPointTree
         {
-            public PointValues.PointTree Clone()
+            public PointValues.IPointTree Clone()
             {
                 return pointTree.Clone();
             }
@@ -188,8 +188,8 @@ internal class CrankyPointsFormat : PointsFormat
             }
 
             private readonly CrankyPointsFormat pclass;
-            private readonly PointValues.PointTree pointTree;
-            public AnonymousPointTree(CrankyPointsFormat pclass, PointValues.PointTree pointTree)
+            private readonly PointValues.IPointTree pointTree;
+            public AnonymousPointTree(CrankyPointsFormat pclass, PointValues.IPointTree pointTree)
             {
                 this.pclass = pclass;
                 this.pointTree = pointTree;
@@ -198,9 +198,9 @@ internal class CrankyPointsFormat : PointsFormat
 
         private sealed class AnonymousPointValues : PointValues
         {
-            public override PointValues.PointTree GetPointTree()
+            public override PointValues.IPointTree GetPointTree()
             {
-                PointValues.PointTree pointTree = @delegate.GetPointTree();
+                PointValues.IPointTree pointTree = @delegate.GetPointTree();
                 return new AnonymousPointTree(this.pclass.pclass, pointTree);
             }
 

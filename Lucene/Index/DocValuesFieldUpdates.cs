@@ -9,7 +9,7 @@ namespace Lucene.Index;
 /// Holds updates of a single DocValues field, for a set of documents within one segment.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-internal abstract class DocValuesFieldUpdates : Accountable
+internal abstract class DocValuesFieldUpdates : IAccountable
 {
     protected static readonly int PAGE_SIZE = 1024;
     private static readonly long HAS_VALUE_MASK = 1;

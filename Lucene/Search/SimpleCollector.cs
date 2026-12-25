@@ -6,9 +6,9 @@ namespace Lucene.Search;
 /// Base <c>Collector</c> implementation that is used to collect all contexts.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public abstract class SimpleCollector : Collector, LeafCollector
+public abstract class SimpleCollector : ICollector, ILeafCollector
 {
-    public LeafCollector GetLeafCollector(LeafReaderContext context)
+    public ILeafCollector GetLeafCollector(LeafReaderContext context)
     {
         DoSetNextReader(context);
         return this;

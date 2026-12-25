@@ -269,7 +269,7 @@ internal sealed class FrozenBufferedUpdates
                         docIdConsumer = (doc) => update.Add(doc, binaryValue);
                     }
 
-                    Bits acceptDocs = segState.rld.GetLiveDocs();
+                    IBits acceptDocs = segState.rld.GetLiveDocs();
                     if (segState.rld.sortMap != null && segmentPrivateDeletes)
                     {
                         // This segment was sorted on flush; we must apply seg-private deletes carefully in this

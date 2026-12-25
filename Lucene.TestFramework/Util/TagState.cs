@@ -10,7 +10,7 @@ public class TagStateAttribute : Attribute
     /// <summary>
     /// Execution condition to ignore a tagged test depending on the tag's system property state.
     /// </summary>
-    internal sealed class Condition : ExecutionCondition
+    internal sealed class Condition : IExecutionCondition
     {
         public ConditionEvaluationResult EvaluateExecutionCondition(ExtensionContext context)
         {

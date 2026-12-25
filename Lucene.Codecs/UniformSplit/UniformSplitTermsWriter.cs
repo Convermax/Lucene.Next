@@ -221,7 +221,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
 
     protected virtual void WriteEncodedFieldsMetadata(ByteBuffersDataOutput fieldsOutput)
     {
-        WritableBytes encodedBytes = blockEncoder(fieldsOutput.ToDataInput(), fieldsOutput.Size());
+        IWritableBytes encodedBytes = blockEncoder(fieldsOutput.ToDataInput(), fieldsOutput.Size());
         blockOutput.WriteVLong(encodedBytes.Size());
         encodedBytes.WriteTo(blockOutput);
     }
@@ -235,7 +235,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
         fieldMetadata.SetDictionaryStartFP(dictionaryOutput.GetFilePointer());
         postingsWriter.SetField(fieldInfo);
         blockWriter.SetField(fieldMetadata);
-        IndexDictionary.Builder dictionaryBuilder = new FSTDictionary.Builder();
+        IIndexDictionary.IBuilder dictionaryBuilder = new FSTDictionary.Builder();
         BytesRef lastTerm = null;
         while (termsEnum.Next() != null)
         {
@@ -281,7 +281,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
     /// <summary>
     /// Writes the dictionary index (FST) to disk.
     /// </summary>
-    protected virtual void WriteDictionary(IndexDictionary.Builder dictionaryBuilder)
+    protected virtual void WriteDictionary(IIndexDictionary.IBuilder dictionaryBuilder)
     {
         dictionaryBuilder.Build().Write(dictionaryOutput, blockEncoder);
     }

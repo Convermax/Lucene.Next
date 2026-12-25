@@ -6,7 +6,6 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util.Automaton;
 using static Lucene.QueryParsers.Simple.SimpleQueryParser;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.QueryParsers.Simple;
 

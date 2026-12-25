@@ -19,7 +19,7 @@ namespace Lucene.Analysis.Miscellaneous;
 /// <para>Since: 3.1.0</para>
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
-public class KeywordMarkerFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class KeywordMarkerFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -54,7 +54,7 @@ public class KeywordMarkerFilterFactory : TokenFilterFactory, ResourceLoaderAwar
         throw DefaultCtorException();
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         if (wordFiles != null)
         {

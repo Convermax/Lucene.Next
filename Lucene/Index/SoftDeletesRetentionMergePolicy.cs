@@ -35,7 +35,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
         public override CodecReader WrapForMerge(CodecReader reader)
         {
             CodecReader wrapped = toWrap.WrapForMerge(reader);
-            Bits liveDocs = reader.GetLiveDocs();
+            IBits liveDocs = reader.GetLiveDocs();
             if (liveDocs == null)
             {
                 // no deletes - just keep going
@@ -75,7 +75,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
     // pkg private for testing
     internal static CodecReader ApplyRetentionQuery(string softDeleteField, Query retentionQuery, CodecReader reader)
     {
-        Bits liveDocs = reader.GetLiveDocs();
+        IBits liveDocs = reader.GetLiveDocs();
         if (liveDocs == null)
         {
             // no deletes - just keep going
@@ -84,8 +84,8 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
 
         CodecReader wrappedReader = FilterCodecReader.WrapLiveDocs(reader, new AnonymousBits(liveDocs), reader.MaxDoc() - reader.NumDocs());
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
-        builder.Add(new FieldExistsQuery(softDeleteField), BooleanClause.Occur.FILTER);
-        builder.Add(retentionQuery, BooleanClause.Occur.FILTER);
+        builder.Add(new FieldExistsQuery(softDeleteField), Occur.FILTER);
+        builder.Add(retentionQuery, Occur.FILTER);
         Scorer scorer = GetScorer(builder.Build(), wrappedReader);
         if (scorer != null)
         {
@@ -111,11 +111,11 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
         }
     }
 
-    private sealed class AnonymousBits : Bits
+    private sealed class AnonymousBits : IBits
     {
-        private Bits liveDocs;
+        private IBits liveDocs;
 
-        public AnonymousBits(Bits liveDocs)
+        public AnonymousBits(IBits liveDocs)
         {
             this.liveDocs = liveDocs;
         }
@@ -148,13 +148,13 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
             if (reader.GetLiveDocs() != null)
             {
                 BooleanQuery.Builder builder = new BooleanQuery.Builder();
-                builder.Add(new FieldExistsQuery(field), BooleanClause.Occur.FILTER);
-                builder.Add(retentionQuerySupplier.Get(), BooleanClause.Occur.FILTER);
+                builder.Add(new FieldExistsQuery(field), Occur.FILTER);
+                builder.Add(retentionQuerySupplier.Get(), Occur.FILTER);
                 Scorer scorer = GetScorer(builder.Build(), FilterCodecReader.WrapLiveDocs(reader, null, reader.MaxDoc()));
                 if (scorer != null)
                 {
                     DocIdSetIterator iterator = scorer.GetEnumerator();
-                    Bits liveDocs = reader.GetLiveDocs();
+                    IBits liveDocs = reader.GetLiveDocs();
                     int numDeletedDocs = reader.NumDeletedDocs();
                     while (iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
                     {

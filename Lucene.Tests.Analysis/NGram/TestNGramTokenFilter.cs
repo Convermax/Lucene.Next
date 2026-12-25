@@ -135,7 +135,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
     {
         TokenStream source = WhitespaceMockTokenizer("seventeen one two three four");
         TokenStream input = new NGramTokenFilter(source, 8, 8, false);
-        PositionIncrementAttribute posIncAtt = input.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        IPositionIncrementAttribute posIncAtt = input.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         input.Reset();
         while (input.IncrementToken())
         {
@@ -209,8 +209,8 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
             TokenStream tk = new KeywordTokenizer();
             ((Tokenizer)tk).SetReader(new StringReader(s));
             tk = new NGramTokenFilter(tk, minGram, maxGram, preserveOriginal);
-            CharTermAttribute termAtt = tk.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            OffsetAttribute offsetAtt = tk.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            ICharTermAttribute termAtt = tk.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            IOffsetAttribute offsetAtt = tk.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
             tk.Reset();
             if (codePointCount < minGram && preserveOriginal)
             {

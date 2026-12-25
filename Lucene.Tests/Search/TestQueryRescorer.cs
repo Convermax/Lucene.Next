@@ -6,7 +6,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 using static Lucene.Support.MatcherAssert.Matchers;
 

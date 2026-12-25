@@ -54,7 +54,7 @@ public class TestFloat16VectorSimilarityQuery : BaseVectorSimilarityQueryTestCas
 
     private sealed class AnonymousFloat16VectorSimilarityQuery(string field, short[] vector, float resultSimilarity, float decay, Query filter) : Float16VectorSimilarityQuery.Adaptive(field, vector, resultSimilarity, decay, filter)
     {
-        internal override VectorScorer CreateVectorScorer(LeafReaderContext context)
+        internal override IVectorScorer CreateVectorScorer(LeafReaderContext context)
         {
             throw new NotSupportedException();
         }

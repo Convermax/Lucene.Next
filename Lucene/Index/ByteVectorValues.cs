@@ -38,12 +38,12 @@ public abstract class ByteVectorValues : KnnVectorValues
     }
 
     /// <summary>
-    /// Return a <see cref="VectorScorer"/> for the given query vector. When the underlying format quantizes
-    /// the vectors, this will return a <see cref="VectorScorer"/> that scores against the quantized vectors.
+    /// Return a <see cref="IVectorScorer"/> for the given query vector. When the underlying format quantizes
+    /// the vectors, this will return a <see cref="IVectorScorer"/> that scores against the quantized vectors.
     /// </summary>
     /// <param name="query">the query vector</param>
-    /// <returns>a <see cref="VectorScorer"/> instance or null</returns>
-    public virtual VectorScorer Scorer(byte[] query)
+    /// <returns>a <see cref="IVectorScorer"/> instance or null</returns>
+    public virtual IVectorScorer Scorer(byte[] query)
     {
         throw new NotSupportedException();
     }
@@ -57,9 +57,9 @@ public abstract class ByteVectorValues : KnnVectorValues
     /// available.
     /// </summary>
     /// <param name="target">the query vector</param>
-    /// <returns>a <see cref="VectorScorer"/> instance or null</returns>
+    /// <returns>a <see cref="IVectorScorer"/> instance or null</returns>
     /// <exception cref="IOException">if an I/O error occurs</exception>
-    public virtual VectorScorer Rescorer(byte[] target)
+    public virtual IVectorScorer Rescorer(byte[] target)
     {
         return Scorer(target);
     }

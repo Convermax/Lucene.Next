@@ -6,18 +6,18 @@ namespace Lucene.Search;
 /// <c>Collector</c> delegator.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public abstract class FilterCollector : Collector
+public abstract class FilterCollector : ICollector
 {
-    internal readonly Collector @in;
+    internal readonly ICollector @in;
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public FilterCollector(Collector @in)
+    public FilterCollector(ICollector @in)
     {
         this.@in = @in;
     }
 
-    public virtual LeafCollector GetLeafCollector(LeafReaderContext context)
+    public virtual ILeafCollector GetLeafCollector(LeafReaderContext context)
     {
         return @in.GetLeafCollector(context);
     }

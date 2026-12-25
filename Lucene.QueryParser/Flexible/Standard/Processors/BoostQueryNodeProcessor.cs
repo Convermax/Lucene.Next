@@ -19,17 +19,17 @@ using System.Diagnostics;
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 /// <summary>
-/// This processor iterates the query node tree looking for every <see cref="FieldableNode"/> that has
-/// <c>ConfigurationKeys.BOOST</c> in its config. If there is, the boost is applied to that <see cref="FieldableNode"/>.
+/// This processor iterates the query node tree looking for every <see cref="IFieldableNode"/> that has
+/// <c>ConfigurationKeys.BOOST</c> in its config. If there is, the boost is applied to that <see cref="IFieldableNode"/>.
 /// </summary>
 /// <remarks>See <c>ConfigurationKeys.BOOST</c></remarks>
 /// <seealso cref="QueryConfigHandler"/>
-/// <seealso cref="FieldableNode"/>
+/// <seealso cref="IFieldableNode"/>
 public class BoostQueryNodeProcessor : QueryNodeProcessorImpl
 {
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
-        if (node is FieldableNode fieldNode && (node.GetParent() == null || !(node.GetParent() is FieldableNode)))
+        if (node is IFieldableNode fieldNode && (node.GetParent() == null || !(node.GetParent() is IFieldableNode)))
         {
             QueryConfigHandler config = GetQueryConfigHandler();
             if (config != null)
@@ -50,12 +50,12 @@ public class BoostQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

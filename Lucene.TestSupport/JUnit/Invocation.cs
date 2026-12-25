@@ -1,6 +1,6 @@
 namespace Lucene.Support;
 
-public interface Invocation<T>
+public interface IInvocation<T>
 {
     T Proceed();
 }

@@ -5,7 +5,6 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 
@@ -89,7 +88,7 @@ public class TestStressIndexing2 : LuceneTestCase
     }
 
     internal IndexingThread[] threads;
-    private static readonly IComparer<IndexableField> fieldNameComparator = Comparator.Comparing<IndexableField, string>((f) => f.Name());
+    private static readonly IComparer<IIndexableField> fieldNameComparator = Comparator.Comparing<IIndexableField, string>((f) => f.Name());
     public class DocsAndWriter
     {
         internal Dictionary<string, Document> docs;
@@ -193,7 +192,7 @@ public class TestStressIndexing2 : LuceneTestCase
         while (iter.MoveNext())
         {
             Document d = iter.Current;
-            List<IndexableField> fields = new List<IndexableField>();
+            List<IIndexableField> fields = new List<IIndexableField>();
             fields.AddAll(d.GetFields());
             // put fields in same order each time
             Collections.Sort(fields, fieldNameComparator);
@@ -231,7 +230,7 @@ public class TestStressIndexing2 : LuceneTestCase
         {
             // TODO: improve this
             LeafReader sub = ctx.Reader();
-            Bits liveDocs = sub.GetLiveDocs();
+            IBits liveDocs = sub.GetLiveDocs();
             StoredFields storedFields = sub.StoredFields();
             JavaSystem.Out.Println("  " + ((SegmentReader)sub).GetSegmentInfo());
             for (int docID = 0; docID < sub.MaxDoc(); docID++)
@@ -249,7 +248,7 @@ public class TestStressIndexing2 : LuceneTestCase
         }
     }
 
-    private static int NextNonDeletedDoc(PostingsEnum it, Bits liveDocs)
+    private static int NextNonDeletedDoc(PostingsEnum it, IBits liveDocs)
     {
         int doc = it.NextDoc();
         while (doc != DocIdSetIterator.NO_MORE_DOCS && liveDocs != null && liveDocs[doc] == false)
@@ -294,14 +293,14 @@ public class TestStressIndexing2 : LuceneTestCase
         }
 
         TermsEnum termsEnum = terms1.GetEnumerator();
-        Bits liveDocs1 = MultiBits.GetLiveDocs(r1);
-        Bits liveDocs2 = MultiBits.GetLiveDocs(r2);
+        IBits liveDocs1 = MultiBits.GetLiveDocs(r1);
+        IBits liveDocs2 = MultiBits.GetLiveDocs(r2);
         Terms terms2 = MultiTerms.GetTerms(r2, idField);
         if (terms2 == null)
         {
             // make sure r1 is in fact empty (eg has only all
             // deleted docs):
-            Bits liveDocs = MultiBits.GetLiveDocs(r1);
+            IBits liveDocs = MultiBits.GetLiveDocs(r1);
             PostingsEnum docs = null;
             while (termsEnum.Next() != null)
             {
@@ -587,15 +586,15 @@ public class TestStressIndexing2 : LuceneTestCase
 
     public static void VerifyEquals(Document d1, Document d2)
     {
-        IList<IndexableField> ff1 = new List<IndexableField>(d1.GetFields());
-        IList<IndexableField> ff2 = new List<IndexableField>(d2.GetFields());
+        IList<IIndexableField> ff1 = new List<IIndexableField>(d1.GetFields());
+        IList<IIndexableField> ff2 = new List<IIndexableField>(d2.GetFields());
         Collections.Sort(ff1, fieldNameComparator);
         Collections.Sort(ff2, fieldNameComparator);
         AssertEquals(JavaText.Format(ff1) + " : " + JavaText.Format(ff2), ff1.Count, ff2.Count);
         for (int i = 0; i < ff1.Count; i++)
         {
-            IndexableField f1 = ff1[i];
-            IndexableField f2 = ff2[i];
+            IIndexableField f1 = ff1[i];
+            IIndexableField f2 = ff2[i];
             if (f1.BinaryValue() != null)
             {
                 if (Asserts.Enabled && !(f2.BinaryValue() != null))

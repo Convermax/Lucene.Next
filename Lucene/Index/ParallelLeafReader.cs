@@ -235,7 +235,7 @@ public class ParallelLeafReader : LeafReader
         return fieldInfos;
     }
 
-    public override Bits GetLiveDocs()
+    public override IBits GetLiveDocs()
     {
         EnsureOpen();
         return hasDeletions ? parallelReaders[0].GetLiveDocs() : null;
@@ -297,7 +297,7 @@ public class ParallelLeafReader : LeafReader
         }
     }
 
-    public override CacheHelper GetCoreCacheHelper()
+    public override ICacheHelper GetCoreCacheHelper()
     {
         // ParallelReader instances can be short-lived, which would make caching trappy
         // so we do not cache on them, unless they wrap a single reader in which
@@ -310,7 +310,7 @@ public class ParallelLeafReader : LeafReader
         return null;
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         // ParallelReader instances can be short-lived, which would make caching trappy
         // so we do not cache on them, unless they wrap a single reader in which
@@ -497,7 +497,7 @@ public class ParallelLeafReader : LeafReader
         return reader == null ? null : reader.GetByteVectorValues(fieldName);
     }
 
-    public override void SearchNearestVectors(string fieldName, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string fieldName, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
         LeafReader reader = fieldToReader.GetValueOrDefault(fieldName);
@@ -507,7 +507,7 @@ public class ParallelLeafReader : LeafReader
         }
     }
 
-    public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
         LeafReader reader = fieldToReader.GetValueOrDefault(field);
@@ -517,7 +517,7 @@ public class ParallelLeafReader : LeafReader
         }
     }
 
-    public override void SearchNearestVectors(string fieldName, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string fieldName, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
         LeafReader reader = fieldToReader.GetValueOrDefault(fieldName);

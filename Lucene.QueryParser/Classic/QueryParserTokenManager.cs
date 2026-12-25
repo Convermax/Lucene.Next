@@ -6,7 +6,7 @@ namespace Lucene.QueryParsers.Classic;
 /// <summary>
 /// Token Manager.
 /// </summary>
-public class QueryParserTokenManager : QueryParserConstants
+public class QueryParserTokenManager : IQueryParserConstants
 {
     // Debug output.
     // (debugStream omitted).
@@ -1539,7 +1539,7 @@ public class QueryParserTokenManager : QueryParserConstants
     /// <summary>
     /// Constructor.
     /// </summary>
-    public QueryParserTokenManager(CharStream stream)
+    public QueryParserTokenManager(ICharStream stream)
     {
         input_stream = stream;
         Init();
@@ -1548,7 +1548,7 @@ public class QueryParserTokenManager : QueryParserConstants
     /// <summary>
     /// Constructor.
     /// </summary>
-    public QueryParserTokenManager(CharStream stream, int lexState)
+    public QueryParserTokenManager(ICharStream stream, int lexState)
     {
         Init();
         ReInit(stream);
@@ -1558,7 +1558,7 @@ public class QueryParserTokenManager : QueryParserConstants
     /// <summary>
     /// Reinitialise parser.
     /// </summary>
-    public virtual void ReInit(CharStream stream)
+    public virtual void ReInit(ICharStream stream)
     {
         jjmatchedPos = jjnewStateCnt = 0;
         curLexState = defaultLexState;
@@ -1577,7 +1577,7 @@ public class QueryParserTokenManager : QueryParserConstants
     /// <summary>
     /// Reinitialise parser.
     /// </summary>
-    public virtual void ReInit(CharStream stream, int lexState)
+    public virtual void ReInit(ICharStream stream, int lexState)
     {
         ReInit(stream);
         SwitchTo(lexState);
@@ -1658,7 +1658,7 @@ public class QueryParserTokenManager : QueryParserConstants
     {
         0x0L
     };
-    protected CharStream input_stream;
+    protected ICharStream input_stream;
     private readonly int[] jjrounds = new int[49];
     private readonly int[] jjstateSet = new int[2 * 49];
     private readonly StringBuilder jjimage = new StringBuilder();

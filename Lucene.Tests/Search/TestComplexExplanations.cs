@@ -1,7 +1,6 @@
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Search;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 

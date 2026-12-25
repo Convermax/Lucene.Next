@@ -1,5 +1,3 @@
-using static Lucene.Store.IOContext;
-
 namespace Lucene.Store;
 
 record DefaultIOContext : IOContext
@@ -33,9 +31,9 @@ record DefaultIOContext : IOContext
     {
     }
 
-    public virtual Context DoContext()
+    public virtual UsageContext DoContext()
     {
-        return Context.DEFAULT;
+        return UsageContext.DEFAULT;
     }
 
     public virtual MergeInfo MergeInfo()

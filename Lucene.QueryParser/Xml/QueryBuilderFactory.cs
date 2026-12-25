@@ -15,14 +15,14 @@ using System.Diagnostics;
 namespace Lucene.QueryParsers.Xml;
 
 /// <summary>
-/// Factory for <see cref="QueryBuilder"/>
+/// Factory for <see cref="IQueryBuilder"/>
 /// </summary>
-public class QueryBuilderFactory : QueryBuilder
+public class QueryBuilderFactory : IQueryBuilder
 {
-    internal Dictionary<string, QueryBuilder> builders = new Dictionary();
+    internal Dictionary<string, IQueryBuilder> builders = new Dictionary();
     public virtual Query GetQuery(Element n)
     {
-        QueryBuilder builder = builders[n.GetNodeName()];
+        IQueryBuilder builder = builders[n.GetNodeName()];
         if (builder == null)
         {
             throw new ParserException("No QueryObjectBuilder defined for node " + n.GetNodeName());
@@ -31,12 +31,12 @@ public class QueryBuilderFactory : QueryBuilder
         return builder.GetQuery(n);
     }
 
-    public virtual void AddBuilder(string nodeName, QueryBuilder builder)
+    public virtual void AddBuilder(string nodeName, IQueryBuilder builder)
     {
         builders.Put(nodeName, builder);
     }
 
-    public virtual QueryBuilder GetQueryBuilder(string nodeName)
+    public virtual IQueryBuilder GetQueryBuilder(string nodeName)
     {
         return builders[nodeName];
     }

@@ -95,7 +95,7 @@ public class ProximityQueryNode : BooleanQueryNode
     /// <param name = "type">- type of proximity query</param>
     /// <param name = "distance">- positive integer that specifies the distance</param>
     /// <param name = "inorder">- true, if the tokens should be matched in the order of the clauses</param>
-    public ProximityQueryNode(IList<QueryNode> clauses, ICharSequence field, Type type, int distance, bool inorder) : base(clauses)
+    public ProximityQueryNode(IList<IQueryNode> clauses, ICharSequence field, Type type, int distance, bool inorder) : base(clauses)
     {
         SetLeaf(false);
         this.proximityType = type;
@@ -122,15 +122,15 @@ public class ProximityQueryNode : BooleanQueryNode
     /// <param name = "field">- field name</param>
     /// <param name = "type">- type of proximity query</param>
     /// <param name = "inorder">- true, if the tokens should be matched in the order of the clauses</param>
-    public ProximityQueryNode(IList<QueryNode> clauses, ICharSequence field, Type type, bool inorder) : this(clauses, field, type, -1, inorder)
+    public ProximityQueryNode(IList<IQueryNode> clauses, ICharSequence field, Type type, bool inorder) : this(clauses, field, type, -1, inorder)
     {
     }
 
-    private static void ClearFields(IList<QueryNode> nodes, ICharSequence field)
+    private static void ClearFields(IList<IQueryNode> nodes, ICharSequence field)
     {
         if (nodes == null || nodes.Count == 0)
             return;
-        foreach (QueryNode clause in nodes)
+        foreach (IQueryNode clause in nodes)
         {
             if (clause is FieldQueryNode)
             {
@@ -152,7 +152,7 @@ public class ProximityQueryNode : BooleanQueryNode
             return "<proximity field='" + this.field + "' inorder='" + JavaText.Format(this.inorder) + "' type='" + this.proximityType.ToString() + "'" + distanceSTR + "/>";
         StringBuilder sb = new StringBuilder();
         sb.Append("<proximity field='").Append(this.field).Append("' inorder='").Append(JavaText.Format(this.inorder)).Append("' type='").Append(this.proximityType.ToString()).Append("'").Append(distanceSTR).Append(">");
-        foreach (QueryNode child in GetChildren())
+        foreach (IQueryNode child in GetChildren())
         {
             sb.Append("\n");
             sb.Append(child.ToString());
@@ -162,7 +162,7 @@ public class ProximityQueryNode : BooleanQueryNode
         return sb.ToString();
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         string withinSTR = this.proximityType.ToQueryString() + ((this.distance == -1) ? ("") : (" " + this.distance)) + ((this.inorder) ? (" INORDER") : (""));
         StringBuilder sb = new StringBuilder();
@@ -172,7 +172,7 @@ public class ProximityQueryNode : BooleanQueryNode
         else
         {
             string filler = "";
-            foreach (QueryNode child in GetChildren())
+            foreach (IQueryNode child in GetChildren())
             {
                 sb.Append(filler).Append(child.ToQueryString(escapeSyntaxParser));
                 filler = " ";
@@ -189,7 +189,7 @@ public class ProximityQueryNode : BooleanQueryNode
         }
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         ProximityQueryNode clone = (ProximityQueryNode)(base.CloneTree());
         clone.proximityType = this.proximityType;

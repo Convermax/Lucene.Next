@@ -129,11 +129,11 @@ public class TestFactories : BaseTokenStreamTestCase
             }
         }
 
-        if (factory is ResourceLoaderAware)
+        if (factory is IResourceLoaderAware)
         {
             try
             {
-                ((ResourceLoaderAware)factory).Inform(new StringMockResourceLoader(""));
+                ((IResourceLoaderAware)factory).Inform(new StringMockResourceLoader(""));
             }
             catch (IOException)
             {

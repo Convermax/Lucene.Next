@@ -1,6 +1,6 @@
 namespace Lucene.Util;
 
-internal interface SortableBytesRefArray
+internal interface ISortableBytesRefArray
 {
     /// <summary>
     /// Append a new value
@@ -17,5 +17,5 @@ internal interface SortableBytesRefArray
     /// <summary>
     /// Sort all values by the provided comparator and return an iterator over the sorted values
     /// </summary>
-    BytesRefIterator GetEnumerator(IComparer<BytesRef> comp);
+    IBytesRefIterator GetEnumerator(IComparer<BytesRef> comp);
 }

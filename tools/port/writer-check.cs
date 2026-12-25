@@ -167,7 +167,7 @@ void Mapped()
             try
             {
                 mine = (IndexInput)input.Clone();
-                RandomAccessInput numbers = mine.RandomAccessSlice(0, mine.Length());
+                IRandomAccessInput numbers = mine.RandomAccessSlice(0, mine.Length());
                 while (true)
                 {
                     int i = random.Next(count - some.Length);
@@ -271,13 +271,13 @@ void Cache()
         int low = i * 7 % 10_000, high = low + 10_000 + i % 97;
         Query range = IntPoint.NewRangeQuery("n", low, high);
         if (searcher.Count(new ConstantScoreQuery(range)) != high - low + 1) wrong++;
-        searcher.Search(new BooleanQuery.Builder().Add(range, BooleanClause.Occur.FILTER).Build(), 1);
+        searcher.Search(new BooleanQuery.Builder().Add(range, Occur.FILTER).Build(), 1);
         if (i > 60) smallest = Math.Min(smallest, cache.GetCacheSize());
     }
     Report("cache", smallest > 25 && wrong == 0, $"never below {smallest} of 50 entries once full, {wrong} wrong counts");
 
     long before = cache.GetHitCount();
-    for (int i = 0; i < 10; i++) searcher.Search(new BooleanQuery.Builder().Add(new TermInSetQuery("s", [.. Enumerable.Range(0, 40).Select(term => new BytesRef(term.ToString()))]), BooleanClause.Occur.FILTER).Build(), 1);
+    for (int i = 0; i < 10; i++) searcher.Search(new BooleanQuery.Builder().Add(new TermInSetQuery("s", [.. Enumerable.Range(0, 40).Select(term => new BytesRef(term.ToString()))]), Occur.FILTER).Build(), 1);
     long hits = cache.GetHitCount() - before;
     Report("cache", hits == 9, $"{hits} of 9 repeated sets of terms came from the cache");
 }
@@ -367,7 +367,7 @@ void Culture()
         CultureInfo.CurrentCulture = new CultureInfo(name);
         using StandardAnalyzer analyzer = new();
         using TokenStream stream = analyzer.TokenStream("text", "TITLE \u0130zmir");
-        CharTermAttribute term = stream.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        ICharTermAttribute term = stream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         List<string> terms = [];
         stream.Reset();
         while (stream.IncrementToken()) terms.Add(term.ToString());
@@ -438,7 +438,7 @@ class Errors : ConcurrentDictionary<string, int>
     }
 }
 
-class Always : QueryCachingPolicy
+class Always : IQueryCachingPolicy
 {
     public void OnUse(Query query) { }
     public bool ShouldCache(Query query) => true;

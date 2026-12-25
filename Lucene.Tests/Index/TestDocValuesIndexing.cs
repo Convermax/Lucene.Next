@@ -392,7 +392,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         w.AddDocument(doc);
         w.Dispose();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        iwc.SetOpenMode(OpenMode.CREATE);
         w = new IndexWriter(dir, iwc);
         doc = new Document();
         w.AddDocument(doc);
@@ -678,7 +678,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         writer.AddDocument(doc);
         writer.Dispose();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        conf.SetOpenMode(OpenMode.CREATE);
         writer = new IndexWriter(dir, conf);
         doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
@@ -841,7 +841,7 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     private sealed class AnonymousField : Field
     {
-        public AnonymousField(string name, BytesRef bytes, IndexableFieldType type) : base(name, bytes, type)
+        public AnonymousField(string name, BytesRef bytes, IIndexableFieldType type) : base(name, bytes, type)
         {
         }
 

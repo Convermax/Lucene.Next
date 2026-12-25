@@ -3,7 +3,7 @@ namespace Lucene.Analysis.TokenAttributes;
 /// <summary>
 /// The start and end character offset of a Token.
 /// </summary>
-public interface OffsetAttribute : Lucene.Util.Attribute
+public interface IOffsetAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
     /// <para>

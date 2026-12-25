@@ -9,7 +9,7 @@ public class TestPoint2D : LuceneTestCase
 {
     public virtual void TestTriangleDisjoint()
     {
-        Component2D point2D = Point2D.Create(new Point(0, 0));
+        IComponent2D point2D = Point2D.Create(new Point(0, 0));
         double ax = 4;
         double ay = 4;
         double bx = 5;
@@ -20,12 +20,12 @@ public class TestPoint2D : LuceneTestCase
         AssertFalse(point2D.IntersectsLine(ax, ay, bx, by));
         AssertFalse(point2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
         AssertFalse(point2D.ContainsLine(ax, ay, bx, by));
-        AssertEquals(Component2D.WithinRelation.DISJOINT, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
+        AssertEquals(IComponent2D.WithinRelation.DISJOINT, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
     }
 
     public virtual void TestTriangleIntersects()
     {
-        Component2D point2D = Point2D.Create(new Point(0, 0));
+        IComponent2D point2D = Point2D.Create(new Point(0, 0));
         double ax = 0.0;
         double ay = 0.0;
         double bx = 1;
@@ -36,21 +36,21 @@ public class TestPoint2D : LuceneTestCase
         AssertTrue(point2D.IntersectsLine(ax, ay, bx, by));
         AssertFalse(point2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
         AssertFalse(point2D.ContainsLine(ax, ay, bx, by));
-        AssertEquals(Component2D.WithinRelation.CANDIDATE, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
+        AssertEquals(IComponent2D.WithinRelation.CANDIDATE, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
     }
 
     public virtual void TestTriangleContains()
     {
-        Component2D point2D = Point2D.Create(new Point(0, 0));
+        IComponent2D point2D = Point2D.Create(new Point(0, 0));
         double ax = 0.0;
         double ay = 0.0;
         AssertTrue(point2D.Contains(ax, ay));
-        AssertEquals(Component2D.WithinRelation.CANDIDATE, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), ax, ay, Random().NextBoolean(), ax, ay, Random().NextBoolean()));
+        AssertEquals(IComponent2D.WithinRelation.CANDIDATE, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), ax, ay, Random().NextBoolean(), ax, ay, Random().NextBoolean()));
     }
 
     public virtual void TestRandomTriangles()
     {
-        Component2D point2D = Point2D.Create(new Point(GeoTestUtil.NextLatitude(), GeoTestUtil.NextLongitude()));
+        IComponent2D point2D = Point2D.Create(new Point(GeoTestUtil.NextLatitude(), GeoTestUtil.NextLongitude()));
         for (int i = 0; i < 100; i++)
         {
             double ax = GeoTestUtil.NextLongitude();
@@ -70,7 +70,7 @@ public class TestPoint2D : LuceneTestCase
                 AssertFalse(point2D.IntersectsLine(ax, ay, bx, by));
                 AssertFalse(point2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
                 AssertFalse(point2D.ContainsLine(ax, ay, bx, by));
-                AssertEquals(Component2D.WithinRelation.DISJOINT, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
+                AssertEquals(IComponent2D.WithinRelation.DISJOINT, point2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
             }
         }
     }

@@ -20,17 +20,17 @@ using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
-internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsScorer
+internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsScorer
 {
     internal static readonly Lucene99MemorySegmentScalarQuantizedVectorScorer INSTANCE = new Lucene99MemorySegmentScalarQuantizedVectorScorer();
-    private static readonly FlatVectorsScorer DELEGATE = new Lucene99ScalarQuantizedVectorScorer(DefaultFlatVectorScorer.INSTANCE);
+    private static readonly IFlatVectorsScorer DELEGATE = new Lucene99ScalarQuantizedVectorScorer(DefaultFlatVectorScorer.INSTANCE);
     private Lucene99MemorySegmentScalarQuantizedVectorScorer()
     {
     }
 
-    public virtual RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
+    public virtual IRandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
-        if (vectorValues is LegacyQuantizedByteVectorValues quantized && quantized.GetSlice() is MemorySegmentAccessInput input)
+        if (vectorValues is LegacyQuantizedByteVectorValues quantized && quantized.GetSlice() is IMemorySegmentAccessInput input)
         {
             return new RandomVectorScorerSupplierImpl(similarityFunction, quantized, input);
         }
@@ -38,9 +38,9 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsSco
         return DELEGATE.GetRandomVectorScorerSupplier(similarityFunction, vectorValues);
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
+    public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
-        if (vectorValues is LegacyQuantizedByteVectorValues quantized && quantized.GetSlice() is MemorySegmentAccessInput input)
+        if (vectorValues is LegacyQuantizedByteVectorValues quantized && quantized.GetSlice() is IMemorySegmentAccessInput input)
         {
             if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
             {
@@ -53,7 +53,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsSco
         return DELEGATE.GetRandomVectorScorer(similarityFunction, vectorValues, target);
     }
 
-    public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
+    public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
         return DELEGATE.GetRandomVectorScorer(similarityFunction, vectorValues, target);
     }
@@ -63,17 +63,17 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsSco
         return "Lucene99MemorySegmentScalarQuantizedVectorScorer()";
     }
 
-    private abstract class RandomVectorScorerBase : RandomVectorScorer.AbstractRandomVectorScorer
+    private abstract class RandomVectorScorerBase : IRandomVectorScorer.AbstractRandomVectorScorer
     {
         private readonly ScalarQuantizer quantizer;
         private readonly float constMultiplier;
-        private readonly MemorySegmentAccessInput input;
+        private readonly IMemorySegmentAccessInput input;
         private readonly int vectorByteSize;
         private readonly int nodeSize;
-        private readonly Scorer scorer;
+        private readonly IScorer scorer;
         private readonly FloatToFloatFunction scaler;
         private byte[] scratch;
-        internal RandomVectorScorerBase(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, MemorySegmentAccessInput input) : base(values)
+        internal RandomVectorScorerBase(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, IMemorySegmentAccessInput input) : base(values)
         {
             this.quantizer = values.GetScalarQuantizer();
             this.constMultiplier = this.quantizer.GetConstantMultiplier();
@@ -178,7 +178,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsSco
         {
         }
 
-        private interface Scorer
+        private interface IScorer
         {
             int Score(MemorySegment doc);
         }
@@ -188,7 +188,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsSco
     {
         protected readonly byte[] targetBytes;
         private readonly float queryOffset;
-        internal RandomVectorScorerImpl(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, MemorySegmentAccessInput input, float[] target) : base(similarityFunction, values, input)
+        internal RandomVectorScorerImpl(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, IMemorySegmentAccessInput input, float[] target) : base(similarityFunction, values, input)
         {
             this.targetBytes = new byte[target.Length];
             this.queryOffset = QuantizeQuery(target, targetBytes, similarityFunction, GetQuantizer());
@@ -232,7 +232,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsSco
 
     private class NativeRandomVectorScorerImpl : RandomVectorScorerImpl
     {
-        internal NativeRandomVectorScorerImpl(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, MemorySegmentAccessInput input, float[] target) : base(similarityFunction, values, input, target)
+        internal NativeRandomVectorScorerImpl(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, IMemorySegmentAccessInput input, float[] target) : base(similarityFunction, values, input, target)
         {
         }
 
@@ -267,9 +267,9 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsSco
         }
     }
 
-    private record RandomVectorScorerSupplierImpl(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, MemorySegmentAccessInput input) : RandomVectorScorerSupplier
+    private record RandomVectorScorerSupplierImpl(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, IMemorySegmentAccessInput input) : IRandomVectorScorerSupplier
     {
-        public virtual UpdateableRandomVectorScorer Scorer()
+        public virtual IUpdateableRandomVectorScorer Scorer()
         {
             if (Constants.NATIVE_DOT_PRODUCT_ENABLED)
             {
@@ -279,17 +279,17 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsSco
             return new UpdateableRandomVectorScorerImpl(similarityFunction, values, input);
         }
 
-        public virtual RandomVectorScorerSupplier Copy()
+        public virtual IRandomVectorScorerSupplier Copy()
         {
             return new RandomVectorScorerSupplierImpl(similarityFunction, values, input);
         }
     }
 
-    private class UpdateableRandomVectorScorerImpl : RandomVectorScorerBase, UpdateableRandomVectorScorer
+    private class UpdateableRandomVectorScorerImpl : RandomVectorScorerBase, IUpdateableRandomVectorScorer
     {
         protected MemorySegment query;
         private float queryOffset;
-        internal UpdateableRandomVectorScorerImpl(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, MemorySegmentAccessInput input) : base(similarityFunction, values, input)
+        internal UpdateableRandomVectorScorerImpl(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, IMemorySegmentAccessInput input) : base(similarityFunction, values, input)
         {
         }
 
@@ -339,7 +339,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : FlatVectorsSco
 
     private class NativeUpdateableRandomVectorScorerImpl : UpdateableRandomVectorScorerImpl
     {
-        internal NativeUpdateableRandomVectorScorerImpl(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, MemorySegmentAccessInput input) : base(similarityFunction, values, input)
+        internal NativeUpdateableRandomVectorScorerImpl(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, IMemorySegmentAccessInput input) : base(similarityFunction, values, input)
         {
         }
 

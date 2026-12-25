@@ -32,7 +32,7 @@ public class TestScorerPerf : LuceneTestCase
         return sets;
     }
 
-    private record CountingHitCollectorManager() : CollectorManager<CountingHitCollector, CountingHitCollector>
+    private record CountingHitCollectorManager() : ICollectorManager<CountingHitCollector, CountingHitCollector>
     {
         public virtual CountingHitCollector NewCollector()
         {
@@ -139,7 +139,7 @@ public class TestScorerPerf : LuceneTestCase
     {
         FixedBitSet rnd = sets[Random().NextInt(sets.Length)];
         Query q = new BitSetQuery(rnd);
-        bq.Add(q, BooleanClause.Occur.MUST);
+        bq.Add(q, Occur.MUST);
         if (validate)
         {
             if (result == null)
@@ -194,7 +194,7 @@ public class TestScorerPerf : LuceneTestCase
                     result = AddClause(sets, bq, result);
                 }
 
-                oq.Add(bq.Build(), BooleanClause.Occur.MUST);
+                oq.Add(bq.Build(), Occur.MUST);
             }
 
             CountingHitCollector hc = s.Search(oq.Build(), new CountingHitCollectorManager());

@@ -35,7 +35,7 @@ public class Test2BPostingsBytes : LuceneTestCase
             ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
@@ -104,13 +104,13 @@ public class Test2BPostingsBytes : LuceneTestCase
 
     public sealed class MyTokenStream : TokenStream
     {
-        private readonly CharTermAttribute termAtt;
+        private readonly ICharTermAttribute termAtt;
         internal int index;
         internal int n;
 
         public MyTokenStream()
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         public override bool IncrementToken()

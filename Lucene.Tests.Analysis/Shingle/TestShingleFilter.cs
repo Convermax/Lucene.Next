@@ -1339,9 +1339,9 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         Tokenizer wsTokenizer = new WhitespaceTokenizer();
         wsTokenizer.SetReader(new StringReader("please divide this sentence"));
         TokenStream filter = new ShingleFilter(wsTokenizer, 2);
-        AssertTokenStreamContents(filter, new string[] { "please", "please divide", "divide", "divide this", "this", "this sentence", "sentence" }, new int[] { 0, 0, 7, 7, 14, 14, 19 }, new int[] { 6, 13, 13, 18, 18, 27, 27 }, new string[] { TypeAttribute.DEFAULT_TYPE, "shingle", TypeAttribute.DEFAULT_TYPE, "shingle", TypeAttribute.DEFAULT_TYPE, "shingle", TypeAttribute.DEFAULT_TYPE }, new int[] { 1, 0, 1, 0, 1, 0, 1 });
+        AssertTokenStreamContents(filter, new string[] { "please", "please divide", "divide", "divide this", "this", "this sentence", "sentence" }, new int[] { 0, 0, 7, 7, 14, 14, 19 }, new int[] { 6, 13, 13, 18, 18, 27, 27 }, new string[] { ITypeAttribute.DEFAULT_TYPE, "shingle", ITypeAttribute.DEFAULT_TYPE, "shingle", ITypeAttribute.DEFAULT_TYPE, "shingle", ITypeAttribute.DEFAULT_TYPE }, new int[] { 1, 0, 1, 0, 1, 0, 1 });
         wsTokenizer.SetReader(new StringReader("please divide this sentence"));
-        AssertTokenStreamContents(filter, new string[] { "please", "please divide", "divide", "divide this", "this", "this sentence", "sentence" }, new int[] { 0, 0, 7, 7, 14, 14, 19 }, new int[] { 6, 13, 13, 18, 18, 27, 27 }, new string[] { TypeAttribute.DEFAULT_TYPE, "shingle", TypeAttribute.DEFAULT_TYPE, "shingle", TypeAttribute.DEFAULT_TYPE, "shingle", TypeAttribute.DEFAULT_TYPE }, new int[] { 1, 0, 1, 0, 1, 0, 1 });
+        AssertTokenStreamContents(filter, new string[] { "please", "please divide", "divide", "divide this", "this", "this sentence", "sentence" }, new int[] { 0, 0, 7, 7, 14, 14, 19 }, new int[] { 6, 13, 13, 18, 18, 27, 27 }, new string[] { ITypeAttribute.DEFAULT_TYPE, "shingle", ITypeAttribute.DEFAULT_TYPE, "shingle", ITypeAttribute.DEFAULT_TYPE, "shingle", ITypeAttribute.DEFAULT_TYPE }, new int[] { 1, 0, 1, 0, 1, 0, 1 });
     }
 
     public virtual void TestOutputUnigramsIfNoShinglesSingleTokenCase()

@@ -25,14 +25,14 @@ public class Suggester
     private readonly Dictionary dictionary;
     private volatile SuggestibleEntryCache suggestibleCache;
     private readonly bool useSuggestibleEntryCache;
-    private readonly FragmentChecker.FragmentChecker fragmentChecker;
+    private readonly IFragmentChecker.FragmentChecker fragmentChecker;
     private readonly bool proceedPastRep;
     private readonly DictionarySuggester suggester;
-    public Suggester(Dictionary dictionary) : this(dictionary, null, false, FragmentChecker.EVERYTHING_POSSIBLE, false, (speller, entryCache, word, originalCase, prevSuggestions) => new GeneratingSuggester(speller, entryCache).Suggest(word, originalCase, prevSuggestions))
+    public Suggester(Dictionary dictionary) : this(dictionary, null, false, IFragmentChecker.EVERYTHING_POSSIBLE, false, (speller, entryCache, word, originalCase, prevSuggestions) => new GeneratingSuggester(speller, entryCache).Suggest(word, originalCase, prevSuggestions))
     {
     }
 
-    private Suggester(Dictionary dictionary, SuggestibleEntryCache suggestibleCache, bool useSuggestibleEntryCache, FragmentChecker.FragmentChecker checker, bool proceedPastRep, DictionarySuggester suggester)
+    private Suggester(Dictionary dictionary, SuggestibleEntryCache suggestibleCache, bool useSuggestibleEntryCache, IFragmentChecker.FragmentChecker checker, bool proceedPastRep, DictionarySuggester suggester)
     {
         this.dictionary = dictionary;
         this.suggestibleCache = suggestibleCache;
@@ -53,10 +53,10 @@ public class Suggester
     }
 
     /// <summary>
-    /// Returns a copy of this suggester instance with <see cref="FragmentChecker"/> hint that can improve
+    /// Returns a copy of this suggester instance with <see cref="IFragmentChecker"/> hint that can improve
     /// the performance of the "Modification" phase performance.
     /// </summary>
-    public virtual Suggester WithFragmentChecker(FragmentChecker.FragmentChecker checker)
+    public virtual Suggester WithFragmentChecker(IFragmentChecker.FragmentChecker checker)
     {
         return new Suggester(dictionary, suggestibleCache, useSuggestibleEntryCache, checker, proceedPastRep, suggester);
     }

@@ -3,7 +3,7 @@ using Lucene.Util;
 
 namespace Lucene.Search;
 
-public abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
+public abstract class TermCollectingRewrite<B> : RewriteMethod
 {
     /// <summary>
     /// Return a suitable builder for the top-level Query for holding all expanded terms.

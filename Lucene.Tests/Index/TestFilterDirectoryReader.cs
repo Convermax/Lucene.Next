@@ -25,7 +25,7 @@ public class TestFilterDirectoryReader : LuceneTestCase
             return new DummyFilterDirectoryReader(@in);
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return @in.GetReaderCacheHelper();
         }
@@ -69,12 +69,12 @@ public class TestFilterDirectoryReader : LuceneTestCase
                 return base.NumDocs();
             }
 
-            public override CacheHelper GetCoreCacheHelper()
+            public override ICacheHelper GetCoreCacheHelper()
             {
                 return @in.GetCoreCacheHelper();
             }
 
-            public override CacheHelper GetReaderCacheHelper()
+            public override ICacheHelper GetReaderCacheHelper()
             {
                 return @in.GetReaderCacheHelper();
             }
@@ -100,7 +100,7 @@ public class TestFilterDirectoryReader : LuceneTestCase
             return new NumDocsCountingFilterDirectoryReader(@in, numDocsCallCount);
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return @in.GetReaderCacheHelper();
         }
@@ -127,7 +127,7 @@ public class TestFilterDirectoryReader : LuceneTestCase
 
     private class DummyLastingFilterDirectoryReader : FilterDirectoryReader
     {
-        private readonly CacheHelper cacheHelper;
+        private readonly ICacheHelper cacheHelper;
         public DummyLastingFilterDirectoryReader(DirectoryReader @in) : base(@in, new DummySubReaderWrapper())
         {
             cacheHelper = (@in.GetReaderCacheHelper() == null) ? null : new DelegatingCacheHelper(@in.GetReaderCacheHelper());
@@ -138,7 +138,7 @@ public class TestFilterDirectoryReader : LuceneTestCase
             return new DummyFilterDirectoryReader(@in);
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return cacheHelper;
         }

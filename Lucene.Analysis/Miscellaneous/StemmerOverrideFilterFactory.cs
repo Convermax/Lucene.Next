@@ -19,7 +19,7 @@ namespace Lucene.Analysis.Miscellaneous;
 /// <para>Since: 3.1.0</para>
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
-public class StemmerOverrideFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class StemmerOverrideFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -49,7 +49,7 @@ public class StemmerOverrideFilterFactory : TokenFilterFactory, ResourceLoaderAw
         throw DefaultCtorException();
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         if (dictionaryFiles != null)
         {

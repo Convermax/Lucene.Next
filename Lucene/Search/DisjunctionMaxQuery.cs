@@ -101,12 +101,12 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             this.scoreMode = scoreMode;
         }
 
-        public override Matches Matches(LeafReaderContext context, int doc)
+        public override IMatches Matches(LeafReaderContext context, int doc)
         {
-            IList<Matches> mis = new List<Matches>();
+            IList<IMatches> mis = new List<IMatches>();
             foreach (Weight weight in weights)
             {
-                Matches mi = weight.Matches(context, doc);
+                IMatches mi = weight.Matches(context, doc);
                 if (mi != null)
                 {
                     mis.Add(mi);
@@ -308,7 +308,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
             foreach (Query sub in disjuncts)
             {
-                builder.Add(sub, BooleanClause.Occur.SHOULD);
+                builder.Add(sub, Occur.SHOULD);
             }
 
             return builder.Build();
@@ -350,7 +350,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
 
     public override void Visit(QueryVisitor visitor)
     {
-        QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.SHOULD, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
         foreach (Query q in disjuncts)
         {
             q.Visit(v);

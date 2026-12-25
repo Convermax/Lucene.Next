@@ -228,7 +228,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
             expected[i] = new ScoreDoc(i, scores[i]);
         }
 
-        TopDocs docs = searcher.Search(q, documents.Count, new Sort(new SortField("id", SortField.Type.STRING)), true);
+        TopDocs docs = searcher.Search(q, documents.Count, new Sort(new SortField("id", SortFieldType.STRING)), true);
         CheckHits.CheckHitsQuery(q, expected, docs.scoreDocs, expectedDocs);
     }
 }

@@ -52,7 +52,7 @@ public class TestCheckIndex : BaseTestCheckIndex
         {
             int liveDocCount = 1 + Random().NextInt(10);
             IndexWriterConfig config = NewIndexWriterConfig();
-            config.SetIndexSort(new Sort(new SortField("sort_field", SortField.Type.INT, true)));
+            config.SetIndexSort(new Sort(new SortField("sort_field", SortFieldType.INT, true)));
             config.SetSoftDeletesField("soft_delete");
             // preserves soft-deletes across merges
             config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, config.GetMergePolicy()));
@@ -93,7 +93,7 @@ public class TestCheckIndex : BaseTestCheckIndex
             }
 
             MemoryStream output = new MemoryStream();
-            CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS, true, true, output);
+            CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndexLevel.MIN_LEVEL_FOR_INTEGRITY_CHECKS, true, true, output);
             AssertEquals(1, status.segmentInfos.Count);
             CheckIndex.Status.SegmentInfoStatus segStatus = status.segmentInfos[0];
             // confirm live docs testing status

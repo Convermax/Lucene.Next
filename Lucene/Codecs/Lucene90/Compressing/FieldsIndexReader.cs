@@ -40,8 +40,8 @@ internal sealed class FieldsIndexReader : FieldsIndex
             throw;
         }
 
-        RandomAccessInput docsSlice = indexInput.RandomAccessSlice(docsStartPointer, docsEndPointer - docsStartPointer);
-        RandomAccessInput startPointersSlice = indexInput.RandomAccessSlice(startPointersStartPointer, startPointersEndPointer - startPointersStartPointer);
+        IRandomAccessInput docsSlice = indexInput.RandomAccessSlice(docsStartPointer, docsEndPointer - docsStartPointer);
+        IRandomAccessInput startPointersSlice = indexInput.RandomAccessSlice(startPointersStartPointer, startPointersEndPointer - startPointersStartPointer);
         docs = DirectMonotonicReader.GetInstance(docsMeta, docsSlice);
         startPointers = DirectMonotonicReader.GetInstance(startPointersMeta, startPointersSlice);
     }
@@ -59,8 +59,8 @@ internal sealed class FieldsIndexReader : FieldsIndex
         startPointersStartPointer = other.startPointersStartPointer;
         startPointersEndPointer = other.startPointersEndPointer;
         maxPointer = other.maxPointer;
-        RandomAccessInput docsSlice = indexInput.RandomAccessSlice(docsStartPointer, docsEndPointer - docsStartPointer);
-        RandomAccessInput startPointersSlice = indexInput.RandomAccessSlice(startPointersStartPointer, startPointersEndPointer - startPointersStartPointer);
+        IRandomAccessInput docsSlice = indexInput.RandomAccessSlice(docsStartPointer, docsEndPointer - docsStartPointer);
+        IRandomAccessInput startPointersSlice = indexInput.RandomAccessSlice(startPointersStartPointer, startPointersEndPointer - startPointersStartPointer);
         docs = DirectMonotonicReader.GetInstance(docsMeta, docsSlice);
         startPointers = DirectMonotonicReader.GetInstance(startPointersMeta, startPointersSlice);
     }

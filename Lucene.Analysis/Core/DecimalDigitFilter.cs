@@ -10,13 +10,13 @@ namespace Lucene.Analysis.Core;
 /// </summary>
 public sealed class DecimalDigitFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     /// <summary>
     /// Creates a new DecimalDigitFilter over <c>input</c>
     /// </summary>
     public DecimalDigitFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

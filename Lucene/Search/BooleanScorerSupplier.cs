@@ -1,18 +1,17 @@
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 using static Lucene.Search.Weight;
 
 namespace Lucene.Search;
 
 internal sealed class BooleanScorerSupplier : ScorerSupplier
 {
-    private readonly Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs;
+    private readonly Dictionary<Occur, ICollection<ScorerSupplier>> subs;
     private readonly ScoreMode scoreMode;
     private readonly int minShouldMatch;
     private readonly int maxDoc;
     private long cost = -1;
     private bool topLevelScoringClause;
-    internal BooleanScorerSupplier(Weight weight, Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs, ScoreMode scoreMode, int minShouldMatch, int maxDoc)
+    internal BooleanScorerSupplier(Weight weight, Dictionary<Occur, ICollection<ScorerSupplier>> subs, ScoreMode scoreMode, int minShouldMatch, int maxDoc)
     {
         if (minShouldMatch < 0)
         {
@@ -177,7 +176,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         int numRequiredClauses = numMustClauses + subs[Occur.FILTER].Count;
         // ReqExclScorer avoids the overhead of bulk-loading prohibited matches when required clauses
         // match at most 0.3% of documents; denser required clauses benefit from ReqExclBulkScorer.
-        if (subs.GetValueOrDefault(BooleanClause.Occur.MUST_NOT).IsEmpty() == false && Cost() <= 3L * maxDoc / 1000)
+        if (subs.GetValueOrDefault(Occur.MUST_NOT).IsEmpty() == false && Cost() <= 3L * maxDoc / 1000)
         {
             return null;
         }
@@ -260,7 +259,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         return new AnonymousBulkScorer(scorer);
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         internal SimpleScorable fake = new SimpleScorable();
         public void SetScorer(Scorable scorer)
@@ -278,8 +277,8 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             collector.Collect(stream);
         }
 
-        private readonly LeafCollector collector;
-        public AnonymousLeafCollector(LeafCollector collector)
+        private readonly ILeafCollector collector;
+        public AnonymousLeafCollector(ILeafCollector collector)
         {
             this.collector = collector;
         }
@@ -287,9 +286,9 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
 
     private sealed class AnonymousBulkScorer : BulkScorer
     {
-        public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+        public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
         {
-            LeafCollector noScoreCollector = new AnonymousLeafCollector(collector);
+            ILeafCollector noScoreCollector = new AnonymousLeafCollector(collector);
             return scorer.Score(noScoreCollector, acceptDocs, min, max);
         }
 

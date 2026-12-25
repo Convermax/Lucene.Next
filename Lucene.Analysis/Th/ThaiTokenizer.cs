@@ -52,8 +52,8 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     private readonly int maxDictWordLen;
     internal int sentenceStart;
     internal int sentenceEnd;
-    private readonly CharTermAttribute termAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IOffsetAttribute offsetAtt;
     /// <summary>
     /// Creates a new ThaiTokenizer
     /// </summary>
@@ -110,8 +110,8 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     /// <param name="bufferSize">internal buffer size in characters</param>
     public ThaiTokenizer(AttributeFactory factory, CharArraySet userDictionary, int bufferSize) : base(factory, (BreakIterator)sentenceProto.Clone(), bufferSize)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         if (!DBBI_AVAILABLE)
         {
             throw new NotSupportedException("This JRE does not have support for Thai segmentation");

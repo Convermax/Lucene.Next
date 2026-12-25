@@ -44,7 +44,7 @@ internal sealed class TimeLimitingBulkScorer : BulkScorer
         this.queryTimeout = Objects.RequireNonNull(queryTimeout);
     }
 
-    public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+    public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         int interval = INTERVAL;
         while (min < max)

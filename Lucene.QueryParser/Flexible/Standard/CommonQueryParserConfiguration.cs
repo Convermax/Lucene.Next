@@ -8,7 +8,7 @@ namespace Lucene.QueryParsers.Flexible.Standard;
 /// <summary>
 /// Configuration options common across queryparser implementations.
 /// </summary>
-public interface CommonQueryParserConfiguration
+public interface ICommonQueryParserConfiguration
 {
     /// <summary>
     /// <para>
@@ -49,9 +49,9 @@ public interface CommonQueryParserConfiguration
     /// you can use <c>Lucene.Search.MultiTermQuery.CONSTANT_SCORE_REWRITE</c>. For more
     /// information on the different rewrite methods available, see <c>Lucene.Search.MultiTermQuery</c> documentation.
     /// </summary>
-    void SetMultiTermRewriteMethod(MultiTermQuery.RewriteMethod method);
+    void SetMultiTermRewriteMethod(RewriteMethod method);
     /// <remarks>See <c>SetMultiTermRewriteMethod(Lucene.Search.MultiTermQuery.RewriteMethod)</c></remarks>
-    MultiTermQuery.RewriteMethod GetMultiTermRewriteMethod();
+    RewriteMethod GetMultiTermRewriteMethod();
     /// <summary>
     /// Set the prefix length for fuzzy queries. Default is 0.
     /// </summary>

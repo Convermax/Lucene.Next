@@ -5,7 +5,7 @@ namespace Lucene.Tests.Util;
 /// <summary>
 /// Lazily sets up and shuts down an {@link ExecutorService} shared by all tests in a suite.
 /// </summary>
-internal sealed class SharedExecutorService : BeforeAfterCallback
+internal sealed class SharedExecutorService : IBeforeAfterCallback
 {
     private int threadCount;
     // Just for sanity checks; we don't need full thread coordination here.

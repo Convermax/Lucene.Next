@@ -4,7 +4,7 @@ namespace Lucene.Index;
 
 public class TestTwoPhaseCommitTool : LuceneTestCase
 {
-    private class TwoPhaseCommitImpl : TwoPhaseCommit
+    private class TwoPhaseCommitImpl : ITwoPhaseCommit
     {
         internal static bool commitCalled = false;
         internal readonly bool failOnPrepare;
@@ -119,7 +119,7 @@ public class TestTwoPhaseCommitTool : LuceneTestCase
     {
         // between [3, 6]
         int numObjects = Random().NextInt(4) + 3;
-        TwoPhaseCommit[] tpcs = new TwoPhaseCommit[numObjects];
+        ITwoPhaseCommit[] tpcs = new ITwoPhaseCommit[numObjects];
         bool setNull = false;
         for (int i = 0; i < tpcs.Length; i++)
         {

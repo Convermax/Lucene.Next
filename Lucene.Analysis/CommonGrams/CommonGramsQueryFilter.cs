@@ -22,9 +22,9 @@ namespace Lucene.Analysis.CommonGrams;
 [IgnoreRandomChains(reason: "TODO: doesn't handle graph inputs")]
 public sealed class CommonGramsQueryFilter : TokenFilter
 {
-    private readonly TypeAttribute typeAttribute;
-    private readonly PositionIncrementAttribute posIncAttribute;
-    private readonly PositionLengthAttribute posLengthAttribute;
+    private readonly ITypeAttribute typeAttribute;
+    private readonly IPositionIncrementAttribute posIncAttribute;
+    private readonly IPositionLengthAttribute posLengthAttribute;
     private State previous;
     private string previousType;
     private bool exhausted;
@@ -34,9 +34,9 @@ public sealed class CommonGramsQueryFilter : TokenFilter
     /// <param name = "input">CommonGramsFilter the QueryFilter will use</param>
     public CommonGramsQueryFilter(CommonGramsFilter input) : base(input)
     {
-        typeAttribute = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
-        posIncAttribute = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLengthAttribute = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        typeAttribute = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        posIncAttribute = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLengthAttribute = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
     }
 
     public override void Reset()

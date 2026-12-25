@@ -59,12 +59,12 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
         }
     }
 
-    protected override IntervalMatchesIterator CreateMatchesIterator(IntervalIterator it, IReadOnlyList<IntervalMatchesIterator> subs)
+    protected override IIntervalMatchesIterator CreateMatchesIterator(IntervalIterator it, IReadOnlyList<IIntervalMatchesIterator> subs)
     {
         if (Asserts.Enabled && !(subs.Count == 2))
             throw new InvalidOperationException("subs.Count==2");
         // the only sub source we care is the "small" source
-        return new ConjunctionMatchesIterator(it, new List<IntervalMatchesIterator> { subs[0] });
+        return new ConjunctionMatchesIterator(it, new List<IIntervalMatchesIterator> { subs[0] });
     }
 
     public override int MinExtent()

@@ -91,11 +91,11 @@ public sealed class WikipediaTokenizer : Tokenizer
     private int tokenOutput = TOKENS_ONLY;
     private ISet<string> untokenizedTypes = Collections.EmptySet<string>();
     private IEnumerator<AttributeSource.State> tokens = null;
-    private OffsetAttribute offsetAtt;
-    private TypeAttribute typeAtt;
-    private PositionIncrementAttribute posIncrAtt;
-    private CharTermAttribute termAtt;
-    private Lucene.Analysis.TokenAttributes.FlagsAttribute flagsAtt;
+    private IOffsetAttribute offsetAtt;
+    private ITypeAttribute typeAtt;
+    private IPositionIncrementAttribute posIncrAtt;
+    private ICharTermAttribute termAtt;
+    private Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt;
     private bool first;
     /// <summary>
     /// Creates a new instance of the <see cref="Lucene.Analysis.Wikipedia.WikipediaTokenizer"/>. Attaches the <c>input</c> to a
@@ -129,11 +129,11 @@ public sealed class WikipediaTokenizer : Tokenizer
 
     private void Init(int tokenOutput, ISet<string> untokenizedTypes)
     {
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        flagsAtt = AddAttribute<TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        flagsAtt = AddAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
 
         // TODO: cutover to enum
         if (tokenOutput != TOKENS_ONLY && tokenOutput != UNTOKENIZED_ONLY && tokenOutput != BOTH)

@@ -11,7 +11,7 @@ namespace Lucene.Util.Hnsw;
 public class HnswGraphSearcher : AbstractHnswGraphSearcher
 {
     /// <summary>
-    /// Scratch data structures that are used in each <see cref="SearchLevel(RandomVectorScorer, int, int, int[], HnswGraph)"/> call. These can be expensive
+    /// Scratch data structures that are used in each <see cref="SearchLevel(IRandomVectorScorer, int, int, int[], HnswGraph)"/> call. These can be expensive
     /// to allocate, so they're cleared and reused across calls.
     /// </summary>
     protected readonly NeighborQueue candidates;
@@ -54,15 +54,15 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     }
 
     /// <summary>
-    /// See <see cref="HnswGraphSearcher.Search(RandomVectorScorer, KnnCollector, HnswGraph, Bits, int)"/>
+    /// See <see cref="HnswGraphSearcher.Search(IRandomVectorScorer, IKnnCollector, HnswGraph, IBits, int)"/>
     /// </summary>
     /// <param name="scorer">the scorer to compare the query with the nodes</param>
     /// <param name="knnCollector">a hnsw knn collector of top knn results to be returned</param>
     /// <param name="graph">the graph values. May represent the entire graph, or a level in a hierarchical
     ///     graph.</param>
-    /// <param name="acceptOrds"><see cref="Lucene.Util.Bits"/> that represents the allowed document ordinals to match, or
+    /// <param name="acceptOrds"><see cref="Lucene.Util.IBits"/> that represents the allowed document ordinals to match, or
     ///     <c>null</c> if they are all allowed to match.</param>
-    public static void Search(RandomVectorScorer scorer, KnnCollector knnCollector, HnswGraph graph, Bits acceptOrds)
+    public static void Search(IRandomVectorScorer scorer, IKnnCollector knnCollector, HnswGraph graph, IBits acceptOrds)
     {
         int filteredDocCount = 0;
         if (acceptOrds is BitSet bitSet)
@@ -84,10 +84,10 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// <param name="knnCollector">a hnsw knn collector of top knn results to be returned</param>
     /// <param name="graph">the graph values. May represent the entire graph, or a level in a hierarchical
     ///     graph.</param>
-    /// <param name="acceptOrds"><see cref="Lucene.Util.Bits"/> that represents the allowed document ordinals to match, or
+    /// <param name="acceptOrds"><see cref="Lucene.Util.IBits"/> that represents the allowed document ordinals to match, or
     ///     <c>null</c> if they are all allowed to match.</param>
     /// <param name="filteredDocCount">the number of docs that pass the filter</param>
-    public static void Search(RandomVectorScorer scorer, KnnCollector knnCollector, HnswGraph graph, Bits acceptOrds, int filteredDocCount)
+    public static void Search(IRandomVectorScorer scorer, IKnnCollector knnCollector, HnswGraph graph, IBits acceptOrds, int filteredDocCount)
     {
         if (Asserts.Enabled && !(filteredDocCount >= 0 && filteredDocCount <= graph.Size()))
             throw new InvalidOperationException("filteredDocCount>=0&&filteredDocCount<=graph.Count");
@@ -137,13 +137,13 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// <param name="topK">the number of nodes to be returned</param>
     /// <param name="graph">the graph values. May represent the entire graph, or a level in a hierarchical
     ///     graph.</param>
-    /// <param name="acceptOrds"><see cref="Lucene.Util.Bits"/> that represents the allowed document ordinals to match, or
+    /// <param name="acceptOrds"><see cref="Lucene.Util.IBits"/> that represents the allowed document ordinals to match, or
     ///     <c>null</c> if they are all allowed to match.</param>
     /// <param name="visitedLimit">the maximum number of nodes that the search is allowed to visit</param>
     /// <returns>a set of collected vectors holding the nearest neighbors found</returns>
-    public static KnnCollector Search(RandomVectorScorer scorer, int topK, OnHeapHnswGraph graph, Bits acceptOrds, int visitedLimit)
+    public static IKnnCollector Search(IRandomVectorScorer scorer, int topK, OnHeapHnswGraph graph, IBits acceptOrds, int visitedLimit)
     {
-        KnnCollector knnCollector = new TopKnnCollector(topK, visitedLimit, null);
+        IKnnCollector knnCollector = new TopKnnCollector(topK, visitedLimit, null);
         OnHeapHnswGraphSearcher graphSearcher = new OnHeapHnswGraphSearcher(new NeighborQueue(topK, true), new SparseFixedBitSet(GetGraphSize(graph)));
         graphSearcher.Search(knnCollector, scorer, graph, acceptOrds);
         return knnCollector;
@@ -164,7 +164,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// <param name="eps">the entry points for search at this level expressed as level 0th ordinals</param>
     /// <param name="graph">the graph values</param>
     /// <returns>a set of collected vectors holding the nearest neighbors found</returns>
-    public virtual HnswGraphBuilder.GraphBuilderKnnCollector SearchLevel(RandomVectorScorer scorer, int topK, int level, int[] eps, HnswGraph graph)
+    public virtual HnswGraphBuilder.GraphBuilderKnnCollector SearchLevel(IRandomVectorScorer scorer, int topK, int level, int[] eps, HnswGraph graph)
     {
         HnswGraphBuilder.GraphBuilderKnnCollector results = new HnswGraphBuilder.GraphBuilderKnnCollector(topK);
         SearchLevel(results, scorer, level, eps, graph, null);
@@ -180,7 +180,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// <returns>the best entry point, `-1` indicates graph entry node not set, or visitation limit
     ///     exceeded</returns>
     /// <exception cref = "IOException">When accessing the vector fails</exception>
-    internal override int[] FindBestEntryPoint(RandomVectorScorer scorer, HnswGraph graph, KnnCollector collector)
+    internal override int[] FindBestEntryPoint(IRandomVectorScorer scorer, HnswGraph graph, IKnnCollector collector)
     {
         int currentEp = graph.EntryNode();
         if (currentEp == -1 || graph.NumLevels() == 1)
@@ -262,7 +262,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// score/comparison value, will be at the top of the heap, while the closest neighbor will be the
     /// last to be popped.
     /// </summary>
-    internal override void SearchLevel(KnnCollector results, RandomVectorScorer scorer, int level, int[] eps, HnswGraph graph, Bits acceptOrds)
+    internal override void SearchLevel(IKnnCollector results, IRandomVectorScorer scorer, int level, int[] eps, HnswGraph graph, IBits acceptOrds)
     {
         int size = GetGraphSize(graph);
         PrepareScratchState(size, graph.MaxConn() * 2);

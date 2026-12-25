@@ -12,11 +12,11 @@ namespace Lucene.Analysis.Hunspell;
 /// PFX flag stripping prefix [condition [morphological_fields...]]
 /// </code>
 /// </summary>
-internal interface AffixCondition
+internal interface IAffixCondition
 {
     public static string ALWAYS_TRUE_KEY = ".*";
-    public static AffixCondition ALWAYS_TRUE = new AnonymousAffixCondition();
-    private class AnonymousAffixCondition : AffixCondition
+    public static IAffixCondition ALWAYS_TRUE = new AnonymousAffixCondition();
+    private class AnonymousAffixCondition : IAffixCondition
     {
         public bool AcceptsStem(string stem)
         {
@@ -29,8 +29,8 @@ internal interface AffixCondition
         }
     }
 
-    public static AffixCondition ALWAYS_FALSE = new AnonymousAffixCondition1();
-    private class AnonymousAffixCondition1 : AffixCondition
+    public static IAffixCondition ALWAYS_FALSE = new AnonymousAffixCondition1();
+    private class AnonymousAffixCondition1 : IAffixCondition
     {
         public bool AcceptsStem(string stem)
         {
@@ -68,7 +68,7 @@ internal interface AffixCondition
     /// Analyzes the given affix kind, strip and condition and returns an object able to efficiently
     /// check that condition.
     /// </summary>
-    static AffixCondition Compile(AffixKind kind, string strip, string condition, string line)
+    static IAffixCondition Compile(AffixKind kind, string strip, string condition, string line)
     {
         if (!IsRegexp(condition))
         {
@@ -165,7 +165,7 @@ internal interface AffixCondition
         return condition.Contains("[") || condition.Contains(".") || condition.Contains("-");
     }
 
-    private static AffixCondition SubstringCondition(AffixKind kind, string stemCondition)
+    private static IAffixCondition SubstringCondition(AffixKind kind, string stemCondition)
     {
         bool forSuffix = kind == AffixKind.SUFFIX;
         int condLength = stemCondition.Length;
@@ -189,14 +189,14 @@ internal interface AffixCondition
         });
     }
 
-    private static AffixCondition RegexpCondition(AffixKind kind, string condition, int charCount)
+    private static IAffixCondition RegexpCondition(AffixKind kind, string condition, int charCount)
     {
         bool forSuffix = kind == AffixKind.SUFFIX;
         CharacterRunAutomaton automaton = new CharacterRunAutomaton(Operations.Determinize(new RegExp(EscapeDash(condition), RegExp.NONE).ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
         return new DummyAffixCondition((word, offset, length) => length >= charCount && automaton.Run(word, forSuffix ? offset + length - charCount : offset, charCount));
     }
 
-    public class DummyAffixCondition : AffixCondition
+    public class DummyAffixCondition : IAffixCondition
     {
         private Func<char[], int, int, bool> callback;
 

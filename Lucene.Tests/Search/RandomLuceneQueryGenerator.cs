@@ -48,7 +48,7 @@ internal class RandomLuceneQueryGenerator
         BooleanQuery.Builder b = new BooleanQuery.Builder();
         for (int i = 0; i < numClauses; i++)
         {
-            b.Add(RandomLeaf(), BooleanClause.Occur.FILTER);
+            b.Add(RandomLeaf(), Occur.FILTER);
         }
 
         return b.Build();
@@ -60,7 +60,7 @@ internal class RandomLuceneQueryGenerator
         BooleanQuery.Builder b = new BooleanQuery.Builder();
         for (int i = 0; i < numClauses; i++)
         {
-            b.Add(RandomLeaf(), BooleanClause.Occur.SHOULD);
+            b.Add(RandomLeaf(), Occur.SHOULD);
         }
 
         b.SetMinimumNumberShouldMatch(random.NextInt(3));
@@ -85,13 +85,13 @@ internal class RandomLuceneQueryGenerator
 
         int mustNotCount = 0;
         IList<Query> clauses = new List<Query>(numClauses);
-        IList<BooleanClause.Occur> occurs = new List<BooleanClause.Occur>(numClauses);
+        IList<Occur> occurs = new List<Occur>(numClauses);
 
         for (int i = 0; i < numClauses; i++)
         {
             clauses.Add(Generate(depth - 1));
-            occurs.Add(RandomPicks.RandomFrom(random, Enum.GetValues<BooleanClause.Occur>()));
-            if (occurs[i] == BooleanClause.Occur.MUST_NOT)
+            occurs.Add(RandomPicks.RandomFrom(random, Enum.GetValues<Occur>()));
+            if (occurs[i] == Occur.MUST_NOT)
             {
                 mustNotCount++;
             }
@@ -99,14 +99,14 @@ internal class RandomLuceneQueryGenerator
 
         if (mustNotCount == numClauses)
         {
-            occurs[random.NextInt(numClauses)] = BooleanClause.Occur.FILTER;
+            occurs[random.NextInt(numClauses)] = Occur.FILTER;
         }
 
         int numShould = 0;
         for (int i = 0; i < numClauses; i++)
         {
             b.Add(clauses[i], occurs[i]);
-            if (occurs[i] == BooleanClause.Occur.SHOULD)
+            if (occurs[i] == Occur.SHOULD)
             {
                 numShould++;
             }

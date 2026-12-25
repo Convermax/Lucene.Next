@@ -31,13 +31,13 @@ public class TestMultiPhraseQueryParsing : LuceneTestCase
         private readonly TokenAndPos[] tokens;
         private int upto = 0;
         private int lastPos = 0;
-        private readonly CharTermAttribute termAtt;
-        private readonly PositionIncrementAttribute posIncrAtt;
+        private readonly ICharTermAttribute termAtt;
+        private readonly IPositionIncrementAttribute posIncrAtt;
         public CannedTokenizer(TokenAndPos[] tokens) : base()
         {
             this.tokens = tokens;
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         public override bool IncrementToken()

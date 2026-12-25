@@ -4,7 +4,7 @@ namespace Lucene.Misc.Search;
 
 /// <summary>
 /// <para>
-/// A <see cref="CollectorManager{T1, T2}"/> implementation for <see cref="DocValuesStatsCollector"/>.
+/// A <see cref="ICollectorManager{T1, T2}"/> implementation for <see cref="DocValuesStatsCollector"/>.
 /// </para>
 /// <para>
 /// Example usage:
@@ -18,7 +18,7 @@ namespace Lucene.Misc.Search;
 /// </summary>
 /// <typeparam name="T">the type of the DocValues field value</typeparam>
 /// <typeparam name="S">the type of <see cref="DocValuesStats{T}"/></typeparam>
-public class DocValuesStatsCollectorManager<T, S> : CollectorManager<DocValuesStatsCollector, S>
+public class DocValuesStatsCollectorManager<T, S> : ICollectorManager<DocValuesStatsCollector, S>
     where S : DocValuesStats<T>
 {
     private readonly Func<S> statsSupplier;

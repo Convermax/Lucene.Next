@@ -57,7 +57,7 @@ internal sealed class LatLonPointQuery : SpatialQuery
         return geometries;
     }
 
-    protected override Component2D CreateComponent2D(params Geometry[] geometries)
+    protected override IComponent2D CreateComponent2D(params Geometry[] geometries)
     {
         return LatLonGeometry.Create((LatLonGeometry[])geometries);
     }
@@ -111,7 +111,7 @@ internal sealed class LatLonPointQuery : SpatialQuery
             return (packedValue) => component2DPredicate.Test(NumericUtils.SortableBytesToInt(packedValue, 0), NumericUtils.SortableBytesToInt(packedValue, sizeof(int)));
         }
 
-        internal override Func<byte[], Component2D.WithinRelation> Contains()
+        internal override Func<byte[], IComponent2D.WithinRelation> Contains()
         {
             return (packedValue) => this.pclass.queryComponent2D.WithinPoint(GeoEncodingUtils.DecodeLongitude(NumericUtils.SortableBytesToInt(packedValue, sizeof(int))), GeoEncodingUtils.DecodeLatitude(NumericUtils.SortableBytesToInt(packedValue, 0)));
         }

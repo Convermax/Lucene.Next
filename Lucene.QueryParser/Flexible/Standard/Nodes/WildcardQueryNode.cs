@@ -34,7 +34,7 @@ public class WildcardQueryNode : FieldQueryNode
     {
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escaper)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
     {
         if (IsDefaultField(this.field))
         {

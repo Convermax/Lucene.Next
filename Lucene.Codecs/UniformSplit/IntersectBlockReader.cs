@@ -45,8 +45,8 @@ public class IntersectBlockReader : BlockReader
     /// </para>
     /// </summary>
     protected readonly int NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD = 4;
-    protected readonly TransitionAccessor transitionAccessor;
-    protected readonly ByteRunnable byteRunnable;
+    protected readonly ITransitionAccessor transitionAccessor;
+    protected readonly IByteRunnable byteRunnable;
     protected readonly bool finite;
     // maybe null
     protected readonly BytesRef commonSuffix;
@@ -73,7 +73,7 @@ public class IntersectBlockReader : BlockReader
     /// Counter of the number of consecutively rejected terms. Depending on <see cref="NUM_CONSECUTIVELY_REJECTED_TERMS_THRESHOLD"/>, this may trigger a jump to a block away.
     /// </summary>
     protected int numConsecutivelyRejectedTerms;
-    protected internal IntersectBlockReader(CompiledAutomaton compiled, BytesRef startTerm, IndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder) : base(dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder)
+    protected internal IntersectBlockReader(CompiledAutomaton compiled, BytesRef startTerm, IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder) : base(dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder)
     {
         this.byteRunnable = compiled.GetByteRunnable();
         this.transitionAccessor = compiled.GetTransitionAccessor();

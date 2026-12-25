@@ -8,7 +8,7 @@ public class TestCommonGramsQueryFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestInform()
     {
-        ResourceLoader loader = new ClasspathResourceLoader(typeof(TestStopFilterFactory));
+        IResourceLoader loader = new ClasspathResourceLoader(typeof(TestStopFilterFactory));
         AssertTrue("loader is null and it shouldn't be", loader != null);
         CommonGramsQueryFilterFactory factory = (CommonGramsQueryFilterFactory)TokenFilterFactory("CommonGramsQuery", Version.LATEST, loader, "words", "stop-1.txt", "ignoreCase", "true");
         CharArraySet words = factory.GetCommonWords();

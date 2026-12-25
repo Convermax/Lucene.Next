@@ -43,7 +43,7 @@ public class IntComparator : NumericComparator<int>
         return NumericUtils.SortableBytesToInt(bytes, 0);
     }
 
-    public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+    public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
         return new IntLeafComparator(context, this, false);
     }

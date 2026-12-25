@@ -134,7 +134,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
     public enum ScoreFunction
     {
         // Computes the sum of max similarity between query and document vectors
-         // /**
+        // /**
         //  * Computes the sum of max similarity between query and document vectors
         //  */
         // SUM_MAX_SIM {

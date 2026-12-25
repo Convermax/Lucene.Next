@@ -14,9 +14,9 @@ public sealed class CodepointCountFilter : FilteringTokenFilter
 {
     private readonly int min;
     private readonly int max;
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     /// <summary>
-    /// Create a new <see cref="Lucene.Analysis.Miscellaneous.CodepointCountFilter"/>. This will filter out tokens whose <see cref="CharTermAttribute"/> is either too short (<c>char.CodePointCount(char[], int, int)</c> &lt;
+    /// Create a new <see cref="Lucene.Analysis.Miscellaneous.CodepointCountFilter"/>. This will filter out tokens whose <see cref="ICharTermAttribute"/> is either too short (<c>char.CodePointCount(char[], int, int)</c> &lt;
     /// min) or too long (<c>char.CodePointCount(char[], int, int)</c> &gt; max).
     /// </summary>
     /// <param name="in">the <see cref="Lucene.Analysis.TokenStream"/> to consume</param>
@@ -24,7 +24,7 @@ public sealed class CodepointCountFilter : FilteringTokenFilter
     /// <param name="max">the maximum length</param>
     public CodepointCountFilter(TokenStream @in, int min, int max) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         if (min < 0)
         {
             throw new ArgumentException("minimum length must be greater than or equal to zero");

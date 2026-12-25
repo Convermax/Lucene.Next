@@ -21,9 +21,9 @@ namespace Lucene.Documents;
 /// retrieved from the index, e.g. with <c>ScoreDoc.Doc</c> or <c>StoredFields.Document(int)</c>.
 /// </para>
 /// </summary>
-public sealed class Document : IEnumerable<IndexableField>
+public sealed class Document : IEnumerable<IIndexableField>
 {
-    private readonly List<IndexableField> fields = new List<IndexableField>();
+    private readonly List<IIndexableField> fields = new List<IIndexableField>();
     /// <summary>
     /// Constructs a new document with no fields.
     /// </summary>
@@ -31,7 +31,7 @@ public sealed class Document : IEnumerable<IndexableField>
     {
     }
 
-    public IEnumerator<IndexableField> GetEnumerator()
+    public IEnumerator<IIndexableField> GetEnumerator()
     {
         return fields.GetEnumerator();
     }
@@ -48,7 +48,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// document has to be added.
     /// </para>
     /// </summary>
-    public void Add(IndexableField field)
+    public void Add(IIndexableField field)
     {
         fields.Add(field);
     }
@@ -68,10 +68,10 @@ public sealed class Document : IEnumerable<IndexableField>
     /// </summary>
     public void RemoveField(string name)
     {
-        IEnumerator<IndexableField> it = fields.GetEnumerator();
+        IEnumerator<IIndexableField> it = fields.GetEnumerator();
         while (it.MoveNext())
         {
-            IndexableField field = it.Current;
+            IIndexableField field = it.Current;
             if (field.Name().Equals(name))
             {
                 fields.Remove(field);
@@ -95,7 +95,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// </summary>
     public void RemoveFields(string name)
     {
-        fields.RemoveIf<IndexableField>((field) => field.Name().Equals(name));
+        fields.RemoveIf<IIndexableField>((field) => field.Name().Equals(name));
     }
 
     /// <summary>
@@ -108,7 +108,7 @@ public sealed class Document : IEnumerable<IndexableField>
     public BytesRef[] GetBinaryValues(string name)
     {
         IList<BytesRef> result = new List<BytesRef>();
-        foreach (IndexableField field in fields)
+        foreach (IIndexableField field in fields)
         {
             if (field.Name().Equals(name))
             {
@@ -132,7 +132,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// <returns>a <c>BytesRef</c> containing the binary field value or <c>null</c></returns>
     public BytesRef GetBinaryValue(string name)
     {
-        foreach (IndexableField field in fields)
+        foreach (IIndexableField field in fields)
         {
             if (field.Name().Equals(name))
             {
@@ -151,9 +151,9 @@ public sealed class Document : IEnumerable<IndexableField>
     /// Returns a field with the given name if any exist in this document, or null. If multiple fields
     /// exists with this name, this method returns the first value added.
     /// </summary>
-    public IndexableField GetField(string name)
+    public IIndexableField GetField(string name)
     {
-        foreach (IndexableField field in fields)
+        foreach (IIndexableField field in fields)
         {
             if (field.Name().Equals(name))
             {
@@ -165,15 +165,15 @@ public sealed class Document : IEnumerable<IndexableField>
     }
 
     /// <summary>
-    /// Returns an array of <see cref="IndexableField"/>s with the given name. This method returns an empty
+    /// Returns an array of <see cref="IIndexableField"/>s with the given name. This method returns an empty
     /// array when there are no matching fields. It never returns null.
     /// </summary>
     /// <param name="name">the name of the field</param>
     /// <returns>a <c>Field[]</c> array</returns>
-    public IndexableField[] GetFields(string name)
+    public IIndexableField[] GetFields(string name)
     {
-        IList<IndexableField> result = new List<IndexableField>();
-        foreach (IndexableField field in fields)
+        IList<IIndexableField> result = new List<IIndexableField>();
+        foreach (IIndexableField field in fields)
         {
             if (field.Name().Equals(name))
             {
@@ -194,7 +194,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// </para>
     /// </summary>
     /// <returns>an immutable <c>List&lt;Field&gt;</c></returns>
-    public IList<IndexableField> GetFields()
+    public IList<IIndexableField> GetFields()
     {
         return Collections.UnmodifiableList(fields);
     }
@@ -210,7 +210,7 @@ public sealed class Document : IEnumerable<IndexableField>
     public string[] GetValues(string name, StringComparison comparison = StringComparison.Ordinal)
     {
         IList<string> result = new List<string>();
-        foreach (IndexableField field in fields)
+        foreach (IIndexableField field in fields)
         {
             if (field.Name().Equals(name, comparison) && field.StringValue() != null)
             {
@@ -235,7 +235,7 @@ public sealed class Document : IEnumerable<IndexableField>
     /// </summary>
     public string Get(string name, StringComparison comparison = StringComparison.Ordinal)
     {
-        foreach (IndexableField field in fields)
+        foreach (IIndexableField field in fields)
         {
             if (field.Name().Equals(name, comparison) && field.StringValue() != null)
             {
@@ -255,7 +255,7 @@ public sealed class Document : IEnumerable<IndexableField>
         buffer.Append("Document<");
         for (int i = 0; i < fields.Count; i++)
         {
-            IndexableField field = fields[i];
+            IIndexableField field = fields[i];
             buffer.Append(field.ToString());
             if (i != fields.Count - 1)
             {

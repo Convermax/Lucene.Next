@@ -16,7 +16,7 @@ namespace Lucene.Internal.Hppc;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
+public class LongArrayList : IEnumerable<LongCursor>, ICloneable, IAccountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongArrayList));
     /// <summary>
@@ -77,7 +77,7 @@ public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
     // Vararg-signature method for adding elements at the end of the list.
     //
     // <p><b>This method is handy, but costly if used in tight loops (anonymous array passing)</b>
-     /*  */
+    /*  */
     /// <summary>
     /// <para>
     /// Vararg-signature method for adding elements at the end of the list.
@@ -519,7 +519,7 @@ public class LongArrayList : IEnumerable<LongCursor>, ICloneable, Accountable
     /*  */
     // Create a list from a variable number of arguments or an array of <code>int</code>. The elements
     // are copied from the argument to the internal buffer.
-     /*  */
+    /*  */
     /// <summary>
     /// Create a list from a variable number of arguments or an array of <c>int</c>. The elements
     /// are copied from the argument to the internal buffer.

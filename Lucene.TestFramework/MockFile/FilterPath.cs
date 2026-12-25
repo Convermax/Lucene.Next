@@ -1,9 +1,8 @@
-using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Tests.MockFile;
 
-public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ Unwrappable<FileSystemInfo>
+public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ IUnwrappable<FileSystemInfo>
 {
     /// <summary>
     /// The underlying {@code Path} instance.
@@ -261,7 +260,7 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
     /// <returns>innermost Path instance</returns>
     public static FileSystemInfo Unwrap(FileSystemInfo path)
     {
-        return Unwrappable<FileSystemInfo>.UnwrapAll(path);
+        return IUnwrappable<FileSystemInfo>.UnwrapAll(path);
     }
 
     protected FileSystemInfo Wrap(FileSystemInfo other)

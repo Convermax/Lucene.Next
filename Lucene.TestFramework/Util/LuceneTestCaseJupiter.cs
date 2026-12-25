@@ -20,7 +20,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
     {
     }
 
-    internal sealed class PerThreadRandom : BeforeAfterCallback
+    internal sealed class PerThreadRandom : IBeforeAfterCallback
     {
         private readonly ConcurrentDictionary<ThreadWrapper, Random> perThreadRandoms = new ConcurrentDictionary<ThreadWrapper, Random>();
         private readonly Func<Random> supplier;
@@ -40,11 +40,11 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         }
     }
 
-    internal sealed class OrderedBeforeAfterCallbacks : BeforeAfterCallback
+    internal sealed class OrderedBeforeAfterCallbacks : IBeforeAfterCallback
     {
-        internal readonly IList<BeforeAfterCallback> callbacks;
-        internal readonly ArrayDeque<BeforeAfterCallback> executed = new ArrayDeque<BeforeAfterCallback>();
-        internal OrderedBeforeAfterCallbacks(IList<BeforeAfterCallback> callbacks)
+        internal readonly IList<IBeforeAfterCallback> callbacks;
+        internal readonly ArrayDeque<IBeforeAfterCallback> executed = new ArrayDeque<IBeforeAfterCallback>();
+        internal OrderedBeforeAfterCallbacks(IList<IBeforeAfterCallback> callbacks)
         {
             this.callbacks = callbacks;
         }
@@ -108,7 +108,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
     ///  /// We plug into multiple jupiter extensions, hoping they will be sufficient to detect failure
     /// </summary>
      // state.
-    internal sealed class SuiteFailureTracker : AfterAllCallback, BeforeAllCallback, TestWatcher, SuiteFailureState, InvocationInterceptor
+    internal sealed class SuiteFailureTracker : IAfterAllCallback, IBeforeAllCallback, ITestWatcher, ISuiteFailureState, IInvocationInterceptor
     {
         private static readonly ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.Create(typeof(SuiteFailureTracker));
         private volatile bool hadFailures;
@@ -156,7 +156,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         }
 
         // required to detect failures in dynamic tests.
-        public void InterceptDynamicTest(Invocation<JavaVoid> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext)
+        public void InterceptDynamicTest(IInvocation<JavaVoid> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext)
         {
             try
             {
@@ -186,11 +186,11 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
     ///  /// It tries to simulate before-after rules as they are implemented in junit4
     ///  /// (call order, unwinding in case of failures, etc.).
     /// </summary>
-    internal class ClassLevelCallbackChain : BeforeAllCallback, AfterAllCallback, AfterEachCallback
+    internal class ClassLevelCallbackChain : IBeforeAllCallback, IAfterAllCallback, IAfterEachCallback
     {
         private readonly SuiteFailureTracker suiteFailureTracker;
         private readonly PrintReproduceInfoExtension printReproduceInfo;
-        private TestFrameworkInfra jupiterFrameworkInfra;
+        private ITestFrameworkInfra jupiterFrameworkInfra;
         private OrderedBeforeAfterCallbacks beforeAfters;
         private FieldToType fieldToType;
         internal ClassLevelCallbackChain(SuiteFailureTracker suiteFailureTracker, PrintReproduceInfoExtension printReproduceInfoExtension)
@@ -216,13 +216,13 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             // This is the chain of before-after callbacks that must be called in the right order for
             // compatibility
             // with junit4 implementation.
-            IList<BeforeAfterCallback> callbacks = new List<BeforeAfterCallback> { perThreadRandom, installFrameworkInfraSupport, classEnvRule, fieldToType, installEnvInfo, tempFileSupplier };
+            IList<IBeforeAfterCallback> callbacks = new List<IBeforeAfterCallback> { perThreadRandom, installFrameworkInfraSupport, classEnvRule, fieldToType, installEnvInfo, tempFileSupplier };
             callbacks.AddAll(LuceneTestCaseParent.SuiteCallbacks());
             this.beforeAfters = new OrderedBeforeAfterCallbacks(callbacks);
             beforeAfters.Before();
         }
 
-        private sealed class AnonymousTestFrameworkInfra : TestFrameworkInfra
+        private sealed class AnonymousTestFrameworkInfra : ITestFrameworkInfra
         {
             public Random ThreadRandom()
             {
@@ -239,7 +239,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
                 return tempFileSupplier;
             }
 
-            public SuiteFailureState GetSuiteFailureState()
+            public ISuiteFailureState GetSuiteFailureState()
             {
                 return this.pclass.suiteFailureTracker;
             }
@@ -266,7 +266,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             }
         }
 
-        private sealed class AnonymousBeforeAfterCallback : BeforeAfterCallback
+        private sealed class AnonymousBeforeAfterCallback : IBeforeAfterCallback
         {
             public void Before()
             {
@@ -285,7 +285,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             }
         }
 
-        private sealed class AnonymousBeforeAfterCallback1 : BeforeAfterCallback
+        private sealed class AnonymousBeforeAfterCallback1 : IBeforeAfterCallback
         {
             public void Before()
             {
@@ -333,7 +333,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         }
     }
 
-    internal class PrintReproduceInfoExtension : BeforeAllCallback, TestWatcher, InvocationInterceptor
+    internal class PrintReproduceInfoExtension : IBeforeAllCallback, ITestWatcher, IInvocationInterceptor
     {
         public static readonly string TEST_REPRO_LEAD = TestEnvInfo.TEST_REPRO_LEAD;
         public static readonly string TEST_ENV_LEAD = TestEnvInfo.TEST_ENV_LEAD;
@@ -373,7 +373,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         }
 
         // Required to detect failures in dynamic tests.
-        public virtual void InterceptDynamicTest(Invocation<JavaVoid> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext)
+        public virtual void InterceptDynamicTest(IInvocation<JavaVoid> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext)
         {
             try
             {
@@ -443,12 +443,12 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         }
     }
 
-    internal class TestLevelCallbackChain : BeforeEachCallback, AfterEachCallback
+    internal class TestLevelCallbackChain : IBeforeEachCallback, IAfterEachCallback
     {
         private OrderedBeforeAfterCallbacks callbacks;
         public virtual void BeforeEach(ExtensionContext context)
         {
-            IList<BeforeAfterCallback> testCallbacks = new List<BeforeAfterCallback> { new TestRuleSetupAndRestoreInstanceEnv() };
+            IList<IBeforeAfterCallback> testCallbacks = new List<IBeforeAfterCallback> { new TestRuleSetupAndRestoreInstanceEnv() };
             testCallbacks.AddAll(LuceneTestCaseParent.TestCallbacks());
             this.callbacks = new OrderedBeforeAfterCallbacks(testCallbacks);
             callbacks.Before();

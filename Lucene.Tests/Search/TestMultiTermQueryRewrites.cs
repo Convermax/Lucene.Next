@@ -90,7 +90,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         }
     }
 
-    private void CheckDuplicateTerms(MultiTermQuery.RewriteMethod method)
+    private void CheckDuplicateTerms(RewriteMethod method)
     {
         MultiTermQuery mtq = TermRangeQuery.NewStringRange("data", "2", "7", true, true, method);
         Query q1 = searcher.Rewrite(mtq);
@@ -130,7 +130,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         }
     }
 
-    private void CheckBoosts(MultiTermQuery.RewriteMethod method)
+    private void CheckBoosts(RewriteMethod method)
     {
         MultiTermQuery mtq = new AnonymousMultiTermQuery("data", method);
         Query q1 = searcher.Rewrite(mtq);
@@ -163,11 +163,11 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
     private sealed class AnonymousFilteredTermsEnum : FilteredTermsEnum
     {
-        internal readonly BoostAttribute boostAtt;
+        internal readonly IBoostAttribute boostAtt;
 
         public AnonymousFilteredTermsEnum(TermsEnum tenum) : base(tenum)
         {
-            boostAtt = Attributes().AddAttribute<BoostAttribute>(typeof(BoostAttribute));
+            boostAtt = Attributes().AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
         }
 
         protected override AcceptStatus Accept(BytesRef term)
@@ -203,7 +203,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         {
         }
 
-        protected override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+        protected internal override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
             return new AnonymousFilteredTermsEnum(terms.GetEnumerator());
         }
@@ -225,7 +225,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         CheckBoosts(new MultiTermQuery.TopTermsScoringBooleanQueryRewrite(1024));
     }
 
-    private void CheckMaxClauseLimitation(MultiTermQuery.RewriteMethod method)
+    private void CheckMaxClauseLimitation(RewriteMethod method)
     {
         int savedMaxClauseCount = IndexSearcher.GetMaxClauseCount();
         IndexSearcher.SetMaxClauseCount(3);
@@ -245,7 +245,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         }
     }
 
-    private void CheckNoMaxClauseLimitation(MultiTermQuery.RewriteMethod method)
+    private void CheckNoMaxClauseLimitation(RewriteMethod method)
     {
         int savedMaxClauseCount = IndexSearcher.GetMaxClauseCount();
         IndexSearcher.SetMaxClauseCount(3);
@@ -290,7 +290,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
         DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        BooleanQuery bq = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("text", "aaaa")), 2.0F), BooleanClause.Occur.SHOULD).Add(new FuzzyQuery(new Term("text", "aaaa"), 1), BooleanClause.Occur.SHOULD).Build();
+        BooleanQuery bq = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("text", "aaaa")), 2.0F), Occur.SHOULD).Add(new FuzzyQuery(new Term("text", "aaaa"), 1), Occur.SHOULD).Build();
         BooleanQuery rewritten = (BooleanQuery)searcher.Rewrite(bq);
         IList<TermQuery> termQueries = ExtractTermQueries(rewritten, new List<TermQuery>());
         // check if "aaaa" term query was kept and not merged with blended term query

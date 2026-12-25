@@ -7,7 +7,7 @@ public class TestKeepFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestInform()
     {
-        ResourceLoader loader = new ClasspathResourceLoader(GetType());
+        IResourceLoader loader = new ClasspathResourceLoader(GetType());
         AssertTrue("loader is null and it shouldn't be", loader != null);
         KeepWordFilterFactory factory = (KeepWordFilterFactory)TokenFilterFactory("KeepWord", "words", "keep-1.txt", "ignoreCase", "true");
         CharArraySet words = factory.GetWords();

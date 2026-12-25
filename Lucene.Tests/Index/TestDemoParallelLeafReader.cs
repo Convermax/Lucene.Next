@@ -124,7 +124,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             {
             }
 
-            public override Bits GetLiveDocs()
+            public override IBits GetLiveDocs()
             {
                 return GetParallelReaders()[1].GetLiveDocs();
             }
@@ -215,7 +215,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 }
             }
 
-            public override CacheHelper GetReaderCacheHelper()
+            public override ICacheHelper GetReaderCacheHelper()
             {
                 return null;
             }
@@ -641,24 +641,24 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 this.pclass = pclass;
             }
 
-            public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+            public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
             {
                 return Wrap(@in.FindMerges(mergeTrigger, segmentInfos, mergeContext));
             }
 
-            public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+            public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, IMergeContext mergeContext)
             {
                 // TODO: do we need to force-force this?  Ie, wrapped MP may think index is already
                 // optimized, yet maybe its schemaGen is old?  need test!
                 return Wrap(@in.FindForcedMerges(segmentInfos, maxSegmentCount, segmentsToMerge, mergeContext));
             }
 
-            public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+            public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, IMergeContext mergeContext)
             {
                 return Wrap(@in.FindForcedDeletesMerges(segmentInfos, mergeContext));
             }
 
-            public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+            public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
             {
                 return Wrap(@in.FindFullFlushMerges(mergeTrigger, segmentInfos, mergeContext));
             }
@@ -1548,7 +1548,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
     private static void TestNumericDVSort(IndexSearcher s)
     {
         // Confirm we can sort by the new DV field:
-        TopDocs hits = s.Search(MatchAllDocsQuery.INSTANCE, 100, new Sort(new SortField("number", SortField.Type.LONG)));
+        TopDocs hits = s.Search(MatchAllDocsQuery.INSTANCE, 100, new Sort(new SortField("number", SortFieldType.LONG)));
         StoredFields storedFields = s.StoredFields();
         long last = long.MinValue;
         foreach (ScoreDoc scoreDoc in hits.scoreDocs)

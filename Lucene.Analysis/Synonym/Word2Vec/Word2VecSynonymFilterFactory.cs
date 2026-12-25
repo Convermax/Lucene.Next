@@ -10,7 +10,7 @@ namespace Lucene.Analysis.Synonym.Word2Vec;
 /// <para>This API is experimental and might change in incompatible ways in the next release.</para>
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
-public class Word2VecSynonymFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class Word2VecSynonymFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -72,7 +72,7 @@ public class Word2VecSynonymFilterFactory : TokenFilterFactory, ResourceLoaderAw
         return synonymProvider == null ? input : new Word2VecSynonymFilter(input, synonymProvider, maxSynonymsPerTerm, minAcceptedSimilarity);
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         this.synonymProvider = Word2VecSynonymProviderFactory.GetSynonymProvider(loader, word2vecModelFileName, format);
     }

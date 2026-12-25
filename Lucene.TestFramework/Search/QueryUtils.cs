@@ -214,15 +214,15 @@ public class QueryUtils : JUnitAssert
             return null;
         }
 
-        public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void SearchNearestVectors(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
         }
 
-        public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void SearchNearestVectors(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
         }
 
-        public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void SearchNearestVectors(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
         }
 
@@ -231,8 +231,8 @@ public class QueryUtils : JUnitAssert
             return FieldInfos.EMPTY;
         }
 
-        internal readonly Bits liveDocs;
-        public override Bits GetLiveDocs()
+        internal readonly IBits liveDocs;
+        public override IBits GetLiveDocs()
         {
             return liveDocs;
         }
@@ -275,12 +275,12 @@ public class QueryUtils : JUnitAssert
             return new LeafMetaData(Version.LATEST.major, Version.LATEST, null, false);
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return null;
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }
@@ -289,7 +289,7 @@ public class QueryUtils : JUnitAssert
         public AnonymousLeafReader(int maxDoc)
         {
             this.maxDoc = maxDoc;
-            liveDocs = new Bits.MatchNoBits(maxDoc);
+            liveDocs = new IBits.MatchNoBits(maxDoc);
         }
     }
 
@@ -379,7 +379,7 @@ public class QueryUtils : JUnitAssert
                 }
 
                 DocIdSetIterator outerIterator = outerScorer.GetEnumerator();
-                Bits liveDocs = leafContext.Reader().GetLiveDocs();
+                IBits liveDocs = leafContext.Reader().GetLiveDocs();
                 int doc;
                 while ((doc = outerIterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                 {
@@ -438,7 +438,7 @@ public class QueryUtils : JUnitAssert
             }
 
             DocIdSetIterator outerIterator = outerScorer.GetEnumerator();
-            Bits liveDocs = leafContext.Reader().GetLiveDocs();
+            IBits liveDocs = leafContext.Reader().GetLiveDocs();
             int doc;
             while ((doc = outerIterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
             {
@@ -467,7 +467,7 @@ public class QueryUtils : JUnitAssert
     /// Asserts that the given query's scorer on {@code previousReader} has no more matching live
     /// documents after {@code lastDoc}. Used to verify segment-boundary correctness.
     /// </summary>
-    private static void AssertNoPastSegmentEnd(Query q, IndexSearcher s, LeafReader previousReader, int lastDoc, Bits liveDocs)
+    private static void AssertNoPastSegmentEnd(Query q, IndexSearcher s, LeafReader previousReader, int lastDoc, IBits liveDocs)
     {
         IndexSearcher indexSearcher = LuceneTestCase.NewSearcher(previousReader, false);
         indexSearcher.SetSimilarity(s.GetSimilarity());
@@ -606,7 +606,7 @@ public class QueryUtils : JUnitAssert
         }
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         internal Scorable scorer2;
         private Scorer scorer;
@@ -639,7 +639,7 @@ public class QueryUtils : JUnitAssert
         }
     }
 
-    private sealed class AnonymousLeafCollector1 : LeafCollector
+    private sealed class AnonymousLeafCollector1 : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -701,7 +701,7 @@ public class QueryUtils : JUnitAssert
         }
     }
 
-    private sealed class AnonymousLeafCollector2 : LeafCollector
+    private sealed class AnonymousLeafCollector2 : ILeafCollector
     {
         private bool[] docIdStream;
         private int[] expectedCount;
@@ -716,7 +716,7 @@ public class QueryUtils : JUnitAssert
         {
             // Don't use DocIdStream#count, we want to count the slow way here.
             docIdStream[0] = true;
-            ((LeafCollector)this).DefaultCollect(stream);
+            ((ILeafCollector)this).DefaultCollect(stream);
         }
 
         public void Collect(int doc)
@@ -729,7 +729,7 @@ public class QueryUtils : JUnitAssert
         }
     }
 
-    private sealed class AnonymousLeafCollector3 : LeafCollector
+    private sealed class AnonymousLeafCollector3 : ILeafCollector
     {
         private int[] actualCount;
 

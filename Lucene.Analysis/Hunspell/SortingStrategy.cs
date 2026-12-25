@@ -17,14 +17,14 @@ namespace Lucene.Analysis.Hunspell;
 /// </remarks>
 public abstract class SortingStrategy
 {
-    internal abstract EntryAccumulator Start();
-    internal interface EntryAccumulator
+    internal abstract IEntryAccumulator Start();
+    internal interface IEntryAccumulator
     {
         void AddEntry(string entry);
-        EntrySupplier FinishAndSort();
+        IEntrySupplier FinishAndSort();
     }
 
-    internal interface EntrySupplier : IDisposable
+    internal interface IEntrySupplier : IDisposable
     {
         int WordCount();
         /// <summary>
@@ -43,7 +43,7 @@ public abstract class SortingStrategy
         return new AnonymousSortingStrategy(tempDir, tempFileNamePrefix);
     }
 
-    private sealed class AnonymousEntrySupplier : EntrySupplier
+    private sealed class AnonymousEntrySupplier : IEntrySupplier
     {
         public int WordCount()
         {
@@ -81,7 +81,7 @@ public abstract class SortingStrategy
         }
     }
 
-    private sealed class AnonymousEntryAccumulator : EntryAccumulator
+    private sealed class AnonymousEntryAccumulator : IEntryAccumulator
     {
         internal int wordCount = 0;
         public void AddEntry(string entry)
@@ -90,7 +90,7 @@ public abstract class SortingStrategy
             writer.Write(entry.GetBytes(Encoding.UTF8));
         }
 
-        public EntrySupplier FinishAndSort()
+        public IEntrySupplier FinishAndSort()
         {
             CodecUtil.WriteFooter(output);
             writer.Dispose();
@@ -133,7 +133,7 @@ public abstract class SortingStrategy
 
     private sealed class AnonymousSortingStrategy : SortingStrategy
     {
-        internal override EntryAccumulator Start()
+        internal override IEntryAccumulator Start()
         {
             IndexOutput output = tempDir.CreateTempOutput(tempFileNamePrefix, "dat", IOContext.DEFAULT);
             ByteSequencesWriter writer = new ByteSequencesWriter(output);
@@ -159,7 +159,7 @@ public abstract class SortingStrategy
         return new AnonymousSortingStrategy1();
     }
 
-    private sealed class AnonymousEntrySupplier1 : EntrySupplier
+    private sealed class AnonymousEntrySupplier1 : IEntrySupplier
     {
         internal int i = 0;
         private IList<string> entries;
@@ -184,14 +184,14 @@ public abstract class SortingStrategy
         }
     }
 
-    private sealed class AnonymousEntryAccumulator1 : EntryAccumulator
+    private sealed class AnonymousEntryAccumulator1 : IEntryAccumulator
     {
         public void AddEntry(string entry)
         {
             entries.Add(entry);
         }
 
-        public EntrySupplier FinishAndSort()
+        public IEntrySupplier FinishAndSort()
         {
             entries.Sort(Comparator.NaturalOrder<string>());
             return new AnonymousEntrySupplier1(entries);
@@ -206,7 +206,7 @@ public abstract class SortingStrategy
 
     private sealed class AnonymousSortingStrategy1 : SortingStrategy
     {
-        internal override EntryAccumulator Start()
+        internal override IEntryAccumulator Start()
         {
             IList<string> entries = new List<string>();
             return new AnonymousEntryAccumulator1(entries);

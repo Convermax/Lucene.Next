@@ -27,7 +27,7 @@ public class MismatchedDirectoryReader : FilterDirectoryReader
         return new AssertingDirectoryReader(@in);
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         return @in.GetReaderCacheHelper();
     }

@@ -175,7 +175,7 @@ public class MultiPhraseQuery : Query
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
             foreach (Term term in terms)
             {
-                builder.Add(new TermQuery(term), BooleanClause.Occur.SHOULD);
+                builder.Add(new TermQuery(term), Occur.SHOULD);
             }
 
             return builder.Build();
@@ -193,10 +193,10 @@ public class MultiPhraseQuery : Query
             return;
         }
 
-        QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.MUST, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.MUST, this);
         foreach (Term[] terms in termArrays)
         {
-            QueryVisitor sv = v.GetSubVisitor(BooleanClause.Occur.SHOULD, this);
+            QueryVisitor sv = v.GetSubVisitor(Occur.SHOULD, this);
             sv.ConsumeTerms(this, terms);
         }
     }

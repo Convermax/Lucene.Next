@@ -164,9 +164,9 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
             return @delegate.RamBytesUsed();
         }
 
-        public virtual ICollection<Accountable> GetChildResources()
+        public virtual ICollection<IAccountable> GetChildResources()
         {
-            return ((Accountable)@delegate).GetChildResources();
+            return ((IAccountable)@delegate).GetChildResources();
         }
     }
 }

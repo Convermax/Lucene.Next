@@ -3,7 +3,7 @@ namespace Lucene.Util.Automaton;
 /// <summary>
 /// Interface accessing the transitions of an automaton
 /// </summary>
-public interface TransitionAccessor
+public interface ITransitionAccessor
 {
     /// <summary>
     /// Initialize the provided Transition to iterate through all transitions leaving the specified

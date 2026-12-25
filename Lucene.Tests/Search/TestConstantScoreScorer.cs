@@ -6,7 +6,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Search;
@@ -196,7 +195,7 @@ public class TestConstantScoreScorer : LuceneTestCase
     {
         int maxDoc = 10_000;
         int firstLiveDoc = 9_000;
-        Bits liveDocs = new AnonymousBits(firstLiveDoc, maxDoc);
+        IBits liveDocs = new AnonymousBits(firstLiveDoc, maxDoc);
 
         foreach (ScoreMode scoreMode in new ScoreMode[] { ScoreMode.COMPLETE, ScoreMode.TOP_SCORES })
         {
@@ -237,7 +236,7 @@ public class TestConstantScoreScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousBits(int firstLiveDoc, int maxDoc) : Bits
+    private sealed class AnonymousBits(int firstLiveDoc, int maxDoc) : IBits
     {
         public bool Get(int index)
         {
@@ -369,12 +368,12 @@ public class TestConstantScoreScorer : LuceneTestCase
         TopScoreDocCollectorManager c = new TopScoreDocCollectorManager(10, 10);
         TopDocs topDocs = @is.Search(new ConstantScoreQuery(new TermQuery(new Term("key", "foo"))), c);
         AssertEquals(11, topDocs.totalHits.value);
-        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
+        AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
         c = new TopScoreDocCollectorManager(10, 10);
         Query query = new BooleanQuery.Builder().Add(new ConstantScoreQuery(new TermQuery(new Term("key", "foo"))), Occur.SHOULD).Add(new ConstantScoreQuery(new TermQuery(new Term("key", "bar"))), Occur.FILTER).Build();
         topDocs = @is.Search(query, c);
         AssertEquals(11, topDocs.totalHits.value);
-        AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
+        AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
         iw.Dispose();
         ir.Dispose();
         dir.Dispose();

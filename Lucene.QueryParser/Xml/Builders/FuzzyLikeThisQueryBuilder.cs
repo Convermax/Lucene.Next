@@ -20,7 +20,7 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// <summary>
 /// Builder for <c>FuzzyLikeThisQuery</c>
 /// </summary>
-public class FuzzyLikeThisQueryBuilder : QueryBuilder
+public class FuzzyLikeThisQueryBuilder : IQueryBuilder
 {
     private static readonly int DEFAULT_MAX_NUM_TERMS = 50;
     private static readonly float DEFAULT_MIN_SIMILARITY = FuzzyQuery.defaultMaxEdits;

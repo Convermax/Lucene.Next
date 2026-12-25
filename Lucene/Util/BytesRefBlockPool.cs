@@ -14,7 +14,7 @@ namespace Lucene.Util;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public class BytesRefBlockPool : Accountable
+public class BytesRefBlockPool : IAccountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefBlockPool));
     private readonly ByteBlockPool byteBlockPool;

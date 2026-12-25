@@ -1,7 +1,6 @@
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Store;
 

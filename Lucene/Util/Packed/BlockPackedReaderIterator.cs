@@ -211,7 +211,7 @@ public sealed class BlockPackedReaderIterator
         }
         else
         {
-            PackedInts.Decoder decoder = PackedInts.GetDecoder(PackedInts.Format.PACKED, packedIntsVersion, bitsPerValue);
+            PackedInts.IDecoder decoder = PackedInts.GetDecoder(PackedInts.Format.PACKED, packedIntsVersion, bitsPerValue);
             int iterations = blockSize / decoder.ByteValueCount();
             int blocksSize = iterations * decoder.ByteBlockCount();
             if (blocks == null || blocks.Length < blocksSize)

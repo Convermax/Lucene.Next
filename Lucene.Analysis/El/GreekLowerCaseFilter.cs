@@ -8,14 +8,14 @@ namespace Lucene.Analysis.El;
 /// </summary>
 public sealed class GreekLowerCaseFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     /// <summary>
     /// Create a GreekLowerCaseFilter that normalizes Greek token text.
     /// </summary>
     /// <param name = "in">TokenStream to filter</param>
     public GreekLowerCaseFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

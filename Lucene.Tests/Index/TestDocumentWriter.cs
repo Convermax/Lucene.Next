@@ -6,7 +6,6 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 using static Lucene.Support.MatcherAssert;
 
 namespace Lucene.Index;
@@ -41,7 +40,7 @@ public class TestDocumentWriter : LuceneTestCase
         Document doc = reader.StoredFields().Document(0);
         AssertTrue(doc != null);
         // System.out.println("Document: " + doc);
-        IndexableField[] fields = doc.GetFields("textField2");
+        IIndexableField[] fields = doc.GetFields("textField2");
         AssertTrue(fields != null && fields.Length == 1);
         AssertTrue(fields[0].StringValue().Equals(DocHelper.FIELD_2_TEXT));
         AssertTrue(fields[0].FieldType().StoreTermVectors);
@@ -172,15 +171,15 @@ public class TestDocumentWriter : LuceneTestCase
             state = null;
         }
 
-        internal readonly CharTermAttribute termAtt;
-        internal readonly PayloadAttribute payloadAtt;
-        internal readonly PositionIncrementAttribute posIncrAtt;
+        internal readonly ICharTermAttribute termAtt;
+        internal readonly IPayloadAttribute payloadAtt;
+        internal readonly IPositionIncrementAttribute posIncrAtt;
 
         public AnonymousTokenFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
-            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
     }
 
@@ -229,11 +228,11 @@ public class TestDocumentWriter : LuceneTestCase
             "term2"
         };
         private int index = 0;
-        private CharTermAttribute termAtt;
+        private ICharTermAttribute termAtt;
 
         public AnonymousTokenStream()
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -292,7 +291,7 @@ public class TestDocumentWriter : LuceneTestCase
     /// <summary>
     /// Make sure that every new field doesn't increment memory usage by more than 16kB
     /// </summary>
-    private void DoTestRAMUsage(Func<string, IndexableField> fieldSupplier)
+    private void DoTestRAMUsage(Func<string, IIndexableField> fieldSupplier)
     {
         using (Directory dir = NewDirectory())
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMaxBufferedDocs(10).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH)))
@@ -355,9 +354,9 @@ public class TestDocumentWriter : LuceneTestCase
         DoTestRAMUsage((field) => new KnnFloatVectorField(field, new float[] { 1, 2, 3, 4 }, VectorSimilarityFunction.EUCLIDEAN));
     }
 
-    private record MockIndexableField(string field, BytesRef value, IndexableFieldType fieldType) : IndexableField
+    private record MockIndexableField(string field, BytesRef value, IIndexableFieldType fieldType) : IIndexableField
     {
-        public virtual IndexableFieldType FieldType()
+        public virtual IIndexableFieldType FieldType()
         {
             return fieldType;
         }

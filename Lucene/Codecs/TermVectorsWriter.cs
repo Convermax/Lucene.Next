@@ -24,7 +24,7 @@ namespace Lucene.Codecs;
 /// </list>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public abstract class TermVectorsWriter : IDisposable, Accountable
+public abstract class TermVectorsWriter : IDisposable, IAccountable
 {
     /// <summary>
     /// Sole constructor. (For invocation by subclass constructors, typically implicit.)

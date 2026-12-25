@@ -75,7 +75,7 @@ public class Rectangle : LatLonGeometry
             throw new InvalidOperationException("maxLat>=minLat"); // NOTE: cannot assert maxLon >= minLon since this rect could cross the dateline
     }
 
-    protected internal override Component2D ToComponent2D()
+    protected internal override IComponent2D ToComponent2D()
     {
         return Rectangle2D.Create(this);
     }

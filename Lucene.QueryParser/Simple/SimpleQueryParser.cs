@@ -131,7 +131,7 @@ public class SimpleQueryParser : QueryBuilder
     /// Enables <c>NEAR</c> operators: (~) on phrases
     /// </summary>
     public static readonly int NEAR_OPERATOR = 1 << 9;
-    private BooleanClause.Occur defaultOperator = BooleanClause.Occur.SHOULD;
+    private Occur defaultOperator = Occur.SHOULD;
     /// <summary>
     /// Creates a new parser searching over a single field.
     /// </summary>
@@ -207,7 +207,7 @@ public class SimpleQueryParser : QueryBuilder
                 // term (or phrase or subquery) to and with
                 if (state.currentOperation == null && state.top != null)
                 {
-                    state.currentOperation = BooleanClause.Occur.MUST;
+                    state.currentOperation = Occur.MUST;
                 }
 
                 ++state.index;
@@ -221,7 +221,7 @@ public class SimpleQueryParser : QueryBuilder
                 // term (or phrase or subquery) to or with
                 if (state.currentOperation == null && state.top != null)
                 {
-                    state.currentOperation = BooleanClause.Occur.SHOULD;
+                    state.currentOperation = Occur.SHOULD;
                 }
 
                 ++state.index;
@@ -491,7 +491,7 @@ public class SimpleQueryParser : QueryBuilder
         }
     }
 
-    private static BooleanQuery AddClause(BooleanQuery bq, Query query, BooleanClause.Occur occur)
+    private static BooleanQuery AddClause(BooleanQuery bq, Query query, Occur occur)
     {
         BooleanQuery.Builder newBq = new BooleanQuery.Builder();
         newBq.SetMinimumNumberShouldMatch(bq.GetMinimumNumberShouldMatch());
@@ -516,8 +516,8 @@ public class SimpleQueryParser : QueryBuilder
             if (state.not % 2 == 1)
             {
                 BooleanQuery.Builder nq = new BooleanQuery.Builder();
-                nq.Add(branch, BooleanClause.Occur.MUST_NOT);
-                nq.Add(MatchAllDocsQuery.INSTANCE, BooleanClause.Occur.SHOULD);
+                nq.Add(branch, Occur.MUST_NOT);
+                nq.Add(MatchAllDocsQuery.INSTANCE, Occur.SHOULD);
                 branch = nq.Build();
             }
 
@@ -645,7 +645,7 @@ public class SimpleQueryParser : QueryBuilder
                     q = new BoostQuery(q, boost);
                 }
 
-                bq.Add(q, BooleanClause.Occur.SHOULD);
+                bq.Add(q, Occur.SHOULD);
             }
         }
 
@@ -669,7 +669,7 @@ public class SimpleQueryParser : QueryBuilder
                 q = new BoostQuery(q, boost);
             }
 
-            bq.Add(q, BooleanClause.Occur.SHOULD);
+            bq.Add(q, Occur.SHOULD);
         }
 
         return Simplify(bq.Build());
@@ -692,7 +692,7 @@ public class SimpleQueryParser : QueryBuilder
                     q = new BoostQuery(q, boost);
                 }
 
-                bq.Add(q, BooleanClause.Occur.SHOULD);
+                bq.Add(q, Occur.SHOULD);
             }
         }
 
@@ -716,7 +716,7 @@ public class SimpleQueryParser : QueryBuilder
                 q = new BoostQuery(q, boost);
             }
 
-            bq.Add(q, BooleanClause.Occur.SHOULD);
+            bq.Add(q, Occur.SHOULD);
         }
 
         return Simplify(bq.Build());
@@ -744,7 +744,7 @@ public class SimpleQueryParser : QueryBuilder
     /// <summary>
     /// Returns the implicit operator setting, which will be either <c>SHOULD</c> or <c>MUST</c>.
     /// </summary>
-    public virtual BooleanClause.Occur GetDefaultOperator()
+    public virtual Occur GetDefaultOperator()
     {
         return defaultOperator;
     }
@@ -752,9 +752,9 @@ public class SimpleQueryParser : QueryBuilder
     /// <summary>
     /// Sets the implicit operator setting, which must be either <c>SHOULD</c> or <c>MUST</c>.
     /// </summary>
-    public virtual void SetDefaultOperator(BooleanClause.Occur @operator)
+    public virtual void SetDefaultOperator(Occur @operator)
     {
-        if (@operator != BooleanClause.Occur.SHOULD && @operator != BooleanClause.Occur.MUST)
+        if (@operator != Occur.SHOULD && @operator != Occur.MUST)
         {
             throw new ArgumentException("invalid operator: only SHOULD or MUST are allowed");
         }
@@ -770,8 +770,8 @@ public class SimpleQueryParser : QueryBuilder
         internal readonly char[] buffer;
         internal int index;
         internal int length;
-        internal BooleanClause.Occur? currentOperation;
-        internal BooleanClause.Occur? previousOperation;
+        internal Occur? currentOperation;
+        internal Occur? previousOperation;
         internal int not;
         internal Query top;
         internal State(char[] data, char[] buffer, int index, int length)

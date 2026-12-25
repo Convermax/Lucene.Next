@@ -42,13 +42,13 @@ public class TestIOContext : LuceneTestCase
     public virtual void TestMergeWithoutMergeInfo()
     {
         IOContext context = IOContext.Merge();
-        AssertEquals(IOContext.Context.MERGE, context.DoContext());
+        AssertEquals(UsageContext.MERGE, context.DoContext());
         AssertNull(context.MergeInfo());
         AssertNull(context.FlushInfo());
         AssertEquals(Set.Of<object>(), context.Hints());
 
         IOContext withHint = context.WithHints(DataAccessHint.SEQUENTIAL);
-        AssertEquals(IOContext.Context.MERGE, withHint.DoContext());
+        AssertEquals(UsageContext.MERGE, withHint.DoContext());
         AssertNull(withHint.MergeInfo());
         AssertEquals(Set.Of<object>(DataAccessHint.SEQUENTIAL), withHint.Hints());
     }

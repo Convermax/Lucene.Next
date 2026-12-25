@@ -175,10 +175,10 @@ public class TestMultiPhraseQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         // This query will be equivalent to +body:pie +body:"blue*"
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        q.Add(new TermQuery(new Term("body", "pie")), BooleanClause.Occur.MUST);
+        q.Add(new TermQuery(new Term("body", "pie")), Occur.MUST);
         MultiPhraseQuery.Builder troubleBuilder = new MultiPhraseQuery.Builder();
         troubleBuilder.Add(new Term[] { new Term("body", "blueberry"), new Term("body", "blue") });
-        q.Add(troubleBuilder.Build(), BooleanClause.Occur.MUST);
+        q.Add(troubleBuilder.Build(), Occur.MUST);
         // exception will be thrown here without fix
         ScoreDoc[] hits = searcher.Search(q.Build(), 1000).scoreDocs;
         AssertEquals("Wrong number of hits", 2, hits.Length);
@@ -199,11 +199,11 @@ public class TestMultiPhraseQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         // This query will be equivalent to +type:note +body:"a t*"
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        q.Add(new TermQuery(new Term("type", "note")), BooleanClause.Occur.MUST);
+        q.Add(new TermQuery(new Term("type", "note")), Occur.MUST);
         MultiPhraseQuery.Builder troubleBuilder = new MultiPhraseQuery.Builder();
         troubleBuilder.Add(new Term("body", "a"));
         troubleBuilder.Add(new Term[] { new Term("body", "test"), new Term("body", "this") });
-        q.Add(troubleBuilder.Build(), BooleanClause.Occur.MUST);
+        q.Add(troubleBuilder.Build(), Occur.MUST);
         // exception will be thrown here without fix for #35626:
         ScoreDoc[] hits = searcher.Search(q.Build(), 1000).scoreDocs;
         AssertEquals("Wrong number of hits", 0, hits.Length);

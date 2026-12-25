@@ -20,13 +20,13 @@ namespace Lucene.QueryParsers.Flexible.Core;
 /// <para>See <c>Lucene.QueryParsers.Flexible.Messages.NLS</c></para>
 /// <para>See <c>Lucene.QueryParsers.Flexible.Messages.Message</c></para>
 /// </remarks>
-public class QueryNodeError : Exception, NLSException
+public class QueryNodeError : Exception, INLSException
 {
-    private Message message;
+    private IMessage message;
     /// <summary>
     /// </summary>
     /// <param name = "message">- NLS Message Object</param>
-    public QueryNodeError(Message message) : base(message.GetKey())
+    public QueryNodeError(IMessage message) : base(message.GetKey())
     {
         this.message = message;
     }
@@ -42,7 +42,7 @@ public class QueryNodeError : Exception, NLSException
     /// </summary>
     /// <param name = "message">- NLS Message Object</param>
     /// <param name="throwable">see <see cref="Exception"/></param>
-    public QueryNodeError(Message message, Exception throwable) : base(message.GetKey(), throwable)
+    public QueryNodeError(IMessage message, Exception throwable) : base(message.GetKey(), throwable)
     {
         this.message = message;
     }
@@ -52,7 +52,7 @@ public class QueryNodeError : Exception, NLSException
      *
      * @see org.apache.lucene.messages.NLSException#getMessageObject()
      */
-    public virtual Message GetMessageObject()
+    public virtual IMessage GetMessageObject()
     {
         return this.message;
     }

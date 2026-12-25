@@ -4,7 +4,7 @@ namespace Lucene.Util;
 /// Helper class used by ServiceLoader to investigate parent/child relationships of <see cref="ClassLoader"/>s.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public interface ClassLoaderUtils
+public interface IClassLoaderUtils
 {
     /// <summary>
     /// <para>

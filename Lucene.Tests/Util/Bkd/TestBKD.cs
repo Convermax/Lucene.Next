@@ -868,9 +868,9 @@ public class TestBKD : LuceneTestCase
         }
     }
 
-    private void AssertSize(PointValues.PointTree tree)
+    private void AssertSize(PointValues.IPointTree tree)
     {
-        PointValues.PointTree clone = tree.Clone();
+        PointValues.IPointTree clone = tree.Clone();
         AssertEquals(clone.Size(), tree.Size());
         // rarely continue with the clone tree
         tree = Rarely() ? clone : tree;
@@ -934,7 +934,7 @@ public class TestBKD : LuceneTestCase
         }
     }
 
-    private void RandomPointTreeNavigation(PointValues.PointTree tree)
+    private void RandomPointTreeNavigation(PointValues.IPointTree tree)
     {
         byte[] minPackedValue = (byte[])tree.GetMinPackedValue().Clone();
         byte[] maxPackedValue = (byte[])tree.GetMaxPackedValue().Clone();

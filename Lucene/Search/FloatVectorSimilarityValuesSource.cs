@@ -14,7 +14,7 @@ internal class FloatVectorSimilarityValuesSource : VectorSimilarityValuesSource
         this.queryVector = vector;
     }
 
-    protected override VectorScorer GetScorer(LeafReaderContext ctx)
+    protected override IVectorScorer GetScorer(LeafReaderContext ctx)
     {
         FloatVectorValues vectorValues = ctx.Reader().GetFloatVectorValues(fieldName);
         if (vectorValues == null)

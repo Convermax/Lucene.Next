@@ -39,7 +39,7 @@ public class TestSearchWithThreads : LuceneTestCase
         IndexSearcher s = NewSearcher(r);
         AtomicBoolean failed = new AtomicBoolean();
         AtomicInt64 netSearch = new AtomicInt64();
-        CollectorManager<DummyTotalHitCountCollector, int> collectorManager = DummyTotalHitCountCollector.CreateManager();
+        ICollectorManager<DummyTotalHitCountCollector, int> collectorManager = DummyTotalHitCountCollector.CreateManager();
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
         for (int threadID = 0; threadID < numThreads; threadID++)
         {
@@ -90,9 +90,9 @@ public class TestSearchWithThreads : LuceneTestCase
         private readonly int numSearches;
         private readonly AtomicBoolean failed;
         private readonly IndexSearcher s;
-        private readonly CollectorManager<DummyTotalHitCountCollector, int> collectorManager;
+        private readonly ICollectorManager<DummyTotalHitCountCollector, int> collectorManager;
         private readonly AtomicInt64 netSearch;
-        public AnonymousThreadWrapper(int numSearches, AtomicBoolean failed, IndexSearcher s, CollectorManager<DummyTotalHitCountCollector, int> collectorManager, AtomicInt64 netSearch)
+        public AnonymousThreadWrapper(int numSearches, AtomicBoolean failed, IndexSearcher s, ICollectorManager<DummyTotalHitCountCollector, int> collectorManager, AtomicInt64 netSearch)
         {
             this.numSearches = numSearches;
             this.failed = failed;

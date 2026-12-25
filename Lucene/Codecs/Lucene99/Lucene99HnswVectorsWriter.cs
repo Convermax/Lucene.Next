@@ -34,13 +34,13 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     private readonly TaskExecutor mergeExec;
     private readonly int tinySegmentsThreshold;
     private readonly int version;
-    private readonly IList<FieldWriter> fields = new List<FieldWriter>();
+    private readonly IList<IFieldWriter> fields = new List<IFieldWriter>();
 
     /// <summary>
     /// Tracks prepared merge-scorer data so <see cref="Dispose()"/> can release handles that are never
     /// consumed. Closing a consumed handle is a no-op.
     /// </summary>
-    private readonly IList<MergeScorerData> preparedMergeScorers = new List<MergeScorerData>();
+    private readonly IList<IMergeScorerData> preparedMergeScorers = new List<IMergeScorerData>();
 
     private bool finished;
     public Lucene99HnswVectorsWriter(SegmentWriteState state, int M, int beamWidth, FlatVectorsFormat flatVectorsFormat, FlatVectorsWriter flatVectorWriter, int numMergeWorkers, TaskExecutor mergeExec) : this(state, M, beamWidth, flatVectorsFormat, flatVectorWriter, numMergeWorkers, mergeExec, HNSW_GRAPH_THRESHOLD, VERSION_CURRENT)
@@ -78,9 +78,9 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         }
     }
 
-    public override KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
+    public override IKnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
-        FieldWriter newField = FieldWriter<Object>.Create(flatVectorWriter.GetFlatVectorScorer(), flatVectorWriter.AddField(fieldInfo), fieldInfo, M, beamWidth, segmentWriteState.infoStream, tinySegmentsThreshold);
+        IFieldWriter newField = FieldWriter<Object>.Create(flatVectorWriter.GetFlatVectorScorer(), flatVectorWriter.AddField(fieldInfo), fieldInfo, M, beamWidth, segmentWriteState.infoStream, tinySegmentsThreshold);
         fields.Add(newField);
         return newField;
     }
@@ -88,7 +88,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     public override void Flush(int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
         flatVectorWriter.Flush(maxDoc, sortMap);
-        foreach (FieldWriter field in fields)
+        foreach (IFieldWriter field in fields)
         {
             if (sortMap == null)
             {
@@ -130,7 +130,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     public override long RamBytesUsed()
     {
         long total = SHALLOW_RAM_BYTES_USED + flatVectorWriter.RamBytesUsed();
-        foreach (FieldWriter field in fields)
+        foreach (IFieldWriter field in fields)
         {
             // the field tracks the delegate field usage
             total += field.OwnRamBytesUsed();
@@ -139,7 +139,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         return total;
     }
 
-    private void WriteField(FieldWriter fieldData)
+    private void WriteField(IFieldWriter fieldData)
     {
         // write graph
         long vectorIndexOffset = vectorIndex.GetFilePointer();
@@ -149,7 +149,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         WriteMeta(fieldData.fieldInfo, vectorIndexOffset, vectorIndexLength, fieldData.GetDocsWithFieldSet().Cardinality(), graph, graphLevelNodeOffsets);
     }
 
-    private void WriteSortingField(FieldWriter fieldData, Lucene.Index.Sorter.DocMap sortMap)
+    private void WriteSortingField(IFieldWriter fieldData, Lucene.Index.Sorter.DocMap sortMap)
     {
         int[] ordMap = new int[fieldData.GetDocsWithFieldSet().Cardinality()]; // new ord to old ord
         int[] oldOrdMap = new int[fieldData.GetDocsWithFieldSet().Cardinality()]; // old ord to new ord
@@ -328,7 +328,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
     public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
     {
-        MergeScorerData mergeScorerData = flatVectorWriter.MergeOneFlatVectorFieldForMergeScorer(fieldInfo, mergeState, this.BuildsGraph);
+        IMergeScorerData mergeScorerData = flatVectorWriter.MergeOneFlatVectorFieldForMergeScorer(fieldInfo, mergeState, this.BuildsGraph);
         if (mergeScorerData != null)
         {
             preparedMergeScorers.Add(mergeScorerData);
@@ -350,7 +350,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             int totalVectorCount = vectorValues == null ? 0 : vectorValues.Size();
             if (BuildsGraph(totalVectorCount))
             {
-                CloseableRandomVectorScorerSupplier mergeScorer = MergeScorerSupplier(fieldInfo, mergeScorerData);
+                ICloseableRandomVectorScorerSupplier mergeScorer = MergeScorerSupplier(fieldInfo, mergeScorerData);
                 if (mergeScorer != null)
                 {
                     try
@@ -367,7 +367,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
                 }
                 else
                 {
-                    RandomVectorScorerSupplier scorerSupplier = flatVectorsReader.GetFlatVectorScorer(fieldInfo.GetName()).GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), vectorValues);
+                    IRandomVectorScorerSupplier scorerSupplier = flatVectorsReader.GetFlatVectorScorer(fieldInfo.GetName()).GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), vectorValues);
                     BuildAndWriteGraph(fieldInfo, mergeState, vectorValues, scorerSupplier, totalVectorCount);
                 }
             }
@@ -382,18 +382,18 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
     /// Returns the merge scorer the flat writer prepared, or the one the reader builds from the merged
     /// vectors. Returns <c>null</c> if neither path supports the field.
     /// </summary>
-    private CloseableRandomVectorScorerSupplier MergeScorerSupplier(FieldInfo fieldInfo, MergeScorerData prepared)
+    private ICloseableRandomVectorScorerSupplier MergeScorerSupplier(FieldInfo fieldInfo, IMergeScorerData prepared)
     {
         if (prepared != null)
         {
-            CloseableRandomVectorScorerSupplier supplier = prepared.ScorerSupplier(flatVectorsReader);
+            ICloseableRandomVectorScorerSupplier supplier = prepared.ScorerSupplier(flatVectorsReader);
             if (supplier != null)
             {
                 return supplier;
             }
         }
 
-        if (flatVectorsReader is QuantizedVectorsReader quantizedVectorsReader && fieldInfo.GetVectorEncoding().IsFloatingPoint())
+        if (flatVectorsReader is IQuantizedVectorsReader quantizedVectorsReader && fieldInfo.GetVectorEncoding().IsFloatingPoint())
         {
             return quantizedVectorsReader.GetRandomVectorScorerSupplierForMerge(fieldInfo, segmentWriteState.WithHints(FileTypeHint.DATA, FileDataHint.KNN_VECTORS, DataAccessHint.RANDOM));
         }
@@ -401,12 +401,12 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         return null;
     }
 
-    private void BuildAndWriteGraph(FieldInfo fieldInfo, MergeState mergeState, KnnVectorValues vectorValues, RandomVectorScorerSupplier scorerSupplier, int totalVectorCount)
+    private void BuildAndWriteGraph(FieldInfo fieldInfo, MergeState mergeState, KnnVectorValues vectorValues, IRandomVectorScorerSupplier scorerSupplier, int totalVectorCount)
     {
         long vectorIndexOffset = vectorIndex.GetFilePointer();
         OnHeapHnswGraph graph = null;
         int[][] vectorIndexNodeOffsets = null;
-        HnswGraphMerger merger = CreateGraphMerger(fieldInfo, scorerSupplier, mergeState.intraMergeTaskExecutor == null ? null : new TaskExecutor(mergeState.intraMergeTaskExecutor), numMergeWorkers, mergeState.CheckAborted);
+        IHnswGraphMerger merger = CreateGraphMerger(fieldInfo, scorerSupplier, mergeState.intraMergeTaskExecutor == null ? null : new TaskExecutor(mergeState.intraMergeTaskExecutor), numMergeWorkers, mergeState.CheckAborted);
         for (int i = 0; i < mergeState.liveDocs.Length; i++)
         {
             if (HasVectorValues(mergeState.fieldInfos[i], fieldInfo.name))
@@ -572,7 +572,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         }
     }
 
-    private HnswGraphMerger CreateGraphMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, TaskExecutor parallelMergeTaskExecutor, int numParallelMergeWorkers, IORunnable abortCheck)
+    private IHnswGraphMerger CreateGraphMerger(FieldInfo fieldInfo, IRandomVectorScorerSupplier scorerSupplier, TaskExecutor parallelMergeTaskExecutor, int numParallelMergeWorkers, IORunnable abortCheck)
     {
         if (mergeExec != null)
         {
@@ -631,12 +631,12 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         return numNodes > expectedVisitedNodes && expectedVisitedNodes > 0;
     }
 
-    private class FieldWriter<T> : KnnFieldVectorsWriter<T>, FieldWriter
+    private class FieldWriter<T> : KnnFieldVectorsWriter<T>, IFieldWriter
         where T : class
     {
         private static readonly long SHALLOW_SIZE = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldWriter<T>));
         internal readonly FieldInfo fieldInfo;
-        FieldInfo FieldWriter.fieldInfo => fieldInfo;
+        FieldInfo IFieldWriter.fieldInfo => fieldInfo;
         // only created when needed
         private HnswGraphBuilder hnswGraphBuilder;
         private int lastDocID = -1;
@@ -646,18 +646,18 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         private readonly int M;
         private readonly int beamWidth;
         private readonly InfoStream infoStream;
-        private readonly RandomVectorScorerSupplier scorerSupplier;
-        internal static FieldWriter Create(FlatVectorsScorer scorer, FlatFieldVectorsWriter flatFieldVectorsWriter, FieldInfo fieldInfo, int M, int beamWidth, InfoStream infoStream, int tinySegmentsThreshold)
+        private readonly IRandomVectorScorerSupplier scorerSupplier;
+        internal static IFieldWriter Create(IFlatVectorsScorer scorer, IFlatFieldVectorsWriter flatFieldVectorsWriter, FieldInfo fieldInfo, int M, int beamWidth, InfoStream infoStream, int tinySegmentsThreshold)
         {
             return fieldInfo.GetVectorEncoding() switch
             {
-                VectorEncoding.BYTE => (FieldWriter)new FieldWriter<byte[]>(scorer, (FlatFieldVectorsWriter<byte[]>)flatFieldVectorsWriter, fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
-                VectorEncoding.FLOAT16 => (FieldWriter)new FieldWriter<short[]>(scorer, (FlatFieldVectorsWriter<short[]>)flatFieldVectorsWriter, fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
-                VectorEncoding.FLOAT32 => (FieldWriter)new FieldWriter<float[]>(scorer, (FlatFieldVectorsWriter<float[]>)flatFieldVectorsWriter, fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold)
+                VectorEncoding.BYTE => (IFieldWriter)new FieldWriter<byte[]>(scorer, (FlatFieldVectorsWriter<byte[]>)flatFieldVectorsWriter, fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
+                VectorEncoding.FLOAT16 => (IFieldWriter)new FieldWriter<short[]>(scorer, (FlatFieldVectorsWriter<short[]>)flatFieldVectorsWriter, fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
+                VectorEncoding.FLOAT32 => (IFieldWriter)new FieldWriter<float[]>(scorer, (FlatFieldVectorsWriter<float[]>)flatFieldVectorsWriter, fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold)
             };
         }
 
-        internal FieldWriter(FlatVectorsScorer scorer, FlatFieldVectorsWriter<T> flatFieldVectorsWriter, FieldInfo fieldInfo, int M, int beamWidth, InfoStream infoStream, int tinySegmentsThreshold)
+        internal FieldWriter(IFlatVectorsScorer scorer, FlatFieldVectorsWriter<T> flatFieldVectorsWriter, FieldInfo fieldInfo, int M, int beamWidth, InfoStream infoStream, int tinySegmentsThreshold)
         {
             this.fieldInfo = fieldInfo;
             this.M = M;
@@ -791,7 +791,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         }
     }
 
-    private interface FieldWriter : KnnFieldVectorsWriter
+    private interface IFieldWriter : IKnnFieldVectorsWriter
     {
         FieldInfo fieldInfo { get; }
         long OwnRamBytesUsed();

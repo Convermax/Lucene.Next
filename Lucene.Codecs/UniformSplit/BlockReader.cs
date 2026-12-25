@@ -16,7 +16,7 @@ namespace Lucene.Codecs.UniformSplit;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class BlockReader : BaseTermsEnum, Accountable
+public class BlockReader : BaseTermsEnum, IAccountable
 {
     private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockReader)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(IndexInput)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(ByteArrayDataInput)) * 2;
     /// <summary>
@@ -41,11 +41,11 @@ public class BlockReader : BaseTermsEnum, Accountable
     /// <summary>
     /// <c>IndexDictionary.Browser</c> supplier for lazy loading.
     /// </summary>
-    protected readonly IndexDictionary.BrowserSupplier dictionaryBrowserSupplier;
+    protected readonly IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier;
     /// <summary>
     /// Holds the <c>IndexDictionary.Browser</c> once loaded.
     /// </summary>
-    protected IndexDictionary.BrowserInterface dictionaryBrowser;
+    protected IIndexDictionary.BrowserInterface dictionaryBrowser;
     /// <summary>
     /// Current block start file pointer, absolute in the <see cref="UniformSplitPostingsFormat.TERMS_BLOCKS_EXTENSION">block file</see>.
     /// </summary>
@@ -94,7 +94,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     /// <param name="dictionaryBrowserSupplier">to load the <c>IndexDictionary.Browser</c> lazily in <see cref="SeekCeil(BytesRef)"/>.</param>
     /// <param name="blockDecoder">Optional block decoder, may be null if none. It can be used for
     ///     decompression or decryption.</param>
-    protected internal BlockReader(IndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder)
+    protected internal BlockReader(IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder)
     {
         this.dictionaryBrowserSupplier = dictionaryBrowserSupplier;
         this.blockInput = blockInput;
@@ -567,7 +567,7 @@ public class BlockReader : BaseTermsEnum, Accountable
         return BASE_RAM_USAGE + (blockLineReader == null ? 0 : blockLineReader.RamBytesUsed()) + (blockReadBuffer == null ? 0 : RamUsageUtil.RamBytesUsedByByteArrayOfLength(blockReadBuffer.Length())) + (termStateSerializer == null ? 0 : termStateSerializer.RamBytesUsed()) + (forcedTerm == null ? 0 : RamUsageUtil.RamBytesUsed(forcedTerm)) + (blockHeader == null ? 0 : blockHeader.RamBytesUsed()) + (blockLine == null ? 0 : blockLine.RamBytesUsed()) + (termState == null ? 0 : RamUsageUtil.RamBytesUsed(termState));
     }
 
-    protected virtual IndexDictionary.BrowserInterface GetOrCreateDictionaryBrowser()
+    protected virtual IIndexDictionary.BrowserInterface GetOrCreateDictionaryBrowser()
     {
         if (dictionaryBrowser == null)
         {

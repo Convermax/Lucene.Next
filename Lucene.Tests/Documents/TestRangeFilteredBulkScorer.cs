@@ -100,7 +100,7 @@ public class TestRangeFilteredBulkScorer : LuceneTestCase
     /// <summary>
     /// Records {@link LeafCollector#collectRange} calls as {@code [min inclusive, max exclusive)}.
     /// </summary>
-    private class RangeRecordingCollector : LeafCollector
+    private class RangeRecordingCollector : ILeafCollector
     {
         internal readonly IList<int[]> ranges = new List<int[]>();
         private DocIdSetIterator competitiveIterator;

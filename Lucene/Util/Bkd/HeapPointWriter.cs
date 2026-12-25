@@ -4,7 +4,7 @@ namespace Lucene.Util.Bkd;
 /// Utility class to write new points into in-heap arrays.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public sealed class HeapPointWriter : PointWriter
+public sealed class HeapPointWriter : IPointWriter
 {
     private readonly byte[] block;
     internal readonly int size;
@@ -38,7 +38,7 @@ public sealed class HeapPointWriter : PointWriter
     /// <summary>
     /// Returns a reference, in <c>result</c>, to the byte[] slice holding this value
     /// </summary>
-    public PointValue GetPackedValueSlice(int index)
+    public IPointValue GetPackedValueSlice(int index)
     {
         if (Asserts.Enabled && !(index < nextWrite))
             throw new InvalidOperationException("nextWrite=" + nextWrite + " vs index=" + index);
@@ -60,7 +60,7 @@ public sealed class HeapPointWriter : PointWriter
         nextWrite++;
     }
 
-    public void Append(PointValue pointValue)
+    public void Append(IPointValue pointValue)
     {
         if (Asserts.Enabled && !(closed == false))
             throw new InvalidOperationException("point writer is already closed");
@@ -197,7 +197,7 @@ public sealed class HeapPointWriter : PointWriter
         return nextWrite;
     }
 
-    public PointReader GetReader(long start, long length)
+    public IPointReader GetReader(long start, long length)
     {
         if (Asserts.Enabled && !closed)
             throw new InvalidOperationException("point writer is still open and trying to get a reader");
@@ -225,7 +225,7 @@ public sealed class HeapPointWriter : PointWriter
     /// <summary>
     /// Reusable implementation for a point value on-heap
     /// </summary>
-    private class HeapPointValue : PointValue
+    private class HeapPointValue : IPointValue
     {
         private readonly BytesRef packedValue;
         private readonly BytesRef packedValueDocID;

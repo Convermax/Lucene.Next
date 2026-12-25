@@ -1,13 +1,13 @@
 using System.Text;
 using Lucene.Index;
 using Lucene.Util;
-using static Lucene.Documents.StoredValue.Type;
+using static Lucene.Documents.StoredValueType;
 
 namespace Lucene.Documents.Columns;
 
 /// <summary>
 /// Static validation and bounds-checking helpers for the columnar indexing path. These helpers are
-/// pure functions over the public column API and <see cref="IndexableFieldType"/>; they do not touch any
+/// pure functions over the public column API and <see cref="IIndexableFieldType"/>; they do not touch any
 /// indexing-chain state.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
@@ -42,7 +42,7 @@ public sealed class ColumnValidation
     /// Used by the column-batch path to enforce that, when several columns share a field name, each
     /// feature is carried by at most one column.
     /// </summary>
-    public static int FeatureMask(IndexableFieldType fieldType)
+    public static int FeatureMask(IIndexableFieldType fieldType)
     {
         int mask = 0;
         if (fieldType.IndexOptions != IndexOptions.NONE)
@@ -119,7 +119,7 @@ public sealed class ColumnValidation
     /// Throws <see cref="ArgumentException"/> if <c>fieldType</c> declares no indexing feature (no
     /// doc values, no points, not stored, no index options, no vectors).
     /// </summary>
-    public static void ValidateColumnHasIndexingFeature(string fieldName, IndexableFieldType fieldType)
+    public static void ValidateColumnHasIndexingFeature(string fieldName, IIndexableFieldType fieldType)
     {
         if (fieldType.DocValuesType() == DocValuesType.NONE && fieldType.PointDimensionCount() == 0 && fieldType.IsStored == false && fieldType.IndexOptions == IndexOptions.NONE && fieldType.VectorDimension() == 0)
         {
@@ -130,7 +130,7 @@ public sealed class ColumnValidation
     /// <summary>
     /// Validates a <see cref="LongColumn"/> against the field type it will feed.
     /// </summary>
-    public static void ValidateLongColumn(LongColumn column, IndexableFieldType fieldType)
+    public static void ValidateLongColumn(LongColumn column, IIndexableFieldType fieldType)
     {
         int pointDims = fieldType.PointDimensionCount();
         if (pointDims != 0)
@@ -149,7 +149,7 @@ public sealed class ColumnValidation
 
         if (fieldType.IsStored)
         {
-            StoredValue.Type storedType = column.StoredType();
+            StoredValueType storedType = column.StoredType();
             switch (storedType)
             {
                 case INTEGER:
@@ -172,7 +172,7 @@ public sealed class ColumnValidation
     /// <summary>
     /// Validates a <see cref="BinaryColumn"/> against the field type it will feed.
     /// </summary>
-    public static void ValidateBinaryColumn(BinaryColumn column, IndexableFieldType fieldType)
+    public static void ValidateBinaryColumn(BinaryColumn column, IIndexableFieldType fieldType)
     {
         DocValuesType dvType = fieldType.DocValuesType();
         if (dvType == DocValuesType.NUMERIC || dvType == DocValuesType.SORTED_NUMERIC)
@@ -182,7 +182,7 @@ public sealed class ColumnValidation
 
         if (fieldType.IsStored)
         {
-            StoredValue.Type storedType = column.StoredType();
+            StoredValueType storedType = column.StoredType();
             switch (storedType)
             {
                 case BINARY:
@@ -205,7 +205,7 @@ public sealed class ColumnValidation
     /// <summary>
     /// Validates a <see cref="DictionaryColumn"/> against the field type it will feed.
     /// </summary>
-    public static void ValidateDictionaryColumn(DictionaryColumn column, IndexableFieldType fieldType)
+    public static void ValidateDictionaryColumn(DictionaryColumn column, IIndexableFieldType fieldType)
     {
         DocValuesType dv = fieldType.DocValuesType();
         if (dv == DocValuesType.NUMERIC || dv == DocValuesType.SORTED_NUMERIC)
@@ -225,7 +225,7 @@ public sealed class ColumnValidation
 
         if (fieldType.IsStored)
         {
-            StoredValue.Type storedType = column.StoredType();
+            StoredValueType storedType = column.StoredType();
             switch (storedType)
             {
                 case BINARY:
@@ -248,7 +248,7 @@ public sealed class ColumnValidation
     /// <summary>
     /// Validates a <see cref="TokenStreamColumn"/> against the field type it will feed.
     /// </summary>
-    public static void ValidateTokenStreamColumn(TokenStreamColumn column, IndexableFieldType fieldType)
+    public static void ValidateTokenStreamColumn(TokenStreamColumn column, IIndexableFieldType fieldType)
     {
         if (fieldType.IndexOptions == IndexOptions.NONE || fieldType.IsTokenized == false)
         {
@@ -264,7 +264,7 @@ public sealed class ColumnValidation
     /// <summary>
     /// Validates a <c>VectorColumn</c> against the field type it will feed.
     /// </summary>
-    public static void ValidateVectorColumn(VectorColumn column, IndexableFieldType fieldType)
+    public static void ValidateVectorColumn(VectorColumn column, IIndexableFieldType fieldType)
     {
         if (fieldType.VectorDimension() <= 0)
         {

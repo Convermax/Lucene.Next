@@ -88,7 +88,7 @@ public sealed class FieldMaskingSpanQuery : SpanQuery
     {
         if (visitor.AcceptField(field))
         {
-            maskedQuery.Visit(visitor.GetSubVisitor(BooleanClause.Occur.MUST, this));
+            maskedQuery.Visit(visitor.GetSubVisitor(Occur.MUST, this));
         }
     }
 

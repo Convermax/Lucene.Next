@@ -3,7 +3,7 @@ using Lucene.Search;
 
 namespace Lucene.Tests.Search;
 
-public class DummyTotalHitCountCollector : Collector
+public class DummyTotalHitCountCollector : ICollector
 {
     private int totalHits;
     /// <summary>
@@ -26,12 +26,12 @@ public class DummyTotalHitCountCollector : Collector
         return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
     }
 
-    public virtual LeafCollector GetLeafCollector(LeafReaderContext context)
+    public virtual ILeafCollector GetLeafCollector(LeafReaderContext context)
     {
         return new AnonymousLeafCollector(this);
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -52,12 +52,12 @@ public class DummyTotalHitCountCollector : Collector
     /// <summary>
     /// Create a collector manager.
     /// </summary>
-    public static CollectorManager<DummyTotalHitCountCollector, int> CreateManager()
+    public static ICollectorManager<DummyTotalHitCountCollector, int> CreateManager()
     {
         return new AnonymousCollectorManager();
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<DummyTotalHitCountCollector, int>
+    private sealed class AnonymousCollectorManager : ICollectorManager<DummyTotalHitCountCollector, int>
     {
         public DummyTotalHitCountCollector NewCollector()
         {

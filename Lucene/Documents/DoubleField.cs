@@ -159,7 +159,7 @@ public sealed class DoubleField : Field
     /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector)
     {
-        return new SortedNumericSortField(field, SortField.Type.DOUBLE, reverse, selector, null);
+        return new SortedNumericSortField(field, SortFieldType.DOUBLE, reverse, selector, null);
     }
 
     /// <summary>
@@ -171,6 +171,6 @@ public sealed class DoubleField : Field
     /// <param name="missingValue">a sort value to use for documents with no value in the field</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector, double missingValue)
     {
-        return new SortedNumericSortField(field, SortField.Type.DOUBLE, reverse, selector, missingValue);
+        return new SortedNumericSortField(field, SortFieldType.DOUBLE, reverse, selector, missingValue);
     }
 }

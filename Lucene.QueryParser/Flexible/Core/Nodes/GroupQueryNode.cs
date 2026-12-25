@@ -30,7 +30,7 @@ public class GroupQueryNode : QueryNodeImpl
     /// <summary>
     /// This QueryNode is used to identify parenthesis on the original query string
     /// </summary>
-    public GroupQueryNode(QueryNode query)
+    public GroupQueryNode(IQueryNode query)
     {
         if (query == null)
         {
@@ -42,7 +42,7 @@ public class GroupQueryNode : QueryNodeImpl
         Add(query);
     }
 
-    public virtual QueryNode GetChild()
+    public virtual IQueryNode GetChild()
     {
         return GetChildren()[0];
     }
@@ -52,21 +52,21 @@ public class GroupQueryNode : QueryNodeImpl
         return "<group>" + "\n" + GetChild().ToString() + "\n</group>";
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChild() == null)
             return "";
         return "( " + GetChild().ToQueryString(escapeSyntaxParser) + " )";
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         return base.CloneTree();
     }
 
-    public virtual void SetChild(QueryNode child)
+    public virtual void SetChild(IQueryNode child)
     {
-        IList<QueryNode> list = new List();
+        IList<IQueryNode> list = new List();
         list.Add(child);
         this.Set(list);
     }

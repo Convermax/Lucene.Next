@@ -638,7 +638,7 @@ public class TestLiveDocs : LuceneTestCase
             FixedBitSet deleted = RandomBitSet(maxDoc, deleteRate);
             FixedBitSet candidates = RandomBitSet(maxDoc, candidateRate);
 
-            foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
+            foreach (ILiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
             {
                 FixedBitSet expected = candidates.Clone();
                 FixedBitSet actual = candidates.Clone();
@@ -663,7 +663,7 @@ public class TestLiveDocs : LuceneTestCase
             double deleteRate = DELETE_RATES[Random().NextInt(DELETE_RATES.Length)];
             FixedBitSet deleted = RandomBitSet(maxDoc, deleteRate);
 
-            foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
+            foreach (ILiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
             {
                 foreach (int window in WINDOWS)
                 {
@@ -693,7 +693,7 @@ public class TestLiveDocs : LuceneTestCase
             FixedBitSet deleted = RandomBitSet(maxDoc, 0.2);
             int offset = maxDoc - (maxDoc % window);
 
-            foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
+            foreach (ILiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
             {
                 FixedBitSet expected = FullWindow(window, maxDoc, offset);
                 FixedBitSet actual = expected.Clone();
@@ -730,7 +730,7 @@ public class TestLiveDocs : LuceneTestCase
             FixedBitSet deleted = RandomBitSet(maxDoc, deleteRate);
             FixedBitSet before = RandomBitSet(maxDoc, candidateRate);
 
-            foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
+            foreach (ILiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
             {
                 FixedBitSet after = before.Clone();
 
@@ -749,7 +749,7 @@ public class TestLiveDocs : LuceneTestCase
         int maxDoc = 1000;
         FixedBitSet deleted = RandomBitSet(maxDoc, 0.2);
 
-        foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
+        foreach (ILiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
         {
             FixedBitSet bitSet = new FixedBitSet(maxDoc + 64);
             bitSet.Set(maxDoc);
@@ -764,7 +764,7 @@ public class TestLiveDocs : LuceneTestCase
         // The default implementation does not throw when the backing bit set extends beyond maxDoc, so
         // it silently reads bits that are not part of the Bits instance. The overrides are stricter on
         // purpose: this is what FixedBitSet#applyMask has always done.
-        foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 64))
+        foreach (ILiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 64))
         {
             FixedBitSet bitSet = new FixedBitSet(maxDoc + 64);
             bitSet.Set(maxDoc);
@@ -779,7 +779,7 @@ public class TestLiveDocs : LuceneTestCase
         int offset = maxDoc + TestUtil.NextInt(Random(), 1, 4096);
         FixedBitSet deleted = RandomBitSet(maxDoc, 0.2);
 
-        foreach (LiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
+        foreach (ILiveDocs liveDocs in LiveDocsViews(maxDoc, deleted, 0))
         {
             FixedBitSet empty = new FixedBitSet(2048);
             FixedBitSet nonEmpty = new FixedBitSet(2048);
@@ -799,12 +799,12 @@ public class TestLiveDocs : LuceneTestCase
     /// Wraps a {@link Bits} instance so that {@link Bits#applyMask} resolves to the default
     /// implementation, which is the specification that overrides must match.
     /// </summary>
-    private static Bits DefaultApplyMask(Bits @in)
+    private static IBits DefaultApplyMask(IBits @in)
     {
         return new AnonymousBits(@in);
     }
 
-    private sealed class AnonymousBits(Bits @in) : Bits
+    private sealed class AnonymousBits(IBits @in) : IBits
     {
         public bool Get(int index)
         {
@@ -820,7 +820,7 @@ public class TestLiveDocs : LuceneTestCase
     /// <summary>
     /// Returns a sparse and a dense view of the same deleted docs, over the same maxDoc.
     /// </summary>
-    private static IList<LiveDocs> LiveDocsViews(int maxDoc, FixedBitSet deleted, int padding)
+    private static IList<ILiveDocs> LiveDocsViews(int maxDoc, FixedBitSet deleted, int padding)
     {
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc + padding);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc + padding);
@@ -831,7 +831,7 @@ public class TestLiveDocs : LuceneTestCase
             fixedSet.Clear(doc);
         }
 
-        return ListUtils.Of<LiveDocs>(SparseLiveDocs.Builder(sparseSet, maxDoc).Build(), DenseLiveDocs.Builder(fixedSet, maxDoc).Build());
+        return ListUtils.Of<ILiveDocs>(SparseLiveDocs.Builder(sparseSet, maxDoc).Build(), DenseLiveDocs.Builder(fixedSet, maxDoc).Build());
     }
 
     private static FixedBitSet RandomBitSet(int length, double setRate)

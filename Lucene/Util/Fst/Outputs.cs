@@ -87,6 +87,6 @@ public abstract class Outputs<T>
     /// <summary>
     /// Return memory usage for the provided output.
     /// </summary>
-    /// <seealso cref="Lucene.Util.Accountable"/>
+    /// <seealso cref="Lucene.Util.IAccountable"/>
     public abstract long RamBytesUsed(T output);
 }

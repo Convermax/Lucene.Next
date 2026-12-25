@@ -13,7 +13,7 @@ namespace Lucene.Tests.Index;
 
 public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
 {
-    private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
+    private static readonly IIndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
     /// <summary>
     /// Override and return {@code false} if the format does not support setting doc values skip index.
     /// </summary>
@@ -239,7 +239,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         var builder = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(softDeletesField, parentField);
         foreach (string field in fieldNames)
         {
-            IndexableFieldType fieldType = RandomFieldType(Random(), field);
+            IIndexableFieldType fieldType = RandomFieldType(Random(), field);
             bool storeTermVectors = false;
             bool storePayloads = false;
             bool omitNorms = false;
@@ -276,7 +276,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         return Codec.GetDefault().KnnVectorsFormat().GetMaxDimensions(fieldName);
     }
 
-    private IndexableFieldType RandomFieldType(Random r, string fieldName)
+    private IIndexableFieldType RandomFieldType(Random r, string fieldName)
     {
         FieldType type = new FieldType();
         if (r.NextBoolean())

@@ -90,7 +90,7 @@ public abstract class PhraseWeight : Weight
         return Explanation.Match(scoreExplanation.GetValue(), "weight(" + GetQuery() + " in " + doc + ") [" + similarity.GetType().GetSimpleName() + "], result of:", scoreExplanation);
     }
 
-    public override Matches Matches(LeafReaderContext context, int doc)
+    public override IMatches Matches(LeafReaderContext context, int doc)
     {
         return MatchesUtils.ForField(field, () =>
         {
@@ -110,7 +110,7 @@ public abstract class PhraseWeight : Weight
         });
     }
 
-    private sealed class AnonymousMatchesIterator : MatchesIterator
+    private sealed class AnonymousMatchesIterator : IMatchesIterator
     {
         internal bool started = false;
         public bool Next()
@@ -143,7 +143,7 @@ public abstract class PhraseWeight : Weight
             return matcher.EndOffset();
         }
 
-        public MatchesIterator GetSubMatches()
+        public IMatchesIterator GetSubMatches()
         {
             // phrases are treated as leaves
             return null;

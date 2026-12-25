@@ -42,12 +42,12 @@ internal sealed class SeededHnswGraphSearcher : AbstractHnswGraphSearcher
         this.seedOrds = seedOrds;
     }
 
-    internal override void SearchLevel(KnnCollector results, RandomVectorScorer scorer, int level, int[] eps, HnswGraph graph, Bits acceptOrds)
+    internal override void SearchLevel(IKnnCollector results, IRandomVectorScorer scorer, int level, int[] eps, HnswGraph graph, IBits acceptOrds)
     {
         @delegate.SearchLevel(results, scorer, level, eps, graph, acceptOrds);
     }
 
-    internal override int[] FindBestEntryPoint(RandomVectorScorer scorer, HnswGraph graph, KnnCollector collector)
+    internal override int[] FindBestEntryPoint(IRandomVectorScorer scorer, HnswGraph graph, IKnnCollector collector)
     {
         return seedOrds;
     }

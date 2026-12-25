@@ -25,7 +25,7 @@ public class TestHnswConcurrentMergeRetryScorer : LuceneTestCase
     /// A scorer that runs worker 1 the first time worker 0 points it away from node 1, i.e. while
     /// worker 0 links node 1 and before it tries to promote node 1 to entry node.
     /// </summary>
-    private sealed class Scorer(TestHnswConcurrentMergeRetryScorer test) : UpdateableRandomVectorScorer
+    private sealed class Scorer(TestHnswConcurrentMergeRetryScorer test) : IUpdateableRandomVectorScorer
     {
         private int ord = -1;
 
@@ -54,7 +54,7 @@ public class TestHnswConcurrentMergeRetryScorer : LuceneTestCase
 
     public virtual void TestLostPromotionRetryScoresAgainstInsertedNode()
     {
-        RandomVectorScorerSupplier supplier = new AnonymousRandomVectorScorerSupplier(this);
+        IRandomVectorScorerSupplier supplier = new AnonymousRandomVectorScorerSupplier(this);
         OnHeapHnswGraph graph = new OnHeapHnswGraph(2, X.Length);
         long savedRandSeed = HnswGraphBuilder.randSeed;
         try
@@ -90,14 +90,14 @@ public class TestHnswConcurrentMergeRetryScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousRandomVectorScorerSupplier(TestHnswConcurrentMergeRetryScorer test) : RandomVectorScorerSupplier
+    private sealed class AnonymousRandomVectorScorerSupplier(TestHnswConcurrentMergeRetryScorer test) : IRandomVectorScorerSupplier
     {
-        public UpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer Scorer()
         {
             return new Scorer(test);
         }
 
-        public RandomVectorScorerSupplier Copy()
+        public IRandomVectorScorerSupplier Copy()
         {
             return this;
         }

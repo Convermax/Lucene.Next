@@ -1,5 +1,5 @@
 namespace Lucene.Support;
 
-public interface ExecutionCondition
+public interface IExecutionCondition
 {
 }

@@ -5,7 +5,6 @@ using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
-using static Lucene.Index.IndexWriterConfig;
 using static Lucene.Tests.Util.TestUtil;
 
 namespace Lucene.Search;
@@ -164,7 +163,7 @@ public class TestTermRangeQuery : LuceneTestCase
         InitializeIndex(new string[] { "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K" });
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        MultiTermQuery.RewriteMethod rewriteMethod = new MultiTermQuery.TopTermsScoringBooleanQueryRewrite(50);
+        RewriteMethod rewriteMethod = new MultiTermQuery.TopTermsScoringBooleanQueryRewrite(50);
         TermRangeQuery query = TermRangeQuery.NewStringRange("content", "B", "J", true, true, rewriteMethod);
         CheckBooleanTerms(searcher, query, "B", "C", "D", "E", "F", "G", "H", "I", "J");
         int savedClauseCount = IndexSearcher.GetMaxClauseCount();
@@ -234,10 +233,10 @@ public class TestTermRangeQuery : LuceneTestCase
         {
             internal char[] buffer = new char[1];
             internal bool done = false;
-            internal CharTermAttribute termAtt;
+            internal ICharTermAttribute termAtt;
             public SingleCharTokenizer() : base()
             {
-                termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+                termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
             }
 
             public override bool IncrementToken()

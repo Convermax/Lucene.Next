@@ -38,7 +38,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     // Tests that the creation of another scorer does not disturb previous scorers
     [Theory]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestMultipleByteScorers(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
+    public virtual void TestMultipleByteScorers(IFlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         byte[] vec0 = new byte[]
         {
@@ -87,7 +87,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     // Tests that the creation of another scorer does not perturb previous scorers
     [Theory]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestMultipleFloatScorers(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
+    public virtual void TestMultipleFloatScorers(IFlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         float[] vec0 = new float[]
         {
@@ -135,7 +135,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     [Theory]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestCheckByteDimensions(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
+    public virtual void TestCheckByteDimensions(IFlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         byte[] vec0 = new byte[4];
         string fileName = "testCheckByteDimensions";
@@ -159,7 +159,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     [Theory]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestCheckFloatDimensions(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
+    public virtual void TestCheckFloatDimensions(IFlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         float[] vec0 = new float[4];
         string fileName = "testCheckFloatDimensions";
@@ -183,7 +183,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     [Theory]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestBulkScorerBytes(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
+    public virtual void TestBulkScorerBytes(IFlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         int dims = Random().NextInt(1, 1024);
         int size = Random().NextInt(2, 255);
@@ -217,7 +217,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     // TODO: incredibly slow
     [Theory(Skip = "Nightly")]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestBulkScorerFloats(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
+    public virtual void TestBulkScorerFloats(IFlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         int dims = Random().NextInt(1, 1024);
         int size = Random().NextInt(2, 255);
@@ -250,7 +250,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     [Theory]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestOnHeapBulkScorerFloats(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
+    public virtual void TestOnHeapBulkScorerFloats(IFlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         int dims = Random().NextInt(1, 1024);
         int size = Random().NextInt(2, 255);
@@ -269,7 +269,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         }
     }
 
-    internal virtual void AssertBulkEqualsNonBulk(KnnVectorValues values, VectorSimilarityFunction sim, FlatVectorsScorer flatVectorsScorer)
+    internal virtual void AssertBulkEqualsNonBulk(KnnVectorValues values, VectorSimilarityFunction sim, IFlatVectorsScorer flatVectorsScorer)
     {
         int dims = values.Dimension();
         int size = values.Size();
@@ -291,7 +291,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     }
 
     // score through the supplier/updatableScorer interface
-    internal virtual void AssertBulkEqualsNonBulkSupplier(KnnVectorValues values, VectorSimilarityFunction sim, FlatVectorsScorer flatVectorsScorer)
+    internal virtual void AssertBulkEqualsNonBulkSupplier(KnnVectorValues values, VectorSimilarityFunction sim, IFlatVectorsScorer flatVectorsScorer)
     {
         int size = values.Size();
         float delta = 1E-3F * size;
@@ -316,7 +316,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     }
 
     // asserts scores against the default scorer.
-    internal virtual void AssertScoresAgainstDefaultFlatScorer(KnnVectorValues values, VectorSimilarityFunction sim, FlatVectorsScorer flatVectorsScorer)
+    internal virtual void AssertScoresAgainstDefaultFlatScorer(KnnVectorValues values, VectorSimilarityFunction sim, IFlatVectorsScorer flatVectorsScorer)
     {
         int size = values.Size();
         float delta = 1E-3F * size;
@@ -343,7 +343,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         }
     }
 
-    internal virtual void AssertNoScoreBeyondNumNodes(RandomVectorScorer scorer, int maxSize)
+    internal virtual void AssertNoScoreBeyondNumNodes(IRandomVectorScorer scorer, int maxSize)
     {
         int numNodes = Random().NextInt(0, maxSize);
         int[] indices = new int[numNodes + 1];
@@ -371,12 +371,12 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         return fa;
     }
 
-    internal virtual ByteVectorValues ByteVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim, FlatVectorsScorer flatVectorsScorer)
+    internal virtual ByteVectorValues ByteVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim, IFlatVectorsScorer flatVectorsScorer)
     {
         return new OffHeapByteVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("byteValues", 0, @in.Length()), dims, flatVectorsScorer, sim);
     }
 
-    internal virtual FloatVectorValues FloatVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim, FlatVectorsScorer flatVectorsScorer)
+    internal virtual FloatVectorValues FloatVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim, IFlatVectorsScorer flatVectorsScorer)
     {
         return new OffHeapFloatVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("floatValues", 0, @in.Length()), dims * sizeof(float), flatVectorsScorer, sim);
     }

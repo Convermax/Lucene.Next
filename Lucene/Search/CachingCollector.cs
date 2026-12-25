@@ -42,21 +42,21 @@ public abstract class CachingCollector : FilterCollector
         internal IList<LeafReaderContext> contexts;
         internal IList<int[]> docs;
         internal int maxDocsToCache;
-        internal NoScoreCachingCollector(Collector @in, int maxDocsToCache) : base(@in)
+        internal NoScoreCachingCollector(ICollector @in, int maxDocsToCache) : base(@in)
         {
             this.maxDocsToCache = maxDocsToCache;
             contexts = new List<LeafReaderContext>();
             docs = new List<int[]>();
         }
 
-        protected virtual NoScoreCachingLeafCollector Wrap(LeafCollector @in, int maxDocsToCache)
+        protected virtual NoScoreCachingLeafCollector Wrap(ILeafCollector @in, int maxDocsToCache)
         {
             return new NoScoreCachingLeafCollector(@in, maxDocsToCache, this);
         }
 
-        public override LeafCollector GetLeafCollector(LeafReaderContext context)
+        public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
-            LeafCollector @in = this.@in.GetLeafCollector(context);
+            ILeafCollector @in = this.@in.GetLeafCollector(context);
             if (maxDocsToCache >= 0)
             {
                 if (contexts != null)
@@ -79,7 +79,7 @@ public abstract class CachingCollector : FilterCollector
             this.docs = null;
         }
 
-        protected virtual void Collect(LeafCollector collector, int i)
+        protected virtual void Collect(ILeafCollector collector, int i)
         {
             int[] docs = this.docs[i];
             foreach (int doc in docs)
@@ -90,7 +90,7 @@ public abstract class CachingCollector : FilterCollector
             collector.Finish();
         }
 
-        public override void Replay(Collector other)
+        public override void Replay(ICollector other)
         {
             if (!IsCached())
             {
@@ -102,7 +102,7 @@ public abstract class CachingCollector : FilterCollector
             for (int i = 0; i < contexts.Count; ++i)
             {
                 LeafReaderContext context = contexts[i];
-                LeafCollector collector = other.GetLeafCollector(context);
+                ILeafCollector collector = other.GetLeafCollector(context);
                 Collect(collector, i);
             }
         }
@@ -111,12 +111,12 @@ public abstract class CachingCollector : FilterCollector
     private class ScoreCachingCollector : NoScoreCachingCollector
     {
         internal IList<float[]> scores;
-        internal ScoreCachingCollector(Collector @in, int maxDocsToCache) : base(@in, maxDocsToCache)
+        internal ScoreCachingCollector(ICollector @in, int maxDocsToCache) : base(@in, maxDocsToCache)
         {
             scores = new List<float[]>();
         }
 
-        protected override NoScoreCachingLeafCollector Wrap(LeafCollector @in, int maxDocsToCache)
+        protected override NoScoreCachingLeafCollector Wrap(ILeafCollector @in, int maxDocsToCache)
         {
             return new ScoreCachingLeafCollector(@in, maxDocsToCache, this);
         }
@@ -130,7 +130,7 @@ public abstract class CachingCollector : FilterCollector
             return Search.ScoreMode.COMPLETE;
         }
 
-        protected override void Collect(LeafCollector collector, int i)
+        protected override void Collect(ILeafCollector collector, int i)
         {
             int[] docs = this.docs[i];
             float[] scores = this.scores[i];
@@ -152,7 +152,7 @@ public abstract class CachingCollector : FilterCollector
         internal readonly NoScoreCachingCollector collector;
         internal int[] docs;
         internal int docCount;
-        internal NoScoreCachingLeafCollector(LeafCollector @in, int maxDocsToCache, NoScoreCachingCollector collector) : base(@in)
+        internal NoScoreCachingLeafCollector(ILeafCollector @in, int maxDocsToCache, NoScoreCachingCollector collector) : base(@in)
         {
             this.pclass = collector;
             this.maxDocsToCache = maxDocsToCache;
@@ -241,7 +241,7 @@ public abstract class CachingCollector : FilterCollector
     {
         internal Scorable scorer;
         internal float[] scores;
-        internal ScoreCachingLeafCollector(LeafCollector @in, int maxDocsToCache, ScoreCachingCollector collector) : base(@in, maxDocsToCache, collector)
+        internal ScoreCachingLeafCollector(ILeafCollector @in, int maxDocsToCache, ScoreCachingCollector collector) : base(@in, maxDocsToCache, collector)
         {
             scores = new float[docs.Length];
         }
@@ -284,11 +284,11 @@ public abstract class CachingCollector : FilterCollector
 
     /// <summary>
     /// Creates a <see cref="Lucene.Search.CachingCollector"/> which does not wrap another collector. The cached documents
-    /// and scores can later be <see cref="Replay(Collector)">replayed</see>.
+    /// and scores can later be <see cref="Replay(ICollector)">replayed</see>.
     /// </summary>
     public static CachingCollector Create(bool cacheScores, double maxRAMMB)
     {
-        Collector other = new AnonymousSimpleCollector();
+        ICollector other = new AnonymousSimpleCollector();
         return Create(other, cacheScores, maxRAMMB);
     }
 
@@ -313,7 +313,7 @@ public abstract class CachingCollector : FilterCollector
     ///     increases the RAM consumed per doc</param>
     /// <param name="maxRAMMB">the maximum RAM in MB to consume for caching the documents and scores. If the
     ///     collector exceeds the threshold, no documents and scores are cached.</param>
-    public static CachingCollector Create(Collector other, bool cacheScores, double maxRAMMB)
+    public static CachingCollector Create(ICollector other, bool cacheScores, double maxRAMMB)
     {
         int bytesPerDoc = sizeof(int);
         if (cacheScores)
@@ -334,14 +334,14 @@ public abstract class CachingCollector : FilterCollector
     ///     increases the RAM consumed per doc</param>
     /// <param name="maxDocsToCache">the maximum number of documents for caching the documents and possible
     ///     the scores. If the collector exceeds the threshold, no documents and scores are cached.</param>
-    public static CachingCollector Create(Collector other, bool cacheScores, int maxDocsToCache)
+    public static CachingCollector Create(ICollector other, bool cacheScores, int maxDocsToCache)
     {
         return cacheScores ? new ScoreCachingCollector(other, maxDocsToCache) : new NoScoreCachingCollector(other, maxDocsToCache);
     }
 
     // visible for other threads in concurrent search mode
     internal volatile bool cached;
-    private CachingCollector(Collector @in) : base(@in)
+    private CachingCollector(ICollector @in) : base(@in)
     {
         cached = true;
     }
@@ -362,5 +362,5 @@ public abstract class CachingCollector : FilterCollector
     ///     low for the number of documents + scores to cache).</exception>
     /// <exception cref="ArgumentException">if the given Collect's does not support out-of-order
     ///     collection, while the collector passed to the ctor does.</exception>
-    public abstract void Replay(Collector other);
+    public abstract void Replay(ICollector other);
 }

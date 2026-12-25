@@ -19,50 +19,50 @@ namespace Lucene.Codecs.Hnsw;
 /// </list>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public abstract class FlatVectorsReader : KnnVectorsReader, Accountable
+public abstract class FlatVectorsReader : KnnVectorsReader, IAccountable
 {
     /// <summary>
-    /// Returns a <see cref="FlatVectorsScorer"/> for the given field.
+    /// Returns a <see cref="IFlatVectorsScorer"/> for the given field.
     /// </summary>
     /// <param name="field">the field to search</param>
-    public abstract FlatVectorsScorer GetFlatVectorScorer(string field);
-    public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public abstract IFlatVectorsScorer GetFlatVectorScorer(string field);
+    public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
     }
 
-    public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
     }
 
-    public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         // don't scan stored field data. If we didn't index it, produce no search results
     }
 
     /// <summary>
-    /// Returns a <see cref="RandomVectorScorer"/> for the given field and target vector.
+    /// Returns a <see cref="IRandomVectorScorer"/> for the given field and target vector.
     /// </summary>
     /// <param name="field">the field to search</param>
     /// <param name="target">the target vector</param>
-    /// <returns>a <see cref="RandomVectorScorer"/> for the given field and target vector.</returns>
+    /// <returns>a <see cref="IRandomVectorScorer"/> for the given field and target vector.</returns>
     /// <exception cref="IOException">if an I/O error occurs when reading from the index.</exception>
-    public abstract RandomVectorScorer GetRandomVectorScorer(string field, float[] target);
+    public abstract IRandomVectorScorer GetRandomVectorScorer(string field, float[] target);
     /// <summary>
-    /// Returns a <see cref="RandomVectorScorer"/> for the given field and target vector.
+    /// Returns a <see cref="IRandomVectorScorer"/> for the given field and target vector.
     /// </summary>
     /// <param name="field">the field to search</param>
     /// <param name="target">the target vector</param>
-    /// <returns>a <see cref="RandomVectorScorer"/> for the given field and target vector.</returns>
+    /// <returns>a <see cref="IRandomVectorScorer"/> for the given field and target vector.</returns>
     /// <exception cref="IOException">if an I/O error occurs when reading from the index.</exception>
-    public abstract RandomVectorScorer GetRandomVectorScorer(string field, byte[] target);
+    public abstract IRandomVectorScorer GetRandomVectorScorer(string field, byte[] target);
     /// <summary>
-    /// Returns a <see cref="RandomVectorScorer"/> for the given field and target vector.
+    /// Returns a <see cref="IRandomVectorScorer"/> for the given field and target vector.
     /// </summary>
     /// <param name="field">the field to search</param>
     /// <param name="target">the target vector</param>
-    /// <returns>a <see cref="RandomVectorScorer"/> for the given field and target vector.</returns>
+    /// <returns>a <see cref="IRandomVectorScorer"/> for the given field and target vector.</returns>
     /// <exception cref="IOException">if an I/O error occurs when reading from the index.</exception>
-    public abstract RandomVectorScorer GetRandomVectorScorer(string field, short[] target);
+    public abstract IRandomVectorScorer GetRandomVectorScorer(string field, short[] target);
 
     /// <summary>
     /// <para>

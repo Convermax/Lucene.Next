@@ -23,7 +23,7 @@ public abstract class TokenStreamColumn : Column
     /// Creates a TokenStreamColumn with the given field name, type, and density.
     /// </summary>
     /// <exception cref="ArgumentException">if <c>fieldType</c> is not indexed or not tokenized</exception>
-    protected TokenStreamColumn(string name, IndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
+    protected TokenStreamColumn(string name, IIndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
     {
         if (fieldType.IndexOptions == IndexOptions.NONE || fieldType.IsTokenized == false)
         {

@@ -49,7 +49,7 @@ public sealed class QueryParserUtil
             if (q != null)
             {
                 // q never null, just being defensive
-                bQuery.Add(q, BooleanClause.Occur.SHOULD);
+                bQuery.Add(q, Occur.SHOULD);
             }
         }
 
@@ -84,7 +84,7 @@ public sealed class QueryParserUtil
     /// <param name="analyzer">Analyzer to use</param>
     /// <exception cref="ArgumentException">if the length of the fields array differs from the length of
     ///     the flags array</exception>
-    public static Query Parse(string query, string[] fields, BooleanClause.Occur[] flags, Analyzer analyzer)
+    public static Query Parse(string query, string[] fields, Occur[] flags, Analyzer analyzer)
     {
         if (fields.Length != flags.Length)
             throw new ArgumentException("fields.length != flags.length");
@@ -132,7 +132,7 @@ public sealed class QueryParserUtil
     /// <param name="flags">Flags describing the fields</param>
     /// <param name="analyzer">Analyzer to use</param>
     /// <exception cref="ArgumentException">if the length of the queries, fields, and flags array differ</exception>
-    public static Query Parse(string[] queries, string[] fields, BooleanClause.Occur[] flags, Analyzer analyzer)
+    public static Query Parse(string[] queries, string[] fields, Occur[] flags, Analyzer analyzer)
     {
         if (!(queries.Length == fields.Length && queries.Length == flags.Length))
             throw new ArgumentException("queries, fields, and flags array have have different length");

@@ -32,7 +32,7 @@ namespace Lucene.Analysis.En;
 ///       for details.</description></item>
 /// </list>
 /// </summary>
-public abstract class AbstractWordsFileFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public abstract class AbstractWordsFileFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     public static readonly string FORMAT_WORDSET = "wordset";
     public static readonly string FORMAT_SNOWBALL = "snowball";
@@ -65,7 +65,7 @@ public abstract class AbstractWordsFileFilterFactory : TokenFilterFactory, Resou
     /// <summary>
     /// Initialize the set of stopwords provided via ResourceLoader, or using defaults.
     /// </summary>
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         if (wordFiles != null)
         {

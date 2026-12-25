@@ -4,7 +4,7 @@ namespace Lucene.Util.Automaton;
 /// Holds one transition from an <see cref="Automaton"/>. This is typically used temporarily when iterating
 /// through transitions by invoking <see cref="Automaton.InitTransition"/> and <see cref="Automaton.GetNextTransition"/>.
 /// </summary>
-public class Transition : Accountable
+public class Transition : IAccountable
 {
     /// <summary>
     /// static estimation of bytes used

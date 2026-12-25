@@ -18,7 +18,7 @@ namespace Lucene.Index;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public abstract class TermsEnum : BytesRefIterator
+public abstract class TermsEnum : IBytesRefIterator
 {
     /// <summary>
     /// Sole constructor. (For invocation by subclass constructors, typically implicit.)

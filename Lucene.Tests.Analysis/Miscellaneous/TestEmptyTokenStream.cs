@@ -31,7 +31,7 @@ public class TestEmptyTokenStream : BaseTokenStreamTestCase
         Directory directory = NewDirectory();
         IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig());
         TokenStream ts = new EmptyTokenStream();
-        AssertFalse(ts.HasAttribute(typeof(TermToBytesRefAttribute)));
+        AssertFalse(ts.HasAttribute(typeof(ITermToBytesRefAttribute)));
         Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.YES));
         doc.Add(new TextField("description", ts));

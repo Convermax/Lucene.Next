@@ -54,8 +54,8 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         private bool inPhrase = false;
         private int savedStart = 0;
         private int savedEnd = 0;
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
+        private readonly ICharTermAttribute termAtt = AddAttribute(typeof(ICharTermAttribute));
+        private readonly IOffsetAttribute offsetAtt = AddAttribute(typeof(IOffsetAttribute));
         public override bool IncrementToken()
         {
             if (inPhrase)

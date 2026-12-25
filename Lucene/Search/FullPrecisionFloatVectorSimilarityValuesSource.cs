@@ -48,7 +48,7 @@ public class FullPrecisionFloatVectorSimilarityValuesSource : AbstractFullPrecis
         return queryVector.Length;
     }
 
-    protected override VectorScorer FullPrecisionRescorer(KnnVectorValues vectorValues)
+    protected override IVectorScorer FullPrecisionRescorer(KnnVectorValues vectorValues)
     {
         return ((FloatVectorValues)vectorValues).Rescorer(queryVector);
     }

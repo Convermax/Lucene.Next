@@ -5,7 +5,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 
@@ -333,7 +332,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     private sealed class AnonymousConcurrentMergeScheduler1 : ConcurrentMergeScheduler
     {
         [SuppressForbidden(reason: "Thread sleep")]
-        protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override void DoMerge(IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             try
             {
@@ -407,7 +406,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousConcurrentMergeScheduler2 : ConcurrentMergeScheduler
     {
-        protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override void DoMerge(IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             AssertTrue(this.GetIntraMergeExecutor(merge) is SameThreadExecutorService);
             base.DoMerge(mergeSource, merge);
@@ -417,7 +416,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     public virtual void TestIntraMergeThreadPoolIsLimitedByMaxThreads()
     {
         ConcurrentMergeScheduler mergeScheduler = new ConcurrentMergeScheduler();
-        MergeScheduler.MergeSource mergeSource = new AnonymousMergeSource();
+        MergeScheduler.IMergeSource mergeSource = new AnonymousMergeSource();
         using (Directory dir = NewDirectory())
         using (mergeScheduler)
         {
@@ -451,7 +450,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousMergeSource : ConcurrentMergeScheduler.MergeSource
+    private sealed class AnonymousMergeSource : ConcurrentMergeScheduler.IMergeSource
     {
         public MergePolicy.OneMerge GetNextMerge()
         {
@@ -483,7 +482,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         private readonly AtomicInt32 threadsExecutedOnPool;
         private readonly CountDownLatch latch;
 
-        public AnonymousMergeThread(ConcurrentMergeScheduler pclass, ConcurrentMergeScheduler.MergeSource mergeSource, MergePolicy.OneMerge merge, Executor executor, AtomicInt32 threadsExecutedOnSelf, AtomicInt32 threadsExecutedOnPool, CountDownLatch latch) : base(pclass, mergeSource, merge)
+        public AnonymousMergeThread(ConcurrentMergeScheduler pclass, ConcurrentMergeScheduler.IMergeSource mergeSource, MergePolicy.OneMerge merge, Executor executor, AtomicInt32 threadsExecutedOnSelf, AtomicInt32 threadsExecutedOnPool, CountDownLatch latch) : base(pclass, mergeSource, merge)
         {
             this.executor = executor;
             this.threadsExecutedOnSelf = threadsExecutedOnSelf;
@@ -526,7 +525,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             this.atLeastOneMerge = atLeastOneMerge;
         }
 
-        protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override void DoMerge(IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             totMergedBytes += merge.TotalBytesSize();
             atLeastOneMerge.CountDown();
@@ -619,19 +618,19 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousMergePolicy : MergePolicy
     {
-        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
         {
             // no natural merges
             return null;
         }
 
-        public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, IMergeContext mergeContext)
         {
             // not needed
             return null;
         }
 
-        public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, IMergeContext mergeContext)
         {
             // The test is about testing that CMS bounds the number of merging threads, so we just
             // return many merges.
@@ -654,7 +653,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     private sealed class AnonymousConcurrentMergeScheduler3 : ConcurrentMergeScheduler
     {
         internal readonly AtomicInt32 runningMergeCount = new AtomicInt32();
-        protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override void DoMerge(IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             int count = runningMergeCount.IncrementAndGet();
             // evil?
@@ -709,7 +708,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             this.wasCalled = wasCalled;
         }
 
-        protected override bool MaybeStall(MergeSource mergeSource)
+        protected override bool MaybeStall(IMergeSource mergeSource)
         {
             wasCalled.Set(true);
             return true;
@@ -751,7 +750,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousConcurrentMergeScheduler5 : ConcurrentMergeScheduler
     {
-        protected override void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override void DoMerge(IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             mergeStart.CountDown();
             try
@@ -850,7 +849,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousConcurrentMergeScheduler6 : ConcurrentMergeScheduler
     {
-        protected override MergeThread GetMergeThread(MergeSource mergeSource, MergePolicy.OneMerge merge)
+        protected override MergeThread GetMergeThread(IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             lock (this)
             {

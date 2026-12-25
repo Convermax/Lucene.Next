@@ -9,12 +9,12 @@ namespace Lucene.Analysis.Payloads;
 /// </summary>
 public class TokenOffsetPayloadTokenFilter : TokenFilter
 {
-    private readonly OffsetAttribute offsetAtt;
-    private readonly PayloadAttribute payAtt;
+    private readonly IOffsetAttribute offsetAtt;
+    private readonly IPayloadAttribute payAtt;
     public TokenOffsetPayloadTokenFilter(TokenStream input) : base(input)
     {
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        payAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        payAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
     }
 
     public override bool IncrementToken()

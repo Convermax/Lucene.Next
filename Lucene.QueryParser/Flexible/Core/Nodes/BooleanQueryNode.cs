@@ -23,7 +23,7 @@ public class BooleanQueryNode : QueryNodeImpl
     /// <summary>
     /// </summary>
     /// <param name = "clauses">- the query nodes to be and'ed</param>
-    public BooleanQueryNode(IList<QueryNode> clauses)
+    public BooleanQueryNode(IList<IQueryNode> clauses)
     {
         SetLeaf(false);
         Allocate();
@@ -36,7 +36,7 @@ public class BooleanQueryNode : QueryNodeImpl
             return "<boolean operation='default'/>";
         StringBuilder sb = new StringBuilder();
         sb.Append("<boolean operation='default'>");
-        foreach (QueryNode child in GetChildren())
+        foreach (IQueryNode child in GetChildren())
         {
             sb.Append("\n");
             sb.Append(child.ToString());
@@ -46,13 +46,13 @@ public class BooleanQueryNode : QueryNodeImpl
         return sb.ToString();
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChildren() == null || GetChildren().IsEmpty())
             return "";
         StringBuilder sb = new StringBuilder();
         string filler = "";
-        foreach (QueryNode child in GetChildren())
+        foreach (IQueryNode child in GetChildren())
         {
             sb.Append(filler).Append(child.ToQueryString(escapeSyntaxParser));
             filler = " ";
@@ -65,7 +65,7 @@ public class BooleanQueryNode : QueryNodeImpl
             return "( " + sb + " )";
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         return base.CloneTree();
     }

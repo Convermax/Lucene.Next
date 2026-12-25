@@ -159,7 +159,7 @@ public class TestXYShape : LuceneTestCase
         writer.Dispose();
         IndexSearcher s = NewSearcher(r);
         XYCircle circle = ShapeTestUtil.NextCircle();
-        Component2D circle2D = XYGeometry.Create(circle);
+        IComponent2D circle2D = XYGeometry.Create(circle);
         int expected;
         int expectedDisjoint;
         if (circle2D.Contains(pX, py))

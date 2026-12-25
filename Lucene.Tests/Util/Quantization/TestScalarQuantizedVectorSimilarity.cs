@@ -26,7 +26,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
 
             )
             {
-                ScalarQuantizedVectorSimilarity quantizedSimilarity = ScalarQuantizedVectorSimilarity.FromVectorSimilarity(similarityFunction, multiplier, bits);
+                IScalarQuantizedVectorSimilarity quantizedSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(similarityFunction, multiplier, bits);
                 float negativeOffsetA = -(Random().NextFloat() * (Random().NextInt(10) + 1));
                 float negativeOffsetB = -(Random().NextFloat() * (Random().NextInt(10) + 1));
                 float score = quantizedSimilarity.Score(quantized[0], negativeOffsetA, quantized[1], negativeOffsetB);
@@ -57,7 +57,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
             byte[][] quantized = new byte[floats.Length][];
             float[] offsets = QuantizeVectors(scalarQuantizer, floats, quantized, VectorSimilarityFunction.EUCLIDEAN);
             float[] query = ArrayUtil.CopyOfSubArray(floats[0], 0, dims);
-            ScalarQuantizedVectorSimilarity quantizedSimilarity = ScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.EUCLIDEAN, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
+            IScalarQuantizedVectorSimilarity quantizedSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.EUCLIDEAN, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
             AssertQuantizedScores(floats, quantized, offsets, query, error, VectorSimilarityFunction.EUCLIDEAN, quantizedSimilarity, scalarQuantizer);
         }
     }
@@ -85,7 +85,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
             float[] offsets = QuantizeVectorsNormalized(scalarQuantizer, floats, quantized, VectorSimilarityFunction.COSINE);
             float[] query = ArrayUtil.CopyOfSubArray(floats[0], 0, dims);
             VectorUtil.L2normalize(query);
-            ScalarQuantizedVectorSimilarity quantizedSimilarity = ScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.COSINE, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
+            IScalarQuantizedVectorSimilarity quantizedSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.COSINE, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
             AssertQuantizedScores(floats, quantized, offsets, query, error, VectorSimilarityFunction.COSINE, quantizedSimilarity, scalarQuantizer);
         }
     }
@@ -118,7 +118,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
             float[] offsets = QuantizeVectors(scalarQuantizer, floats, quantized, VectorSimilarityFunction.DOT_PRODUCT);
             float[] query = RandomFloatArray(dims);
             VectorUtil.L2normalize(query);
-            ScalarQuantizedVectorSimilarity quantizedSimilarity = ScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.DOT_PRODUCT, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
+            IScalarQuantizedVectorSimilarity quantizedSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.DOT_PRODUCT, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
             AssertQuantizedScores(floats, quantized, offsets, query, error, VectorSimilarityFunction.DOT_PRODUCT, quantizedSimilarity, scalarQuantizer);
         }
     }
@@ -145,12 +145,12 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
             byte[][] quantized = new byte[floats.Length][];
             float[] offsets = QuantizeVectors(scalarQuantizer, floats, quantized, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
             float[] query = RandomFloatArray(dims);
-            ScalarQuantizedVectorSimilarity quantizedSimilarity = ScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
+            IScalarQuantizedVectorSimilarity quantizedSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
             AssertQuantizedScores(floats, quantized, offsets, query, error, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT, quantizedSimilarity, scalarQuantizer);
         }
     }
 
-    private void AssertQuantizedScores(float[][] floats, byte[][] quantized, float[] storedOffsets, float[] query, float error, VectorSimilarityFunction similarityFunction, ScalarQuantizedVectorSimilarity quantizedSimilarity, ScalarQuantizer scalarQuantizer)
+    private void AssertQuantizedScores(float[][] floats, byte[][] quantized, float[] storedOffsets, float[] query, float error, VectorSimilarityFunction similarityFunction, IScalarQuantizedVectorSimilarity quantizedSimilarity, ScalarQuantizer scalarQuantizer)
     {
         for (int i = 0; i < floats.Length; i++)
         {

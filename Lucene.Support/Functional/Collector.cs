@@ -2,13 +2,13 @@ using System.Text;
 
 namespace Lucene.Support;
 
-public interface Collector<TIn, TEl, TOut>
+public interface ICollector<TIn, TEl, TOut>
 {
     void Add(TEl el);
     TOut Done();
 }
 
-public class StringCollector : Collector<string, string, string>
+public class StringCollector : ICollector<string, string, string>
 {
     StringBuilder result = new StringBuilder();
     private readonly bool validate;
@@ -69,7 +69,7 @@ public class StringCollector : Collector<string, string, string>
     }
 }
 
-internal class ListCollector<T> : Collector<List<T>, T, List<T>>
+internal class ListCollector<T> : ICollector<List<T>, T, List<T>>
 {
     List<T> result = new List<T>();
     public void Add(T el)
@@ -83,7 +83,7 @@ internal class ListCollector<T> : Collector<List<T>, T, List<T>>
     }
 }
 
-internal class HashSetCollector<T> : Collector<HashSet<T>, T, HashSet<T>>
+internal class HashSetCollector<T> : ICollector<HashSet<T>, T, HashSet<T>>
 {
     HashSet<T> result = new HashSet<T>();
     public void Add(T el)
@@ -97,7 +97,7 @@ internal class HashSetCollector<T> : Collector<HashSet<T>, T, HashSet<T>>
     }
 }
 
-internal class GroupingCollector<TK, TV> : Collector<Dictionary<TK, IList<TV>>, TV, Dictionary<TK, IList<TV>>>
+internal class GroupingCollector<TK, TV> : ICollector<Dictionary<TK, IList<TV>>, TV, Dictionary<TK, IList<TV>>>
 {
     Dictionary<TK, IList<TV>> result = new Dictionary<TK, IList<TV>>();
     private readonly Func<TV, TK> classifier;
@@ -123,7 +123,7 @@ internal class GroupingCollector<TK, TV> : Collector<Dictionary<TK, IList<TV>>, 
     }
 }
 
-internal class DictionaryCollector<TIn, TK, TV> : Collector<Dictionary<TK, TV>, TIn, Dictionary<TK, TV>>
+internal class DictionaryCollector<TIn, TK, TV> : ICollector<Dictionary<TK, TV>, TIn, Dictionary<TK, TV>>
 {
     Dictionary<TK, TV> result = new Dictionary<TK, TV>();
     private readonly Func<TIn, TK> fnK;

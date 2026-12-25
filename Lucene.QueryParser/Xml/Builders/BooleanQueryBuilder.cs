@@ -18,10 +18,10 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// <summary>
 /// Builder for <see cref="BooleanQuery"/>
 /// </summary>
-public class BooleanQueryBuilder : QueryBuilder
+public class BooleanQueryBuilder : IQueryBuilder
 {
-    private readonly QueryBuilder factory;
-    public BooleanQueryBuilder(QueryBuilder factory)
+    private readonly IQueryBuilder factory;
+    public BooleanQueryBuilder(IQueryBuilder factory)
     {
         this.factory = factory;
     }
@@ -38,7 +38,7 @@ public class BooleanQueryBuilder : QueryBuilder
             if (node.GetNodeName().Equals("Clause"))
             {
                 Element clauseElem = (Element)(node);
-                BooleanClause.Occur occurs = GetOccursValue(clauseElem);
+                Occur occurs = GetOccursValue(clauseElem);
                 Element clauseQuery = DOMUtils.GetFirstChildOrFail(clauseElem);
                 Query q = factory.GetQuery(clauseQuery);
                 bq.Add(new BooleanClause(q, occurs));
@@ -55,24 +55,24 @@ public class BooleanQueryBuilder : QueryBuilder
         return q;
     }
 
-    internal static BooleanClause.Occur GetOccursValue(Element clauseElem)
+    internal static Occur GetOccursValue(Element clauseElem)
     {
         string occs = clauseElem.GetAttribute("occurs");
         if (occs == null || "should".EqualsIgnoreCase(occs))
         {
-            return BooleanClause.Occur.SHOULD;
+            return Occur.SHOULD;
         }
         else if ("must".EqualsIgnoreCase(occs))
         {
-            return BooleanClause.Occur.MUST;
+            return Occur.MUST;
         }
         else if ("mustNot".EqualsIgnoreCase(occs))
         {
-            return BooleanClause.Occur.MUST_NOT;
+            return Occur.MUST_NOT;
         }
         else if ("filter".Equals(occs))
         {
-            return BooleanClause.Occur.FILTER;
+            return Occur.FILTER;
         }
 
         throw new ParserException("Invalid value for \"occurs\" attribute of clause:" + occs);

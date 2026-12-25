@@ -17,8 +17,8 @@ public abstract class BinaryDictionary
 /// <summary>
 /// Abstract dictionary base class.
 /// </summary>
-public abstract class BinaryDictionary<T> : Dictionary<T>
-    where T : MorphData
+public abstract class BinaryDictionary<T> : IDictionary<T>
+    where T : IMorphData
 {
     private readonly int[] targetMapOffsets, targetMap;
     protected readonly ByteBuffer buffer;

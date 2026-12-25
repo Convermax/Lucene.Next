@@ -30,7 +30,7 @@ public class Dictionary
     /// All condition checks used by prefixes and suffixes. these are typically re-used across many
     /// affix stripping rules. so these are deduplicated, to save RAM.
     /// </summary>
-    internal List<AffixCondition> patterns = new List<AffixCondition>();
+    internal List<IAffixCondition> patterns = new List<IAffixCondition>();
     /// <summary>
     /// The entries in the .dic file, mapping to their set of flags
     /// </summary>
@@ -178,9 +178,9 @@ public class Dictionary
             FlagEnumerator flagEnumerator = new FlagEnumerator();
             ReadAffixFile(affixStream, decoder, flagEnumerator);
             // read dictionary entries
-            EntryAccumulator acc = sortingStrategy.Start();
+            IEntryAccumulator acc = sortingStrategy.Start();
             MergeDictionaries(dictionaries, decoder, acc);
-            using (EntrySupplier sorted = acc.FinishAndSort())
+            using (IEntrySupplier sorted = acc.FinishAndSort())
             {
                 words = ReadSortedDictionaries(flagEnumerator, sorted);
             }
@@ -292,7 +292,7 @@ public class Dictionary
         CharHashSet suffixContFlags = new CharHashSet();
         Dictionary<string, int> seenPatterns = new Dictionary<string, int>();
         // zero condition -> 0 ord
-        seenPatterns.Put(AffixCondition.ALWAYS_TRUE_KEY, 0);
+        seenPatterns.Put(IAffixCondition.ALWAYS_TRUE_KEY, 0);
         patterns.Add(null);
         // zero strip -> 0 ord
         Dictionary<string, int> seenStrips = new LinkedHashMap<string, int>();
@@ -587,7 +587,7 @@ public class Dictionary
     /// <param name="root">a string to look up in the dictionary. No case conversion or affix removal is
     ///     performed. To get the possible roots of any word, you may call <see cref="Hunspell.GetRoots(string)"/></param>
     /// <returns>the dictionary entries for the given root, or <c>null</c> if there's none</returns>
-    public virtual DictEntries LookupEntries(string root)
+    public virtual IDictEntries LookupEntries(string root)
     {
         IntsRef forms = LookupWord(root.ToCharArray(), 0, root.Length);
         if (forms == null)
@@ -595,7 +595,7 @@ public class Dictionary
         return new DictEntriesImpl(this, root, forms);
     }
 
-    internal class DictEntriesImpl : AbstractList<DictEntry>, DictEntries
+    internal class DictEntriesImpl : AbstractList<DictEntry>, IDictEntries
     {
         public override int Size()
         {
@@ -724,7 +724,7 @@ public class Dictionary
     private FST<IntsRef> AffixFST(TreeMap<string, IntArrayList> affixes)
     {
         IntSequenceOutputs outputs = IntSequenceOutputs.GetSingleton();
-        FSTCompiler<IntsRef> fstCompiler = new FSTCompiler.Builder<IntsRef>(FST.INPUT_TYPE.BYTE4, outputs).Build();
+        FSTCompiler<IntsRef> fstCompiler = new FSTCompiler.Builder<IntsRef>(FST.InputType.BYTE4, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
         foreach (KeyValuePair<string, IntArrayList> entry in affixes.EntrySet())
         {
@@ -834,7 +834,7 @@ public class Dictionary
             }
 
             string condition = ruleArgs.Length > 4 ? ruleArgs[4] : ".";
-            string key = AffixCondition.UniqueKey(kind, strip, condition);
+            string key = IAffixCondition.UniqueKey(kind, strip, condition);
             // deduplicate patterns
             int? patternIndex = seenPatterns.GetValueOrDefaultNullable(key);
             if (patternIndex == null)
@@ -846,7 +846,7 @@ public class Dictionary
                 }
 
                 seenPatterns.Put(key, patternIndex.Value);
-                patterns.Add(AffixCondition.Compile(kind, strip, condition, line));
+                patterns.Add(IAffixCondition.Compile(kind, strip, condition, line));
             }
 
             int? stripOrd = seenStrips.GetValueOrDefaultNullable(strip);
@@ -1153,7 +1153,7 @@ public class Dictionary
         }
     }
 
-    private void MergeDictionaries(IList<Stream> dictionaries, Encoding decoder, EntryAccumulator acc)
+    private void MergeDictionaries(IList<Stream> dictionaries, Encoding decoder, IEntryAccumulator acc)
     {
         StringBuilder sb = new StringBuilder();
         foreach (Stream dictionary in dictionaries)
@@ -1187,7 +1187,7 @@ public class Dictionary
         }
     }
 
-    private void WriteNormalizedWordEntry(StringBuilder reuse, string line, EntryAccumulator acc)
+    private void WriteNormalizedWordEntry(StringBuilder reuse, string line, IEntryAccumulator acc)
     {
         int flagSep = line.IndexOf(FLAG_SEPARATOR);
         int morphSep = line.IndexOf(MORPH_SEPARATOR);
@@ -1221,7 +1221,7 @@ public class Dictionary
         }
     }
 
-    private void AddHiddenCapitalizedWord(StringBuilder reuse, EntryAccumulator acc, string word, string afterSep)
+    private void AddHiddenCapitalizedWord(StringBuilder reuse, IEntryAccumulator acc, string word, string afterSep)
     {
         reuse.SetLength(0);
         reuse.Append(CharUtils.ToUpper(word.CharAt(0)));
@@ -1259,7 +1259,7 @@ public class Dictionary
         return new string(chars);
     }
 
-    private WordStorage ReadSortedDictionaries(FlagEnumerator flags, EntrySupplier sorted)
+    private WordStorage ReadSortedDictionaries(FlagEnumerator flags, IEntrySupplier sorted)
     {
         Dictionary<string, int> morphIndices = new Dictionary<string, int>();
         WordStorage.Builder builder = new WordStorage.Builder(sorted.WordCount(), HashFactor(), hasCustomMorphData, flags, AllNonSuggestibleFlags());

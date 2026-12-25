@@ -26,8 +26,8 @@ public class TestFunctionScoreExplanations : BaseExplanationTestCase
         Query q = new TermQuery(new Term(FIELD, "w1"));
         FunctionScoreQuery csq = new FunctionScoreQuery(q, DoubleValuesSource.Constant(5));
         BooleanQuery.Builder bqB = new BooleanQuery.Builder();
-        bqB.Add(MatchAllDocsQuery.INSTANCE, BooleanClause.Occur.MUST);
-        bqB.Add(csq, BooleanClause.Occur.MUST);
+        bqB.Add(MatchAllDocsQuery.INSTANCE, Occur.MUST);
+        bqB.Add(csq, Occur.MUST);
         BooleanQuery bq = bqB.Build();
         Qtest(new BoostQuery(bq, 6), new int[] { 0, 1, 2, 3 });
     }

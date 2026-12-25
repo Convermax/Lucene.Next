@@ -9,13 +9,13 @@ namespace Lucene.Analysis.Sq;
 public sealed class AlbanianNormalizationFilter : TokenFilter
 {
     private readonly AlbanianNormalizer normalizer = new AlbanianNormalizer();
-    private readonly CharTermAttribute termAtt;
-    private readonly KeywordAttribute keywordAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IKeywordAttribute keywordAtt;
 
     public AlbanianNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
     }
 
     public override bool IncrementToken()

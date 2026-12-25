@@ -6,7 +6,7 @@ namespace Lucene.Util.Packed;
 /// <summary>
 /// Utility class to compress integers into a <c>LongValues</c> instance.
 /// </summary>
-public class PackedLongValues : LongValues, Accountable
+public class PackedLongValues : LongValues, IAccountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PackedLongValues));
     public static readonly int DEFAULT_PAGE_SIZE = 256;
@@ -180,7 +180,7 @@ public class PackedLongValues : LongValues, Accountable
     /// <summary>
     /// A Builder for a <see cref="PackedLongValues"/> instance.
     /// </summary>
-    public class Builder : Accountable
+    public class Builder : IAccountable
     {
         private static readonly int INITIAL_PAGE_COUNT = 16;
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Builder));

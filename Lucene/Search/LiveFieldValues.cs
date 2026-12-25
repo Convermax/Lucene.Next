@@ -14,7 +14,7 @@ namespace Lucene.Search;
 /// this case you cannot in general know which thread "won".
 /// </para>
 /// </summary>
-public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.RefreshListener, IDisposable
+public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.IRefreshListener, IDisposable
     where S : class
     where T : notnull
 {

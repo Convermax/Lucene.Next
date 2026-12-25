@@ -54,7 +54,7 @@ public class TestLatLonMultiPointPointQueries : BaseLatLonPointTestCase
             return this;
         }
 
-        public override bool TestComponentQuery(Component2D query, object shape)
+        public override bool TestComponentQuery(IComponent2D query, object shape)
         {
             Point[] points = (Point[])shape;
             foreach (Point p in points)

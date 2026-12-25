@@ -171,7 +171,7 @@ public sealed class FloatField : Field
     /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector)
     {
-        return new SortedNumericSortField(field, SortField.Type.FLOAT, reverse, selector, null);
+        return new SortedNumericSortField(field, SortFieldType.FLOAT, reverse, selector, null);
     }
 
     /// <summary>
@@ -183,6 +183,6 @@ public sealed class FloatField : Field
     /// <param name="missingValue">a sort value to use for documents with no value in the field</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector, float missingValue)
     {
-        return new SortedNumericSortField(field, SortField.Type.FLOAT, reverse, selector, missingValue);
+        return new SortedNumericSortField(field, SortFieldType.FLOAT, reverse, selector, missingValue);
     }
 }

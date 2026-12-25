@@ -7,8 +7,8 @@ public class TestBytesRefAttImpl : LuceneTestCase
 {
     public virtual void TestCopyTo()
     {
-        BytesTermAttributeImpl t = new BytesTermAttributeImpl();
-        BytesTermAttributeImpl copy = AssertCopyIsEqual(t);
+        BytesTermAttribute t = new BytesTermAttribute();
+        BytesTermAttribute copy = AssertCopyIsEqual(t);
         // first do empty
         AssertEquals(t.GetBytesRef(), copy.GetBytesRef());
         AssertNull(copy.GetBytesRef());
@@ -31,6 +31,6 @@ public class TestBytesRefAttImpl : LuceneTestCase
 
     public virtual void TestLucene9856()
     {
-        AssertTrue("BytesTermAttributeImpl must explicitly declare to implement TermToBytesRefAttribute", Arrays.AsList(typeof(BytesTermAttributeImpl).GetInterfaces()).Contains(typeof(TermToBytesRefAttribute)));
+        AssertTrue("BytesTermAttributeImpl must explicitly declare to implement TermToBytesRefAttribute", Arrays.AsList(typeof(BytesTermAttribute).GetInterfaces()).Contains(typeof(ITermToBytesRefAttribute)));
     }
 }

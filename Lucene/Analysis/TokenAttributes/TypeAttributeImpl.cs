@@ -3,22 +3,22 @@ using Lucene.Util;
 namespace Lucene.Analysis.TokenAttributes;
 
 /// <summary>
-/// Default implementation of <see cref="TypeAttribute"/>.
+/// Default implementation of <see cref="ITypeAttribute"/>.
 /// </summary>
-public class TypeAttributeImpl : AttributeImpl, TypeAttribute
+public class TypeAttribute : AttributeImpl, ITypeAttribute
 {
     private string type;
     /// <summary>
-    /// Initialize this attribute with <see cref="TypeAttribute.DEFAULT_TYPE"/>
+    /// Initialize this attribute with <see cref="ITypeAttribute.DEFAULT_TYPE"/>
     /// </summary>
-    public TypeAttributeImpl() : this(TypeAttribute.DEFAULT_TYPE)
+    public TypeAttribute() : this(ITypeAttribute.DEFAULT_TYPE)
     {
     }
 
     /// <summary>
     /// Initialize this attribute with <c>type</c>
     /// </summary>
-    public TypeAttributeImpl(string type)
+    public TypeAttribute(string type)
     {
         this.type = type;
     }
@@ -35,7 +35,7 @@ public class TypeAttributeImpl : AttributeImpl, TypeAttribute
 
     public override void Clear()
     {
-        type = TypeAttribute.DEFAULT_TYPE;
+        type = ITypeAttribute.DEFAULT_TYPE;
     }
 
     public override bool Equals(object other)
@@ -45,7 +45,7 @@ public class TypeAttributeImpl : AttributeImpl, TypeAttribute
             return true;
         }
 
-        if (other is TypeAttributeImpl o)
+        if (other is TypeAttribute o)
         {
             return Objects.Equals(this.type, o.type);
         }
@@ -60,12 +60,12 @@ public class TypeAttributeImpl : AttributeImpl, TypeAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        TypeAttribute t = (TypeAttribute)target;
+        ITypeAttribute t = (ITypeAttribute)target;
         t.SetType(type);
     }
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector(typeof(TypeAttribute), "type", type);
+        reflector(typeof(ITypeAttribute), "type", type);
     }
 }

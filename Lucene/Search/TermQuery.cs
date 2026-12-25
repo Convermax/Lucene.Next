@@ -75,7 +75,7 @@ public class TermQuery : Query
             }
         }
 
-        public override Matches Matches(LeafReaderContext context, int doc)
+        public override IMatches Matches(LeafReaderContext context, int doc)
         {
             TermsEnum te = GetTermsEnum(context);
             if (te == null)

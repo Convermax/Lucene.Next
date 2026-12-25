@@ -20,12 +20,12 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
         float entryScore = 0.5F;
         float betterScore = MathUtils.NextUp(entryScore);
         float[] scores = new[] { entryScore, betterScore, 0.1F, 0.1F };
-        RandomVectorScorer scorer = new AnonymousRandomVectorScorer(scores);
+        IRandomVectorScorer scorer = new AnonymousRandomVectorScorer(scores);
 
         FixedBitSet acceptOrds = new FixedBitSet(4);
         acceptOrds.Set(0);
         acceptOrds.Set(1);
-        KnnCollector collector = new TopKnnCollector(1, int.MaxValue, KnnSearchStrategy.Hnsw.DEFAULT);
+        IKnnCollector collector = new TopKnnCollector(1, int.MaxValue, KnnSearchStrategy.Hnsw.DEFAULT);
 
         FilteredHnswGraphSearcher.Create(collector.K(), graph, 2, acceptOrds).Search(collector, scorer, graph, acceptOrds);
 
@@ -35,7 +35,7 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
         AssertEquals(betterScore, results.scoreDocs[0].score, 0F);
     }
 
-    private sealed class AnonymousRandomVectorScorer(float[] scores) : RandomVectorScorer
+    private sealed class AnonymousRandomVectorScorer(float[] scores) : IRandomVectorScorer
     {
         public float Score(int node)
         {
@@ -62,7 +62,7 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
             graph.GetNeighbors(0, node).AddInOrder(node + 1, 1F);
         }
 
-        RandomVectorScorer scorer = new AnonymousRandomVectorScorer1();
+        IRandomVectorScorer scorer = new AnonymousRandomVectorScorer1();
 
         FixedBitSet acceptOrds = new FixedBitSet(6);
         for (int node = 0; node < 4; node++)
@@ -70,7 +70,7 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
             acceptOrds.Set(node);
         }
 
-        KnnCollector collector = new TopKnnCollector(1, int.MaxValue, KnnSearchStrategy.Hnsw.DEFAULT);
+        IKnnCollector collector = new TopKnnCollector(1, int.MaxValue, KnnSearchStrategy.Hnsw.DEFAULT);
 
         FilteredHnswGraphSearcher.Create(collector.K(), graph, 4, acceptOrds).Search(collector, scorer, graph, acceptOrds);
 
@@ -83,7 +83,7 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
         AssertEquals(0.5F, results.scoreDocs[0].score, 0F);
     }
 
-    private sealed class AnonymousRandomVectorScorer1() : RandomVectorScorer
+    private sealed class AnonymousRandomVectorScorer1() : IRandomVectorScorer
     {
         public float Score(int node)
         {
@@ -113,12 +113,12 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
         }
 
         int[] scored = new int[1];
-        RandomVectorScorer scorer = new AnonymousRandomVectorScorer2(scored, numNodes);
+        IRandomVectorScorer scorer = new AnonymousRandomVectorScorer2(scored, numNodes);
 
         FixedBitSet acceptOrds = new FixedBitSet(numNodes);
         acceptOrds.Set(0, 9);
         int visitLimit = 4;
-        KnnCollector collector = new TopKnnCollector(10, visitLimit, KnnSearchStrategy.Hnsw.DEFAULT);
+        IKnnCollector collector = new TopKnnCollector(10, visitLimit, KnnSearchStrategy.Hnsw.DEFAULT);
 
         FilteredHnswGraphSearcher.Create(collector.K(), graph, 9, acceptOrds).Search(collector, scorer, graph, acceptOrds);
 
@@ -127,7 +127,7 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
         AssertTrue(collector.EarlyTerminated());
     }
 
-    private sealed class AnonymousRandomVectorScorer2(int[] scored, int numNodes) : RandomVectorScorer
+    private sealed class AnonymousRandomVectorScorer2(int[] scored, int numNodes) : IRandomVectorScorer
     {
         public float Score(int node)
         {

@@ -8,15 +8,15 @@ public sealed class MockHoleInjectingTokenFilter : TokenFilter
 {
     private readonly long randomSeed;
     private Random random;
-    private readonly PositionIncrementAttribute posIncAtt;
-    private readonly PositionLengthAttribute posLenAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
+    private readonly IPositionLengthAttribute posLenAtt;
     private int maxPos;
     private int pos;
     public MockHoleInjectingTokenFilter(Random random, TokenStream @in) : base(@in)
     {
         randomSeed = random.NextLong();
-        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
     }
 
     public override void Reset()

@@ -8,10 +8,10 @@ namespace Lucene.Analysis.Ckb;
 public sealed class SoraniNormalizationFilter : TokenFilter
 {
     private readonly SoraniNormalizer normalizer = new SoraniNormalizer();
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     public SoraniNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

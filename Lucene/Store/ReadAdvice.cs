@@ -12,7 +12,7 @@ public enum ReadAdvice
     NORMAL,
     /// <summary>
     /// Data is expected to be read in a random-access fashion, either by <see cref="IndexInput.Seek(long)">seeking</see> often and reading relatively short sequences of bytes at once, or by reading data
-    /// through the <see cref="RandomAccessInput"/> abstraction in random order.
+    /// through the <see cref="IRandomAccessInput"/> abstraction in random order.
     /// </summary>
     RANDOM,
     /// <summary>

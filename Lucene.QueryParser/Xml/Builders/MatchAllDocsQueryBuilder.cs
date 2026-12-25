@@ -18,7 +18,7 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// <summary>
 /// Builder for <see cref="MatchAllDocsQuery"/>
 /// </summary>
-public class MatchAllDocsQueryBuilder : QueryBuilder
+public class MatchAllDocsQueryBuilder : IQueryBuilder
 {
     public virtual Query GetQuery(Element e)
     {

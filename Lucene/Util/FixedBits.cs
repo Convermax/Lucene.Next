@@ -3,7 +3,7 @@ namespace Lucene.Util;
 /// <summary>
 /// Immutable twin of FixedBitSet.
 /// </summary>
-internal sealed class FixedBits : Bits
+internal sealed class FixedBits : IBits
 {
     internal readonly FixedBitSet bitSet;
     internal FixedBits(long[] bits, int length)

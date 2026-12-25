@@ -568,20 +568,20 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
 
         )
         {
-            Bits subbitsToCopy = readOnly ? fixedBitSet.AsReadOnlyBits() : fixedBitSet;
+            IBits subbitsToCopy = readOnly ? fixedBitSet.AsReadOnlyBits() : fixedBitSet;
             FixedBitSet submutableCopy = FixedBitSet.CopyOf(subbitsToCopy);
             AssertNotSame(submutableCopy, subbitsToCopy);
             AssertEquals(submutableCopy, fixedBitSet);
         }
 
-        Bits bitsToCopy = new AnonymousBits(fixedBitSet);
+        IBits bitsToCopy = new AnonymousBits(fixedBitSet);
         FixedBitSet mutableCopy = FixedBitSet.CopyOf(bitsToCopy);
         AssertNotSame(bitsToCopy, mutableCopy);
         AssertNotSame(fixedBitSet, mutableCopy);
         AssertEquals(mutableCopy, fixedBitSet);
     }
 
-    private sealed class AnonymousBits : Bits
+    private sealed class AnonymousBits : IBits
     {
         public bool Get(int index)
         {
@@ -606,7 +606,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         set.Set(3);
         set.Set(4);
         set.Set(9);
-        Bits bits = set.AsReadOnlyBits();
+        IBits bits = set.AsReadOnlyBits();
         AssertFalse(bits is FixedBitSet);
         AssertEquals(set.Length(), bits.Length());
         for (int i = 0; i < set.Length(); ++i)

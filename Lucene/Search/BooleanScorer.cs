@@ -81,7 +81,7 @@ internal sealed class BooleanScorer : BulkScorer
         return cost;
     }
 
-    private void ScoreWindowIntoBitSetAndReplay(LeafCollector collector, Bits acceptDocs, int @base, int min, int max, DisiWrapper[] scorers, int numScorers)
+    private void ScoreWindowIntoBitSetAndReplay(ILeafCollector collector, IBits acceptDocs, int @base, int min, int max, DisiWrapper[] scorers, int numScorers)
     {
         for (int i = 0; i < numScorers; ++i)
         {
@@ -203,7 +203,7 @@ internal sealed class BooleanScorer : BulkScorer
         return headTop;
     }
 
-    private void ScoreWindowMultipleScorers(LeafCollector collector, Bits acceptDocs, int windowBase, int windowMin, int windowMax, int maxFreq)
+    private void ScoreWindowMultipleScorers(ILeafCollector collector, IBits acceptDocs, int windowBase, int windowMin, int windowMax, int maxFreq)
     {
         while (maxFreq < minShouldMatch && maxFreq + tail.Size() >= minShouldMatch)
         {
@@ -247,7 +247,7 @@ internal sealed class BooleanScorer : BulkScorer
         }
     }
 
-    private void ScoreWindowSingleScorer(DisiWrapper w, LeafCollector collector, Bits acceptDocs, int windowMin, int windowMax, int max)
+    private void ScoreWindowSingleScorer(DisiWrapper w, ILeafCollector collector, IBits acceptDocs, int windowMin, int windowMax, int max)
     {
         if (Asserts.Enabled && !(tail.Size() == 0))
             throw new InvalidOperationException("tail.Count==0");
@@ -274,7 +274,7 @@ internal sealed class BooleanScorer : BulkScorer
         collector.SetScorer(score);
     }
 
-    private DisiWrapper ScoreWindow(DisiWrapper top, LeafCollector collector, Bits acceptDocs, int min, int max)
+    private DisiWrapper ScoreWindow(DisiWrapper top, ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         // find the window that the next match belongs to
         int windowBase = top.doc & ~MASK;
@@ -304,7 +304,7 @@ internal sealed class BooleanScorer : BulkScorer
         }
     }
 
-    public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+    public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         collector.SetScorer(score);
         DisiWrapper top = Advance(min);

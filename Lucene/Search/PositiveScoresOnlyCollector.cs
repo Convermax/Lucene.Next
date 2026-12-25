@@ -8,11 +8,11 @@ namespace Lucene.Search;
 /// </summary>
 public class PositiveScoresOnlyCollector : FilterCollector
 {
-    public PositiveScoresOnlyCollector(Collector @in) : base(@in)
+    public PositiveScoresOnlyCollector(ICollector @in) : base(@in)
     {
     }
 
-    public override LeafCollector GetLeafCollector(LeafReaderContext context)
+    public override ILeafCollector GetLeafCollector(LeafReaderContext context)
     {
         return ScoreCachingWrappingScorer.Wrap(new AnonymousFilterLeafCollector(base.GetLeafCollector(context)));
     }
@@ -21,7 +21,7 @@ public class PositiveScoresOnlyCollector : FilterCollector
     {
         private Scorable scorer;
 
-        public AnonymousFilterLeafCollector(LeafCollector @in) : base(@in)
+        public AnonymousFilterLeafCollector(ILeafCollector @in) : base(@in)
         {
         }
 

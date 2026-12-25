@@ -19,16 +19,16 @@ using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Flexible.Spans;
 
-public class SpanOrQueryNodeBuilder : StandardQueryBuilder
+public class SpanOrQueryNodeBuilder : IStandardQueryBuilder
 {
-    public virtual SpanOrQuery Build(QueryNode node)
+    public virtual SpanOrQuery Build(IQueryNode node)
     {
         // validates node
         BooleanQueryNode booleanNode = (BooleanQueryNode)(node);
-        IList<QueryNode> children = booleanNode.GetChildren();
+        IList<IQueryNode> children = booleanNode.GetChildren();
         SpanQuery[] spanQueries = new SpanQuery[children.Count];
         int i = 0;
-        foreach (QueryNode child in children)
+        foreach (IQueryNode child in children)
         {
             spanQueries[i++] = (SpanQuery)(child.GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID));
         }
@@ -36,12 +36,12 @@ public class SpanOrQueryNodeBuilder : StandardQueryBuilder
         return new SpanOrQuery(spanQueries);
     }
 
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

@@ -132,7 +132,7 @@ namespace Lucene.Search.Similarities;
 ///        &lt;caption&gt;formatting only&lt;/caption&gt;
 ///        &lt;tr&gt;
 ///          &lt;td style="vertical-align: middle; text-align: right" rowspan="1"&gt;
-///            score(q,d)   =  
+///            score(q,d)   =
 ///            &lt;span style="color: #CCCC00"&gt;query-boost(q)&lt;/span&gt; ·</term>
 /// <description>&lt;table&gt;
 ///               &lt;caption&gt;Lucene conceptual scoring formula&lt;/caption&gt;
@@ -219,12 +219,12 @@ namespace Lucene.Search.Similarities;
 ///   &lt;caption&gt;Lucene conceptual scoring formula&lt;/caption&gt;
 ///   &lt;tr&gt;
 ///     &lt;td style="vertical-align: middle; text-align: right" rowspan="1"&gt;
-///       score(q,d)   =  
+///       score(q,d)   =
 ///       &lt;span style="font-size: larger"&gt;∑&lt;/span&gt;</term>
 /// <description>&lt;span style="font-size: larger"&gt;(&lt;/span&gt;
-///       &lt;span style="color: #993399"&gt;tf(t in d)&lt;/span&gt;  · 
-///       &lt;span style="color: #993399"&gt;idf(t)&lt;/span&gt;^2  · 
-///       &lt;span style="color: #CCCC00"&gt;t.getBoost()&lt;/span&gt; · 
+///       &lt;span style="color: #993399"&gt;tf(t in d)&lt;/span&gt;  ·
+///       &lt;span style="color: #993399"&gt;idf(t)&lt;/span&gt;^2  ·
+///       &lt;span style="color: #CCCC00"&gt;t.getBoost()&lt;/span&gt; ·
 ///       &lt;span style="color: #3399FF"&gt;norm(t,d)&lt;/span&gt;
 ///       &lt;span style="font-size: larger"&gt;)&lt;/span&gt;</description>
 /// </item>

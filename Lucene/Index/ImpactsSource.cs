@@ -4,7 +4,7 @@ namespace Lucene.Index;
 /// Source of <see cref="Impacts"/>.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public interface ImpactsSource
+public interface IImpactsSource
 {
     /// <summary>
     /// Shallow-advance to <c>target</c>. This is cheaper than calling <see cref="Lucene.Search.DocIdSetIterator.Advance(int)"/> and allows further calls to <c>GetImpacts()</c> to ignore doc

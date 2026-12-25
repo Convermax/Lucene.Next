@@ -199,7 +199,7 @@ public sealed class Polygon : LatLonGeometry
         return holes.Length;
     }
 
-    protected internal override Component2D ToComponent2D()
+    protected internal override IComponent2D ToComponent2D()
     {
         return Polygon2D.Create(this);
     }

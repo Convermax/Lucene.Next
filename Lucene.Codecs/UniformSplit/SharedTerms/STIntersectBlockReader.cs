@@ -13,7 +13,7 @@ namespace Lucene.Codecs.UniformSplit.SharedTerms;
 public class STIntersectBlockReader : IntersectBlockReader
 {
     protected readonly FieldInfos fieldInfos;
-    public STIntersectBlockReader(CompiledAutomaton compiled, BytesRef startTerm, IndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder, FieldInfos fieldInfos) : base(compiled, startTerm, dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder)
+    public STIntersectBlockReader(CompiledAutomaton compiled, BytesRef startTerm, IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder, FieldInfos fieldInfos) : base(compiled, startTerm, dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder)
     {
         this.fieldInfos = fieldInfos;
     }

@@ -17,8 +17,8 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
     private IndexInput data;
     private bool merging;
     private IntObjectHashMap<IndexInput> disiInputs;
-    private IntObjectHashMap<RandomAccessInput> disiJumpTables;
-    private IntObjectHashMap<RandomAccessInput> dataInputs;
+    private IntObjectHashMap<IRandomAccessInput> disiJumpTables;
+    private IntObjectHashMap<IRandomAccessInput> dataInputs;
     internal Lucene90NormsProducer(SegmentReadState state, string dataCodec, string dataExtension, string metaCodec, string metaExtension)
     {
         maxDoc = state.segmentInfo.MaxDoc();
@@ -82,8 +82,8 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
         clone.data = data.Clone();
         clone.disiInputs = new IntObjectHashMap<IndexInput>();
-        clone.disiJumpTables = new IntObjectHashMap<RandomAccessInput>();
-        clone.dataInputs = new IntObjectHashMap<RandomAccessInput>();
+        clone.disiJumpTables = new IntObjectHashMap<IRandomAccessInput>();
+        clone.dataInputs = new IntObjectHashMap<IRandomAccessInput>();
         clone.merging = true;
         return clone;
     }
@@ -212,9 +212,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         }
     }
 
-    private RandomAccessInput GetDataInput(FieldInfo field, NormsEntry entry)
+    private IRandomAccessInput GetDataInput(FieldInfo field, NormsEntry entry)
     {
-        RandomAccessInput slice = null;
+        IRandomAccessInput slice = null;
         if (merging)
         {
             slice = dataInputs[field.number];
@@ -331,9 +331,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         }
     }
 
-    private RandomAccessInput GetDisiJumpTable(FieldInfo field, NormsEntry entry)
+    private IRandomAccessInput GetDisiJumpTable(FieldInfo field, NormsEntry entry)
     {
-        RandomAccessInput jumpTable = null;
+        IRandomAccessInput jumpTable = null;
         if (merging)
         {
             jumpTable = disiJumpTables[field.number];
@@ -367,7 +367,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
                 return new AnonymousDenseNormsIterator(maxDoc, entry);
             }
 
-            RandomAccessInput slice = GetDataInput(field, entry);
+            IRandomAccessInput slice = GetDataInput(field, entry);
             switch (entry.bytesPerNorm)
             {
                 case 1:
@@ -387,14 +387,14 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         {
             // sparse
             IndexInput disiInput = GetDisiInput(field, entry);
-            RandomAccessInput disiJumpTable = GetDisiJumpTable(field, entry);
+            IRandomAccessInput disiJumpTable = GetDisiJumpTable(field, entry);
             IndexedDISI disi = new IndexedDISI(disiInput, disiJumpTable, entry.jumpTableEntryCount, entry.denseRankPower, entry.numDocsWithField);
             if (entry.bytesPerNorm == 0)
             {
                 return new AnonymousSparseNormsIterator(disi, entry);
             }
 
-            RandomAccessInput slice = GetDataInput(field, entry);
+            IRandomAccessInput slice = GetDataInput(field, entry);
             switch (entry.bytesPerNorm)
             {
                 case 1:
@@ -457,8 +457,8 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         }
 
         private new readonly int maxDoc;
-        private readonly RandomAccessInput slice;
-        public AnonymousDenseNormsIterator1(int maxDoc, RandomAccessInput slice) : base(maxDoc)
+        private readonly IRandomAccessInput slice;
+        public AnonymousDenseNormsIterator1(int maxDoc, IRandomAccessInput slice) : base(maxDoc)
         {
             this.maxDoc = maxDoc;
             this.slice = slice;
@@ -472,8 +472,8 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadShort(((long)doc) << 1);
         }
 
-        private readonly RandomAccessInput slice;
-        public AnonymousDenseNormsIterator2(int maxDoc, RandomAccessInput slice) : base(maxDoc)
+        private readonly IRandomAccessInput slice;
+        public AnonymousDenseNormsIterator2(int maxDoc, IRandomAccessInput slice) : base(maxDoc)
         {
             this.slice = slice;
         }
@@ -486,8 +486,8 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadInt(((long)doc) << 2);
         }
 
-        private readonly RandomAccessInput slice;
-        public AnonymousDenseNormsIterator3(int maxDoc, RandomAccessInput slice) : base(maxDoc)
+        private readonly IRandomAccessInput slice;
+        public AnonymousDenseNormsIterator3(int maxDoc, IRandomAccessInput slice) : base(maxDoc)
         {
             this.slice = slice;
         }
@@ -500,8 +500,8 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadLong(((long)doc) << 3);
         }
 
-        private readonly RandomAccessInput slice;
-        public AnonymousDenseNormsIterator4(int maxDoc, RandomAccessInput slice) : base(maxDoc)
+        private readonly IRandomAccessInput slice;
+        public AnonymousDenseNormsIterator4(int maxDoc, IRandomAccessInput slice) : base(maxDoc)
         {
             this.slice = slice;
         }
@@ -536,8 +536,8 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         }
 
         private new readonly IndexedDISI disi;
-        private readonly RandomAccessInput slice;
-        public AnonymousSparseNormsIterator1(IndexedDISI disi, RandomAccessInput slice) : base(disi)
+        private readonly IRandomAccessInput slice;
+        public AnonymousSparseNormsIterator1(IndexedDISI disi, IRandomAccessInput slice) : base(disi)
         {
             this.disi = disi;
             this.slice = slice;
@@ -552,8 +552,8 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         }
 
         private new readonly IndexedDISI disi;
-        private readonly RandomAccessInput slice;
-        public AnonymousSparseNormsIterator2(IndexedDISI disi, RandomAccessInput slice) : base(disi)
+        private readonly IRandomAccessInput slice;
+        public AnonymousSparseNormsIterator2(IndexedDISI disi, IRandomAccessInput slice) : base(disi)
         {
             this.disi = disi;
             this.slice = slice;
@@ -568,8 +568,8 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         }
 
         private new readonly IndexedDISI disi;
-        private readonly RandomAccessInput slice;
-        public AnonymousSparseNormsIterator3(IndexedDISI disi, RandomAccessInput slice) : base(disi)
+        private readonly IRandomAccessInput slice;
+        public AnonymousSparseNormsIterator3(IndexedDISI disi, IRandomAccessInput slice) : base(disi)
         {
             this.disi = disi;
             this.slice = slice;
@@ -584,8 +584,8 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         }
 
         private new readonly IndexedDISI disi;
-        private readonly RandomAccessInput slice;
-        public AnonymousSparseNormsIterator4(IndexedDISI disi, RandomAccessInput slice) : base(disi)
+        private readonly IRandomAccessInput slice;
+        public AnonymousSparseNormsIterator4(IndexedDISI disi, IRandomAccessInput slice) : base(disi)
         {
             this.disi = disi;
             this.slice = slice;

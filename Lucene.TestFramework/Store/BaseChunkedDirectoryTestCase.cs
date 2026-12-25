@@ -342,13 +342,13 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
             using (IndexInput input = dir.OpenInput("bytesCrossBoundary", NewIOContext(Random())))
             {
-                RandomAccessInput slice = input.RandomAccessSlice(0, input.Length());
+                IRandomAccessInput slice = input.RandomAccessSlice(0, input.Length());
                 AssertEquals(input.Length(), slice.Length());
                 AssertBytes(slice, bytes, 0);
                 // subslices
                 for (int offset = 1; offset < bytes.Length; offset++)
                 {
-                    RandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
+                    IRandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
                     AssertEquals(input.Length() - offset, subslice.Length());
                     AssertBytes(subslice, bytes, offset);
                 }
@@ -365,7 +365,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
                     o.CopyBytes(input, input.Length());
                     o.Dispose();
                     IndexInput padded = dir.OpenInput(name, NewIOContext(Random()));
-                    RandomAccessInput whole = padded.RandomAccessSlice(i, padded.Length() - i);
+                    IRandomAccessInput whole = padded.RandomAccessSlice(i, padded.Length() - i);
                     AssertEquals(padded.Length() - i, whole.Length());
                     AssertBytes(whole, bytes, 0);
                     padded.Dispose();

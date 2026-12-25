@@ -10,7 +10,7 @@ namespace Lucene.Index;
 /// <summary>
 /// Buffers up pending byte[] per doc, then flushes when segment flushes.
 /// </summary>
-internal class BinaryDocValuesWriter : DocValuesWriter<BinaryDocValues>
+internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
 {
     /// <summary>
     /// Maximum length for a binary field.

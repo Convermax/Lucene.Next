@@ -5,7 +5,7 @@ namespace Lucene.Tests.Util;
 public abstract class WithNestedTests : IDisposable
 {
     [SuppressSysoutChecks(bugUrl: "WithNestedTests has its own stream capture.")]
-    public abstract class AbstractNestedTest : LuceneTestCase, TestRuleIgnoreTestSuites.NestedTestSuite
+    public abstract class AbstractNestedTest : LuceneTestCase, TestRuleIgnoreTestSuites.INestedTestSuite
     {
         protected static bool IsRunningNested()
         {

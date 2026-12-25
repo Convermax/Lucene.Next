@@ -23,9 +23,9 @@ public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
         AssertNotNull(terms);
         AssertNotNull(increments);
         AssertEquals(terms.Length, increments.Length);
-        CharTermAttribute termAtt = ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        PositionIncrementAttribute incrAtt = ts.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        PositionLengthAttribute lenAtt = ts.GetAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+        ICharTermAttribute termAtt = ts.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        IPositionIncrementAttribute incrAtt = ts.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        IPositionLengthAttribute lenAtt = ts.GetAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
         int offset = 0;
         while (ts.IncrementToken())
         {

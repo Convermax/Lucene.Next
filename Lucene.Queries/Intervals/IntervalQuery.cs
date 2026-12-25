@@ -144,11 +144,11 @@ public sealed class IntervalQuery : Query
             return Explanation.NoMatch("no matching intervals");
         }
 
-        public override Matches Matches(LeafReaderContext context, int doc)
+        public override IMatches Matches(LeafReaderContext context, int doc)
         {
             return MatchesUtils.ForField(this.pclass.field, () =>
             {
-                MatchesIterator mi = this.pclass.intervalsSource.Matches(this.pclass.field, context, doc);
+                IMatchesIterator mi = this.pclass.intervalsSource.Matches(this.pclass.field, context, doc);
                 if (mi == null)
                 {
                     return null;
@@ -166,7 +166,7 @@ public sealed class IntervalQuery : Query
             }
 
             private readonly IntervalWeight pclass;
-            public AnonymousFilterMatchesIterator(MatchesIterator mi, IntervalWeight pclass) : base(mi)
+            public AnonymousFilterMatchesIterator(IMatchesIterator mi, IntervalWeight pclass) : base(mi)
             {
                 this.pclass = pclass;
             }

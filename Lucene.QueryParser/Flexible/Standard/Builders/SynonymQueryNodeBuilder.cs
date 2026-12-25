@@ -21,7 +21,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// <summary>
 /// Builder for <see cref="SynonymQueryNode"/>.
 /// </summary>
-public class SynonymQueryNodeBuilder : StandardQueryBuilder
+public class SynonymQueryNodeBuilder : IStandardQueryBuilder
 {
     /// <summary>
     /// Sole constructor.
@@ -30,12 +30,12 @@ public class SynonymQueryNodeBuilder : StandardQueryBuilder
     {
     }
 
-    public virtual Query Build(QueryNode queryNode)
+    public virtual Query Build(IQueryNode queryNode)
     {
         // TODO: use SynonymQuery instead
         SynonymQueryNode node = (SynonymQueryNode)(queryNode);
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
-        foreach (QueryNode child in node.GetChildren())
+        foreach (IQueryNode child in node.GetChildren())
         {
             object obj = child.GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID);
             if (obj != null)
@@ -48,7 +48,7 @@ public class SynonymQueryNodeBuilder : StandardQueryBuilder
         return builder.Build();
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

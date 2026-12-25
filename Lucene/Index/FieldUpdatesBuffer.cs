@@ -270,7 +270,7 @@ internal sealed class FieldUpdatesBuffer
     {
         try
         {
-            BytesRefArray.IndexedBytesRefIterator iterator = termValues.GetEnumerator(termSortState);
+            BytesRefArray.IIndexedBytesRefIterator iterator = termValues.GetEnumerator(termSortState);
             BytesRef last = null;
             int lastOrd = -1;
             BytesRef current;
@@ -380,18 +380,18 @@ internal sealed class FieldUpdatesBuffer
     /// </summary>
     internal class BufferedUpdateIterator
     {
-        private readonly BytesRefArray.IndexedBytesRefIterator termValuesIterator;
-        private readonly BytesRefArray.IndexedBytesRefIterator lookAheadTermIterator;
-        private readonly BytesRefIterator byteValuesIterator;
+        private readonly BytesRefArray.IIndexedBytesRefIterator termValuesIterator;
+        private readonly BytesRefArray.IIndexedBytesRefIterator lookAheadTermIterator;
+        private readonly IBytesRefIterator byteValuesIterator;
         private readonly BufferedUpdate bufferedUpdate = new BufferedUpdate();
-        private readonly Bits updatesWithValue;
+        private readonly IBits updatesWithValue;
         internal BufferedUpdateIterator(FieldUpdatesBuffer pclass)
         {
             this.pclass = pclass;
             this.termValuesIterator = this.pclass.termValues.GetEnumerator(this.pclass.termSortState);
             this.lookAheadTermIterator = this.pclass.termSortState != null ? this.pclass.termValues.GetEnumerator(this.pclass.termSortState) : null;
             this.byteValuesIterator = this.pclass.isNumeric ? null : this.pclass.byteValues.GetEnumerator();
-            updatesWithValue = this.pclass.hasValues == null ? new Bits.MatchAllBits(this.pclass.numUpdates) : this.pclass.hasValues;
+            updatesWithValue = this.pclass.hasValues == null ? new IBits.MatchAllBits(this.pclass.numUpdates) : this.pclass.hasValues;
         }
 
         /// <summary>

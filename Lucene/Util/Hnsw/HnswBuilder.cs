@@ -6,7 +6,7 @@ namespace Lucene.Util.Hnsw;
 /// Interface for builder building the <see cref="OnHeapHnswGraph"/>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface HnswBuilder
+public interface IHnswBuilder
 {
     /// <summary>
     /// Adds all nodes to the graph up to the provided <c>maxOrd</c>.

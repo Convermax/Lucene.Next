@@ -22,7 +22,7 @@ public abstract class MergeScheduler : IDisposable
     /// </summary>
     /// <param name="mergeSource">the <see cref="IndexWriter"/> to obtain the merges from.</param>
     /// <param name="trigger">the <see cref="MergeTrigger"/> that caused this merge to happen</param>
-    public abstract void Merge(MergeSource mergeSource, MergeTrigger trigger);
+    public abstract void Merge(IMergeSource mergeSource, MergeTrigger trigger);
     /// <summary>
     /// Wraps the incoming <see cref="Lucene.Store.Directory"/> so that we can merge-throttle it using <see cref="Lucene.Store.RateLimitedIndexOutput"/>.
     /// </summary>
@@ -90,7 +90,7 @@ public abstract class MergeScheduler : IDisposable
     /// Provides access to new merges and executes the actual merge
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public interface MergeSource
+    public interface IMergeSource
     {
         /// <summary>
         /// The <see cref="MergeScheduler"/> calls this method to retrieve the next merge requested by the

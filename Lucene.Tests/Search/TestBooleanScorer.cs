@@ -4,7 +4,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 using static Lucene.Search.Weight;
 
 using static Lucene.Support.MatcherAssert.Matchers;
@@ -35,11 +34,11 @@ public class TestBooleanScorer : LuceneTestCase
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         BooleanQuery.Builder booleanQuery1 = new BooleanQuery.Builder();
-        booleanQuery1.Add(new TermQuery(new Term(FIELD, "1")), BooleanClause.Occur.SHOULD);
-        booleanQuery1.Add(new TermQuery(new Term(FIELD, "2")), BooleanClause.Occur.SHOULD);
+        booleanQuery1.Add(new TermQuery(new Term(FIELD, "1")), Occur.SHOULD);
+        booleanQuery1.Add(new TermQuery(new Term(FIELD, "2")), Occur.SHOULD);
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(booleanQuery1.Build(), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(FIELD, "9")), BooleanClause.Occur.MUST_NOT);
+        query.Add(booleanQuery1.Build(), Occur.MUST);
+        query.Add(new TermQuery(new Term(FIELD, "9")), Occur.MUST_NOT);
         IndexSearcher indexSearcher = NewSearcher(ir);
         ScoreDoc[] hits = indexSearcher.Search(query.Build(), 1000).scoreDocs;
         AssertEquals("Number of matched documents", 2, hits.Length);
@@ -64,7 +63,7 @@ public class TestBooleanScorer : LuceneTestCase
 
         private sealed class AnonymousBulkScorer : BulkScorer
         {
-            public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+            public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
             {
                 if (Asserts.Enabled && !(min == 0))
                     throw new InvalidOperationException("min==0");
@@ -148,11 +147,11 @@ public class TestBooleanScorer : LuceneTestCase
         w.Dispose();
         IndexSearcher s = new IndexSearcher(r);
         BooleanQuery.Builder q1 = new BooleanQuery.Builder();
-        q1.Add(new TermQuery(new Term("field", "little")), BooleanClause.Occur.SHOULD);
-        q1.Add(new TermQuery(new Term("field", "diseases")), BooleanClause.Occur.SHOULD);
+        q1.Add(new TermQuery(new Term("field", "little")), Occur.SHOULD);
+        q1.Add(new TermQuery(new Term("field", "diseases")), Occur.SHOULD);
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
-        q2.Add(q1.Build(), BooleanClause.Occur.SHOULD);
-        q2.Add(new CrazyMustUseBulkScorerQuery(), BooleanClause.Occur.SHOULD);
+        q2.Add(q1.Build(), Occur.SHOULD);
+        q2.Add(new CrazyMustUseBulkScorerQuery(), Occur.SHOULD);
         AssertEquals(1, s.Count(q2.Build()));
         r.Dispose();
         dir.Dispose();
@@ -213,7 +212,7 @@ public class TestBooleanScorer : LuceneTestCase
         liveDocs.Clear(5000);
         int[] collected = new int[docs.Length];
         int[] count = new int[1];
-        LeafCollector collector = new AnonymousLeafCollector(docs, collected, count);
+        ILeafCollector collector = new AnonymousLeafCollector(docs, collected, count);
         BulkScorer bulkScorer = ConstantScoreScorerSupplier.FromIterator(iterator, 1F, ScoreMode.COMPLETE_NO_SCORES, 9000).BulkScorer();
         AssertThat(bulkScorer, InstanceOf(typeof(ConstantScoreBulkScorer)));
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, liveDocs, 0, 9000));
@@ -221,7 +220,7 @@ public class TestBooleanScorer : LuceneTestCase
         AssertEquals(3, iterator.intoBitSetCalls);
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -297,7 +296,7 @@ public class TestBooleanScorer : LuceneTestCase
         int[] collected = new int[expectedHitCount];
         int[] count = new int[1];
         int[] streamCount = new int[1];
-        LeafCollector collector = new BufferingCollector(collected, count, streamCount, "Cached filtered optional conjunction should collect via ConstantScoreBulkScorer");
+        ILeafCollector collector = new BufferingCollector(collected, count, streamCount, "Cached filtered optional conjunction should collect via ConstantScoreBulkScorer");
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, null, 0, maxDoc));
         AssertTrue(streamCount[0] > 0);
         AssertEquals(expectedHitCount, count[0]);
@@ -352,7 +351,7 @@ public class TestBooleanScorer : LuceneTestCase
         AssertTrue(bulkScorer.GetType().ToString(), bulkScorer is ConstantScoreBulkScorer);
         int[] collected = new int[expectedHitCount];
         int[] count = new int[1];
-        LeafCollector collector = new BufferingCollector(collected, count, new int[1], null);
+        ILeafCollector collector = new BufferingCollector(collected, count, new int[1], null);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, null, 0, maxDoc));
         AssertEquals(expectedHitCount, count[0]);
         for (int i = 0; i < count[0]; ++i)
@@ -364,7 +363,7 @@ public class TestBooleanScorer : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class CacheOnly(Query cached) : QueryCachingPolicy
+    private sealed class CacheOnly(Query cached) : IQueryCachingPolicy
     {
         public void OnUse(Query query)
         {
@@ -379,7 +378,7 @@ public class TestBooleanScorer : LuceneTestCase
     /// <summary>
     /// Collects doc IDs from streams, and single ones too unless there is a message that forbids it.
     /// </summary>
-    private sealed class BufferingCollector(int[] collected, int[] count, int[] streamCount, string noSingleDocs) : LeafCollector
+    private sealed class BufferingCollector(int[] collected, int[] count, int[] streamCount, string noSingleDocs) : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -414,7 +413,7 @@ public class TestBooleanScorer : LuceneTestCase
         docs.Set(3);
         int[] collected = new int[2];
         int[] count = new int[1];
-        LeafCollector collector = new PerDocFilterCollector(new FailingCollector("Wrapped collector should not receive batch docs directly"), collected, count);
+        ILeafCollector collector = new PerDocFilterCollector(new FailingCollector("Wrapped collector should not receive batch docs directly"), collected, count);
         collector.Collect(new BitSetDocIdStream(docs, 0));
         AssertEquals(2, count[0]);
         AssertArrayEquals(new int[] { 1, 3 }, collected);
@@ -424,13 +423,13 @@ public class TestBooleanScorer : LuceneTestCase
     {
         int[] collected = new int[3];
         int[] count = new int[1];
-        LeafCollector collector = new PerDocFilterCollector(new FailingCollector("Wrapped collector should not receive range docs directly"), collected, count);
+        ILeafCollector collector = new PerDocFilterCollector(new FailingCollector("Wrapped collector should not receive range docs directly"), collected, count);
         collector.CollectRange(2, 5);
         AssertEquals(3, count[0]);
         AssertArrayEquals(new int[] { 2, 3, 4 }, collected);
     }
 
-    private sealed class FailingCollector(string message) : LeafCollector
+    private sealed class FailingCollector(string message) : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -442,7 +441,7 @@ public class TestBooleanScorer : LuceneTestCase
         }
     }
 
-    private sealed class PerDocFilterCollector(LeafCollector @in, int[] collected, int[] count) : FilterLeafCollector(@in)
+    private sealed class PerDocFilterCollector(ILeafCollector @in, int[] collected, int[] count) : FilterLeafCollector(@in)
     {
         public override void SetScorer(Scorable scorer)
         {
@@ -454,7 +453,7 @@ public class TestBooleanScorer : LuceneTestCase
         }
     }
 
-    private sealed class PerDocCollector(int[] collected, int[] count, string noStreams) : LeafCollector
+    private sealed class PerDocCollector(int[] collected, int[] count, string noStreams) : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -487,7 +486,7 @@ public class TestBooleanScorer : LuceneTestCase
         Scorer scorer = new ConjunctionScorer(Arrays.AsList(leadScorer, filterScorer), Collections.EmptyList<Scorer>());
         int[] collected = new int[docs.Length];
         int[] count = new int[1];
-        LeafCollector collector = new PerDocCollector(collected, count, "DefaultBulkScorer should not special-case no-score conjunctions");
+        ILeafCollector collector = new PerDocCollector(collected, count, "DefaultBulkScorer should not special-case no-score conjunctions");
         BulkScorer bulkScorer = new Weight.DefaultBulkScorer(scorer);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, null, 0, 9000));
         AssertArrayEquals(docs, collected[..count[0]]);
@@ -513,7 +512,7 @@ public class TestBooleanScorer : LuceneTestCase
         Scorer scorer = new ConjunctionScorer(Arrays.AsList(leadScorer, filterScorer), Collections.EmptyList<Scorer>());
         int[] collected = new int[2];
         int[] count = new int[1];
-        LeafCollector collector = new PerDocCollector(collected, count, "Sparse conjunctions should stay on the per-doc path");
+        ILeafCollector collector = new PerDocCollector(collected, count, "Sparse conjunctions should stay on the per-doc path");
         BulkScorer bulkScorer = new Weight.DefaultBulkScorer(scorer);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, null, 0, 9000));
         AssertArrayEquals(new int[] { 2, 8195 }, collected[..count[0]]);
@@ -535,7 +534,7 @@ public class TestBooleanScorer : LuceneTestCase
         Scorer scorer = new ConjunctionScorer(Arrays.AsList(leadScorer, otherScorer), Collections.EmptyList<Scorer>());
         int[] collected = new int[docs.Length];
         int[] count = new int[1];
-        LeafCollector collector = new PerDocCollector(collected, count, "Non-bitset conjunctions should stay on the per-doc path");
+        ILeafCollector collector = new PerDocCollector(collected, count, "Non-bitset conjunctions should stay on the per-doc path");
         BulkScorer bulkScorer = new Weight.DefaultBulkScorer(scorer);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, null, 0, 9000));
         AssertArrayEquals(docs, collected[..count[0]]);
@@ -560,7 +559,7 @@ public class TestBooleanScorer : LuceneTestCase
         DocIdSetIterator iterator = TwoPhaseIterator.AsDocIdSetIterator(new AnonymousTwoPhaseIterator(approximation));
         int[] collected = new int[docs.Length];
         int[] count = new int[1];
-        LeafCollector collector = new AnonymousLeafCollector1(collected, count);
+        ILeafCollector collector = new AnonymousLeafCollector1(collected, count);
         // A no-score two-phase iterator is bulk-collected through ConstantScoreBulkScorer; its matcher
         // is preserved because TwoPhaseIterator#intoBitSet confirms matches() while loading the window.
         BulkScorer bulkScorer = ConstantScoreScorerSupplier.FromIterator(iterator, 1F, ScoreMode.COMPLETE_NO_SCORES, 9000).BulkScorer();
@@ -589,7 +588,7 @@ public class TestBooleanScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector1 : LeafCollector
+    private sealed class AnonymousLeafCollector1 : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -636,14 +635,14 @@ public class TestBooleanScorer : LuceneTestCase
         Scorer scorer = new ConstantScoreScorer(1F, scoreMode, iterator);
         int[] collected = new int[docs.Length];
         int[] count = new int[1];
-        LeafCollector collector = new AnonymousLeafCollector2(collected, count, scoreMode);
+        ILeafCollector collector = new AnonymousLeafCollector2(collected, count, scoreMode);
         BulkScorer bulkScorer = new DefaultBulkScorer(scorer);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bulkScorer.Score(collector, null, 0, 9000));
         AssertArrayEquals(docs, Arrays.CopyOf(collected, count[0]));
         AssertEquals(0, iterator.intoBitSetCalls);
     }
 
-    private sealed class AnonymousLeafCollector2 : LeafCollector
+    private sealed class AnonymousLeafCollector2 : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -788,7 +787,7 @@ public class TestBooleanScorer : LuceneTestCase
         LeafReaderContext ctx = reader.Leaves().GetFirst();
 
         CountingTwoPhaseQuery prohibited = new CountingTwoPhaseQuery(new PhraseQuery("text", "quick", "brown", "fox"));
-        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("tag", "rare")), BooleanClause.Occur.FILTER).Add(prohibited, BooleanClause.Occur.MUST_NOT).Build();
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("tag", "rare")), Occur.FILTER).Add(prohibited, Occur.MUST_NOT).Build();
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
         BulkScorer scorer = ((BooleanScorerSupplier)weight.ScorerSupplier(ctx)).BooleanScorer();
         AssertThat(scorer, InstanceOf(typeof(ReqExclBulkScorer)));
@@ -803,7 +802,7 @@ public class TestBooleanScorer : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLeafCollector8() : LeafCollector
+    private sealed class AnonymousLeafCollector8() : ILeafCollector
     {
         internal int count;
 
@@ -1046,9 +1045,9 @@ public class TestBooleanScorer : LuceneTestCase
         searcher.SetQueryCache(null);
         TermQuery termQuery = new TermQuery(new Term("foo", "bar0"));
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
-        builder.Add(termQuery, BooleanClause.Occur.FILTER);
+        builder.Add(termQuery, Occur.FILTER);
         Query indexQuery = LongPoint.NewRangeQuery("field", 1, long.MaxValue);
-        builder.Add(indexQuery, BooleanClause.Occur.FILTER);
+        builder.Add(indexQuery, Occur.FILTER);
         int totalHitsThreshold = 7;
         TopScoreDocCollectorManager topScoreDocCollectorManager = new TopScoreDocCollectorManager(3, null, totalHitsThreshold);
         TopDocs topDocs = searcher.Search(builder.Build(), topScoreDocCollectorManager);

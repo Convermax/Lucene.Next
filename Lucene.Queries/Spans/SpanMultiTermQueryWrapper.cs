@@ -2,7 +2,6 @@ using System.Text;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queries.Spans;
 
@@ -46,8 +45,8 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
 
     private static SpanRewriteMethod SelectRewriteMethod(MultiTermQuery query)
     {
-        MultiTermQuery.RewriteMethod method = query.GetRewriteMethod();
-        if (method is TopTermsRewrite topTerms)
+        RewriteMethod method = query.GetRewriteMethod();
+        if (method is ITopTermsRewrite topTerms)
         {
             int pqsize = topTerms.GetSize();
             return new TopTermsSpanBooleanQueryRewrite(pqsize);
@@ -131,7 +130,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
     /// <summary>
     /// Abstract class that defines how the query is rewritten.
     /// </summary>
-    public abstract class SpanRewriteMethod : MultiTermQuery.RewriteMethod
+    public abstract class SpanRewriteMethod : RewriteMethod
     {
         public abstract override SpanQuery Rewrite(IndexSearcher indexSearcher, MultiTermQuery query);
     }

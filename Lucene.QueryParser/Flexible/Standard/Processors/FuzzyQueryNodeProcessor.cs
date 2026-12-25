@@ -30,12 +30,12 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// <seealso cref="FuzzyQueryNode"/>
 public class FuzzyQueryNodeProcessor : QueryNodeProcessorImpl
 {
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         if (node is FuzzyQueryNode fuzzyNode)
         {
@@ -68,7 +68,7 @@ public class FuzzyQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

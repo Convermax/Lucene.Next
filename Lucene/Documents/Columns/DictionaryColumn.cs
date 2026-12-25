@@ -40,7 +40,7 @@ public abstract class DictionaryColumn : Column
     /// <param name="density">whether every batch-local doc-id has a value</param>
     /// <param name="dictionary">the term universe; entries must be non-null and no longer than <c>ByteBlockPool.BYTE_BLOCK_SIZE - 2</c>. Must contain at least one entry. Duplicate entries are
     ///     allowed but incur a minor per-batch cost.</param>
-    protected DictionaryColumn(string name, IndexableFieldType fieldType, DensityEnum density, IList<BytesRef> dictionary) : base(name, fieldType, density)
+    protected DictionaryColumn(string name, IIndexableFieldType fieldType, DensityEnum density, IList<BytesRef> dictionary) : base(name, fieldType, density)
     {
         Objects.RequireNonNull(dictionary, "dictionary must not be null");
         if (dictionary.IsEmpty())
@@ -94,8 +94,8 @@ public abstract class DictionaryColumn : Column
     /// The stored-field type emitted for this column. The default is <c>Lucene.document.StoredValue.Type.BINARY</c>. Only <c>Lucene.document.StoredValue.Type.BINARY</c> and <c>Lucene.document.StoredValue.Type.STRING</c> are supported; subclasses may override to
     /// emit string stored values.
     /// </summary>
-    public virtual StoredValue.Type StoredType()
+    public virtual StoredValueType StoredType()
     {
-        return StoredValue.Type.BINARY;
+        return StoredValueType.BINARY;
     }
 }

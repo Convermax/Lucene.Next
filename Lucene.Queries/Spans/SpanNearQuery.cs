@@ -296,7 +296,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
             return;
         }
 
-        QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.MUST, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.MUST, this);
         foreach (SpanQuery clause in clauses)
         {
             clause.Visit(v);
@@ -429,7 +429,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
             return width;
         }
 
-        public override void Collect(SpanCollector collector)
+        public override void Collect(ISpanCollector collector)
         {
         }
 

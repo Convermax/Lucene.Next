@@ -32,7 +32,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         var stream = new StreamWriter(bos, Encoding.UTF8);
         stream.AutoFlush = false;
         checker.SetInfoStream(stream);
-        checker.SetLevel(CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS);
+        checker.SetLevel(CheckIndexLevel.MIN_LEVEL_FOR_INTEGRITY_CHECKS);
         if (VERBOSE)
             checker.SetInfoStream(JavaSystem.Out);
         CheckIndex.Status indexStatus = checker.DoCheckIndex();

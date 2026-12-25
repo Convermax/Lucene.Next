@@ -11,14 +11,14 @@ namespace Lucene.Util.Automaton;
 /// non-deterministic automaton, it will be executed using <see cref="NFARunAutomaton"/>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class CompiledAutomaton : Accountable
+public class CompiledAutomaton : IAccountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(CompiledAutomaton));
     /// <summary>
     /// Automata are compiled into different internal forms for the most efficient execution depending
     /// upon the language they accept.
     /// </summary>
-    public enum AUTOMATON_TYPE
+    public enum AutomatonType
     {
         /// <summary>
         /// Automaton that accepts no strings.
@@ -41,18 +41,18 @@ public class CompiledAutomaton : Accountable
     /// <summary>
     /// If simplify is true this will be the "simplified" type; else, this is NORMAL
     /// </summary>
-    public readonly AUTOMATON_TYPE type;
+    public readonly AutomatonType type;
     /// <summary>
-    /// For <see cref="AUTOMATON_TYPE.SINGLE"/> this is the singleton term.
+    /// For <see cref="AutomatonType.SINGLE"/> this is the singleton term.
     /// </summary>
     public readonly BytesRef term;
     /// <summary>
-    /// Matcher for quickly determining if a byte[] is accepted. only valid for <see cref="AUTOMATON_TYPE.NORMAL"/>.
+    /// Matcher for quickly determining if a byte[] is accepted. only valid for <see cref="AutomatonType.NORMAL"/>.
     /// </summary>
     public readonly ByteRunAutomaton runAutomaton;
     /// <summary>
     /// Two dimensional array of transitions, indexed by state number for traversal. The state
-    /// numbering is consistent with <c>RunAutomaton</c>. Only valid for <see cref="AUTOMATON_TYPE.NORMAL"/>.
+    /// numbering is consistent with <c>RunAutomaton</c>. Only valid for <see cref="AutomatonType.NORMAL"/>.
     /// </summary>
     public readonly Automaton automaton;
     /// <summary>
@@ -66,13 +66,13 @@ public class CompiledAutomaton : Accountable
     /// </summary>
     internal readonly NFARunAutomaton nfaRunAutomaton;
     /// <summary>
-    /// Shared common suffix accepted by the automaton. Only valid for <see cref="AUTOMATON_TYPE.NORMAL"/>,
+    /// Shared common suffix accepted by the automaton. Only valid for <see cref="AutomatonType.NORMAL"/>,
     /// and only when the automaton accepts an infinite language. This will be null if the common
     /// prefix is length 0.
     /// </summary>
     public readonly BytesRef commonSuffixRef;
     /// <summary>
-    /// Indicates if the automaton accepts a finite set of strings. Only valid for <see cref="AUTOMATON_TYPE.NORMAL"/>.
+    /// Indicates if the automaton accepts a finite set of strings. Only valid for <see cref="AutomatonType.NORMAL"/>.
     /// </summary>
     public readonly bool finite;
     /// <summary>
@@ -123,7 +123,7 @@ public class CompiledAutomaton : Accountable
 
     /// <summary>
     /// Create this. If simplify is true, we run possibly expensive operations to determine if the
-    /// automaton is one the cases in <see cref="Lucene.Util.Automaton.CompiledAutomaton.AUTOMATON_TYPE"/>. Set finite to true if
+    /// automaton is one the cases in <see cref="Lucene.Util.Automaton.CompiledAutomaton.AutomatonType"/>. Set finite to true if
     /// the automaton is finite, otherwise set to false if infinite or you don't know.
     /// </summary>
     public CompiledAutomaton(Automaton automaton, bool finite, bool simplify) : this(automaton, finite, simplify, false)
@@ -132,7 +132,7 @@ public class CompiledAutomaton : Accountable
 
     /// <summary>
     /// Create this. If simplify is true, we run possibly expensive operations to determine if the
-    /// automaton is one the cases in <see cref="Lucene.Util.Automaton.CompiledAutomaton.AUTOMATON_TYPE"/>. Set finite to true if
+    /// automaton is one the cases in <see cref="Lucene.Util.Automaton.CompiledAutomaton.AutomatonType"/>. Set finite to true if
     /// the automaton is finite, otherwise set to false if infinite or you don't know.
     /// </summary>
     public CompiledAutomaton(Automaton automaton, bool finite, bool simplify, bool isBinary)
@@ -149,7 +149,7 @@ public class CompiledAutomaton : Accountable
             if (Operations.IsEmpty(automaton))
             {
                 // matches nothing
-                type = AUTOMATON_TYPE.NONE;
+                type = AutomatonType.NONE;
                 term = null;
                 commonSuffixRef = null;
                 runAutomaton = null;
@@ -174,7 +174,7 @@ public class CompiledAutomaton : Accountable
             if (isTotal)
             {
                 // matches all possible strings
-                type = AUTOMATON_TYPE.ALL;
+                type = AutomatonType.ALL;
                 term = null;
                 commonSuffixRef = null;
                 runAutomaton = null;
@@ -189,7 +189,7 @@ public class CompiledAutomaton : Accountable
             if (singleton != null)
             {
                 // matches a fixed string
-                type = AUTOMATON_TYPE.SINGLE;
+                type = AutomatonType.SINGLE;
                 commonSuffixRef = null;
                 runAutomaton = null;
                 this.automaton = null;
@@ -209,7 +209,7 @@ public class CompiledAutomaton : Accountable
             }
         }
 
-        type = AUTOMATON_TYPE.NORMAL;
+        type = AutomatonType.NORMAL;
         term = null;
         this.finite = finite;
         Automaton binary;
@@ -352,13 +352,13 @@ public class CompiledAutomaton : Accountable
     {
         switch (type)
         {
-            case AUTOMATON_TYPE.NONE:
+            case AutomatonType.NONE:
                 return TermsEnum.EMPTY;
-            case AUTOMATON_TYPE.ALL:
+            case AutomatonType.ALL:
                 return terms.GetEnumerator();
-            case AUTOMATON_TYPE.SINGLE:
+            case AutomatonType.SINGLE:
                 return new SingleTermsEnum(terms.GetEnumerator(), term);
-            case AUTOMATON_TYPE.NORMAL:
+            case AutomatonType.NORMAL:
                 return terms.Intersect(this, null);
             default:
                 // unreachable
@@ -375,15 +375,15 @@ public class CompiledAutomaton : Accountable
         {
             switch (type)
             {
-                case AUTOMATON_TYPE.NORMAL:
+                case AutomatonType.NORMAL:
                     visitor.ConsumeTermsMatching(parent, field, this.GetByteRunnable);
                     break;
-                case AUTOMATON_TYPE.NONE:
+                case AutomatonType.NONE:
                     break;
-                case AUTOMATON_TYPE.ALL:
+                case AutomatonType.ALL:
                     visitor.ConsumeTermsMatching(parent, field, () => new ByteRunAutomaton(Automata.MakeAnyString()));
                     break;
-                case AUTOMATON_TYPE.SINGLE:
+                case AutomatonType.SINGLE:
                     visitor.ConsumeTerms(parent, new Term(field, term));
                     break;
             }
@@ -502,10 +502,10 @@ public class CompiledAutomaton : Accountable
     }
 
     /// <summary>
-    /// Get a <see cref="ByteRunnable"/> instance, it will be different depending on whether a NFA or DFA is
+    /// Get a <see cref="IByteRunnable"/> instance, it will be different depending on whether a NFA or DFA is
     /// passed in, and does not guarantee returning non-null object
     /// </summary>
-    public virtual ByteRunnable GetByteRunnable()
+    public virtual IByteRunnable GetByteRunnable()
     {
         // they can be both null but not both non-null
         if (Asserts.Enabled && !(nfaRunAutomaton == null || runAutomaton == null))
@@ -520,10 +520,10 @@ public class CompiledAutomaton : Accountable
 
     /// <summary>
     /// <para>
-    /// Returns <c>true</c> if this <see cref="Lucene.Util.Automaton.CompiledAutomaton"/> internally holds the given <see cref="Automaton"/> instance. This is only the case on the <see cref="AUTOMATON_TYPE.NORMAL"/> paths built
+    /// Returns <c>true</c> if this <see cref="Lucene.Util.Automaton.CompiledAutomaton"/> internally holds the given <see cref="Automaton"/> instance. This is only the case on the <see cref="AutomatonType.NORMAL"/> paths built
     /// without a UTF-8 conversion (typically <c>isBinary=true</c> construction): the DFA path retains
     /// it as <c>Automaton</c>, and the NFA path retains it inside the internal NFA runner. Returns
-    /// <c>false</c> for <see cref="AUTOMATON_TYPE.NONE"/>, <see cref="AUTOMATON_TYPE.ALL"/> and <see cref="AUTOMATON_TYPE.SINGLE"/> -- those short-circuit and keep no reference -- and for <c>isBinary=false</c> construction, where the internal automaton is a distinct UTF-8 conversion of
+    /// <c>false</c> for <see cref="AutomatonType.NONE"/>, <see cref="AutomatonType.ALL"/> and <see cref="AutomatonType.SINGLE"/> -- those short-circuit and keep no reference -- and for <c>isBinary=false</c> construction, where the internal automaton is a distinct UTF-8 conversion of
     /// the input.
     /// </para>
     /// <para>
@@ -537,10 +537,10 @@ public class CompiledAutomaton : Accountable
     }
 
     /// <summary>
-    /// Get a <see cref="TransitionAccessor"/> instance, it will be different depending on whether a NFA or
+    /// Get a <see cref="ITransitionAccessor"/> instance, it will be different depending on whether a NFA or
     /// DFA is passed in, and does not guarantee returning non-null object
     /// </summary>
-    public virtual TransitionAccessor GetTransitionAccessor()
+    public virtual ITransitionAccessor GetTransitionAccessor()
     {
         // they can be both null but not both non-null
         if (Asserts.Enabled && !(nfaRunAutomaton == null || automaton == null))
@@ -575,12 +575,12 @@ public class CompiledAutomaton : Accountable
         CompiledAutomaton other = (CompiledAutomaton)obj;
         if (type != other.type)
             return false;
-        if (type == AUTOMATON_TYPE.SINGLE)
+        if (type == AutomatonType.SINGLE)
         {
             if (!term.Equals(other.term))
                 return false;
         }
-        else if (type == AUTOMATON_TYPE.NORMAL)
+        else if (type == AutomatonType.NORMAL)
         {
             return Objects.Equals(runAutomaton, other.runAutomaton) && Objects.Equals(nfaRunAutomaton, other.nfaRunAutomaton);
         }

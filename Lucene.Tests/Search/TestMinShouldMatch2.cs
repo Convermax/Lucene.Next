@@ -122,7 +122,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
         foreach (string value in values)
         {
-            bq.Add(new TermQuery(new Term("field", value)), BooleanClause.Occur.SHOULD);
+            bq.Add(new TermQuery(new Term("field", value)), Occur.SHOULD);
         }
 
         bq.SetMinimumNumberShouldMatch(minShouldMatch);

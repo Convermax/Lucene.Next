@@ -159,13 +159,13 @@ public class TestPrefetchBackoff : LuceneTestCase
         ExecutorService exec = Executors.NewFixedThreadPool(threads, new NamedThreadFactory("TestPrefetchBackoff"));
         try
         {
-            IList<Future<JavaVoid>> futures = new List<Future<JavaVoid>>();
+            IList<IFuture<JavaVoid>> futures = new List<IFuture<JavaVoid>>();
             for (int t = 0; t < threads; t++)
             {
                 futures.Add(exec.Submit(() => Hit(backoff, N)));
             }
 
-            foreach (Future<JavaVoid> f in futures)
+            foreach (IFuture<JavaVoid> f in futures)
             {
                 f.Get();
             }
@@ -176,7 +176,7 @@ public class TestPrefetchBackoff : LuceneTestCase
                 futures.Add(exec.Submit(() => AssertSampling(backoff, backoff.NextCounterStart())));
             }
 
-            foreach (Future<JavaVoid> f in futures)
+            foreach (IFuture<JavaVoid> f in futures)
             {
                 f.Get();
             }

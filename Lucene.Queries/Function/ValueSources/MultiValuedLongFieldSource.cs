@@ -25,7 +25,7 @@ public class MultiValuedLongFieldSource : LongFieldSource
 
     public override SortField GetSortField(bool reverse)
     {
-        return new SortedNumericSortField(field, SortField.Type.LONG, reverse, selector, missingValue);
+        return new SortedNumericSortField(field, SortFieldType.LONG, reverse, selector, missingValue);
     }
 
     public override string Description()
@@ -36,7 +36,7 @@ public class MultiValuedLongFieldSource : LongFieldSource
     protected override NumericDocValues GetNumericDocValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         SortedNumericDocValues sortedDv = Index.DocValues.GetSortedNumeric(readerContext.Reader(), field);
-        return SortedNumericSelector.Wrap(sortedDv, selector, SortField.Type.LONG);
+        return SortedNumericSelector.Wrap(sortedDv, selector, SortFieldType.LONG);
     }
 
     public override bool Equals(object o)

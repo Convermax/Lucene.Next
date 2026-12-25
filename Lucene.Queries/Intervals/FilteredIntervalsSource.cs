@@ -105,9 +105,9 @@ public abstract class FilteredIntervalsSource : IntervalsSource
         }
     }
 
-    public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
+    public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        IntervalMatchesIterator mi = @in.Matches(field, ctx, doc);
+        IIntervalMatchesIterator mi = @in.Matches(field, ctx, doc);
         if (mi == null)
         {
             return null;

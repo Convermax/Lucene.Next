@@ -7,7 +7,7 @@ namespace Lucene.Codecs.Hnsw;
 /// graphs to bootstrap segment merging. The graph may be off the JVM heap.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface HnswGraphProvider
+public interface IHnswGraphProvider
 {
     /// <summary>
     /// <para>

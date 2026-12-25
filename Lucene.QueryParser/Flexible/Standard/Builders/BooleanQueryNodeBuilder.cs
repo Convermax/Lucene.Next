@@ -26,20 +26,20 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// <br/>
 /// It takes in consideration if the children is a <see cref="ModifierQueryNode"/> to define the <see cref="BooleanClause"/>.
 /// </summary>
-public class BooleanQueryNodeBuilder : StandardQueryBuilder
+public class BooleanQueryNodeBuilder : IStandardQueryBuilder
 {
     public BooleanQueryNodeBuilder()
     {
     }
 
-    public virtual BooleanQuery Build(QueryNode queryNode)
+    public virtual BooleanQuery Build(IQueryNode queryNode)
     {
         BooleanQueryNode booleanNode = (BooleanQueryNode)(queryNode);
         BooleanQuery.Builder bQuery = new BooleanQuery.Builder();
-        IList<QueryNode> children = booleanNode.GetChildren();
+        IList<IQueryNode> children = booleanNode.GetChildren();
         if (children != null)
         {
-            foreach (QueryNode child in children)
+            foreach (IQueryNode child in children)
             {
                 object obj = child.GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID);
                 if (obj != null)
@@ -60,30 +60,30 @@ public class BooleanQueryNodeBuilder : StandardQueryBuilder
         return bQuery.Build();
     }
 
-    private static BooleanClause.Occur GetModifierValue(QueryNode node)
+    private static Occur GetModifierValue(IQueryNode node)
     {
         if (node is ModifierQueryNode mNode)
         {
             switch (mNode.GetModifier())
             {
                 case MOD_REQ:
-                    return BooleanClause.Occur.MUST;
+                    return Occur.MUST;
                 case MOD_NOT:
-                    return BooleanClause.Occur.MUST_NOT;
+                    return Occur.MUST_NOT;
                 case MOD_NONE:
-                    return BooleanClause.Occur.SHOULD;
+                    return Occur.SHOULD;
             }
         }
 
-        return BooleanClause.Occur.SHOULD;
+        return Occur.SHOULD;
     }
 
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

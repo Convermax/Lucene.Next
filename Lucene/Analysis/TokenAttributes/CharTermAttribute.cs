@@ -5,7 +5,7 @@ namespace Lucene.Analysis.TokenAttributes;
 /// <summary>
 /// The term text of a Token.
 /// </summary>
-public interface CharTermAttribute : Lucene.Util.Attribute, ICharSequence, IAppendable
+public interface ICharTermAttribute : Lucene.Util.IAttribute, ICharSequence, IAppendable
 {
     /// <summary>
     /// Copies the contents of buffer, starting at offset for length characters, into the termBuffer
@@ -49,16 +49,16 @@ public interface CharTermAttribute : Lucene.Util.Attribute, ICharSequence, IAppe
     /// to grow the size of the array, use <c>ResizeBuffer(int)</c> first.
     /// </summary>
     /// <param name="length">the truncated length</param>
-    CharTermAttribute SetLength(int length);
+    ICharTermAttribute SetLength(int length);
     /// <summary>
     /// Sets the length of the termBuffer to zero. Use this method before appending contents using the
     /// <c>Appendable</c> interface.
     /// </summary>
-    CharTermAttribute SetEmpty();
+    ICharTermAttribute SetEmpty();
     // the following methods are redefined to get rid of IOException declaration:
     //CharTermAttribute Append(ICharSequence csq);
     //CharTermAttribute Append(ICharSequence csq, int start, int end);
-    new CharTermAttribute Append(char c);
+    new ICharTermAttribute Append(char c);
     /// <summary>
     /// <para>
     /// Appends the specified <c>String</c> to this character sequence.
@@ -69,7 +69,7 @@ public interface CharTermAttribute : Lucene.Util.Attribute, ICharSequence, IAppe
     /// characters <c>"null"</c> are appended.
     /// </para>
     /// </summary>
-    new CharTermAttribute Append(string s);
+    new ICharTermAttribute Append(string s);
     /// <summary>
     /// <para>
     /// Appends the specified <c>StringBuilder</c> to this character sequence.
@@ -80,7 +80,7 @@ public interface CharTermAttribute : Lucene.Util.Attribute, ICharSequence, IAppe
     /// four characters <c>"null"</c> are appended.
     /// </para>
     /// </summary>
-    new CharTermAttribute Append(StringBuilder sb);
+    new ICharTermAttribute Append(StringBuilder sb);
     /// <summary>
     /// <para>
     /// Appends the contents of the other <c>CharTermAttribute</c> to this character sequence.
@@ -91,5 +91,5 @@ public interface CharTermAttribute : Lucene.Util.Attribute, ICharSequence, IAppe
     /// the four characters <c>"null"</c> are appended.
     /// </para>
     /// </summary>
-    CharTermAttribute Append(CharTermAttribute termAtt);
+    ICharTermAttribute Append(ICharTermAttribute termAtt);
 }

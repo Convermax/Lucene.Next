@@ -65,7 +65,7 @@ public class RescoreTopNQuery : Query
             scoreDocs[i++] = topDoc;
         }
 
-        TopDocs topDocs = new TopDocs(new TotalHits(originalCount, TotalHits.Relation.EQUAL_TO), scoreDocs);
+        TopDocs topDocs = new TopDocs(new TotalHits(originalCount, TotalHitsRelation.EQUAL_TO), scoreDocs);
         return DocAndScoreQuery.CreateDocAndScoreQuery(reader, topDocs, 0);
     }
 

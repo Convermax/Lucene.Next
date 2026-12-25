@@ -7,7 +7,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Automaton;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
@@ -738,10 +737,10 @@ public class TestFuzzyQuery : LuceneTestCase
             this.visited = visited;
         }
 
-        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
+        public override void ConsumeTermsMatching(Query query, string field, Func<IByteRunnable> automaton)
         {
             visited.Set(true);
-            ByteRunnable a = automaton.Get();
+            IByteRunnable a = automaton.Get();
             AssertMatches(a, "blob");
             AssertMatches(a, "bolb");
             AssertMatches(a, "blobby");
@@ -749,15 +748,15 @@ public class TestFuzzyQuery : LuceneTestCase
         }
     }
 
-    private static void AssertMatches(ByteRunnable automaton, string text)
+    private static void AssertMatches(IByteRunnable automaton, string text)
     {
         BytesRef b = NewBytesRef(text);
-        AssertTrue(((ByteRunnable)automaton).Run(b.bytes, b.offset, b.length));
+        AssertTrue(((IByteRunnable)automaton).Run(b.bytes, b.offset, b.length));
     }
 
-    private static void AssertNoMatches(ByteRunnable automaton, string text)
+    private static void AssertNoMatches(IByteRunnable automaton, string text)
     {
         BytesRef b = NewBytesRef(text);
-        AssertFalse(((ByteRunnable)automaton).Run(b.bytes, b.offset, b.length));
+        AssertFalse(((IByteRunnable)automaton).Run(b.bytes, b.offset, b.length));
     }
 }

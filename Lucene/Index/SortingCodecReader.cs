@@ -14,7 +14,7 @@ namespace Lucene.Index;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SortingCodecReader : FilterCodecReader
 {
-    private record SortingBits(Bits @in, Sorter.DocMap docMap) : Bits
+    private record SortingBits(IBits @in, Sorter.DocMap docMap) : IBits
     {
         public virtual bool Get(int index)
         {
@@ -37,7 +37,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             this.docMap = docMap;
         }
 
-        public override PointValues.PointTree GetPointTree()
+        public override PointValues.IPointTree GetPointTree()
         {
             return new SortingPointTree(@in.GetPointTree(), docMap);
         }
@@ -78,19 +78,19 @@ public sealed class SortingCodecReader : FilterCodecReader
         }
     }
 
-    private class SortingPointTree : PointValues.PointTree
+    private class SortingPointTree : PointValues.IPointTree
     {
-        private readonly PointValues.PointTree indexTree;
+        private readonly PointValues.IPointTree indexTree;
         private readonly Sorter.DocMap docMap;
         private readonly SortingIntersectVisitor sortingIntersectVisitor;
-        internal SortingPointTree(PointValues.PointTree indexTree, Sorter.DocMap docMap)
+        internal SortingPointTree(PointValues.IPointTree indexTree, Sorter.DocMap docMap)
         {
             this.indexTree = indexTree;
             this.docMap = docMap;
             this.sortingIntersectVisitor = new SortingIntersectVisitor(docMap);
         }
 
-        public virtual PointValues.PointTree Clone()
+        public virtual PointValues.IPointTree Clone()
         {
             return new SortingPointTree(indexTree.Clone(), docMap);
         }
@@ -475,12 +475,12 @@ public sealed class SortingCodecReader : FilterCodecReader
 
     private sealed class AnonymousFilterCodecReader : FilterCodecReader
     {
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return null;
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }
@@ -611,9 +611,9 @@ public sealed class SortingCodecReader : FilterCodecReader
         }
     }
 
-    public override Bits GetLiveDocs()
+    public override IBits GetLiveDocs()
     {
-        Bits inLiveDocs = @in.GetLiveDocs();
+        IBits inLiveDocs = @in.GetLiveDocs();
         if (inLiveDocs == null)
         {
             return null;
@@ -700,17 +700,17 @@ public sealed class SortingCodecReader : FilterCodecReader
             return new SortingFloat16VectorValues(@delegate.GetFloat16VectorValues(field), pclass.docMap);
         }
 
-        public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }
 
-        public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }
 
-        public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }
@@ -926,12 +926,12 @@ public sealed class SortingCodecReader : FilterCodecReader
     }
 
     // no caching on sorted views
-    public override CacheHelper GetCoreCacheHelper()
+    public override ICacheHelper GetCoreCacheHelper()
     {
         return null;
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         return null;
     }

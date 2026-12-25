@@ -94,12 +94,12 @@ public class TestScandinavianNormalizer : BaseTokenStreamTestCase
 
     private sealed class AnonymousTokenFilter : TokenFilter
     {
-        private readonly CharTermAttribute charTermAttribute;
+        private readonly ICharTermAttribute charTermAttribute;
         private readonly ScandinavianNormalizer normalizer;
 
         public AnonymousTokenFilter(TokenStream input, ISet<Foldings> foldings) : base(input)
         {
-            charTermAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            charTermAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
             normalizer = new ScandinavianNormalizer(foldings);
         }
 

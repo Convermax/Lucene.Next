@@ -25,14 +25,14 @@ public class Accountables
     /// Returns a String description of an Accountable and any nested resources. This is intended for
     /// development and debugging.
     /// </summary>
-    public static string ToString(Accountable a)
+    public static string ToString(IAccountable a)
     {
         StringBuilder sb = new StringBuilder();
         ToString(sb, a, 0);
         return sb.ToString();
     }
 
-    private static StringBuilder ToString(StringBuilder dest, Accountable a, int depth)
+    private static StringBuilder ToString(StringBuilder dest, IAccountable a, int depth)
     {
         for (int i = 1; i < depth; i++)
         {
@@ -48,7 +48,7 @@ public class Accountables
         dest.Append(": ");
         dest.Append(RamUsageEstimator.HumanReadableUnits(a.RamBytesUsed()));
         dest.Append(JavaSystem.LineSeparator());
-        foreach (Accountable child in a.GetChildResources())
+        foreach (IAccountable child in a.GetChildResources())
         {
             ToString(dest, child, depth + 1);
         }
@@ -68,7 +68,7 @@ public class Accountables
     /// resource in any way.
     /// </para>
     /// </summary>
-    public static Accountable NamedAccountable(string description, Accountable @in)
+    public static IAccountable NamedAccountable(string description, IAccountable @in)
     {
         return NamedAccountable(description + " [" + @in + "]", @in.GetChildResources(), @in.RamBytesUsed());
     }
@@ -76,9 +76,9 @@ public class Accountables
     /// <summary>
     /// Returns an accountable with the provided description and bytes.
     /// </summary>
-    public static Accountable NamedAccountable(string description, long bytes)
+    public static IAccountable NamedAccountable(string description, long bytes)
     {
-        return NamedAccountable(description, Collections.EmptyList<Accountable>(), bytes);
+        return NamedAccountable(description, Collections.EmptyList<IAccountable>(), bytes);
     }
 
     /// <summary>
@@ -93,16 +93,16 @@ public class Accountables
     /// resources in any way.
     /// </para>
     /// </summary>
-    public static ICollection<Accountable> NamedAccountables<T, TV>(string prefix, IReadOnlyDictionary<T, TV> @in)
-        where TV : Accountable
+    public static ICollection<IAccountable> NamedAccountables<T, TV>(string prefix, IReadOnlyDictionary<T, TV> @in)
+        where TV : IAccountable
     {
-        IList<Accountable> resources = new List<Accountable>(@in.Count);
+        IList<IAccountable> resources = new List<IAccountable>(@in.Count);
         foreach (KeyValuePair<T, TV> kv in @in.EntrySet())
         {
             resources.Add(NamedAccountable(prefix + " '" + kv.GetKey() + "'", kv.GetValue()));
         }
 
-        resources.Sort(Comparator.Comparing<Accountable, string>(v => v.ToString()));
+        resources.Sort(Comparator.Comparing<IAccountable, string>(v => v.ToString()));
         return Collections.UnmodifiableList(resources);
     }
 
@@ -119,19 +119,19 @@ public class Accountables
     /// descendants) were created with one of the namedAccountable functions.
     /// </para>
     /// </summary>
-    public static Accountable NamedAccountable(string description, ICollection<Accountable> children, long bytes)
+    public static IAccountable NamedAccountable(string description, ICollection<IAccountable> children, long bytes)
     {
         return new AnonymousAccountable(bytes, children, description);
     }
 
-    private sealed class AnonymousAccountable : Accountable
+    private sealed class AnonymousAccountable : IAccountable
     {
         public long RamBytesUsed()
         {
             return bytes;
         }
 
-        public ICollection<Accountable> GetChildResources()
+        public ICollection<IAccountable> GetChildResources()
         {
             return children;
         }
@@ -142,9 +142,9 @@ public class Accountables
         }
 
         private readonly long bytes;
-        private readonly ICollection<Accountable> children;
+        private readonly ICollection<IAccountable> children;
         private readonly string description;
-        public AnonymousAccountable(long bytes, ICollection<Accountable> children, string description)
+        public AnonymousAccountable(long bytes, ICollection<IAccountable> children, string description)
         {
             this.bytes = bytes;
             this.children = children;

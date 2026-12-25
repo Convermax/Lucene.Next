@@ -23,7 +23,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Builders;
 /// </para>
 /// <para>
 /// The type of node may be defined in 2 different ways: - by the field name, when the node
-/// implements the <see cref="FieldableNode"/> interface - by its class, it keeps checking the class and
+/// implements the <see cref="IFieldableNode"/> interface - by its class, it keeps checking the class and
 /// all the interfaces and classes this class implements/extends until it finds a builder for that
 /// class/interface
 /// </para>
@@ -41,16 +41,16 @@ namespace Lucene.QueryParsers.Flexible.Core.Builders;
 /// responsible to build the node and its children.
 /// </para>
 /// </summary>
-/// <seealso cref="QueryBuilder"/>
-public class QueryTreeBuilder : QueryBuilder
+/// <seealso cref="IQueryBuilder"/>
+public class QueryTreeBuilder : IQueryBuilder
 {
     /// <summary>
     /// This tag is used to tag the nodes in a query tree with the built objects produced from their
     /// own associated builder.
     /// </summary>
     public static readonly string QUERY_TREE_BUILDER_TAGID = typeof(QueryTreeBuilder).GetName();
-    private Dictionary<Type, QueryBuilder> queryNodeBuilders;
-    private Dictionary<string, QueryBuilder> fieldNameBuilders;
+    private Dictionary<Type, IQueryBuilder> queryNodeBuilders;
+    private Dictionary<string, IQueryBuilder> fieldNameBuilders;
     /// <summary>
     /// <see cref="QueryTreeBuilder"/> constructor.
     /// </summary>
@@ -63,7 +63,7 @@ public class QueryTreeBuilder : QueryBuilder
     /// </summary>
     /// <param name = "fieldName">the field name</param>
     /// <param name = "builder">the builder to be associated</param>
-    public virtual void SetBuilder(ICharSequence fieldName, QueryBuilder builder)
+    public virtual void SetBuilder(ICharSequence fieldName, IQueryBuilder builder)
     {
         if (this.fieldNameBuilders == null)
         {
@@ -78,7 +78,7 @@ public class QueryTreeBuilder : QueryBuilder
     /// </summary>
     /// <param name = "queryNodeClass">the class</param>
     /// <param name = "builder">the builder to be associated</param>
-    public virtual void SetBuilder(Type queryNodeClass, QueryBuilder builder)
+    public virtual void SetBuilder(Type queryNodeClass, IQueryBuilder builder)
     {
         if (this.queryNodeBuilders == null)
         {
@@ -88,17 +88,17 @@ public class QueryTreeBuilder : QueryBuilder
         this.queryNodeBuilders.Put(queryNodeClass, builder);
     }
 
-    private void Process(QueryNode node)
+    private void Process(IQueryNode node)
     {
         if (node != null)
         {
-            QueryBuilder builder = GetBuilder(node);
+            IQueryBuilder builder = GetBuilder(node);
             if (!(builder is QueryTreeBuilder))
             {
-                IList<QueryNode> children = node.GetChildren();
+                IList<IQueryNode> children = node.GetChildren();
                 if (children != null)
                 {
-                    foreach (QueryNode child in children)
+                    foreach (IQueryNode child in children)
                     {
                         Process(child);
                     }
@@ -109,10 +109,10 @@ public class QueryTreeBuilder : QueryBuilder
         }
     }
 
-    private QueryBuilder GetBuilder(QueryNode node)
+    private IQueryBuilder GetBuilder(IQueryNode node)
     {
-        QueryBuilder builder = null;
-        if (this.fieldNameBuilders != null && node is FieldableNode fieldableNode)
+        IQueryBuilder builder = null;
+        if (this.fieldNameBuilders != null && node is IFieldableNode fieldableNode)
         {
             CharSequence field = fieldableNode.GetField();
             if (field != null)
@@ -148,7 +148,7 @@ public class QueryTreeBuilder : QueryBuilder
         return builder;
     }
 
-    private void ProcessNode(QueryNode node, QueryBuilder builder)
+    private void ProcessNode(IQueryNode node, IQueryBuilder builder)
     {
         if (builder == null)
         {
@@ -162,9 +162,9 @@ public class QueryTreeBuilder : QueryBuilder
         }
     }
 
-    private QueryBuilder GetQueryBuilder(Type clazz)
+    private IQueryBuilder GetQueryBuilder(Type clazz)
     {
-        if (typeof(QueryNode).IsAssignableFrom(clazz))
+        if (typeof(IQueryNode).IsAssignableFrom(clazz))
         {
             return this.queryNodeBuilders[clazz];
         }
@@ -180,7 +180,7 @@ public class QueryTreeBuilder : QueryBuilder
     /// <returns>the built object</returns>
     /// <exception cref="QueryNodeException">if some node builder throws a <see cref="QueryNodeException"/> or if there
     ///     is a node which had no builder associated to it</exception>
-    public virtual object Build(QueryNode queryNode)
+    public virtual object Build(IQueryNode queryNode)
     {
         Process(queryNode);
         return queryNode.GetTag(QUERY_TREE_BUILDER_TAGID);

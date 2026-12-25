@@ -5,7 +5,7 @@ namespace Lucene.Index;
 
 internal abstract class DocValuesLeafReader : LeafReader
 {
-    public override CacheHelper GetCoreCacheHelper()
+    public override ICacheHelper GetCoreCacheHelper()
     {
         throw new NotSupportedException();
     }
@@ -20,7 +20,7 @@ internal abstract class DocValuesLeafReader : LeafReader
         throw new NotSupportedException();
     }
 
-    public override Bits GetLiveDocs()
+    public override IBits GetLiveDocs()
     {
         throw new NotSupportedException();
     }
@@ -45,17 +45,17 @@ internal abstract class DocValuesLeafReader : LeafReader
         throw new NotSupportedException();
     }
 
-    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         throw new NotSupportedException();
     }
 
-    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         throw new NotSupportedException();
     }
 
-    public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         throw new NotSupportedException();
     }
@@ -95,7 +95,7 @@ internal abstract class DocValuesLeafReader : LeafReader
         throw new NotSupportedException();
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         throw new NotSupportedException();
     }

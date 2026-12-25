@@ -21,7 +21,7 @@ public class OrQueryNode : BooleanQueryNode
     /// <summary>
     /// </summary>
     /// <param name = "clauses">- the query nodes to be or'ed</param>
-    public OrQueryNode(IList<QueryNode> clauses) : base(clauses)
+    public OrQueryNode(IList<IQueryNode> clauses) : base(clauses)
     {
         if ((clauses == null) || (clauses.Count == 0))
         {
@@ -35,7 +35,7 @@ public class OrQueryNode : BooleanQueryNode
             return "<boolean operation='or'/>";
         StringBuilder sb = new StringBuilder();
         sb.Append("<boolean operation='or'>");
-        foreach (QueryNode child in GetChildren())
+        foreach (IQueryNode child in GetChildren())
         {
             sb.Append("\n");
             sb.Append(child.ToString());
@@ -45,13 +45,13 @@ public class OrQueryNode : BooleanQueryNode
         return sb.ToString();
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChildren() == null || GetChildren().Count == 0)
             return "";
         StringBuilder sb = new StringBuilder();
         string filler = "";
-        for (IEnumerator<QueryNode> it = GetChildren().GetEnumerator(); it.HasNext();)
+        for (IEnumerator<IQueryNode> it = GetChildren().GetEnumerator(); it.HasNext();)
         {
             sb.Append(filler).Append(it.Next().ToQueryString(escapeSyntaxParser));
             filler = " OR ";

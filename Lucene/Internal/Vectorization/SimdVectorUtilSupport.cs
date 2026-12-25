@@ -11,7 +11,7 @@ namespace Lucene.Internal.Vectorization;
 /// The .NET counterpart of the Panama implementation: float vectors use <see cref="Vector{T}"/>,
 /// byte vectors use the scalar code.
 /// </summary>
-internal sealed class SimdVectorUtilSupport : VectorUtilSupport
+internal sealed class SimdVectorUtilSupport : IVectorUtilSupport
 {
     private readonly DefaultVectorUtilSupport scalar = new DefaultVectorUtilSupport();
 

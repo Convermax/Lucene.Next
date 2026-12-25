@@ -82,7 +82,7 @@ public sealed class Tessellator
         return Tessellate(polygon, checkSelfIntersections, null);
     }
 
-    public static IList<Triangle> Tessellate(Polygon polygon, bool checkSelfIntersections, Monitor monitor)
+    public static IList<Triangle> Tessellate(Polygon polygon, bool checkSelfIntersections, IMonitor monitor)
     {
         // Attempt to establish a doubly-linked list of the provided shell points (should be CCW, but
         // this will correct);
@@ -133,11 +133,11 @@ public sealed class Tessellator
         IList<Triangle> result = EarcutLinkedList(polygon, outerNode, new List<Triangle>(), State.INIT, mortonOptimized, monitor, 0);
         if (result.Count == 0)
         {
-            NotifyMonitor(Monitor.FAILED, monitor, null, result);
+            NotifyMonitor(IMonitor.FAILED, monitor, null, result);
             throw new ArgumentException("Unable to Tessellate shape. Possible malformed shape detected.");
         }
 
-        NotifyMonitor(Monitor.COMPLETED, monitor, null, result);
+        NotifyMonitor(IMonitor.COMPLETED, monitor, null, result);
         return result;
     }
 
@@ -146,7 +146,7 @@ public sealed class Tessellator
         return Tessellate(polygon, checkSelfIntersections, null);
     }
 
-    public static IList<Triangle> Tessellate(XYPolygon polygon, bool checkSelfIntersections, Monitor monitor)
+    public static IList<Triangle> Tessellate(XYPolygon polygon, bool checkSelfIntersections, IMonitor monitor)
     {
         // Attempt to establish a doubly-linked list of the provided shell points (should be CCW, but
         // this will correct);
@@ -197,11 +197,11 @@ public sealed class Tessellator
         IList<Triangle> result = EarcutLinkedList(polygon, outerNode, new List<Triangle>(), State.INIT, mortonOptimized, monitor, 0);
         if (result.Count == 0)
         {
-            NotifyMonitor(Monitor.FAILED, monitor, null, result);
+            NotifyMonitor(IMonitor.FAILED, monitor, null, result);
             throw new ArgumentException("Unable to Tessellate shape. Possible malformed shape detected.");
         }
 
-        NotifyMonitor(Monitor.COMPLETED, monitor, null, result);
+        NotifyMonitor(IMonitor.COMPLETED, monitor, null, result);
         return result;
     }
 
@@ -647,7 +647,7 @@ public sealed class Tessellator
     /// Main ear slicing loop which triangulates the vertices of a polygon, provided as a doubly-linked
     /// list. *
     /// </summary>
-    private static IList<Triangle> EarcutLinkedList(object polygon, Node currEar, IList<Triangle> tessellation, State state, bool mortonOptimized, Monitor monitor, int depth)
+    private static IList<Triangle> EarcutLinkedList(object polygon, Node currEar, IList<Triangle> tessellation, State state, bool mortonOptimized, IMonitor monitor, int depth)
     {
         do
         {
@@ -839,7 +839,7 @@ public sealed class Tessellator
     /// Attempt to split a polygon and independently triangulate each side. Return true if the polygon
     /// was split *
     /// </summary>
-    private static bool SplitEarcut(object polygon, Node start, IList<Triangle> tessellation, bool mortonOptimized, Monitor monitor, int depth)
+    private static bool SplitEarcut(object polygon, Node start, IList<Triangle> tessellation, bool mortonOptimized, IMonitor monitor, int depth)
     {
         // Search for a valid diagonal that divides the polygon into two.
         Node searchNode = start;
@@ -1507,7 +1507,7 @@ public sealed class Tessellator
     /// mode, list of points representing the current linked-list of internal nodes used for
     /// triangulation, and a list of triangles so far created by the algorithm.
     /// </summary>
-    public interface Monitor
+    public interface IMonitor
     {
         internal static string FAILED = "FAILED";
         internal static string COMPLETED = "COMPLETED";
@@ -1538,7 +1538,7 @@ public sealed class Tessellator
         return points;
     }
 
-    private static void NotifyMonitorSplit(int depth, Monitor monitor, Node searchNode, Node diagonalNode)
+    private static void NotifyMonitorSplit(int depth, IMonitor monitor, Node searchNode, Node diagonalNode)
     {
         if (monitor != null)
         {
@@ -1548,7 +1548,7 @@ public sealed class Tessellator
         }
     }
 
-    private static void NotifyMonitorSplitEnd(int depth, Monitor monitor)
+    private static void NotifyMonitorSplitEnd(int depth, IMonitor monitor)
     {
         if (monitor != null)
         {
@@ -1556,7 +1556,7 @@ public sealed class Tessellator
         }
     }
 
-    private static void NotifyMonitor(State state, int depth, Monitor monitor, Node start, IList<Triangle> tessellation)
+    private static void NotifyMonitor(State state, int depth, IMonitor monitor, Node start, IList<Triangle> tessellation)
     {
         if (monitor != null)
         {
@@ -1564,7 +1564,7 @@ public sealed class Tessellator
         }
     }
 
-    private static void NotifyMonitor(string status, Monitor monitor, Node start, IList<Triangle> tessellation)
+    private static void NotifyMonitor(string status, IMonitor monitor, Node start, IList<Triangle> tessellation)
     {
         if (monitor != null)
         {

@@ -55,7 +55,7 @@ public class TestXYMultiLineShapeQueries : BaseXYShapeTestCase
             return this;
         }
 
-        public override bool TestComponentQuery(Component2D query, object shape)
+        public override bool TestComponentQuery(IComponent2D query, object shape)
         {
             XYLine[] lines = (XYLine[])shape;
             foreach (XYLine l in lines)

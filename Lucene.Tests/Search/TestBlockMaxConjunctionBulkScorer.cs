@@ -55,7 +55,7 @@ public class TestBlockMaxConjunctionBulkScorer : LuceneTestCase
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query query = new BooleanQuery.Builder().Add(FieldDisjunction("a"), BooleanClause.Occur.MUST).Add(FieldDisjunction("b"), BooleanClause.Occur.MUST).Build();
+                Query query = new BooleanQuery.Builder().Add(FieldDisjunction("a"), Occur.MUST).Add(FieldDisjunction("b"), Occur.MUST).Build();
                 BooleanWeight weight = (BooleanWeight)searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1F);
                 LeafReaderContext ctx = reader.Leaves()[0];
                 IList<CountingScorer> scorers = new List<CountingScorer>();
@@ -79,13 +79,13 @@ public class TestBlockMaxConjunctionBulkScorer : LuceneTestCase
 
     private static Query FieldDisjunction(string term)
     {
-        return new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", term)), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("f2", term)), BooleanClause.Occur.SHOULD).Build();
+        return new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", term)), Occur.SHOULD).Add(new TermQuery(new Term("f2", term)), Occur.SHOULD).Build();
     }
 
     /// <summary>
     /// Keeps the top-k scores and sets the min competitive score like TopScoreDocCollector.
     /// </summary>
-    private class TopKLeafCollector : LeafCollector
+    private class TopKLeafCollector : ILeafCollector
     {
         private readonly float[] topK;
         private int size;

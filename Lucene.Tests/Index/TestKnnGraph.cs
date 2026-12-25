@@ -391,7 +391,7 @@ public class TestKnnGraph : LuceneTestCase
                 }
 
                 KnnVectorsReader vectorReader = knnFieldReader.UnwrapReaderForField(vectorField);
-                if (!(vectorReader is HnswGraphProvider graphProvider))
+                if (!(vectorReader is IHnswGraphProvider graphProvider))
                 {
                     continue;
                 }

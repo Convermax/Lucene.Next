@@ -3,7 +3,7 @@ namespace Lucene.Util;
 /// <summary>
 /// A simple iterator interface for <see cref="BytesRef"/> iteration.
 /// </summary>
-public interface BytesRefIterator
+public interface IBytesRefIterator
 {
     /// <summary>
     /// Increments the iteration to the next <see cref="BytesRef"/> in the iterator. Returns the resulting
@@ -18,8 +18,8 @@ public interface BytesRefIterator
     /// <summary>
     /// Singleton BytesRefIterator that iterates over 0 BytesRefs.
     /// </summary>
-    internal static BytesRefIterator EMPTY = new AnonymousBytesRefIterator(() => null);
-    private class AnonymousBytesRefIterator : BytesRefIterator
+    internal static IBytesRefIterator EMPTY = new AnonymousBytesRefIterator(() => null);
+    private class AnonymousBytesRefIterator : IBytesRefIterator
     {
         private Func<BytesRef> value;
 
@@ -33,5 +33,5 @@ public interface BytesRefIterator
             return value();
         }
     }
-    static BytesRefIterator Create(Func<BytesRef> callback) => new AnonymousBytesRefIterator(callback);
+    static IBytesRefIterator Create(Func<BytesRef> callback) => new AnonymousBytesRefIterator(callback);
 }

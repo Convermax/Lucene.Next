@@ -9,7 +9,7 @@ public class TestRectangle2D : LuceneTestCase
     public virtual void TestTriangleDisjoint()
     {
         XYRectangle rectangle = new XYRectangle(0F, 1F, 0F, 1F);
-        Component2D rectangle2D = Rectangle2D.Create(rectangle);
+        IComponent2D rectangle2D = Rectangle2D.Create(rectangle);
         float ax = 4F;
         float ay = 4F;
         float bx = 5F;
@@ -20,13 +20,13 @@ public class TestRectangle2D : LuceneTestCase
         AssertFalse(rectangle2D.IntersectsLine(ax, ay, bx, by));
         AssertFalse(rectangle2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
         AssertFalse(rectangle2D.ContainsLine(ax, ay, bx, by));
-        AssertEquals(Component2D.WithinRelation.DISJOINT, rectangle2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
+        AssertEquals(IComponent2D.WithinRelation.DISJOINT, rectangle2D.WithinTriangle(ax, ay, Random().NextBoolean(), bx, by, Random().NextBoolean(), cx, cy, Random().NextBoolean()));
     }
 
     public virtual void TestTriangleIntersects()
     {
         XYRectangle rectangle = new XYRectangle(0F, 1F, 0F, 1F);
-        Component2D rectangle2D = Rectangle2D.Create(rectangle);
+        IComponent2D rectangle2D = Rectangle2D.Create(rectangle);
         float ax = 0.5F;
         float ay = 0.5F;
         float bx = 2F;
@@ -37,13 +37,13 @@ public class TestRectangle2D : LuceneTestCase
         AssertTrue(rectangle2D.IntersectsLine(ax, ay, bx, by));
         AssertFalse(rectangle2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
         AssertFalse(rectangle2D.ContainsLine(ax, ay, bx, by));
-        AssertEquals(Component2D.WithinRelation.NOTWITHIN, rectangle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
+        AssertEquals(IComponent2D.WithinRelation.NOTWITHIN, rectangle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
     }
 
     public virtual void TestTriangleContains()
     {
         XYRectangle rectangle = new XYRectangle(0, 1, 0, 1);
-        Component2D rectangle2D = Rectangle2D.Create(rectangle);
+        IComponent2D rectangle2D = Rectangle2D.Create(rectangle);
         float ax = 0.25F;
         float ay = 0.25F;
         float bx = 0.5F;
@@ -54,14 +54,14 @@ public class TestRectangle2D : LuceneTestCase
         AssertTrue(rectangle2D.IntersectsLine(ax, ay, bx, by));
         AssertTrue(rectangle2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
         AssertTrue(rectangle2D.ContainsLine(ax, ay, bx, by));
-        AssertEquals(Component2D.WithinRelation.NOTWITHIN, rectangle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
+        AssertEquals(IComponent2D.WithinRelation.NOTWITHIN, rectangle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
     }
 
     public virtual void TestRandomTriangles()
     {
         Random random = Random();
         XYRectangle rectangle = ShapeTestUtil.NextBox(random);
-        Component2D rectangle2D = Rectangle2D.Create(rectangle);
+        IComponent2D rectangle2D = Rectangle2D.Create(rectangle);
         for (int i = 0; i < 100; i++)
         {
             float ax = ShapeTestUtil.NextFloat(random);
@@ -81,7 +81,7 @@ public class TestRectangle2D : LuceneTestCase
                 AssertFalse(rectangle2D.IntersectsLine(ax, ay, bx, by));
                 AssertFalse(rectangle2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
                 AssertFalse(rectangle2D.ContainsLine(ax, ay, bx, by));
-                AssertEquals(Component2D.WithinRelation.DISJOINT, rectangle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
+                AssertEquals(IComponent2D.WithinRelation.DISJOINT, rectangle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
             }
             else if (r == PointValues.Relation.CELL_INSIDE_QUERY)
             {
@@ -97,12 +97,12 @@ public class TestRectangle2D : LuceneTestCase
     {
         Random random = Random();
         XYRectangle xyRectangle = ShapeTestUtil.NextBox(random);
-        Component2D rectangle2D = Rectangle2D.Create(xyRectangle);
-        Component2D copy = Rectangle2D.Create(xyRectangle);
+        IComponent2D rectangle2D = Rectangle2D.Create(xyRectangle);
+        IComponent2D copy = Rectangle2D.Create(xyRectangle);
         AssertEquals(rectangle2D, copy);
         AssertEquals(rectangle2D.GetHashCode(), copy.GetHashCode());
         XYRectangle otherXYRectangle = ShapeTestUtil.NextBox(random);
-        Component2D otherRectangle2D = Rectangle2D.Create(otherXYRectangle);
+        IComponent2D otherRectangle2D = Rectangle2D.Create(otherXYRectangle);
         if (DoubleUtils.Compare(rectangle2D.GetMinX(), otherRectangle2D.GetMinX()) != 0 || DoubleUtils.Compare(rectangle2D.GetMaxX(), otherRectangle2D.GetMaxX()) != 0 || DoubleUtils.Compare(rectangle2D.GetMinY(), otherRectangle2D.GetMinY()) != 0 || DoubleUtils.Compare(rectangle2D.GetMaxY(), otherRectangle2D.GetMaxY()) != 0)
         {
             AssertNotEquals(rectangle2D, otherRectangle2D);

@@ -5,14 +5,14 @@ using Lucene.Util.Fst;
 namespace Lucene.Analysis.Miscellaneous;
 
 /// <summary>
-/// Provides the ability to override any <see cref="KeywordAttribute"/> aware stemmer with custom
+/// Provides the ability to override any <see cref="IKeywordAttribute"/> aware stemmer with custom
 /// dictionary-based stemming.
 /// </summary>
 public sealed class StemmerOverrideFilter : TokenFilter
 {
     private readonly StemmerOverrideMap stemmerOverrideMap;
-    private readonly CharTermAttribute termAtt;
-    private readonly KeywordAttribute keywordAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IKeywordAttribute keywordAtt;
     private readonly FST.BytesReader fstReader;
     private readonly FST.Arc<BytesRef> scratchArc = new FST.Arc<BytesRef>();
     private char[] spare = new char[0];
@@ -22,14 +22,14 @@ public sealed class StemmerOverrideFilter : TokenFilter
     /// <c>dictionary</c>.
     /// </para>
     /// <para>
-    /// Any dictionary-stemmed terms will be marked with <see cref="KeywordAttribute"/> so that they will
+    /// Any dictionary-stemmed terms will be marked with <see cref="IKeywordAttribute"/> so that they will
     /// not be stemmed with stemmers down the chain.
     /// </para>
     /// </summary>
     public StemmerOverrideFilter(TokenStream input, StemmerOverrideMap stemmerOverrideMap) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
         this.stemmerOverrideMap = stemmerOverrideMap;
         fstReader = stemmerOverrideMap.GetBytesReader();
     }
@@ -209,7 +209,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
         public virtual StemmerOverrideMap Build()
         {
             ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
-            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.INPUT_TYPE.BYTE4, outputs).Build();
+            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.BYTE4, outputs).Build();
             int[] sort = hash.Sort();
             IntsRefBuilder intsSpare = new IntsRefBuilder();
             int size = hash.Size();

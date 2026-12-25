@@ -38,7 +38,7 @@ public class STBlockWriter : BlockWriter
     ///     instance.</param>
     /// <param name="termStates">Block line details for all fields in the line.</param>
     /// <param name="dictionaryBuilder">to which the block keys are added.</param>
-    public virtual void AddLine(BytesRef term, IList<FieldMetadataTermState> termStates, IndexDictionary.Builder dictionaryBuilder)
+    public virtual void AddLine(BytesRef term, IList<FieldMetadataTermState> termStates, IIndexDictionary.IBuilder dictionaryBuilder)
     {
         if (termStates.IsEmpty())
         {
@@ -54,7 +54,7 @@ public class STBlockWriter : BlockWriter
         }
     }
 
-    internal override void FinishLastBlock(IndexDictionary.Builder dictionaryBuilder)
+    internal override void FinishLastBlock(IIndexDictionary.IBuilder dictionaryBuilder)
     {
         // Make this method accessible to package.
         base.FinishLastBlock(dictionaryBuilder);

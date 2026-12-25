@@ -323,7 +323,7 @@ public class TestPayloadSpans : LuceneTestCase
         directory.Dispose();
     }
 
-    internal class VerifyingCollector : SpanCollector
+    internal class VerifyingCollector : ISpanCollector
     {
         internal IList<BytesRef> payloads = new List<BytesRef>();
         public virtual void CollectLeaf(PostingsEnum postings, int position, Term term)
@@ -437,9 +437,9 @@ public class TestPayloadSpans : LuceneTestCase
         internal HashSet<string> entities = new HashSet<string>();
         internal HashSet<string> nopayload = new HashSet<string>();
         internal int pos;
-        internal PayloadAttribute payloadAtt;
-        internal CharTermAttribute termAtt;
-        internal PositionIncrementAttribute posIncrAtt;
+        internal IPayloadAttribute payloadAtt;
+        internal ICharTermAttribute termAtt;
+        internal IPositionIncrementAttribute posIncrAtt;
         public PayloadFilter(TokenStream input) : base(input)
         {
             pos = 0;
@@ -447,9 +447,9 @@ public class TestPayloadSpans : LuceneTestCase
             entities.Add("one");
             nopayload.Add("nopayload");
             nopayload.Add("np");
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-            payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         }
 
         public override bool IncrementToken()

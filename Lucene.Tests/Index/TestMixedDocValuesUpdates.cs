@@ -112,7 +112,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             {
                 LeafReader r = context.Reader();
                 //        System.out.println(((SegmentReader) r).getSegmentName());
-                Bits liveDocs = r.GetLiveDocs();
+                IBits liveDocs = r.GetLiveDocs();
                 for (int field = 0; field < fieldValues.Length; field++)
                 {
                     string f = "f" + field;
@@ -217,7 +217,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             {
                 BinaryDocValues bdv = r.GetBinaryDocValues("f" + i);
                 NumericDocValues control = r.GetNumericDocValues("cf" + i);
-                Bits liveDocs = r.GetLiveDocs();
+                IBits liveDocs = r.GetLiveDocs();
                 for (int j = 0; j < r.MaxDoc(); j++)
                 {
                     if (liveDocs == null || liveDocs[j])

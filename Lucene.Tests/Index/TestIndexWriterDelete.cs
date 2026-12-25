@@ -1344,7 +1344,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         w.AddDocument(doc);
         w.Dispose();
         iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
-        iwc.SetOpenMode(IndexWriterConfig.OpenMode.APPEND);
+        iwc.SetOpenMode(OpenMode.APPEND);
         w = new IndexWriter(d, iwc);
         IndexReader r = DirectoryReader.Open(w, false, false);
         AssertTrue(w.TryDeleteDocument(r, 1) != -1);
@@ -1375,7 +1375,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         w.AddDocument(doc);
         w.Dispose();
         iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetOpenMode(IndexWriterConfig.OpenMode.APPEND);
+        iwc.SetOpenMode(OpenMode.APPEND);
         w = new IndexWriter(d, iwc);
         IndexReader r = DirectoryReader.Open(w, false, false);
         w.DeleteDocuments(new Term("id", "1"));

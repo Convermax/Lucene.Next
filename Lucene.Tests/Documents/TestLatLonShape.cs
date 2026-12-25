@@ -439,7 +439,7 @@ public class TestLatLonShape : LuceneTestCase
         double blat = 34.26468306870807;
         double blon = -52.67048754768767;
         Polygon polygon = new Polygon(new double[] { -14.448264200949083, 0, 0, -14.448264200949083, -14.448264200949083 }, new double[] { 0.9999999403953552, 0.9999999403953552, 124.50086371762484, 124.50086371762484, 0.9999999403953552 });
-        Component2D polygon2D = LatLonGeometry.Create(polygon);
+        IComponent2D polygon2D = LatLonGeometry.Create(polygon);
         bool intersects = polygon2D.IntersectsTriangle(QuantizeLon(alon), QuantizeLat(blat), QuantizeLon(blon), QuantizeLat(blat), QuantizeLon(alon), QuantizeLat(alat));
         AssertTrue(intersects);
         intersects = polygon2D.IntersectsTriangle(QuantizeLon(alon), QuantizeLat(blat), QuantizeLon(alon), QuantizeLat(alat), QuantizeLon(blon), QuantizeLat(blat));
@@ -449,7 +449,7 @@ public class TestLatLonShape : LuceneTestCase
     public virtual void TestTriangleTouchingEdges()
     {
         Polygon p = new Polygon(new double[] { 0, 0, 1, 1, 0 }, new double[] { 0, 1, 1, 0, 0 });
-        Component2D polygon2D = LatLonGeometry.Create(p);
+        IComponent2D polygon2D = LatLonGeometry.Create(p);
         // 3 shared points
         bool containsTriangle = polygon2D.ContainsTriangle(QuantizeLon(0.5), QuantizeLat(0), QuantizeLon(1), QuantizeLat(0.5), QuantizeLon(0.5), QuantizeLat(1));
         bool intersectsTriangle = polygon2D.IntersectsTriangle(QuantizeLon(0.5), QuantizeLat(0), QuantizeLon(1), QuantizeLat(0.5), QuantizeLon(0.5), QuantizeLat(1));
@@ -525,7 +525,7 @@ public class TestLatLonShape : LuceneTestCase
     public virtual void TestTriangleCrossingPolygonVertices()
     {
         Polygon p = new Polygon(new double[] { 0, 0, -5, -10, -5, 0 }, new double[] { -1, 1, 5, 0, -5, -1 });
-        Component2D polygon2D = LatLonGeometry.Create(p);
+        IComponent2D polygon2D = LatLonGeometry.Create(p);
         bool intersectsTriangle = polygon2D.IntersectsTriangle(QuantizeLon(-5), QuantizeLat(0), QuantizeLon(10), QuantizeLat(0), QuantizeLon(-5), QuantizeLat(-15));
         AssertTrue(intersectsTriangle);
     }
@@ -533,7 +533,7 @@ public class TestLatLonShape : LuceneTestCase
     public virtual void TestLineCrossingPolygonVertices()
     {
         Polygon p = new Polygon(new double[] { 0, -1, 0, 1, 0 }, new double[] { -1, 0, 1, 0, -1 });
-        Component2D polygon2D = LatLonGeometry.Create(p);
+        IComponent2D polygon2D = LatLonGeometry.Create(p);
         bool intersectsTriangle = polygon2D.IntersectsTriangle(QuantizeLon(-1.5), QuantizeLat(0), QuantizeLon(1.5), QuantizeLat(0), QuantizeLon(-1.5), QuantizeLat(0));
         AssertTrue(intersectsTriangle);
     }
@@ -541,7 +541,7 @@ public class TestLatLonShape : LuceneTestCase
     public virtual void TestLineSharedLine()
     {
         Line l = new Line(new double[] { 0, 0, 0, 0 }, new double[] { -2, -1, 0, 1 });
-        Component2D l2d = LatLonGeometry.Create(l);
+        IComponent2D l2d = LatLonGeometry.Create(l);
         bool intersectsLine = l2d.IntersectsLine(QuantizeLon(-5), QuantizeLat(0), QuantizeLon(5), QuantizeLat(0));
         AssertTrue(intersectsLine);
     }
@@ -645,7 +645,7 @@ public class TestLatLonShape : LuceneTestCase
         double lon = GeoTestUtil.NextLongitude();
         double radiusMeters = Random().NextDouble() * GeoUtils.EARTH_MEAN_RADIUS_METERS * Math.PI / 2.0 + 1.0;
         Circle circle = new Circle(lat, lon, radiusMeters);
-        Component2D circle2D = LatLonGeometry.Create(circle);
+        IComponent2D circle2D = LatLonGeometry.Create(circle);
         int expected;
         int expectedDisjoint;
         if (circle2D.Contains(p.GetLon(), p.GetLat()))

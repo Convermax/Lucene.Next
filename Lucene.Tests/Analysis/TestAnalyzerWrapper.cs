@@ -48,7 +48,7 @@ public class TestAnalyzerWrapper : LuceneTestCase
         }
 
         private readonly Analyzer analyzer;
-        public AnonymousAnalyzerWrapper(Analyzer.ReuseStrategy reuseStrategy, Analyzer analyzer) : base(reuseStrategy)
+        public AnonymousAnalyzerWrapper(ReuseStrategy reuseStrategy, Analyzer analyzer) : base(reuseStrategy)
         {
             this.analyzer = analyzer;
         }

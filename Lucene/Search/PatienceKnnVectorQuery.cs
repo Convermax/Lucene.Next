@@ -122,12 +122,12 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
         return "PatienceKnnVectorQuery{" + "saturationThreshold=" + JavaText.Format(saturationThreshold) + ", patience=" + patience + ", delegate=" + @delegate + '}';
     }
 
-    protected internal override KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
+    protected internal override IKnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
     {
         return new PatienceCollectorManager(@delegate.GetKnnCollectorManager(k, searcher), this);
     }
 
-    protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+    protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, IKnnCollectorManager knnCollectorManager)
     {
         return @delegate.ApproximateSearch(context, acceptDocs, visitedLimit, knnCollectorManager);
     }
@@ -177,26 +177,26 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
         return @delegate.GetFilter();
     }
 
-    internal override VectorScorer CreateVectorScorer(LeafReaderContext context, FieldInfo fi)
+    internal override IVectorScorer CreateVectorScorer(LeafReaderContext context, FieldInfo fi)
     {
         return @delegate.CreateVectorScorer(context, fi);
     }
 
-    internal class PatienceCollectorManager : KnnCollectorManager
+    internal class PatienceCollectorManager : IKnnCollectorManager
     {
-        internal readonly KnnCollectorManager knnCollectorManager;
-        internal PatienceCollectorManager(KnnCollectorManager knnCollectorManager, PatienceKnnVectorQuery pclass)
+        internal readonly IKnnCollectorManager knnCollectorManager;
+        internal PatienceCollectorManager(IKnnCollectorManager knnCollectorManager, PatienceKnnVectorQuery pclass)
         {
             this.pclass = pclass;
             this.knnCollectorManager = knnCollectorManager;
         }
 
-        public virtual KnnCollector NewCollector(int visitLimit, KnnSearchStrategy searchStrategy, LeafReaderContext ctx)
+        public virtual IKnnCollector NewCollector(int visitLimit, KnnSearchStrategy searchStrategy, LeafReaderContext ctx)
         {
             return new HnswQueueSaturationCollector(knnCollectorManager.NewCollector(visitLimit, searchStrategy, ctx), this.pclass.saturationThreshold, this.pclass.patience);
         }
 
-        public virtual KnnCollector NewOptimisticCollector(int visitLimit, KnnSearchStrategy searchStrategy, LeafReaderContext ctx, int k)
+        public virtual IKnnCollector NewOptimisticCollector(int visitLimit, KnnSearchStrategy searchStrategy, LeafReaderContext ctx, int k)
         {
             if (knnCollectorManager.IsOptimistic())
             {

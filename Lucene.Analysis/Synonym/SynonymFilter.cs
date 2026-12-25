@@ -52,11 +52,11 @@ public sealed class SynonymFilter : TokenFilter
     private readonly bool ignoreCase;
     private readonly int rollBufferSize;
     private int captureCount;
-    private readonly CharTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncrAtt;
-    private readonly PositionLengthAttribute posLenAtt;
-    private readonly TypeAttribute typeAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IPositionIncrementAttribute posIncrAtt;
+    private readonly IPositionLengthAttribute posLenAtt;
+    private readonly ITypeAttribute typeAtt;
+    private readonly IOffsetAttribute offsetAtt;
     // How many future input tokens have already been matched
     // to a synonym; because the matching is "greedy" we don't
     // try to do any more matching for such tokens:
@@ -197,11 +197,11 @@ public sealed class SynonymFilter : TokenFilter
     ///     create the <see cref="SynonymMap"/></param>
     public SynonymFilter(TokenStream input, SynonymMap synonyms, bool ignoreCase) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         this.synonyms = synonyms;
         this.ignoreCase = ignoreCase;
         this.fst = synonyms.fst;

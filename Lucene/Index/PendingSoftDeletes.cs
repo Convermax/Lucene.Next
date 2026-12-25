@@ -260,7 +260,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
         }
     }
 
-    internal override Bits GetHardLiveDocs()
+    internal override IBits GetHardLiveDocs()
     {
         return hardDeletes.GetLiveDocs();
     }
@@ -270,7 +270,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
         return liveDocsInitialized == false;
     }
 
-    internal static int CountSoftDeletes(DocIdSetIterator softDeletedDocs, Bits hardDeletes)
+    internal static int CountSoftDeletes(DocIdSetIterator softDeletedDocs, IBits hardDeletes)
     {
         int count = 0;
         if (softDeletedDocs != null)

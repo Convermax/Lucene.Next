@@ -108,7 +108,7 @@ public class TestMultiFields : LuceneTestCase
                 JavaSystem.Out.Println("TEST: reader=" + reader);
             }
 
-            Bits liveDocs = MultiBits.GetLiveDocs(reader);
+            IBits liveDocs = MultiBits.GetLiveDocs(reader);
             foreach (int delDoc in deleted)
             {
                 AssertFalse(liveDocs[delDoc]);

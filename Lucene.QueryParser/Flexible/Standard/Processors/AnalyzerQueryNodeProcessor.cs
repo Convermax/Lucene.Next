@@ -23,7 +23,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 /// <summary>
 /// This processor verifies if <c>ConfigurationKeys.ANALYZER</c> is defined in the <see cref="QueryConfigHandler"/>. If it is and the analyzer is not <c>null</c>, it looks for every
-/// <see cref="FieldQueryNode"/> that is not <see cref="WildcardQueryNode"/>, <see cref="FuzzyQueryNode"/> or <see cref="RangeQueryNode{T}"/> contained in the query node tree, then it applies the analyzer to that <see cref="FieldQueryNode"/> object. <br/>
+/// <see cref="FieldQueryNode"/> that is not <see cref="WildcardQueryNode"/>, <see cref="FuzzyQueryNode"/> or <see cref="IRangeQueryNode{T}"/> contained in the query node tree, then it applies the analyzer to that <see cref="FieldQueryNode"/> object. <br/>
 /// <br/>
 /// If the analyzer return only one term, the returned term is set to the <see cref="FieldQueryNode"/> and
 /// it's returned. <br/>
@@ -45,7 +45,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
     {
     }
 
-    public override QueryNode Process(QueryNode queryTree)
+    public override IQueryNode Process(IQueryNode queryTree)
     {
         Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.ANALYZER];
         if (analyzer != null)
@@ -69,15 +69,15 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
         return queryTree;
     }
 
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
-        if (node is FieldQueryNode && !(node is WildcardQueryNode) && !(node is FuzzyQueryNode) && !(node.GetParent() is RangeQueryNode))
+        if (node is FieldQueryNode && !(node is WildcardQueryNode) && !(node is FuzzyQueryNode) && !(node.GetParent() is IRangeQueryNode))
         {
             FieldQueryNode fieldNode = ((FieldQueryNode)(node));
             string text = fieldNode.GetTextAsString();
             string field = fieldNode.GetFieldAsString();
             CachingTokenFilter buffer = null;
-            PositionIncrementAttribute posIncrAtt = null;
+            IPositionIncrementAttribute posIncrAtt = null;
             int numTokens = 0;
             int positionCount = 0;
             bool severalTokensAtSamePosition = false;
@@ -89,9 +89,9 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                     {
                         buffer = new CachingTokenFilter(source);
                         buffer.Reset();
-                        if (buffer.HasAttribute(typeof(PositionIncrementAttribute)))
+                        if (buffer.HasAttribute(typeof(IPositionIncrementAttribute)))
                         {
-                            posIncrAtt = buffer.GetAttribute(typeof(PositionIncrementAttribute));
+                            posIncrAtt = buffer.GetAttribute(typeof(IPositionIncrementAttribute));
                         }
 
                         try
@@ -124,12 +124,12 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                     throw new Exception(e);
                 }
 
-                if (!buffer.HasAttribute(typeof(CharTermAttribute)))
+                if (!buffer.HasAttribute(typeof(ICharTermAttribute)))
                 {
                     return new NoTokenFoundQueryNode();
                 }
 
-                CharTermAttribute termAtt = buffer.GetAttribute(typeof(CharTermAttribute));
+                ICharTermAttribute termAtt = buffer.GetAttribute(typeof(ICharTermAttribute));
                 if (numTokens == 0)
                 {
                     return new NoTokenFoundQueryNode();
@@ -159,7 +159,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                         if (positionCount == 1)
                         {
                             // simple case: only one position, with synonyms
-                            IList<QueryNode> children = new List();
+                            IList<IQueryNode> children = new List();
                             for (int i = 0; i < numTokens; i++)
                             {
                                 string term = null;
@@ -182,8 +182,8 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                         else
                         {
                             // multiple positions
-                            QueryNode q = new BooleanQueryNode(Collections.EmptyList());
-                            QueryNode currentQuery = null;
+                            IQueryNode q = new BooleanQueryNode(Collections.EmptyList());
+                            IQueryNode currentQuery = null;
                             for (int i = 0; i < numTokens; i++)
                             {
                                 string term = null;
@@ -202,7 +202,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                 {
                                     if (!(currentQuery is BooleanQueryNode))
                                     {
-                                        QueryNode t = currentQuery;
+                                        IQueryNode t = currentQuery;
                                         currentQuery = new SynonymQueryNode(Collections.EmptyList());
                                         ((BooleanQueryNode)(currentQuery)).Add(t);
                                     }
@@ -372,12 +372,12 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

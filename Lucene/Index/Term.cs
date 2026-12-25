@@ -13,7 +13,7 @@ namespace Lucene.Index;
 /// email addresses, urls, etc.
 /// </para>
 /// </summary>
-public sealed class Term : IComparable<Term>, IEquatable<object>, Accountable
+public sealed class Term : IComparable<Term>, IEquatable<object>, IAccountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(Term)) + RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRef));
     internal string field;

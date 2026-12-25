@@ -273,7 +273,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     internal readonly int jumpTableEntryCount;
     internal readonly byte denseRankPower;
     // Skip blocks of 64K bits
-    internal readonly RandomAccessInput jumpTable;
+    internal readonly IRandomAccessInput jumpTable;
     internal readonly byte[] denseRankTable;
     internal readonly long cost;
     /// <summary>
@@ -303,7 +303,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     /// <param name="denseRankPower">the number of docIDs covered by each rank entry in DENSE blocks,
     ///     expressed as <c>2^denseRankPower</c>. This must match the power given in <see cref="WriteBitSet(DocIdSetIterator, IndexOutput, byte)"/></param>
     /// <param name="cost">normally the number of logical docIDs.</param>
-    internal IndexedDISI(IndexInput blockSlice, RandomAccessInput jumpTable, int jumpTableEntryCount, byte denseRankPower, long cost)
+    internal IndexedDISI(IndexInput blockSlice, IRandomAccessInput jumpTable, int jumpTableEntryCount, byte denseRankPower, long cost)
     {
         if ((denseRankPower < 7 || denseRankPower > 15) && denseRankPower != 255)
         {
@@ -358,7 +358,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     /// <param name="jumpTableEntryCount">the number of blocks covered by the jump-table.</param>
     /// <returns>a jumpTable containing the block jump-data or null if no such table exists.</returns>
     /// <exception cref="IOException">if a RandomAccessInput could not be created from slice.</exception>
-    public static RandomAccessInput CreateJumpTable(IndexInput slice, long offset, long length, int jumpTableEntryCount)
+    public static IRandomAccessInput CreateJumpTable(IndexInput slice, long offset, long length, int jumpTableEntryCount)
     {
         if (jumpTableEntryCount <= 0)
         {

@@ -94,12 +94,12 @@ public class TestMultiLevelSkipList : LuceneTestCase
 
     private class PayloadFilter : TokenFilter
     {
-        internal PayloadAttribute payloadAtt;
+        internal IPayloadAttribute payloadAtt;
         private AtomicInt32 payloadCount;
         public PayloadFilter(AtomicInt32 payloadCount, TokenStream input) : base(input)
         {
             this.payloadCount = payloadCount;
-            payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         }
 
         public override bool IncrementToken()

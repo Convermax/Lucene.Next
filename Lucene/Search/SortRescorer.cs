@@ -1,5 +1,4 @@
 using Lucene.Index;
-using static Lucene.Search.TotalHits;
 
 namespace Lucene.Search;
 
@@ -30,7 +29,7 @@ public class SortRescorer : Rescorer
         int readerUpto = -1;
         int endDoc = 0;
         int docBase = 0;
-        LeafCollector leafCollector = null;
+        ILeafCollector leafCollector = null;
         SimpleScorable score = new SimpleScorable();
         while (hitUpto < hits.Length)
         {
@@ -73,7 +72,7 @@ public class SortRescorer : Rescorer
 
     public override Explanation Explain(IndexSearcher searcher, Explanation firstPassExplanation, int docID)
     {
-        TopDocs oneHit = new TopDocs(new TotalHits(1, Relation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(docID, firstPassExplanation.GetValue().FloatValue()) });
+        TopDocs oneHit = new TopDocs(new TotalHits(1, TotalHitsRelation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(docID, firstPassExplanation.GetValue().FloatValue()) });
         TopDocs hits = Rescore(searcher, oneHit, 1);
         if (Asserts.Enabled && !(hits.totalHits.value == 1))
             throw new InvalidOperationException("hits.totalHits.Value()==1");

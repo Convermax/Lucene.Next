@@ -251,7 +251,7 @@ public class FSTTester<T> : JUnitAssert
 
     public virtual FST<T> DoTest()
     {
-        FSTCompiler<T>.Builder<T> fstCompilerBuilder = new FSTCompiler<T>.Builder<T>(inputMode == 0 ? FST.INPUT_TYPE.BYTE1 : FST.INPUT_TYPE.BYTE4, outputs);
+        FSTCompiler<T>.Builder<T> fstCompilerBuilder = new FSTCompiler<T>.Builder<T>(inputMode == 0 ? FST.InputType.BYTE1 : FST.InputType.BYTE4, outputs);
         IndexOutput indexOutput = null;
         bool useOffHeap = random.NextBoolean();
         if (useOffHeap)

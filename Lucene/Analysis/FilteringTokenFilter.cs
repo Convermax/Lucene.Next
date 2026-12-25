@@ -8,7 +8,7 @@ namespace Lucene.Analysis;
 /// </summary>
 public abstract class FilteringTokenFilter : TokenFilter
 {
-    private readonly PositionIncrementAttribute posIncrAtt;
+    private readonly IPositionIncrementAttribute posIncrAtt;
     private int skippedPositions;
     /// <summary>
     /// Create a new <see cref="Lucene.Analysis.FilteringTokenFilter"/>.
@@ -16,7 +16,7 @@ public abstract class FilteringTokenFilter : TokenFilter
     /// <param name="in">the <see cref="Lucene.Analysis.TokenStream"/> to consume</param>
     public FilteringTokenFilter(TokenStream @in) : base(@in)
     {
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
     }
 
     /// <summary>

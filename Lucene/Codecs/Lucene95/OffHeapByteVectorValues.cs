@@ -12,7 +12,7 @@ namespace Lucene.Codecs.Lucene95;
 /// <summary>
 /// Read the vector values from the index input. This supports both iterated and random access.
 /// </summary>
-public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
+public abstract class OffHeapByteVectorValues : ByteVectorValues, IHasIndexSlice
 {
     protected readonly int dimension;
     protected readonly int size;
@@ -22,8 +22,8 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
     protected readonly ByteBuffer byteBuffer;
     protected readonly int byteSize;
     protected readonly VectorSimilarityFunction similarityFunction;
-    protected readonly FlatVectorsScorer flatVectorsScorer;
-    internal OffHeapByteVectorValues(int dimension, int size, IndexInput slice, int byteSize, FlatVectorsScorer flatVectorsScorer, VectorSimilarityFunction similarityFunction)
+    protected readonly IFlatVectorsScorer flatVectorsScorer;
+    internal OffHeapByteVectorValues(int dimension, int size, IndexInput slice, int byteSize, IFlatVectorsScorer flatVectorsScorer, VectorSimilarityFunction similarityFunction)
     {
         this.dimension = dimension;
         this.size = size;
@@ -79,7 +79,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
         slice.ReadBytes(byteBuffer.Array, byteBuffer.ArrayOffset, byteSize);
     }
 
-    public static OffHeapByteVectorValues Load(VectorSimilarityFunction vectorSimilarityFunction, FlatVectorsScorer flatVectorsScorer, OrdToDocDISIReaderConfiguration configuration, VectorEncoding vectorEncoding, int dimension, long vectorDataOffset, long vectorDataLength, IndexInput vectorData)
+    public static OffHeapByteVectorValues Load(VectorSimilarityFunction vectorSimilarityFunction, IFlatVectorsScorer flatVectorsScorer, OrdToDocDISIReaderConfiguration configuration, VectorEncoding vectorEncoding, int dimension, long vectorDataOffset, long vectorDataLength, IndexInput vectorData)
     {
         if (configuration.IsEmpty() || vectorEncoding != VectorEncoding.BYTE)
         {
@@ -103,7 +103,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
     /// </summary>
     public class DenseOffHeapVectorValues : OffHeapByteVectorValues
     {
-        public DenseOffHeapVectorValues(int dimension, int size, IndexInput slice, int byteSize, FlatVectorsScorer flatVectorsScorer, VectorSimilarityFunction vectorSimilarityFunction) : base(dimension, size, slice, byteSize, flatVectorsScorer, vectorSimilarityFunction)
+        public DenseOffHeapVectorValues(int dimension, int size, IndexInput slice, int byteSize, IFlatVectorsScorer flatVectorsScorer, VectorSimilarityFunction vectorSimilarityFunction) : base(dimension, size, slice, byteSize, flatVectorsScorer, vectorSimilarityFunction)
         {
         }
 
@@ -117,20 +117,20 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
             return CreateDenseIterator();
         }
 
-        public override Bits GetAcceptOrds(Bits acceptDocs)
+        public override IBits GetAcceptOrds(IBits acceptDocs)
         {
             return acceptDocs;
         }
 
-        public override VectorScorer Scorer(byte[] query)
+        public override IVectorScorer Scorer(byte[] query)
         {
             DenseOffHeapVectorValues copy = Copy();
             DocIndexIterator iterator = copy.GetEnumerator();
-            RandomVectorScorer scorer = flatVectorsScorer.GetRandomVectorScorer(similarityFunction, copy, query);
+            IRandomVectorScorer scorer = flatVectorsScorer.GetRandomVectorScorer(similarityFunction, copy, query);
             return new AnonymousVectorScorer(scorer, iterator);
         }
 
-        private sealed class AnonymousVectorScorer : VectorScorer
+        private sealed class AnonymousVectorScorer : IVectorScorer
         {
             public float Score()
             {
@@ -142,14 +142,14 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
                 return iterator;
             }
 
-            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
+            public IVectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return VectorScorer.BulkClass.FromRandomScorerDense(scorer, iterator, matchingDocs);
+                return IVectorScorer.BulkClass.FromRandomScorerDense(scorer, iterator, matchingDocs);
             }
 
-            private readonly RandomVectorScorer scorer;
+            private readonly IRandomVectorScorer scorer;
             private readonly DocIndexIterator iterator;
-            public AnonymousVectorScorer(RandomVectorScorer scorer, DocIndexIterator iterator)
+            public AnonymousVectorScorer(IRandomVectorScorer scorer, DocIndexIterator iterator)
             {
                 this.scorer = scorer;
                 this.iterator = iterator;
@@ -163,10 +163,10 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
         // used to create a new IndexedDISI for each #iterator()
         private readonly IndexInput dataIn;
         private readonly OrdToDocDISIReaderConfiguration configuration;
-        public SparseOffHeapVectorValues(OrdToDocDISIReaderConfiguration configuration, IndexInput dataIn, IndexInput slice, int dimension, int byteSize, FlatVectorsScorer flatVectorsScorer, VectorSimilarityFunction vectorSimilarityFunction) : base(dimension, configuration.size, slice, byteSize, flatVectorsScorer, vectorSimilarityFunction)
+        public SparseOffHeapVectorValues(OrdToDocDISIReaderConfiguration configuration, IndexInput dataIn, IndexInput slice, int dimension, int byteSize, IFlatVectorsScorer flatVectorsScorer, VectorSimilarityFunction vectorSimilarityFunction) : base(dimension, configuration.size, slice, byteSize, flatVectorsScorer, vectorSimilarityFunction)
         {
             this.configuration = configuration;
-            RandomAccessInput addressesData = dataIn.RandomAccessSlice(configuration.addressesOffset, configuration.addressesLength);
+            IRandomAccessInput addressesData = dataIn.RandomAccessSlice(configuration.addressesOffset, configuration.addressesLength);
             this.dataIn = dataIn;
             this.ordToDoc = DirectMonotonicReader.GetInstance(configuration.meta, addressesData);
         }
@@ -186,7 +186,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
             return IndexedDISI.AsDocIndexIterator(new IndexedDISI(dataIn, configuration.docsWithFieldOffset, configuration.docsWithFieldLength, configuration.jumpTableEntryCount, configuration.denseRankPower, configuration.size));
         }
 
-        public override Bits GetAcceptOrds(Bits acceptDocs)
+        public override IBits GetAcceptOrds(IBits acceptDocs)
         {
             if (acceptDocs == null)
             {
@@ -196,7 +196,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
             return new AnonymousBits(this, acceptDocs);
         }
 
-        private sealed class AnonymousBits : Bits
+        private sealed class AnonymousBits : IBits
         {
             public bool Get(int index)
             {
@@ -209,23 +209,23 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
             }
 
             private readonly SparseOffHeapVectorValues pclass;
-            private readonly Bits acceptDocs;
-            public AnonymousBits(SparseOffHeapVectorValues pclass, Bits acceptDocs)
+            private readonly IBits acceptDocs;
+            public AnonymousBits(SparseOffHeapVectorValues pclass, IBits acceptDocs)
             {
                 this.pclass = pclass;
                 this.acceptDocs = acceptDocs;
             }
         }
 
-        public override VectorScorer Scorer(byte[] query)
+        public override IVectorScorer Scorer(byte[] query)
         {
             SparseOffHeapVectorValues copy = Copy();
-            RandomVectorScorer scorer = flatVectorsScorer.GetRandomVectorScorer(similarityFunction, copy, query);
+            IRandomVectorScorer scorer = flatVectorsScorer.GetRandomVectorScorer(similarityFunction, copy, query);
             DocIndexIterator iterator = copy.GetEnumerator();
             return new AnonymousVectorScorer1(scorer, iterator);
         }
 
-        private sealed class AnonymousVectorScorer1 : VectorScorer
+        private sealed class AnonymousVectorScorer1 : IVectorScorer
         {
             public float Score()
             {
@@ -237,14 +237,14 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
                 return iterator;
             }
 
-            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
+            public IVectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return VectorScorer.BulkClass.FromRandomScorerSparse(scorer, iterator, matchingDocs);
+                return IVectorScorer.BulkClass.FromRandomScorerSparse(scorer, iterator, matchingDocs);
             }
 
-            private readonly RandomVectorScorer scorer;
+            private readonly IRandomVectorScorer scorer;
             private readonly DocIndexIterator iterator;
-            public AnonymousVectorScorer1(RandomVectorScorer scorer, DocIndexIterator iterator)
+            public AnonymousVectorScorer1(IRandomVectorScorer scorer, DocIndexIterator iterator)
             {
                 this.scorer = scorer;
                 this.iterator = iterator;
@@ -254,7 +254,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
 
     private class EmptyOffHeapVectorValues : OffHeapByteVectorValues
     {
-        public EmptyOffHeapVectorValues(int dimension, FlatVectorsScorer flatVectorsScorer, VectorSimilarityFunction vectorSimilarityFunction) : base(dimension, 0, null, 0, flatVectorsScorer, vectorSimilarityFunction)
+        public EmptyOffHeapVectorValues(int dimension, IFlatVectorsScorer flatVectorsScorer, VectorSimilarityFunction vectorSimilarityFunction) : base(dimension, 0, null, 0, flatVectorsScorer, vectorSimilarityFunction)
         {
         }
 
@@ -288,12 +288,12 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
             throw new NotSupportedException();
         }
 
-        public override Bits GetAcceptOrds(Bits acceptDocs)
+        public override IBits GetAcceptOrds(IBits acceptDocs)
         {
             return null;
         }
 
-        public override VectorScorer Scorer(byte[] query)
+        public override IVectorScorer Scorer(byte[] query)
         {
             return null;
         }

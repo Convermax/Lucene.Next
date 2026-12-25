@@ -29,7 +29,7 @@ public class SrndTruncQuery : SimpleTerm
         return GetTruncated();
     }
 
-    public override void VisitMatchingTerms(IndexReader reader, string fieldName, MatchingTermVisitor mtv)
+    public override void VisitMatchingTerms(IndexReader reader, string fieldName, IMatchingTermVisitor mtv)
     {
         Terms terms = MultiTerms.GetTerms(reader, fieldName);
         if (terms != null)

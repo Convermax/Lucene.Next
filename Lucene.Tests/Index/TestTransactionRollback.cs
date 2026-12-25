@@ -59,7 +59,7 @@ public class TestTransactionRollback : LuceneTestCase
         IndexReader r = DirectoryReader.Open(dir);
         // Perhaps not the most efficient approach but meets our
         // needs here.
-        Bits liveDocs = MultiBits.GetLiveDocs(r);
+        IBits liveDocs = MultiBits.GetLiveDocs(r);
         StoredFields storedFields = r.StoredFields();
         for (int i = 0; i < r.MaxDoc(); i++)
         {

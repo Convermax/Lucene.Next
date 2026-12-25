@@ -18,9 +18,9 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
     internal readonly IndexInput @in;
     internal IntersectTermsEnumFrame[] stack;
     private TrieReader.Node[] nodes = new TrieReader.Node[5];
-    internal readonly ByteRunnable runAutomaton;
+    internal readonly IByteRunnable runAutomaton;
     internal readonly bool hasMatchAllSuffixStates;
-    internal readonly TransitionAccessor automaton;
+    internal readonly ITransitionAccessor automaton;
     internal readonly BytesRef commonSuffix;
     private IntersectTermsEnumFrame currentFrame;
     private Transition currentTransition;
@@ -36,7 +36,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
 
     // TODO: in some cases we can filter by length?  eg
     // regexp foo*bar must be at least length 6 bytes
-    public IntersectTermsEnum(FieldReader fr, TrieReader trieReader, TransitionAccessor automaton, ByteRunnable runAutomaton, BytesRef commonSuffix, BytesRef startTerm, QueryTimeout queryTimeout)
+    public IntersectTermsEnum(FieldReader fr, TrieReader trieReader, ITransitionAccessor automaton, IByteRunnable runAutomaton, BytesRef commonSuffix, BytesRef startTerm, QueryTimeout queryTimeout)
     {
         this.fr = fr;
         this.queryTimeout = queryTimeout;

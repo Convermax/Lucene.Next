@@ -25,10 +25,10 @@ public sealed class GermanNormalizationFilter : TokenFilter
     private static readonly int V = 1;
     /* stops 'u' from entering umlaut state */
     private static readonly int U = 2;
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     public GermanNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

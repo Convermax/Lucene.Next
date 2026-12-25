@@ -111,9 +111,9 @@ public class XYDocValuesPointInGeometryQuery : Query
         }
 
         private readonly SortedNumericDocValues values;
-        private readonly Component2D component2D;
+        private readonly IComponent2D component2D;
 
-        public AnonymousTwoPhaseIterator(SortedNumericDocValues values, Component2D component2D) : base(values)
+        public AnonymousTwoPhaseIterator(SortedNumericDocValues values, IComponent2D component2D) : base(values)
         {
             this.values = values;
             this.component2D = component2D;
@@ -122,7 +122,7 @@ public class XYDocValuesPointInGeometryQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        internal readonly Component2D component2D;
+        internal readonly IComponent2D component2D;
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
             SortedNumericDocValues values = context.Reader().GetSortedNumericDocValues(this.pclass.field);

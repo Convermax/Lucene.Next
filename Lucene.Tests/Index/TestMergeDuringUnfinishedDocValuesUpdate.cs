@@ -110,7 +110,7 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
 
     private sealed class AnonymousFilterMergePolicy() : FilterMergePolicy(NoMergePolicy.INSTANCE)
     {
-        public override MergeSpecification FindMerges(MergeTrigger? trigger, SegmentInfos infos, MergeContext context)
+        public override MergeSpecification FindMerges(MergeTrigger? trigger, SegmentInfos infos, IMergeContext context)
         {
             if (trigger != MergeTrigger.EXPLICIT)
             {

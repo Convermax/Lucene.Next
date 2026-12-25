@@ -26,9 +26,9 @@ public class TestSpanQueryParserSimpleSample : LuceneTestCase
 {
     public virtual void TestBasicDemo()
     {
-        SyntaxParser queryParser = new StandardSyntaxParser();
+        ISyntaxParser queryParser = new StandardSyntaxParser();
         // convert the CharSequence into a QueryNode tree
-        QueryNode queryTree = queryParser.Parse("body:text", null);
+        IQueryNode queryTree = queryParser.Parse("body:text", null);
         // create a config handler with a attribute used in
         // UniqueFieldQueryNodeProcessor
         QueryConfigHandler spanQueryConfigHandler = new SpansQueryConfigHandler();

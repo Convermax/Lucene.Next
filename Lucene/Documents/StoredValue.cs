@@ -6,45 +6,10 @@ namespace Lucene.Documents;
 /// <summary>
 /// Abstraction around a stored value.
 /// </summary>
-/// <seealso cref="IndexableField"/>
+/// <seealso cref="IIndexableField"/>
 public sealed class StoredValue
 {
-    /// <summary>
-    /// Type of a <see cref="StoredValue"/>.
-    /// </summary>
-    public enum Type
-    {
-        /// <summary>
-        /// Type of integer values.
-        /// </summary>
-        INTEGER,
-        /// <summary>
-        /// Type of long values.
-        /// </summary>
-        LONG,
-        /// <summary>
-        /// Type of float values.
-        /// </summary>
-        FLOAT,
-        /// <summary>
-        /// Type of double values.
-        /// </summary>
-        DOUBLE,
-        /// <summary>
-        /// Type of binary values.
-        /// </summary>
-        BINARY,
-        /// <summary>
-        /// Type of data input values.
-        /// </summary>
-        DATA_INPUT,
-        /// <summary>
-        /// Type of string values.
-        /// </summary>
-        STRING
-    }
-
-    private readonly Type type;
+    private readonly StoredValueType type;
     private int intValue;
     private long longValue;
     private float floatValue;
@@ -57,7 +22,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(int value)
     {
-        type = Type.INTEGER;
+        type = StoredValueType.INTEGER;
         intValue = value;
     }
 
@@ -66,7 +31,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(long value)
     {
-        type = Type.LONG;
+        type = StoredValueType.LONG;
         longValue = value;
     }
 
@@ -75,7 +40,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(float value)
     {
-        type = Type.FLOAT;
+        type = StoredValueType.FLOAT;
         floatValue = value;
     }
 
@@ -84,7 +49,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(double value)
     {
-        type = Type.DOUBLE;
+        type = StoredValueType.DOUBLE;
         doubleValue = value;
     }
 
@@ -93,7 +58,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(BytesRef value)
     {
-        type = Type.BINARY;
+        type = StoredValueType.BINARY;
         binaryValue = Objects.RequireNonNull(value);
     }
 
@@ -102,7 +67,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(StoredFieldDataInput value)
     {
-        type = Type.DATA_INPUT;
+        type = StoredValueType.DATA_INPUT;
         dataInput = Objects.RequireNonNull(value);
     }
 
@@ -111,14 +76,14 @@ public sealed class StoredValue
     /// </summary>
     public StoredValue(string value)
     {
-        type = Type.STRING;
+        type = StoredValueType.STRING;
         stringValue = Objects.RequireNonNull(value);
     }
 
     /// <summary>
     /// Retrieve the type of the stored value.
     /// </summary>
-    public new Type GetType()
+    public new StoredValueType GetType()
     {
         return type;
     }
@@ -128,7 +93,7 @@ public sealed class StoredValue
     /// </summary>
     public void SetIntValue(int value)
     {
-        if (type != Type.INTEGER)
+        if (type != StoredValueType.INTEGER)
         {
             throw new ArgumentException("Cannot set an integer on a " + type + " value");
         }
@@ -141,7 +106,7 @@ public sealed class StoredValue
     /// </summary>
     public void SetLongValue(long value)
     {
-        if (type != Type.LONG)
+        if (type != StoredValueType.LONG)
         {
             throw new ArgumentException("Cannot set a long on a " + type + " value");
         }
@@ -154,7 +119,7 @@ public sealed class StoredValue
     /// </summary>
     public void SetFloatValue(float value)
     {
-        if (type != Type.FLOAT)
+        if (type != StoredValueType.FLOAT)
         {
             throw new ArgumentException("Cannot set a float on a " + type + " value");
         }
@@ -167,7 +132,7 @@ public sealed class StoredValue
     /// </summary>
     public void SetDoubleValue(double value)
     {
-        if (type != Type.DOUBLE)
+        if (type != StoredValueType.DOUBLE)
         {
             throw new ArgumentException("Cannot set a double on a " + type + " value");
         }
@@ -180,7 +145,7 @@ public sealed class StoredValue
     /// </summary>
     public void SetBinaryValue(BytesRef value)
     {
-        if (type != Type.BINARY)
+        if (type != StoredValueType.BINARY)
         {
             throw new ArgumentException("Cannot set a binary value on a " + type + " value");
         }
@@ -193,7 +158,7 @@ public sealed class StoredValue
     /// </summary>
     public void SetDataInputValue(StoredFieldDataInput value)
     {
-        if (type != Type.DATA_INPUT)
+        if (type != StoredValueType.DATA_INPUT)
         {
             throw new ArgumentException("Cannot set a data input value on a " + type + " value");
         }
@@ -206,7 +171,7 @@ public sealed class StoredValue
     /// </summary>
     public void SetStringValue(string value)
     {
-        if (type != Type.STRING)
+        if (type != StoredValueType.STRING)
         {
             throw new ArgumentException("Cannot set a string value on a " + type + " value");
         }
@@ -219,7 +184,7 @@ public sealed class StoredValue
     /// </summary>
     public int GetIntValue()
     {
-        if (type != Type.INTEGER)
+        if (type != StoredValueType.INTEGER)
         {
             throw new ArgumentException("Cannot get an integer on a " + type + " value");
         }
@@ -232,7 +197,7 @@ public sealed class StoredValue
     /// </summary>
     public long GetLongValue()
     {
-        if (type != Type.LONG)
+        if (type != StoredValueType.LONG)
         {
             throw new ArgumentException("Cannot get a long on a " + type + " value");
         }
@@ -245,7 +210,7 @@ public sealed class StoredValue
     /// </summary>
     public float GetFloatValue()
     {
-        if (type != Type.FLOAT)
+        if (type != StoredValueType.FLOAT)
         {
             throw new ArgumentException("Cannot get a float on a " + type + " value");
         }
@@ -258,7 +223,7 @@ public sealed class StoredValue
     /// </summary>
     public double GetDoubleValue()
     {
-        if (type != Type.DOUBLE)
+        if (type != StoredValueType.DOUBLE)
         {
             throw new ArgumentException("Cannot get a double on a " + type + " value");
         }
@@ -271,7 +236,7 @@ public sealed class StoredValue
     /// </summary>
     public BytesRef GetBinaryValue()
     {
-        if (type != Type.BINARY)
+        if (type != StoredValueType.BINARY)
         {
             throw new ArgumentException("Cannot get a binary value on a " + type + " value");
         }
@@ -284,7 +249,7 @@ public sealed class StoredValue
     /// </summary>
     public StoredFieldDataInput GetDataInputValue()
     {
-        if (type != Type.DATA_INPUT)
+        if (type != StoredValueType.DATA_INPUT)
         {
             throw new ArgumentException("Cannot get a data input value on a " + type + " value");
         }
@@ -297,11 +262,46 @@ public sealed class StoredValue
     /// </summary>
     public string GetStringValue()
     {
-        if (type != Type.STRING)
+        if (type != StoredValueType.STRING)
         {
             throw new ArgumentException("Cannot get a string value on a " + type + " value");
         }
 
         return stringValue;
     }
+}
+
+/// <summary>
+/// Type of a <see cref="StoredValue"/>.
+/// </summary>
+public enum StoredValueType
+{
+    /// <summary>
+    /// Type of integer values.
+    /// </summary>
+    INTEGER,
+    /// <summary>
+    /// Type of long values.
+    /// </summary>
+    LONG,
+    /// <summary>
+    /// Type of float values.
+    /// </summary>
+    FLOAT,
+    /// <summary>
+    /// Type of double values.
+    /// </summary>
+    DOUBLE,
+    /// <summary>
+    /// Type of binary values.
+    /// </summary>
+    BINARY,
+    /// <summary>
+    /// Type of data input values.
+    /// </summary>
+    DATA_INPUT,
+    /// <summary>
+    /// Type of string values.
+    /// </summary>
+    STRING
 }

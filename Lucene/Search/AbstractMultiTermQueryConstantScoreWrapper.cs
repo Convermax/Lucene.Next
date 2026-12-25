@@ -9,7 +9,7 @@ namespace Lucene.Search;
 /// extension point for users.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, Accountable
+internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, IAccountable
     where Q : MultiTermQuery
 {
     // mtq that matches 16 terms or less will be executed as a regular disjunction
@@ -22,7 +22,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
 
     public virtual long RamBytesUsed()
     {
-        if (query is Accountable accountable)
+        if (query is IAccountable accountable)
         {
             return RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF + accountable.RamBytesUsed();
         }
@@ -66,7 +66,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
     {
         if (visitor.AcceptField(GetField()))
         {
-            query.Visit(visitor.GetSubVisitor(BooleanClause.Occur.FILTER, this));
+            query.Visit(visitor.GetSubVisitor(Occur.FILTER, this));
         }
     }
 
@@ -131,7 +131,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             {
                 TermStates termStates = new TermStates(searcher.GetTopReaderContext());
                 termStates.Register(t.state, context.ord, t.docFreq, t.totalTermFreq);
-                bq.Add(new TermQuery(new Term(this.q.field, t.term), termStates), BooleanClause.Occur.SHOULD);
+                bq.Add(new TermQuery(new Term(this.q.field, t.term), termStates), Occur.SHOULD);
             }
 
             Query q = new ConstantScoreQuery(bq.Build());
@@ -178,7 +178,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             return new ConstantScoreScorer(Score(), scoreMode, iterator);
         }
 
-        public override Matches Matches(LeafReaderContext context, int doc)
+        public override IMatches Matches(LeafReaderContext context, int doc)
         {
             Terms terms = context.Reader().Terms(q.field);
             if (terms == null)

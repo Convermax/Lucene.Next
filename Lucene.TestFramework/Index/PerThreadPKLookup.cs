@@ -8,7 +8,7 @@ public class PerThreadPKLookup
     private readonly string idFieldName;
     protected readonly TermsEnum[] termsEnums;
     protected readonly PostingsEnum[] postingsEnums;
-    protected readonly Bits[] liveDocs;
+    protected readonly IBits[] liveDocs;
     protected readonly int[] docBases;
     protected readonly int numEnums;
     protected readonly bool hasDeletions;
@@ -25,7 +25,7 @@ public class PerThreadPKLookup
         leaves.Sort(WrapperUtils.Create<LeafReaderContext>((c1, c2) => c2.Reader().NumDocs() - c1.Reader().NumDocs()));
         termsEnums = new TermsEnum[leaves.Count];
         postingsEnums = new PostingsEnum[leaves.Count];
-        liveDocs = new Bits[leaves.Count];
+        liveDocs = new IBits[leaves.Count];
         docBases = new int[leaves.Count];
         enumIndexes = new Dictionary<IndexReader.CacheKey, int>();
         int numEnums = 0;
@@ -34,7 +34,7 @@ public class PerThreadPKLookup
         {
             LeafReaderContext context = leaves[i];
             LeafReader leafReader = context.Reader();
-            IndexReader.CacheHelper cacheHelper = leafReader.GetCoreCacheHelper();
+            IndexReader.ICacheHelper cacheHelper = leafReader.GetCoreCacheHelper();
             IndexReader.CacheKey cacheKey = cacheHelper == null ? null : cacheHelper.GetKey();
             if (cacheKey != null && prevEnumIndexes.ContainsKey(cacheKey))
             {

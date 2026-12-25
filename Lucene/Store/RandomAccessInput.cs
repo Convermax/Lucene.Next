@@ -18,7 +18,7 @@ namespace Lucene.Store;
 /// undetermined state.
 /// </para>
 /// </summary>
-public interface RandomAccessInput
+public interface IRandomAccessInput
 {
     /// <summary>
     /// The number of bytes in the file.

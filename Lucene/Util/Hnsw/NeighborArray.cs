@@ -116,7 +116,7 @@ public class NeighborArray
     /// </para>
     /// </summary>
     /// <param name="nodeId">node Id of the owner of this NeighbourArray</param>
-    public virtual void AddAndEnsureDiversity(int newNode, float newScore, int nodeId, UpdateableRandomVectorScorer scorer)
+    public virtual void AddAndEnsureDiversity(int newNode, float newScore, int nodeId, IUpdateableRandomVectorScorer scorer)
     {
         AddOutOfOrder(newNode, newScore);
         if (size < maxSize)
@@ -137,7 +137,7 @@ public class NeighborArray
     /// </summary>
     /// <returns>indexes of newly sorted (unchecked) nodes, in ascending order, or null if the array is
     ///     already fully sorted</returns>
-    internal virtual int[] Sort(RandomVectorScorer scorer)
+    internal virtual int[] Sort(IRandomVectorScorer scorer)
     {
         if (size == sortedNodeSize)
         {
@@ -175,7 +175,7 @@ public class NeighborArray
     /// <summary>
     /// insert the first unsorted node into its sorted position
     /// </summary>
-    private int InsertSortedInternal(RandomVectorScorer scorer)
+    private int InsertSortedInternal(IRandomVectorScorer scorer)
     {
         if (Asserts.Enabled && !(sortedNodeSize < size))
             throw new InvalidOperationException("Call this method only when there's unsorted node");
@@ -308,7 +308,7 @@ public class NeighborArray
     /// Find first non-diverse neighbour among the list of neighbors starting from the most distant
     /// neighbours
     /// </summary>
-    private int FindWorstNonDiverse(UpdateableRandomVectorScorer scorer)
+    private int FindWorstNonDiverse(IUpdateableRandomVectorScorer scorer)
     {
         int[] uncheckedIndexes = Sort(scorer);
         if (Asserts.Enabled && !(uncheckedIndexes != null))
@@ -337,7 +337,7 @@ public class NeighborArray
         return size - 1;
     }
 
-    private bool IsWorstNonDiverse(int candidateIndex, int[] uncheckedIndexes, int uncheckedCursor, RandomVectorScorer scorer)
+    private bool IsWorstNonDiverse(int candidateIndex, int[] uncheckedIndexes, int uncheckedCursor, IRandomVectorScorer scorer)
     {
         float minAcceptedSimilarity = scores[candidateIndex];
         if (candidateIndex == uncheckedIndexes[uncheckedCursor])

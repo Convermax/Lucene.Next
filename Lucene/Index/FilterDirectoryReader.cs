@@ -165,16 +165,16 @@ public abstract class FilterDirectoryReader : DirectoryReader
     /// behaviour for FilterDirectoryReader subclasses. It uses a unique CacheKey for the purpose of
     /// implementing the onClose listener delegation for the reader.
     /// </summary>
-    protected class DelegatingCacheHelper : CacheHelper
+    protected class DelegatingCacheHelper : ICacheHelper
     {
-        private readonly CacheHelper @delegate;
+        private readonly ICacheHelper @delegate;
         private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
         /// <summary>
         /// Create a new DelegatingCacheHelper that delegates the cache onClose listener to another
         /// CacheHelper, but with its own unique CacheKey.
         /// </summary>
         /// <param name = "delegate">the CacheHelper to delegate the close listener to</param>
-        internal DelegatingCacheHelper(CacheHelper @delegate)
+        internal DelegatingCacheHelper(ICacheHelper @delegate)
         {
             this.@delegate = @delegate;
         }

@@ -123,10 +123,10 @@ public class TestPatternReplaceFilter : BaseTokenStreamTestCase
 
     private sealed class AnonymousKeywordMarkerFilter : KeywordMarkerFilter
     {
-        private readonly CharTermAttribute term;
+        private readonly ICharTermAttribute term;
         public AnonymousKeywordMarkerFilter(TokenStream @in) : base(@in)
         {
-            term = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            term = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         protected override bool IsKeyword()

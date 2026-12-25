@@ -7,9 +7,9 @@ namespace Lucene.Util.Fst;
 /// </summary>
 internal sealed class ReverseRandomAccessReader : FST.BytesReader
 {
-    private readonly RandomAccessInput @in;
+    private readonly IRandomAccessInput @in;
     private long pos;
-    public ReverseRandomAccessReader(RandomAccessInput @in)
+    public ReverseRandomAccessReader(IRandomAccessInput @in)
     {
         this.@in = @in;
     }

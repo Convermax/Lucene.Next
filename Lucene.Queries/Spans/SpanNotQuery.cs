@@ -232,8 +232,8 @@ public sealed class SpanNotQuery : SpanQuery
     {
         if (visitor.AcceptField(GetField()))
         {
-            include.Visit(visitor.GetSubVisitor(BooleanClause.Occur.MUST, this));
-            exclude.Visit(visitor.GetSubVisitor(BooleanClause.Occur.MUST_NOT, this));
+            include.Visit(visitor.GetSubVisitor(Occur.MUST, this));
+            exclude.Visit(visitor.GetSubVisitor(Occur.MUST_NOT, this));
         }
     }
 

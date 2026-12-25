@@ -74,7 +74,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
         stream.Reset();
         while (stream.IncrementToken())
         {
-            PayloadAttribute payAttr = stream.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            IPayloadAttribute payAttr = stream.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
             AssertNotNull(payAttr);
             BytesRef payData = payAttr.GetPayload();
             AssertNotNull(payData);
@@ -153,7 +153,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
         stream.Reset();
         while (stream.IncrementToken())
         {
-            PayloadAttribute payAttr = stream.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            IPayloadAttribute payAttr = stream.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
             AssertNotNull(payAttr);
             BytesRef payData = payAttr.GetPayload();
             AssertNotNull(payData);

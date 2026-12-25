@@ -2,8 +2,8 @@ using Lucene.Codecs.Lucene99;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
+using Lucene.Util.Quantization;
 using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene104;
 

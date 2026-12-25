@@ -23,13 +23,13 @@ public class AnyQueryNode : AndQueryNode
     /// <summary>
     /// </summary>
     /// <param name = "clauses">- the query nodes to be or'ed</param>
-    public AnyQueryNode(IList<QueryNode> clauses, ICharSequence field, int minimumMatchingElements) : base(clauses)
+    public AnyQueryNode(IList<IQueryNode> clauses, ICharSequence field, int minimumMatchingElements) : base(clauses)
     {
         this.field = field;
         this.minimumMatchingElements = minimumMatchingElements;
         if (clauses != null)
         {
-            foreach (QueryNode clause in clauses)
+            foreach (IQueryNode clause in clauses)
             {
                 if (clause is FieldQueryNode)
                 {
@@ -72,7 +72,7 @@ public class AnyQueryNode : AndQueryNode
         this.field = field;
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         AnyQueryNode clone = (AnyQueryNode)(base.CloneTree());
         clone.field = this.field;
@@ -86,7 +86,7 @@ public class AnyQueryNode : AndQueryNode
             return "<any field='" + this.field + "'  matchelements=" + this.minimumMatchingElements + "/>";
         StringBuilder sb = new StringBuilder();
         sb.Append("<any field='").Append(this.field).Append("'  matchelements=").Append(this.minimumMatchingElements).Append('>');
-        foreach (QueryNode clause in GetChildren())
+        foreach (IQueryNode clause in GetChildren())
         {
             sb.Append("\n");
             sb.Append(clause.ToString());
@@ -96,7 +96,7 @@ public class AnyQueryNode : AndQueryNode
         return sb.ToString();
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         string anySTR = "ANY " + this.minimumMatchingElements;
         StringBuilder sb = new StringBuilder();
@@ -106,7 +106,7 @@ public class AnyQueryNode : AndQueryNode
         else
         {
             string filler = "";
-            foreach (QueryNode clause in GetChildren())
+            foreach (IQueryNode clause in GetChildren())
             {
                 sb.Append(filler).Append(clause.ToQueryString(escapeSyntaxParser));
                 filler = " ";

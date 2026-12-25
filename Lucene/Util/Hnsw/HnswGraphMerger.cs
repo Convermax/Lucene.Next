@@ -7,7 +7,7 @@ namespace Lucene.Util.Hnsw;
 /// Abstraction of merging multiple graphs into one on-heap graph
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface HnswGraphMerger
+public interface IHnswGraphMerger
 {
     /// <summary>
     /// Adds a reader to the graph merger to record the state
@@ -17,7 +17,7 @@ public interface HnswGraphMerger
     /// <param name = "liveDocs">Bits representing live docs, can be null</param>
     /// <returns>this</returns>
     /// <exception cref = "IOException">If an error occurs while reading from the merge state</exception>
-    HnswGraphMerger AddReader(KnnVectorsReader reader, MergeState.DocMap docMap, Bits liveDocs);
+    IHnswGraphMerger AddReader(KnnVectorsReader reader, MergeState.DocMap docMap, IBits liveDocs);
     /// <summary>
     /// Merge and produce the on heap graph
     /// </summary>

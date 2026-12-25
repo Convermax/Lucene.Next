@@ -75,7 +75,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     var searcher = new IndexSearcher(reader); searcher.SetQueryCache(null!);
     LeafReader leaf = reader.Leaves()[0].Reader();
     var all = (Query)(typeof(MatchAllDocsQuery).GetField("INSTANCE")?.GetValue(null) ?? Activator.CreateInstance(typeof(MatchAllDocsQuery))!);
-    var byPrice = new Sort(new SortField("price", SortField.Type.INT)); var byBrand = new Sort(new SortField("brand", SortField.Type.STRING));
+    var byPrice = new Sort(new SortField("price", SortFieldType.INT)); var byBrand = new Sort(new SortField("brand", SortFieldType.STRING));
     string often = words[12], often2 = words[25], medium = words[300], medium2 = words[420], rare = words[6000];
     float[][] points = [.. Enumerable.Range(0, 64).Select(_ => Point())]; int next = 0;
     string page = Text(150, 151); var analyzer = new StandardAnalyzer();
@@ -158,7 +158,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
 
     void Build(string name, int count)
     {
-        var config = new IndexWriterConfig(new StandardAnalyzer()); config.SetOpenMode(IndexWriterConfig.OpenMode.CREATE); config.SetRAMBufferSizeMB(64); config.SetMergeScheduler(new SerialMergeScheduler());
+        var config = new IndexWriterConfig(new StandardAnalyzer()); config.SetOpenMode(OpenMode.CREATE); config.SetRAMBufferSizeMB(64); config.SetMergeScheduler(new SerialMergeScheduler());
         random = new Random(7); long bytes = GC.GetAllocatedBytesForCurrentThread(), reads = Reads(); var clock = Stopwatch.StartNew(); double merging;
         using (var writer = new IndexWriter(directory, config))
         {

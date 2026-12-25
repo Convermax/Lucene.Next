@@ -26,11 +26,11 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
     private readonly SimpleScorable topLevelScorable = new SimpleScorable();
     private int windowMin;
     /// <summary>
-    /// Reusable inner <see cref="LeafCollector"/> that collects matches into the window bitset and scores
+    /// Reusable inner <see cref="ILeafCollector"/> that collects matches into the window bitset and scores
     /// array. This avoids allocating a new anonymous collector object per sub-scorer per window.
     /// </summary>
-    private readonly LeafCollector innerCollector;
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private readonly ILeafCollector innerCollector;
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         private Scorable scorer;
         public void SetScorer(Scorable scorer)
@@ -67,7 +67,7 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
         this.scorers.AddAll(scorers.Stream().Map(v => new BulkScorerAndNext(v)));
     }
 
-    public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+    public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         BulkScorerAndNext top = scorers.Top();
         while (top.next < max)

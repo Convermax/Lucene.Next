@@ -8,36 +8,36 @@ namespace Lucene.Codecs.Hnsw;
 /// for providing flexibility to the codec utilizing the vectors
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface FlatVectorsScorer
+public interface IFlatVectorsScorer
 {
     /// <summary>
-    /// Returns a <see cref="RandomVectorScorerSupplier"/> that can be used to score vectors
+    /// Returns a <see cref="IRandomVectorScorerSupplier"/> that can be used to score vectors
     /// </summary>
     /// <param name="similarityFunction">the similarity function to use</param>
     /// <param name="vectorValues">the vector values to score</param>
-    /// <returns>a <see cref="RandomVectorScorerSupplier"/> that can be used to score vectors</returns>
+    /// <returns>a <see cref="IRandomVectorScorerSupplier"/> that can be used to score vectors</returns>
     /// <exception cref="IOException">if an I/O error occurs</exception>
-    RandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues);
+    IRandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues);
     /// <summary>
-    /// Returns a <see cref="RandomVectorScorer"/> for the given set of vectors and target vector.
+    /// Returns a <see cref="IRandomVectorScorer"/> for the given set of vectors and target vector.
     /// </summary>
     /// <param name="similarityFunction">the similarity function to use</param>
     /// <param name="vectorValues">the vector values to score</param>
     /// <param name="target">the target vector</param>
-    /// <returns>a <see cref="RandomVectorScorer"/> for the given field and target vector.</returns>
+    /// <returns>a <see cref="IRandomVectorScorer"/> for the given field and target vector.</returns>
     /// <exception cref="IOException">if an I/O error occurs when reading from the index.</exception>
-    RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target);
+    IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target);
     /// <summary>
-    /// Returns a <see cref="RandomVectorScorer"/> for the given set of vectors and target vector.
+    /// Returns a <see cref="IRandomVectorScorer"/> for the given set of vectors and target vector.
     /// </summary>
     /// <param name="similarityFunction">the similarity function to use</param>
     /// <param name="vectorValues">the vector values to score</param>
     /// <param name="target">the target vector</param>
-    /// <returns>a <see cref="RandomVectorScorer"/> for the given field and target vector.</returns>
+    /// <returns>a <see cref="IRandomVectorScorer"/> for the given field and target vector.</returns>
     /// <exception cref="IOException">if an I/O error occurs when reading from the index.</exception>
-    RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target);
+    IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target);
 
-    RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target);
+    IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target);
 
     static void CheckDimensions(int queryLen, int fieldLen)
     {

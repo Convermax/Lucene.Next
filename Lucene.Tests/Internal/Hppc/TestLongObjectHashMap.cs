@@ -594,13 +594,13 @@ public class TestLongObjectHashMap : LuceneTestCase
 
     public virtual void TestRamBytesUsedCountsAccountableValues()
     {
-        LongObjectHashMap<Accountable> map = new LongObjectHashMap<Accountable>();
-        Accountable value = new AnonymousAccountable();
+        LongObjectHashMap<IAccountable> map = new LongObjectHashMap<IAccountable>();
+        IAccountable value = new AnonymousAccountable();
         map.Put(1L, value);
-        AssertEquals(RamUsageEstimator.ShallowSizeOfInstance(typeof(LongObjectHashMap<Accountable>)) + RamUsageEstimator.SizeOf(map.keys) + RamUsageEstimator.ShallowSizeOf(map.values) + 10_000L, map.RamBytesUsed());
+        AssertEquals(RamUsageEstimator.ShallowSizeOfInstance(typeof(LongObjectHashMap<IAccountable>)) + RamUsageEstimator.SizeOf(map.keys) + RamUsageEstimator.ShallowSizeOf(map.values) + 10_000L, map.RamBytesUsed());
     }
 
-    private sealed class AnonymousAccountable : Accountable
+    private sealed class AnonymousAccountable : IAccountable
     {
         public long RamBytesUsed()
         {

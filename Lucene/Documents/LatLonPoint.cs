@@ -207,12 +207,12 @@ public class LatLonPoint : Field
             // leave longitude open
             NumericUtils.IntToSortableBytes(int.MinValue, leftOpen, sizeof(int));
             Query left = NewBoxInternal(field, leftOpen, upper);
-            q.Add(new BooleanClause(left, BooleanClause.Occur.SHOULD));
+            q.Add(new BooleanClause(left, Occur.SHOULD));
             byte[] rightOpen = (byte[])upper.Clone();
             // leave longitude open
             NumericUtils.IntToSortableBytes(int.MaxValue, rightOpen, sizeof(int));
             Query right = NewBoxInternal(field, lower, rightOpen);
-            q.Add(new BooleanClause(right, BooleanClause.Occur.SHOULD));
+            q.Add(new BooleanClause(right, Occur.SHOULD));
             return new ConstantScoreQuery(q.Build());
         }
         else
@@ -322,7 +322,7 @@ public class LatLonPoint : Field
                 return new MatchNoDocsQuery("Contains LatLonPoint.newGeometryQuery with non-point geometries");
             }
 
-            builder.Add(new LatLonPointQuery(field, ShapeField.QueryRelation.CONTAINS, geometry), BooleanClause.Occur.MUST);
+            builder.Add(new LatLonPointQuery(field, ShapeField.QueryRelation.CONTAINS, geometry), Occur.MUST);
         }
 
         return new ConstantScoreQuery(builder.Build());
@@ -333,7 +333,7 @@ public class LatLonPoint : Field
     /// distance in meters to <c>(originLat, originLon)</c>: <c>score = weight * pivotDistanceMeters / (pivotDistanceMeters + distance)</c>, ie. score is in the <c>[0, weight]</c> range, is equal to <c>weight</c> when the document's value is equal to <c>(originLat, originLon)</c> and is equal to <c>weight/2</c> when the document's value is distant
     /// of <c>pivotDistanceMeters</c> from <c>(originLat, originLon)</c>. In case of multi-valued
     /// fields, only the closest point to <c>(originLat, originLon)</c> will be considered. This query
-    /// is typically useful to boost results based on distance by adding this query to a <see cref="Lucene.Search.BooleanClause.Occur.SHOULD"/> clause of a <see cref="BooleanQuery"/>.
+    /// is typically useful to boost results based on distance by adding this query to a <see cref="Lucene.Search.Occur.SHOULD"/> clause of a <see cref="BooleanQuery"/>.
     /// </summary>
     public static Query NewDistanceFeatureQuery(string field, float weight, double originLat, double originLon, double pivotDistanceMeters)
     {
@@ -392,7 +392,7 @@ public class LatLonPoint : Field
 
         IList<PointValues> readers = new List<PointValues>();
         IntArrayList docBases = new IntArrayList();
-        IList<Bits> liveDocs = new List<Bits>();
+        IList<IBits> liveDocs = new List<IBits>();
         int totalHits = 0;
         foreach (LeafReaderContext leaf in searcher.GetIndexReader().Leaves())
         {
@@ -416,6 +416,6 @@ public class LatLonPoint : Field
             scoreDocs[i] = new FieldDoc(hit.docID, 0.0F, new object[] { hitDistance });
         }
 
-        return new TopFieldDocs(new TotalHits(totalHits, TotalHits.Relation.EQUAL_TO), scoreDocs, null);
+        return new TopFieldDocs(new TotalHits(totalHits, TotalHitsRelation.EQUAL_TO), scoreDocs, null);
     }
 }

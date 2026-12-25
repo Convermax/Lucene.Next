@@ -41,7 +41,7 @@ public class Rot13CypherTestUtil
         };
     }
 
-    private sealed class AnonymousWritableBytes : WritableBytes
+    private sealed class AnonymousWritableBytes : IWritableBytes
     {
         public long Size()
         {

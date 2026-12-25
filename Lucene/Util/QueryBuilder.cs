@@ -3,7 +3,7 @@ using Lucene.Analysis.TokenAttributes;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util.Graph;
-using static Lucene.Search.BoostAttribute;
+using static Lucene.Search.IBoostAttribute;
 
 namespace Lucene.Util;
 
@@ -72,7 +72,7 @@ public class QueryBuilder
     /// <returns><c>TermQuery</c> or <c>BooleanQuery</c>, based on the analysis of <c>queryText</c></returns>
     public virtual Query CreateBooleanQuery(string field, string queryText)
     {
-        return CreateBooleanQuery(field, queryText, BooleanClause.Occur.SHOULD);
+        return CreateBooleanQuery(field, queryText, Occur.SHOULD);
     }
 
     /// <summary>
@@ -82,9 +82,9 @@ public class QueryBuilder
     /// <param name="queryText">text to be passed to the analyzer</param>
     /// <param name="operator">operator used for clauses between analyzer tokens.</param>
     /// <returns><c>TermQuery</c> or <c>BooleanQuery</c>, based on the analysis of <c>queryText</c></returns>
-    public virtual Query CreateBooleanQuery(string field, string queryText, BooleanClause.Occur @operator)
+    public virtual Query CreateBooleanQuery(string field, string queryText, Occur @operator)
     {
-        if (@operator != BooleanClause.Occur.SHOULD && @operator != BooleanClause.Occur.MUST)
+        if (@operator != Occur.SHOULD && @operator != Occur.MUST)
         {
             throw new ArgumentException("invalid operator: only SHOULD or MUST are allowed");
         }
@@ -117,7 +117,7 @@ public class QueryBuilder
     /// <returns><c>TermQuery</c>, <c>BooleanQuery</c>, <c>PhraseQuery</c>, or <c>MultiPhraseQuery</c>, based on the analysis of <c>queryText</c></returns>
     public virtual Query CreatePhraseQuery(string field, string queryText, int phraseSlop)
     {
-        return CreateFieldQuery(analyzer, BooleanClause.Occur.MUST, field, queryText, true, phraseSlop);
+        return CreateFieldQuery(analyzer, Occur.MUST, field, queryText, true, phraseSlop);
     }
 
     /// <summary>
@@ -137,10 +137,10 @@ public class QueryBuilder
         // TODO: weird that BQ equals/rewrite/scorer doesn't handle this?
         if (fraction == 1)
         {
-            return CreateBooleanQuery(field, queryText, BooleanClause.Occur.MUST);
+            return CreateBooleanQuery(field, queryText, Occur.MUST);
         }
 
-        Query query = CreateFieldQuery(analyzer, BooleanClause.Occur.SHOULD, field, queryText, false, 0);
+        Query query = CreateFieldQuery(analyzer, Occur.SHOULD, field, queryText, false, 0);
         if (query is BooleanQuery bq)
         {
             query = AddMinShouldMatchToBoolean(bq, fraction);
@@ -243,9 +243,9 @@ public class QueryBuilder
     /// <param name="queryText">text to be passed to the analysis chain</param>
     /// <param name="quoted">true if phrases should be generated when terms occur at more than one position</param>
     /// <param name="phraseSlop">slop factor for phrase/multiphrase queries</param>
-    protected virtual Query CreateFieldQuery(Analyzer analyzer, BooleanClause.Occur @operator, string field, string queryText, bool quoted, int phraseSlop)
+    protected virtual Query CreateFieldQuery(Analyzer analyzer, Occur @operator, string field, string queryText, bool quoted, int phraseSlop)
     {
-        if (Asserts.Enabled && !(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
+        if (Asserts.Enabled && !(@operator == Occur.SHOULD || @operator == Occur.MUST))
             throw new InvalidOperationException("@operator==BooleanClause.Occur.SHOULD||@operator==BooleanClause.Occur.MUST");
         // Use the analyzer to get all the tokens, and then build an appropriate
         // query based on the analysis chain.
@@ -298,9 +298,9 @@ public class QueryBuilder
     /// <param name = "field">field to create queries against</param>
     /// <param name = "quoted">true if phrases should be generated when terms occur at more than one position</param>
     /// <param name = "phraseSlop">slop factor for phrase/multiphrase queries</param>
-    protected virtual Query CreateFieldQuery(TokenStream source, BooleanClause.Occur @operator, string field, bool quoted, int phraseSlop)
+    protected virtual Query CreateFieldQuery(TokenStream source, Occur @operator, string field, bool quoted, int phraseSlop)
     {
-        if (Asserts.Enabled && !(@operator == BooleanClause.Occur.SHOULD || @operator == BooleanClause.Occur.MUST))
+        if (Asserts.Enabled && !(@operator == Occur.SHOULD || @operator == Occur.MUST))
             throw new InvalidOperationException("@operator==BooleanClause.Occur.SHOULD||@operator==BooleanClause.Occur.MUST");
         // Build an appropriate query based on the analysis chain.
         try
@@ -309,9 +309,9 @@ public class QueryBuilder
             bool closed = false;
             try
             {
-                TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
-                PositionIncrementAttribute posIncAtt = stream.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-                PositionLengthAttribute posLenAtt = stream.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+                ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+                IPositionIncrementAttribute posIncAtt = stream.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+                IPositionLengthAttribute posLenAtt = stream.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
                 if (termAtt == null)
                 {
                     return null;
@@ -417,8 +417,8 @@ public class QueryBuilder
     /// </summary>
     protected virtual Query AnalyzeTerm(string field, TokenStream stream)
     {
-        TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
-        BoostAttribute boostAtt = stream.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
+        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+        IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
         stream.Reset();
         if (!stream.IncrementToken())
         {
@@ -433,8 +433,8 @@ public class QueryBuilder
     /// </summary>
     protected virtual Query AnalyzeBoolean(string field, TokenStream stream)
     {
-        TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
-        BoostAttribute boostAtt = stream.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
+        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+        IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
         stream.Reset();
         IList<TermAndBoost> terms = new List<TermAndBoost>();
         while (stream.IncrementToken())
@@ -445,7 +445,7 @@ public class QueryBuilder
         return NewSynonymQuery(field, terms.ToArray());
     }
 
-    protected virtual void Add(string field, BooleanQuery.Builder q, IList<TermAndBoost> current, BooleanClause.Occur @operator)
+    protected virtual void Add(string field, BooleanQuery.Builder q, IList<TermAndBoost> current, Occur @operator)
     {
         if (current.IsEmpty())
         {
@@ -465,13 +465,13 @@ public class QueryBuilder
     /// <summary>
     /// Creates complex boolean query from the cached tokenstream contents
     /// </summary>
-    protected virtual Query AnalyzeMultiBoolean(string field, TokenStream stream, BooleanClause.Occur @operator)
+    protected virtual Query AnalyzeMultiBoolean(string field, TokenStream stream, Occur @operator)
     {
         BooleanQuery.Builder q = NewBooleanQuery();
         IList<TermAndBoost> currentQuery = new List<TermAndBoost>();
-        TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
-        PositionIncrementAttribute posIncrAtt = stream.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        BoostAttribute boostAtt = stream.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
+        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+        IPositionIncrementAttribute posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
         stream.Reset();
         while (stream.IncrementToken())
         {
@@ -495,9 +495,9 @@ public class QueryBuilder
     {
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         builder.SetSlop(slop);
-        TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
-        BoostAttribute boostAtt = stream.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
-        PositionIncrementAttribute posIncrAtt = stream.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+        IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+        IPositionIncrementAttribute posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         int position = -1;
         float phraseBoost = DEFAULT_BOOST;
         stream.Reset();
@@ -532,8 +532,8 @@ public class QueryBuilder
     {
         MultiPhraseQuery.Builder mpqb = NewMultiPhraseQueryBuilder();
         mpqb.SetSlop(slop);
-        TermToBytesRefAttribute termAtt = stream.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
-        PositionIncrementAttribute posIncrAtt = stream.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+        IPositionIncrementAttribute posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         int position = -1;
         IList<Term> multiTerms = new List<Term>();
         stream.Reset();
@@ -575,7 +575,7 @@ public class QueryBuilder
     /// visited in order and the queries created at each point are merged in the returned boolean
     /// query.
     /// </summary>
-    protected internal virtual Query AnalyzeGraphBoolean(string field, TokenStream source, BooleanClause.Occur @operator)
+    protected internal virtual Query AnalyzeGraphBoolean(string field, TokenStream source, Occur @operator)
     {
         source.Reset();
         GraphTokenStreamFiniteStrings graph = new GraphTokenStreamFiniteStrings(source);
@@ -604,8 +604,8 @@ public class QueryBuilder
                 IList<AttributeSource> attributes = graph.GetTerms(start);
                 TermAndBoost[] terms = attributes.Stream().Map((s) =>
                 {
-                    TermToBytesRefAttribute t = s.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
-                    BoostAttribute b = s.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
+                    ITermToBytesRefAttribute t = s.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+                    IBoostAttribute b = s.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
                     return new TermAndBoost(t.GetBytesRef(), b.GetBoost());
                 }).ToArray();
                 if (Asserts.Enabled && !(terms.Length > 0))
@@ -639,7 +639,7 @@ public class QueryBuilder
         public override Query Next()
         {
             TokenStream sidePath = sidePathsIterator.Next();
-            return this.pclass.CreateFieldQuery(sidePath, BooleanClause.Occur.MUST, field, this.pclass.GetAutoGenerateMultiTermSynonymsPhraseQuery(), 0);
+            return this.pclass.CreateFieldQuery(sidePath, Occur.MUST, field, this.pclass.GetAutoGenerateMultiTermSynonymsPhraseQuery(), 0);
         }
 
         private readonly QueryBuilder pclass;
@@ -668,10 +668,10 @@ public class QueryBuilder
         IEnumerator<TokenStream> it = graph.GetFiniteStrings();
         while (it.MoveNext())
         {
-            Query query = CreateFieldQuery(it.Current, BooleanClause.Occur.MUST, field, true, phraseSlop);
+            Query query = CreateFieldQuery(it.Current, Occur.MUST, field, true, phraseSlop);
             if (query != null)
             {
-                builder.Add(query, BooleanClause.Occur.SHOULD);
+                builder.Add(query, Occur.SHOULD);
             }
         }
 
@@ -726,7 +726,7 @@ public class QueryBuilder
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
         while (queries.MoveNext())
         {
-            builder.Add(queries.Current, BooleanClause.Occur.SHOULD);
+            builder.Add(queries.Current, Occur.SHOULD);
         }
 
         BooleanQuery bq = builder.Build();

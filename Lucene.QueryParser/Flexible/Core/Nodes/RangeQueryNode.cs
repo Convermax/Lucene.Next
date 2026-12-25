@@ -13,10 +13,10 @@ using System.Diagnostics;
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
 /// <summary>
-/// This interface should be implemented by a <see cref="QueryNode"/> that represents some kind of range
+/// This interface should be implemented by a <see cref="IQueryNode"/> that represents some kind of range
 /// query.
 /// </summary>
-public interface RangeQueryNode<T> : FieldableNode
+public interface IRangeQueryNode<T> : IFieldableNode
 {
     T GetLowerBound();
     T GetUpperBound();

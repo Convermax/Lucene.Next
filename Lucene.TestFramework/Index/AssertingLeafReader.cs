@@ -29,7 +29,7 @@ public class AssertingLeafReader : FilterLeafReader
             throw new InvalidOperationException("@in.NumDeletedDocs()+@in.NumDocs()==@in.MaxDoc()");
         if (Asserts.Enabled && !(!@in.HasDeletions() || @in.NumDeletedDocs() > 0 && @in.NumDocs() < @in.MaxDoc()))
             throw new InvalidOperationException("!@in.HasDeletions()||@in.NumDeletedDocs()>0&&@in.NumDocs()<@in.MaxDoc()");
-        CacheHelper coreCacheHelper = @in.GetCoreCacheHelper();
+        ICacheHelper coreCacheHelper = @in.GetCoreCacheHelper();
         if (coreCacheHelper != null)
         {
             coreCacheHelper.AddClosedListener((cacheKey) =>
@@ -40,7 +40,7 @@ public class AssertingLeafReader : FilterLeafReader
             });
         }
 
-        CacheHelper readerCacheHelper = @in.GetReaderCacheHelper();
+        ICacheHelper readerCacheHelper = @in.GetReaderCacheHelper();
         if (readerCacheHelper != null)
         {
             readerCacheHelper.AddClosedListener((cacheKey) =>
@@ -712,7 +712,7 @@ public class AssertingLeafReader : FilterLeafReader
     /// </summary>
     public class AssertingImpactsEnum : ImpactsEnum
     {
-        private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
+        private static readonly IIndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
         private readonly AssertingPostingsEnum assertingPostings;
         private readonly ImpactsEnum @in;
         internal int lastShallowTarget = -1;
@@ -1783,7 +1783,7 @@ public class AssertingLeafReader : FilterLeafReader
                 throw new InvalidOperationException("@in.GetDocCount()<=maxDoc");
         }
 
-        public override PointValues.PointTree GetPointTree()
+        public override PointValues.IPointTree GetPointTree()
         {
             AssertThread("Points", creationThread);
             return new AssertingPointTree(@in, @in.GetPointTree(), merging);
@@ -1832,20 +1832,20 @@ public class AssertingLeafReader : FilterLeafReader
         }
     }
 
-    internal class AssertingPointTree : PointValues.PointTree
+    internal class AssertingPointTree : PointValues.IPointTree
     {
         internal readonly PointValues pointValues;
-        internal readonly PointValues.PointTree @in;
+        internal readonly PointValues.IPointTree @in;
         private readonly bool merging;
 
-        internal AssertingPointTree(PointValues pointValues, PointValues.PointTree @in, bool merging)
+        internal AssertingPointTree(PointValues pointValues, PointValues.IPointTree @in, bool merging)
         {
             this.pointValues = pointValues;
             this.@in = @in;
             this.merging = merging;
         }
 
-        public virtual PointValues.PointTree Clone()
+        public virtual PointValues.IPointTree Clone()
         {
             return new AssertingPointTree(pointValues, @in.Clone(), merging);
         }
@@ -2171,11 +2171,11 @@ public class AssertingLeafReader : FilterLeafReader
     /// <summary>
     /// Wraps a Bits but with additional asserts
     /// </summary>
-    public class AssertingBits : Bits
+    public class AssertingBits : IBits
     {
         private readonly ThreadWrapper creationThread = Thread.CurrentThread;
-        internal readonly Bits @in;
-        public AssertingBits(Bits @in)
+        internal readonly IBits @in;
+        public AssertingBits(IBits @in)
         {
             this.@in = @in;
         }
@@ -2203,16 +2203,16 @@ public class AssertingLeafReader : FilterLeafReader
         }
     }
 
-    public override Bits GetLiveDocs()
+    public override IBits GetLiveDocs()
     {
-        Bits liveDocs = base.GetLiveDocs();
+        IBits liveDocs = base.GetLiveDocs();
         if (liveDocs != null)
         {
             if (Asserts.Enabled && !(MaxDoc() == liveDocs.Length()))
                 throw new InvalidOperationException("MaxDoc()==liveDocs.Length()");
-            if (liveDocs is LiveDocs)
+            if (liveDocs is ILiveDocs)
             {
-                liveDocs = new AssertingLiveDocs((LiveDocs)liveDocs);
+                liveDocs = new AssertingLiveDocs((ILiveDocs)liveDocs);
             }
             else
             {
@@ -2230,38 +2230,38 @@ public class AssertingLeafReader : FilterLeafReader
         return liveDocs;
     }
 
-    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
         base.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
 
-    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
         base.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
 
-    public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
         base.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
 
-    public override CacheHelper GetCoreCacheHelper()
+    public override ICacheHelper GetCoreCacheHelper()
     {
         return @in.GetCoreCacheHelper();
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         return @in.GetReaderCacheHelper();
     }
 
-    internal class AssertingLiveDocs : AssertingBits, LiveDocs
+    internal class AssertingLiveDocs : AssertingBits, ILiveDocs
     {
-        private readonly LiveDocs liveDocs;
-        internal AssertingLiveDocs(LiveDocs liveDocs) : base(liveDocs)
+        private readonly ILiveDocs liveDocs;
+        internal AssertingLiveDocs(ILiveDocs liveDocs) : base(liveDocs)
         {
             this.liveDocs = liveDocs;
         }

@@ -9,7 +9,7 @@ using Lucene.QueryParsers.Flexible.Standard.Nodes;
 using Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
 using Lucene.QueryParsers.CharStreams;
 using static Lucene.QueryParsers.Flexible.Standard.Parser.EscapeQuerySyntaxImpl;
-using static Lucene.QueryParsers.Flexible.Standard.Parser.StandardSyntaxParserConstants;
+using static Lucene.QueryParsers.Flexible.Standard.Parser.IStandardSyntaxParserConstants;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -27,7 +27,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 /// <summary>
 /// Parser for the standard Lucene syntax
 /// </summary>
-public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
+public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstants
 {
     public StandardSyntaxParser() : this(new FastCharStream(Reader.NullReader()))
     {
@@ -38,7 +38,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
     /// </summary>
     /// <param name="query">the query string to be parsed.</param>
     /// <exception cref="FormatException">if the parsing fails</exception>
-    public virtual QueryNode Parse(ICharSequence query, ICharSequence field)
+    public virtual IQueryNode Parse(ICharSequence query, ICharSequence field)
     {
         ReInit(new FastCharStream(new System.IO.StringReader(query.ToString())));
         try
@@ -52,7 +52,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         }
         catch (Exception tme)
         {
-            Message message = new MessageImpl(QueryParserMessages.INVALID_SYNTAX_CANNOT_PARSE, query, tme.GetMessage());
+            IMessage message = new MessageImpl(QueryParserMessages.INVALID_SYNTAX_CANNOT_PARSE, query, tme.GetMessage());
             QueryNodeParseException e = new QueryNodeParseException(tme);
             e.SetQuery(query);
             e.SetNonLocalizedMessage(message);
@@ -70,9 +70,9 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         return int.Parse(token.image);
     }
 
-    public QueryNode TopLevelQuery(ICharSequence field)
+    public IQueryNode TopLevelQuery(ICharSequence field)
     {
-        QueryNode q;
+        IQueryNode q;
         q = Query(field);
         JjConsumeToken(0);
         {
@@ -83,10 +83,10 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode Query(ICharSequence field)
+    private IQueryNode Query(ICharSequence field)
     {
-        List<QueryNode> clauses = new List();
-        QueryNode node;
+        List<IQueryNode> clauses = new List();
+        IQueryNode node;
         while (true)
         {
             node = DisjQuery(field);
@@ -121,7 +121,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         // the returned result drops the negation.
         if (clauses.Count == 1)
         {
-            QueryNode first = clauses[0];
+            IQueryNode first = clauses[0];
             if (first is ModifierQueryNode && ((ModifierQueryNode)(first)).GetModifier() == ModifierQueryNode.Modifier.MOD_NOT)
             {
                 clauses[0] = new BooleanQueryNode(Collections.SingletonList(first));
@@ -136,10 +136,10 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode DisjQuery(ICharSequence field)
+    private IQueryNode DisjQuery(ICharSequence field)
     {
-        List<QueryNode> clauses = new List();
-        QueryNode node;
+        List<IQueryNode> clauses = new List();
+        IQueryNode node;
         node = ConjQuery(field);
         clauses.Add(node);
         while (true)
@@ -171,10 +171,10 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode ConjQuery(ICharSequence field)
+    private IQueryNode ConjQuery(ICharSequence field)
     {
-        List<QueryNode> clauses = new List();
-        QueryNode node;
+        List<IQueryNode> clauses = new List();
+        IQueryNode node;
         node = ModClause(field);
         clauses.Add(node);
         while (true)
@@ -206,9 +206,9 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode ModClause(ICharSequence field)
+    private IQueryNode ModClause(ICharSequence field)
     {
-        QueryNode q;
+        IQueryNode q;
         ModifierQueryNode.Modifier modifier = ModifierQueryNode.Modifier.MOD_NONE;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
@@ -282,9 +282,9 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode Clause(ICharSequence field)
+    private IQueryNode Clause(ICharSequence field)
     {
-        QueryNode q;
+        IQueryNode q;
         if (Jj_2_3(2))
         {
             q = FieldRangeExpr(field);
@@ -392,9 +392,9 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode GroupingExpr(ICharSequence field)
+    private IQueryNode GroupingExpr(ICharSequence field)
     {
-        QueryNode q;
+        IQueryNode q;
         Token boost, minShouldMatch = null;
         JjConsumeToken(LPAREN);
         q = Query(field);
@@ -1294,7 +1294,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode Boost(QueryNode node)
+    private IQueryNode Boost(IQueryNode node)
     {
         Token boost;
         JjConsumeToken(CARAT);
@@ -1307,7 +1307,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode FuzzyOp(ICharSequence field, Token term, QueryNode node)
+    private IQueryNode FuzzyOp(ICharSequence field, Token term, IQueryNode node)
     {
         Token similarity = null;
         JjConsumeToken(TILDE);
@@ -1463,9 +1463,9 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode Term(ICharSequence field)
+    private IQueryNode Term(ICharSequence field)
     {
-        QueryNode q;
+        IQueryNode q;
         Token term, fuzzySlop = null;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
@@ -1559,9 +1559,9 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
         throw new Exception("Missing return statement in function");
     }
 
-    private QueryNode QuotedTerm(ICharSequence field)
+    private IQueryNode QuotedTerm(ICharSequence field)
     {
-        QueryNode q;
+        IQueryNode q;
         Token term, slop;
         term = JjConsumeToken(QUOTED);
         string image = term.image.Substring(1, term.image.Length() - 1);
@@ -2934,7 +2934,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
     /// <summary>
     /// Constructor with user supplied CharStream.
     /// </summary>
-    public StandardSyntaxParser(CharStream stream)
+    public StandardSyntaxParser(ICharStream stream)
     {
         token_source = new StandardSyntaxParserTokenManager(stream);
         token = new Token();
@@ -2949,7 +2949,7 @@ public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
     /// <summary>
     /// Reinitialise.
     /// </summary>
-    public virtual void ReInit(CharStream stream)
+    public virtual void ReInit(ICharStream stream)
     {
         token_source.ReInit(stream);
         token = new Token();

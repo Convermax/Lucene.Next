@@ -170,7 +170,7 @@ public class TestStandardQPEnhancements : LuceneTestCase
     {
         // Check raw parser first.
         var syntaxParser = new StandardSyntaxParser(new FastCharStream(new System.IO.StringReader(query)));
-        QueryNode queryNode = syntaxParser.TopLevelQuery(FLD_DEFAULT);
+        IQueryNode queryNode = syntaxParser.TopLevelQuery(FLD_DEFAULT);
         MatcherAssert.AssertThat(queryNode, Matchers.InstanceOf(typeof(IntervalQueryNode)));
         var queryParser = GetQueryParser();
         Query parsedQuery;

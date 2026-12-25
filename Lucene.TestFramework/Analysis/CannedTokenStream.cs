@@ -7,8 +7,8 @@ public sealed class CannedTokenStream : TokenStream
 {
     private readonly Token[] tokens;
     private int upto = 0;
-    private readonly OffsetAttribute offsetAtt;
-    private readonly PositionIncrementAttribute posIncrAtt;
+    private readonly IOffsetAttribute offsetAtt;
+    private readonly IPositionIncrementAttribute posIncrAtt;
     private readonly int finalOffset;
     private readonly int finalPosInc;
     public CannedTokenStream(params Token[] tokens) : this(0, 0, tokens)
@@ -23,8 +23,8 @@ public sealed class CannedTokenStream : TokenStream
         this.tokens = tokens;
         this.finalOffset = finalOffset;
         this.finalPosInc = finalPosInc;
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
     }
 
     public override void End()

@@ -23,7 +23,7 @@ public class TestPendingDeletes : LuceneTestCase
         AssertTrue(deletes.Delete(docToDelete));
         AssertNotNull(deletes.GetLiveDocs());
         AssertEquals(1, deletes.NumPendingDeletes());
-        Bits liveDocs = deletes.GetLiveDocs();
+        IBits liveDocs = deletes.GetLiveDocs();
         AssertFalse(liveDocs[docToDelete]);
         // delete again
         AssertFalse(deletes.Delete(docToDelete));
@@ -65,7 +65,7 @@ public class TestPendingDeletes : LuceneTestCase
         AssertEquals(secondDocDeletes ? 2 : 1, deletes.NumPendingDeletes());
         AssertTrue(deletes.WriteLiveDocs(dir));
         AssertEquals(1, dir.ListAll().Length);
-        Bits liveDocs = Codec.GetDefault().LiveDocsFormat().ReadLiveDocs(dir, commitInfo, IOContext.DEFAULT);
+        IBits liveDocs = Codec.GetDefault().LiveDocsFormat().ReadLiveDocs(dir, commitInfo, IOContext.DEFAULT);
         AssertFalse(liveDocs[5]);
         if (secondDocDeletes)
         {

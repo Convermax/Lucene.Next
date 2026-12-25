@@ -61,11 +61,11 @@ public sealed class Lucene99FlatVectorsFormat : FlatVectorsFormat
     public static readonly int VERSION_START = 0;
     public static readonly int VERSION_CURRENT = VERSION_START;
     internal static readonly int DIRECT_MONOTONIC_BLOCK_SHIFT = 16;
-    private readonly FlatVectorsScorer vectorsScorer;
+    private readonly IFlatVectorsScorer vectorsScorer;
     /// <summary>
     /// Constructs a format
     /// </summary>
-    public Lucene99FlatVectorsFormat(FlatVectorsScorer vectorsScorer) : base(NAME)
+    public Lucene99FlatVectorsFormat(IFlatVectorsScorer vectorsScorer) : base(NAME)
     {
         this.vectorsScorer = vectorsScorer;
     }

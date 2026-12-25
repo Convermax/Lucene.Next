@@ -4,7 +4,7 @@ namespace Lucene.Util;
 
 /// <summary>
 /// <para>
-/// Extension of <see cref="Bits"/> that provides efficient iteration over deleted documents.
+/// Extension of <see cref="IBits"/> that provides efficient iteration over deleted documents.
 /// </para>
 /// <para>
 /// This interface enables efficient sequential access to deleted documents, which is beneficial
@@ -25,7 +25,7 @@ namespace Lucene.Util;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface LiveDocs : Bits
+public interface ILiveDocs : IBits
 {
     /// <summary>
     /// <para>

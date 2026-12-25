@@ -73,7 +73,7 @@ public class TestThaiTokenizer : BaseTokenStreamTestCase
         tokenizer.SetReader(new StringReader(sb.ToString()));
         tokenizer.Reset();
         bool foundCrossingWord = false;
-        CharTermAttribute termAtt = tokenizer.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        ICharTermAttribute termAtt = tokenizer.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         while (tokenizer.IncrementToken())
         {
             string term = termAtt.ToString();

@@ -56,7 +56,7 @@ public class TestBinaryDocValueSelector : LuceneTestCase
         {
             LeafReader leafReader = reader.Leaves()[i].Reader();
             NumericDocValues numericDocValues = leafReader.GetNumericDocValues("ord");
-            Bits liveDocs = leafReader.GetLiveDocs();
+            IBits liveDocs = leafReader.GetLiveDocs();
             AssertNotNull(liveDocs);
             for (int doc = 0; doc < leafReader.MaxDoc(); doc++)
             {
@@ -73,7 +73,7 @@ public class TestBinaryDocValueSelector : LuceneTestCase
 
     private static IndexWriterConfig GetIndexWriterConfig()
     {
-        return new IndexWriterConfig(null).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexSort(new Sort(new SortField("ord", SortField.Type.INT)));
+        return new IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE).SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexSort(new Sort(new SortField("ord", SortFieldType.INT)));
     }
 
     private static void CreateIndex(int docNum, int segNum, Directory dir)

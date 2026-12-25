@@ -339,7 +339,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertDocValuesWithSkipper(totalDocs, new AnonymousTestDocValueSkipper(values));
     }
 
-    private sealed class AnonymousDocValuesWrapper : DocValuesWrapper
+    private sealed class AnonymousDocValuesWrapper : IDocValuesWrapper
     {
         public int Advance(int target)
         {
@@ -378,14 +378,14 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         }
     }
 
-    private sealed class AnonymousTestDocValueSkipper : TestDocValueSkipper
+    private sealed class AnonymousTestDocValueSkipper : ITestDocValueSkipper
     {
         public void PopulateDoc(Document doc)
         {
             doc.Add(NumericDocValuesField.IndexedField("test", values.NextValue()));
         }
 
-        public DocValuesWrapper DocValuesWrapper(LeafReader leafReader)
+        public IDocValuesWrapper DocValuesWrapper(LeafReader leafReader)
         {
             NumericDocValues numericDocValues = leafReader.GetNumericDocValues("test");
             return new AnonymousDocValuesWrapper(numericDocValues);
@@ -425,7 +425,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertDocValuesWithSkipper(totalDocs, new AnonymousTestDocValueSkipper1(values));
     }
 
-    private sealed class AnonymousDocValuesWrapper1 : DocValuesWrapper
+    private sealed class AnonymousDocValuesWrapper1 : IDocValuesWrapper
     {
         internal long max;
         internal long min;
@@ -490,7 +490,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         }
     }
 
-    private sealed class AnonymousTestDocValueSkipper1 : TestDocValueSkipper
+    private sealed class AnonymousTestDocValueSkipper1 : ITestDocValueSkipper
     {
         public void PopulateDoc(Document doc)
         {
@@ -500,7 +500,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             }
         }
 
-        public DocValuesWrapper DocValuesWrapper(LeafReader leafReader)
+        public IDocValuesWrapper DocValuesWrapper(LeafReader leafReader)
         {
             SortedNumericDocValues sortedNumericDocValues = leafReader.GetSortedNumericDocValues("test");
             return new AnonymousDocValuesWrapper1(sortedNumericDocValues);
@@ -539,7 +539,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertDocValuesWithSkipper(totalDocs, new AnonymousTestDocValueSkipper2());
     }
 
-    private sealed class AnonymousDocValuesWrapper2 : DocValuesWrapper
+    private sealed class AnonymousDocValuesWrapper2 : IDocValuesWrapper
     {
         public int Advance(int target)
         {
@@ -578,14 +578,14 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         }
     }
 
-    private sealed class AnonymousTestDocValueSkipper2 : TestDocValueSkipper
+    private sealed class AnonymousTestDocValueSkipper2 : ITestDocValueSkipper
     {
         public void PopulateDoc(Document doc)
         {
             doc.Add(SortedDocValuesField.IndexedField("test", TestUtil.RandomBinaryTerm(Random())));
         }
 
-        public DocValuesWrapper DocValuesWrapper(LeafReader leafReader)
+        public IDocValuesWrapper DocValuesWrapper(LeafReader leafReader)
         {
             SortedDocValues sortedDocValues = leafReader.GetSortedDocValues("test");
             return new AnonymousDocValuesWrapper2(sortedDocValues);
@@ -618,7 +618,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertDocValuesWithSkipper(totalDocs, new AnonymousTestDocValueSkipper3());
     }
 
-    private sealed class AnonymousDocValuesWrapper3 : DocValuesWrapper
+    private sealed class AnonymousDocValuesWrapper3 : IDocValuesWrapper
     {
         internal long max;
         internal long min;
@@ -683,7 +683,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         }
     }
 
-    private sealed class AnonymousTestDocValueSkipper3 : TestDocValueSkipper
+    private sealed class AnonymousTestDocValueSkipper3 : ITestDocValueSkipper
     {
         public void PopulateDoc(Document doc)
         {
@@ -693,7 +693,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             }
         }
 
-        public DocValuesWrapper DocValuesWrapper(LeafReader leafReader)
+        public IDocValuesWrapper DocValuesWrapper(LeafReader leafReader)
         {
             SortedSetDocValues sortedSetDocValues = leafReader.GetSortedSetDocValues("test");
             return new AnonymousDocValuesWrapper3(sortedSetDocValues);
@@ -705,7 +705,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         }
     }
 
-    private void AssertDocValuesWithSkipper(int totalDocs, TestDocValueSkipper testDocValueSkipper)
+    private void AssertDocValuesWithSkipper(int totalDocs, ITestDocValueSkipper testDocValueSkipper)
     {
         Func<bool> booleanSupplier;
         switch (Random().NextInt(3))
@@ -773,7 +773,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         IOUtils.Dispose(r, writer, directory);
     }
 
-    private int AssertDocValuesSkipSequential(DocValuesWrapper iterator, DocValuesSkipper skipper)
+    private int AssertDocValuesSkipSequential(IDocValuesWrapper iterator, DocValuesSkipper skipper)
     {
         if (skipper == null)
         {
@@ -831,7 +831,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         return docCount;
     }
 
-    private static void AssertDocValuesSkipRandom(DocValuesWrapper iterator, DocValuesSkipper skipper, int maxDoc)
+    private static void AssertDocValuesSkipRandom(IDocValuesWrapper iterator, DocValuesSkipper skipper, int maxDoc)
     {
         if (skipper == null)
         {
@@ -864,14 +864,14 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         }
     }
 
-    private interface TestDocValueSkipper
+    private interface ITestDocValueSkipper
     {
         void PopulateDoc(Document doc);
-        DocValuesWrapper DocValuesWrapper(LeafReader leafReader);
+        IDocValuesWrapper DocValuesWrapper(LeafReader leafReader);
         DocValuesSkipper DocValuesSkipper(LeafReader leafReader);
     }
 
-    private interface DocValuesWrapper
+    private interface IDocValuesWrapper
     {
         int Advance(int target);
         bool AdvanceExact(int target);

@@ -11,7 +11,6 @@ using Lucene.Internal.Tests;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 using static Lucene.Index.MergePolicy;
 using static Lucene.Index.Sorter;
 using static Lucene.Search.DocIdSetIterator;
@@ -24,7 +23,7 @@ namespace Lucene.Index;
 /// An <c>IndexWriter</c> creates and maintains an index.
 /// </para>
 /// <para>
-/// The <see cref="OpenMode"/> option on <see cref="IndexWriterConfig.SetOpenMode(IndexWriterConfig.OpenMode)"/> determines
+/// The <see cref="OpenMode"/> option on <see cref="IndexWriterConfig.SetOpenMode(OpenMode)"/> determines
 /// whether a new index is created, or whether an existing index is opened. Note that you can open an
 /// index with <c>OpenMode.CREATE</c> even while readers are using the index. The old readers will
 /// continue to search the "point in time" snapshot they had opened, and won't see the newly created
@@ -36,13 +35,13 @@ namespace Lucene.Index;
 /// In either case, documents are added with addDocument and
 /// removed with <c>DeleteDocuments(Term[])</c> or <c>DeleteDocuments(Query[])</c>. A document
 /// can be updated with updateDocument (which just deletes
-/// and then adds the entire document). When finished adding, deleting and updating documents, close should be called. 
+/// and then adds the entire document). When finished adding, deleting and updating documents, close should be called.
 /// </para>
 /// <para>
 /// Each method that changes the index returns a <c>long</c> sequence number, which expresses the
 /// effective order in which each change was applied. <c>Commit</c> also returns a sequence number,
 /// describing which changes are in the commit point and which are not. Sequence numbers are
-/// transient (not saved into the index in any way) and only valid within a single <c>IndexWriter</c> instance. 
+/// transient (not saved into the index in any way) and only valid within a single <c>IndexWriter</c> instance.
 /// </para>
 /// <para>
 /// These changes are buffered in memory and periodically flushed to the <see cref="Directory"/> (during
@@ -57,7 +56,7 @@ namespace Lucene.Index;
 /// </para>
 /// <para>
 /// Opening an <c>IndexWriter</c> creates a lock file for the directory in use. Trying to
-/// open another <c>IndexWriter</c> on the same directory will lead to a <see cref="LockObtainFailedException"/>. 
+/// open another <c>IndexWriter</c> on the same directory will lead to a <see cref="LockObtainFailedException"/>.
 /// </para>
 /// <para>
 /// Expert: <c>IndexWriter</c> allows an optional <see cref="IndexDeletionPolicy"/> implementation
@@ -71,7 +70,7 @@ namespace Lucene.Index;
 /// mounted via remote filesystems like NFS which do not support "delete on last close" semantics. A
 /// single computer accessing an index via NFS is fine with the default deletion policy since NFS
 /// clients emulate "delete on last close" locally. That said, accessing an index via NFS will likely
-/// result in poor performance compared to a local IO device. 
+/// result in poor performance compared to a local IO device.
 /// </para>
 /// <para>
 /// Expert: <c>IndexWriter</c> allows you to separately change the <see cref="MergePolicy"/> and
@@ -83,7 +82,7 @@ namespace Lucene.Index;
 /// <b>NOTE</b>: if you hit an Error, or disaster strikes during a checkpoint then IndexWriter
 /// will close itself. This is a defensive measure in case any internal state (buffered documents,
 /// deletions, reference counts) were corrupted. Any subsequent calls will throw an
-/// AlreadyClosedException. 
+/// AlreadyClosedException.
 /// </para>
 /// <para>
 /// <b>NOTE</b>: <see cref="IndexWriter"/> instances are completely thread safe, meaning multiple
@@ -98,7 +97,7 @@ namespace Lucene.Index;
 /// interrupt status on the thread.
 /// </para>
 /// </summary>
-public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy.MergeContext
+public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePolicy.IMergeContext
 {
     // We defensively subtract 128 to be well below the lowest
     // ArrayUtil.MAX_ARRAY_LENGTH on "typical" JVMs.  We don't just use
@@ -196,7 +195,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     internal readonly DocumentsWriter docWriter;
     private readonly EventQueue eventQueue;
-    private readonly MergeScheduler.MergeSource mergeSource;
+    private readonly MergeScheduler.IMergeSource mergeSource;
     private readonly AddIndexesMergeSource addIndexesMergeSource;
     private readonly System.Threading.Lock writeDocValuesLock = new System.Threading.Lock();
 
@@ -334,7 +333,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private readonly AtomicInt32 flushDeletesCount = new AtomicInt32();
     private readonly ReaderPool readerPool;
     private readonly BufferedUpdatesStream bufferedUpdatesStream;
-    private readonly IndexWriterEventListener eventListener;
+    private readonly IIndexWriterEventListener eventListener;
     /// <summary>
     /// Counts how many merges have completed; this is used by <see cref="ForceApply(FrozenBufferedUpdates)"/> to handle concurrently apply deletes/updates with merges
     /// completing.
@@ -356,8 +355,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// </summary>
     private readonly AtomicInt64 pendingNumDocs = new AtomicInt64();
     private readonly bool softDeletesEnabled;
-    private readonly DocumentsWriter.FlushNotifications flushNotifications;
-    private sealed class AnonymousFlushNotifications : DocumentsWriter.FlushNotifications
+    private readonly DocumentsWriter.IFlushNotifications flushNotifications;
+    private sealed class AnonymousFlushNotifications : DocumentsWriter.IFlushNotifications
     {
         public void DeleteUnusedFiles(ICollection<string> files)
         {
@@ -929,7 +928,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             directory = new LockValidatingDirectoryWrapper(d, writeLock);
             mergeScheduler = config.GetMergeScheduler();
             mergeScheduler.Initialize(infoStream, directoryOrig);
-            IndexWriterConfig.OpenMode mode = config.GetOpenMode();
+            OpenMode mode = config.GetOpenMode();
             bool indexExists;
             bool create;
             if (mode == OpenMode.CREATE)
@@ -1533,7 +1532,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <returns>The sequence number for this operation</returns>
     /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
-    public virtual long AddDocument(IEnumerable<IndexableField> doc)
+    public virtual long AddDocument(IEnumerable<IIndexableField> doc)
     {
         return UpdateDocument(null, doc);
     }
@@ -1557,7 +1556,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// to fully re-index your documents at that time.
     /// </para>
     /// <para>
-    /// See <see cref="AddDocument(IEnumerable{IndexableField})"/> for details on index and IndexWriter state after an
+    /// See <see cref="AddDocument(IEnumerable{IIndexableField})"/> for details on index and IndexWriter state after an
     /// Exception, and flushing/merging temporary free space requirements.
     /// </para>
     /// <para>
@@ -1571,7 +1570,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual long AddDocuments(IEnumerable<IEnumerable<IndexableField>> docs)
+    public virtual long AddDocuments(IEnumerable<IEnumerable<IIndexableField>> docs)
     {
         return UpdateDocuments((DocumentsWriterDeleteQueue.Node<object>)null, docs);
     }
@@ -1655,14 +1654,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// documents.
     /// </para>
     /// <para>
-    /// See <see cref="AddDocuments(IEnumerable{IEnumerable{IndexableField}})"/>.
+    /// See <see cref="AddDocuments(IEnumerable{IEnumerable{IIndexableField}})"/>.
     /// </para>
     /// </summary>
     /// <returns>The sequence number for this operation</returns>
     /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual long UpdateDocuments(Term delTerm, IEnumerable<IEnumerable<IndexableField>> docs)
+    public virtual long UpdateDocuments(Term delTerm, IEnumerable<IEnumerable<IIndexableField>> docs)
     {
         return UpdateDocuments(delTerm == null ? null : DocumentsWriterDeleteQueue.NewNode(delTerm), docs);
     }
@@ -1672,12 +1671,12 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// identify the documents to be updated
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual long UpdateDocuments(Query delQuery, IEnumerable<IEnumerable<IndexableField>> docs)
+    public virtual long UpdateDocuments(Query delQuery, IEnumerable<IEnumerable<IIndexableField>> docs)
     {
         return UpdateDocuments(delQuery == null ? null : DocumentsWriterDeleteQueue.NewNode(delQuery), docs);
     }
 
-    private long UpdateDocuments(DocumentsWriterDeleteQueue.INode delNode, IEnumerable<IEnumerable<IndexableField>> docs)
+    private long UpdateDocuments(DocumentsWriterDeleteQueue.INode delNode, IEnumerable<IEnumerable<IIndexableField>> docs)
     {
         EnsureOpen();
         try
@@ -1718,14 +1717,14 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// doc-values fields which can be used as a soft-delete mechanism.
     /// </para>
     /// <para>
-    /// See <see cref="AddDocuments(IEnumerable{IEnumerable{IndexableField}})"/> and <see cref="UpdateDocuments(Term, ColumnBatch)"/>.
+    /// See <see cref="AddDocuments(IEnumerable{IEnumerable{IIndexableField}})"/> and <see cref="UpdateDocuments(Term, ColumnBatch)"/>.
     /// </para>
     /// </summary>
     /// <returns>The sequence number for this operation</returns>
     /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual long SoftUpdateDocuments(Term term, IEnumerable<IEnumerable<IndexableField>> docs, params Field[] softDeletes)
+    public virtual long SoftUpdateDocuments(Term term, IEnumerable<IEnumerable<IIndexableField>> docs, params Field[] softDeletes)
     {
         if (term == null)
         {
@@ -2010,7 +2009,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <param name="doc">the document to be added</param>
     /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
-    public virtual long UpdateDocument(Term term, IEnumerable<IndexableField> doc)
+    public virtual long UpdateDocument(Term term, IEnumerable<IIndexableField> doc)
     {
         return UpdateDocuments(term == null ? null : DocumentsWriterDeleteQueue.NewNode(term), ListUtils.Of(doc));
     }
@@ -2028,19 +2027,19 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// adding new documents at the same time.
     /// </para>
     /// <para>
-    /// In contrast to <see cref="UpdateDocument(Term, IEnumerable{IndexableField})"/> this method will not delete documents
+    /// In contrast to <see cref="UpdateDocument(Term, IEnumerable{IIndexableField})"/> this method will not delete documents
     /// in the index matching the given term but instead update them with the given doc-values fields
     /// which can be used as a soft-delete mechanism.
     /// </para>
     /// <para>
-    /// See <see cref="AddDocuments(IEnumerable{IEnumerable{IndexableField}})"/> and <see cref="UpdateDocuments(Term, ColumnBatch)"/>.
+    /// See <see cref="AddDocuments(IEnumerable{IEnumerable{IIndexableField}})"/> and <see cref="UpdateDocuments(Term, ColumnBatch)"/>.
     /// </para>
     /// </summary>
     /// <returns>The sequence number for this operation</returns>
     /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual long SoftUpdateDocument(Term term, IEnumerable<IndexableField> doc, params Field[] softDeletes)
+    public virtual long SoftUpdateDocument(Term term, IEnumerable<IIndexableField> doc, params Field[] softDeletes)
     {
         if (term == null)
         {
@@ -3747,7 +3746,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         return seqNo;
     }
 
-    private class AddIndexesMergeSource : MergeScheduler.MergeSource
+    private class AddIndexesMergeSource : MergeScheduler.IMergeSource
     {
         private readonly ArrayDeque<MergePolicy.OneMerge> pendingAddIndexesMerges = new ArrayDeque<MergePolicy.OneMerge>();
         private readonly IndexWriter writer;
@@ -3892,7 +3891,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             if (softDeletesEnabled)
             {
-                Bits liveDocs = reader.hardLiveDocs;
+                IBits liveDocs = reader.hardLiveDocs;
                 numSoftDeleted += PendingSoftDeletes.CountSoftDeletes(FieldExistsQuery.GetDocValuesDocIdSetIterator(config.GetSoftDeletesField(), leaf), liveDocs);
             }
         }
@@ -5393,7 +5392,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// This method carries over hard-deleted documents that are applied to the source segment during a
     /// merge.
     /// </summary>
-    private static void CarryOverHardDeletes(ReadersAndUpdates mergedReadersAndUpdates, int maxDoc, Bits prevHardLiveDocs, Bits currentHardLiveDocs, MergeState.DocMap segDocMap)
+    private static void CarryOverHardDeletes(ReadersAndUpdates mergedReadersAndUpdates, int maxDoc, IBits prevHardLiveDocs, IBits currentHardLiveDocs, MergeState.DocMap segDocMap)
     {
         // if we mix soft and hard deletes we need to make sure that we only carry over deletes
         // that were not deleted before. Otherwise the segDocMap doesn't contain a mapping.
@@ -6094,7 +6093,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
     }
 
-    private void CountSoftDeletes(CodecReader reader, Bits wrappedLiveDocs, Bits hardLiveDocs, Counter softDeleteCounter, Counter hardDeleteCounter)
+    private void CountSoftDeletes(CodecReader reader, IBits wrappedLiveDocs, IBits hardLiveDocs, Counter softDeleteCounter, Counter hardDeleteCounter)
     {
         int hardDeleteCount = 0;
         int softDeletesCount = 0;
@@ -6446,19 +6445,19 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 SegmentReader reader = mergeReader.reader;
                 CodecReader wrapped = merge.WrapForMerge(reader);
                 ValidateMergeReader(wrapped);
-                Bits hardLiveDocs = mergeReader.hardLiveDocs;
+                IBits hardLiveDocs = mergeReader.hardLiveDocs;
                 if (softDeletesEnabled && reader != wrapped && hardLiveDocs != null)
                 {
                     // A wrapper that keeps soft-deleted documents keeps hard-deleted ones with them, and
                     // those must not reach any output. Excluded here rather than per output: which
                     // documents are hard-deleted does not depend on the range.
-                    Bits wrappedLiveDocs = wrapped.GetLiveDocs();
+                    IBits wrappedLiveDocs = wrapped.GetLiveDocs();
                     Counter hardDeleteCounter = Counter.NewCounter(false);
                     CountSoftDeletes(wrapped, wrappedLiveDocs, hardLiveDocs, Counter.NewCounter(false), hardDeleteCounter);
                     int hardDeleteCount = MathUtils.ToIntExact(hardDeleteCounter.Get());
                     if (hardDeleteCount > 0)
                     {
-                        Bits liveDocs = wrappedLiveDocs == null ? hardLiveDocs : new AnonymousBits1(hardLiveDocs, wrappedLiveDocs);
+                        IBits liveDocs = wrappedLiveDocs == null ? hardLiveDocs : new AnonymousBits1(hardLiveDocs, wrappedLiveDocs);
                         wrapped = FilterCodecReader.WrapLiveDocs(wrapped, liveDocs, wrapped.NumDocs() - hardDeleteCount);
                     }
                 }
@@ -6582,7 +6581,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         return totalDocs;
     }
 
-    private sealed class AnonymousBits1(Bits hardLiveDocs, Bits wrappedLiveDocs) : Bits
+    private sealed class AnonymousBits1(IBits hardLiveDocs, IBits wrappedLiveDocs) : IBits
     {
         public bool Get(int index)
         {
@@ -6636,18 +6635,18 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     {
                         // if we don't have a wrapped reader we won't preserve any
                         // soft-deletes
-                        Bits hardLiveDocs = mergeReader.hardLiveDocs;
+                        IBits hardLiveDocs = mergeReader.hardLiveDocs;
                         // we only need to do this accounting if we have mixed deletes
                         if (hardLiveDocs != null)
                         {
-                            Bits wrappedLiveDocs = wrappedReader.GetLiveDocs();
+                            IBits wrappedLiveDocs = wrappedReader.GetLiveDocs();
                             Counter hardDeleteCounter = Counter.NewCounter(false);
                             CountSoftDeletes(wrappedReader, wrappedLiveDocs, hardLiveDocs, softDeleteCount, hardDeleteCounter);
                             int hardDeleteCount = checked((int)hardDeleteCounter.Get());
                             // Wrap the wrapped reader again if we have excluded some hard-deleted docs
                             if (hardDeleteCount > 0)
                             {
-                                Bits liveDocs = wrappedLiveDocs == null ? hardLiveDocs : new AnonymousBits(hardLiveDocs, wrappedLiveDocs);
+                                IBits liveDocs = wrappedLiveDocs == null ? hardLiveDocs : new AnonymousBits(hardLiveDocs, wrappedLiveDocs);
                                 wrappedReader = FilterCodecReader.WrapLiveDocs(wrappedReader, liveDocs, wrappedReader.NumDocs() - hardDeleteCount);
                             }
                         }
@@ -6816,7 +6815,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         return merge.info.info.MaxDoc();
     }
 
-    private sealed class AnonymousBits : Bits
+    private sealed class AnonymousBits : IBits
     {
         public bool Get(int index)
         {
@@ -6830,11 +6829,11 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
         private readonly // if we don't have a wrapped reader we won't preserve any
         // soft-deletes
-        Bits hardLiveDocs;
-        private readonly Bits wrappedLiveDocs;
+        IBits hardLiveDocs;
+        private readonly IBits wrappedLiveDocs;
         public AnonymousBits(// if we don't have a wrapped reader we won't preserve any
         // soft-deletes
-        Bits hardLiveDocs, Bits wrappedLiveDocs)
+        IBits hardLiveDocs, IBits wrappedLiveDocs)
         {
             this.hardLiveDocs = hardLiveDocs;
             this.wrappedLiveDocs = wrappedLiveDocs;
@@ -8047,7 +8046,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
     }
 
-    private record IndexWriterMergeSource(IndexWriter writer) : MergeScheduler.MergeSource
+    private record IndexWriterMergeSource(IndexWriter writer) : MergeScheduler.IMergeSource
     {
         public virtual MergePolicy.OneMerge GetNextMerge()
         {
@@ -8126,7 +8125,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         TestSecrets.SetIndexPackageAccess(new AnonymousIndexPackageAccess());
     }
 
-    private sealed class AnonymousIndexWriterAccess : IndexWriterAccess
+    private sealed class AnonymousIndexWriterAccess : IIndexWriterAccess
     {
         public string SegString(IndexWriter iw)
         {
@@ -8164,10 +8163,10 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
     }
 
-    private sealed class AnonymousFieldInfosBuilder : IndexPackageAccess.FieldInfosBuilder
+    private sealed class AnonymousFieldInfosBuilder : IIndexPackageAccess.IFieldInfosBuilder
     {
         private readonly FieldInfos.Builder builder;
-        public IndexPackageAccess.FieldInfosBuilder Add(FieldInfo fi)
+        public IIndexPackageAccess.IFieldInfosBuilder Add(FieldInfo fi)
         {
             builder.Add(fi);
             return this;
@@ -8184,7 +8183,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
     }
 
-    private sealed class AnonymousIndexPackageAccess : IndexPackageAccess
+    private sealed class AnonymousIndexPackageAccess : IIndexPackageAccess
     {
         public IndexReader.CacheKey NewCacheKey()
         {
@@ -8196,7 +8195,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             IndexWriter.SetMaxDocs(limit);
         }
 
-        public IndexPackageAccess.FieldInfosBuilder NewFieldInfosBuilder(string softDeletesFieldName, string parentFieldName)
+        public IIndexPackageAccess.IFieldInfosBuilder NewFieldInfosBuilder(string softDeletesFieldName, string parentFieldName)
         {
             return new AnonymousFieldInfosBuilder(softDeletesFieldName, parentFieldName);
         }

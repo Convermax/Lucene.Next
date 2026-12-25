@@ -42,7 +42,7 @@ internal class SimpleTextPointsWriter : PointsWriter
 
     public override void WriteField(FieldInfo fieldInfo, PointsReader reader)
     {
-        PointValues.PointTree values = reader.GetValues(fieldInfo.name).GetPointTree();
+        PointValues.IPointTree values = reader.GetValues(fieldInfo.name).GetPointTree();
         BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
         // We use our own fork of the BKDWriter to customize how it writes the index and blocks to disk:
         using (SimpleTextBKDWriter writer = new SimpleTextBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, SimpleTextBKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, values.Size()))

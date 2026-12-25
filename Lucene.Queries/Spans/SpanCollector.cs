@@ -6,7 +6,7 @@ namespace Lucene.Queries.Spans;
 /// An interface defining the collection of postings information from the leaves of a <see cref="Spans"/>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface SpanCollector
+public interface ISpanCollector
 {
     /// <summary>
     /// Collect information from postings

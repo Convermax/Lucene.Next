@@ -22,7 +22,7 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// "parse" calls on a previously supplied QueryParser or.. 2) creating a new QueryParser object for
 /// each parse request
 /// </summary>
-public class UserInputQueryBuilder : QueryBuilder
+public class UserInputQueryBuilder : IQueryBuilder
 {
     private QueryParser unSafeParser;
     private Analyzer analyzer;

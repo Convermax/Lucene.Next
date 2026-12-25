@@ -23,7 +23,7 @@ public class NoTokenFoundQueryNode : DeletedQueryNode
     {
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escaper)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
     {
         return "[NTF]";
     }
@@ -33,7 +33,7 @@ public class NoTokenFoundQueryNode : DeletedQueryNode
         return "<notokenfound/>";
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         NoTokenFoundQueryNode clone = (NoTokenFoundQueryNode)(base.CloneTree());
         return clone;

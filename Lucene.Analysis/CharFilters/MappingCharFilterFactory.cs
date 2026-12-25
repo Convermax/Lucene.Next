@@ -19,7 +19,7 @@ namespace Lucene.Analysis.CharFilters;
 /// <para>Since: Solr 1.4</para>
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
-public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
+public class MappingCharFilterFactory : CharFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -47,7 +47,7 @@ public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
         throw DefaultCtorException();
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         if (mapping != null)
         {

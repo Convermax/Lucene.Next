@@ -126,7 +126,7 @@ internal sealed class OrdsFieldReader : Terms
 
     public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
-        if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
+        if (compiled.type != CompiledAutomaton.AutomatonType.NORMAL)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }

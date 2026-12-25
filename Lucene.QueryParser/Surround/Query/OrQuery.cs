@@ -5,7 +5,7 @@ namespace Lucene.QueryParsers.Surround.Query;
 /// <summary>
 /// Factory for disjunctions
 /// </summary>
-public class OrQuery : ComposedQuery, DistanceSubQuery
+public class OrQuery : ComposedQuery, IDistanceSubQuery
 {
     public OrQuery(IList<SrndQuery> queries, bool infix, string opName) : base(queries, infix, opName)
     {
@@ -13,7 +13,7 @@ public class OrQuery : ComposedQuery, DistanceSubQuery
 
     public override Lucene.Search.Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf)
     {
-        return SrndBooleanQuery.MakeBooleanQuery(MakeLuceneSubQueriesField(fieldName, qf), BooleanClause.Occur.SHOULD);
+        return SrndBooleanQuery.MakeBooleanQuery(MakeLuceneSubQueriesField(fieldName, qf), Occur.SHOULD);
     }
 
     public virtual string DistanceSubQueryNotAllowed()
@@ -22,7 +22,7 @@ public class OrQuery : ComposedQuery, DistanceSubQuery
         while (sqi.MoveNext())
         {
             SrndQuery leq = sqi.Current;
-            if (leq is DistanceSubQuery dsq)
+            if (leq is IDistanceSubQuery dsq)
             {
                 string m = dsq.DistanceSubQueryNotAllowed();
                 if (m != null)
@@ -45,7 +45,7 @@ public class OrQuery : ComposedQuery, DistanceSubQuery
         while (sqi.MoveNext())
         {
             SrndQuery s = sqi.Current;
-            ((DistanceSubQuery)s).AddSpanQueries(sncf);
+            ((IDistanceSubQuery)s).AddSpanQueries(sncf);
         }
     }
 }

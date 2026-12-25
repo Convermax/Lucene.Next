@@ -130,7 +130,7 @@ public class TestRamUsageEstimator : LuceneTestCase
 
     public virtual void TestAccountable()
     {
-        AssertEquals(0L, RamUsageEstimator.SizeOf((Accountable)null));
+        AssertEquals(0L, RamUsageEstimator.SizeOf((IAccountable)null));
         AssertEquals(1L, RamUsageEstimator.SizeOf(new DummyAccountable()));
     }
 
@@ -157,7 +157,7 @@ public class TestRamUsageEstimator : LuceneTestCase
     public virtual void TestQuery()
     {
         DisjunctionMaxQuery dismax = new DisjunctionMaxQuery(Arrays.AsList(new TermQuery(new Term("foo1", "bar1")), new TermQuery(new Term("baz1", "bam1"))), 1.0F);
-        BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo2", "bar2")), BooleanClause.Occur.SHOULD).Add(new PhraseQuery.Builder().Add(new Term("foo3", "baz3")).Build(), BooleanClause.Occur.MUST_NOT).Add(dismax, BooleanClause.Occur.MUST).Build();
+        BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo2", "bar2")), Occur.SHOULD).Add(new PhraseQuery.Builder().Add(new Term("foo3", "baz3")).Build(), Occur.MUST_NOT).Add(dismax, Occur.MUST).Build();
         long actual = RamUsed(bq);
         long estimated = RamUsageEstimator.SizeOfObject(bq);
         // sizeOfObject uses much lower default size estimate than we normally use
@@ -228,7 +228,7 @@ public class TestRamUsageEstimator : LuceneTestCase
     {
     }
 
-    private class DummyAccountable : Accountable
+    private class DummyAccountable : IAccountable
     {
         public virtual long RamBytesUsed()
         {

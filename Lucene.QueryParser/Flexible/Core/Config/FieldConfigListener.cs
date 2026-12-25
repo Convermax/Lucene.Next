@@ -19,7 +19,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Config;
 /// </summary>
 /// <seealso cref="FieldConfig"/>
 /// <seealso cref="QueryConfigHandler"/>
-public interface FieldConfigListener
+public interface IFieldConfigListener
 {
     /// <summary>
     /// This method is called ever time a field configuration is requested.

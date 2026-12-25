@@ -17,8 +17,8 @@ namespace Lucene.Analysis.Miscellaneous;
 /// </summary>
 public sealed class TruncateTokenFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAttribute;
-    private readonly KeywordAttribute keywordAttr;
+    private readonly ICharTermAttribute termAttribute;
+    private readonly IKeywordAttribute keywordAttr;
     private readonly int truncateAfter;
     private readonly bool useCodePoints;
     /// <summary>
@@ -40,8 +40,8 @@ public sealed class TruncateTokenFilter : TokenFilter
 
     private TruncateTokenFilter(TokenStream input, int truncateAfter, bool useCodePoints) : base(input)
     {
-        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
         if (truncateAfter < 1)
         {
             throw new ArgumentException("truncateAfter parameter must be a positive number: " + truncateAfter);

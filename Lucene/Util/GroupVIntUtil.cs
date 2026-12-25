@@ -102,7 +102,7 @@ public sealed class GroupVIntUtil
         int n4Minus1 = flag & 0x03;
         // if our DataInput implements RandomAccessInput for absolute access and IndexInput for seeking,
         // we use a branch-less implementation:
-        if (@in is RandomAccessInput rin && @in is IndexInput iin)
+        if (@in is IRandomAccessInput rin && @in is IndexInput iin)
         {
             long pos = iin.GetFilePointer();
             if (iin.Length() - pos >= 4 * sizeof(int))

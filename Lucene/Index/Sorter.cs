@@ -76,9 +76,9 @@ public sealed class Sorter
     private sealed class DocValueSorter : TimSorter
     {
         private readonly int[] docs;
-        private readonly IndexSorter.DocComparator comparator;
+        private readonly IIndexSorter.DocComparator comparator;
         private readonly int[] tmp;
-        internal DocValueSorter(int[] docs, IndexSorter.DocComparator comparator) : base(docs.Length / 64)
+        internal DocValueSorter(int[] docs, IIndexSorter.DocComparator comparator) : base(docs.Length / 64)
         {
             this.docs = docs;
             this.comparator = comparator;
@@ -121,7 +121,7 @@ public sealed class Sorter
     /// <summary>
     /// Computes the old-to-new permutation over the given comparator.
     /// </summary>
-    private static PackableDocMap Sort(int maxDoc, IndexSorter.DocComparator comparator)
+    private static PackableDocMap Sort(int maxDoc, IIndexSorter.DocComparator comparator)
     {
         // check if the index is sorted
         bool sorted = true;
@@ -173,7 +173,7 @@ public sealed class Sorter
     /// <summary>
     /// <para>
     /// Returns a mapping from the old document ID to its new location in the sorted index.
-    /// Implementations can use the auxiliary <see cref="Sort(int, IndexSorter.DocComparator)"/> to compute
+    /// Implementations can use the auxiliary <see cref="Sort(int, IIndexSorter.DocComparator)"/> to compute
     /// the old-to-new permutation given a list of documents and their corresponding values.
     /// </para>
     /// <para>
@@ -188,8 +188,8 @@ public sealed class Sorter
     internal DocMap Sort(LeafReader reader)
     {
         SortField[] fields = sort.GetSort();
-        IndexSorter.DocComparator[] comparators = new IndexSorter.DocComparator[fields.Length];
-        Func<IndexSorter.DocComparator, IndexSorter.DocComparator> comparatorWrapper = (@in) => @in;
+        IIndexSorter.DocComparator[] comparators = new IIndexSorter.DocComparator[fields.Length];
+        Func<IIndexSorter.DocComparator, IIndexSorter.DocComparator> comparatorWrapper = (@in) => @in;
         LeafMetaData metaData = reader.GetMetaData();
         FieldInfos fieldInfos = reader.GetFieldInfos();
         if (metaData.hasBlocks && fieldInfos.GetParentField() != null)
@@ -205,7 +205,7 @@ public sealed class Sorter
 
         for (int i = 0; i < fields.Length; i++)
         {
-            IndexSorter sorter = fields[i].GetIndexSorter();
+            IIndexSorter sorter = fields[i].GetIndexSorter();
             if (sorter == null)
             {
                 throw new ArgumentException("Cannot use sortfield + " + fields[i] + " to sort indexes");
@@ -217,15 +217,15 @@ public sealed class Sorter
         return Sort(reader.MaxDoc(), comparators);
     }
 
-    internal DocMap Sort(int maxDoc, IndexSorter.DocComparator[] comparators)
+    internal DocMap Sort(int maxDoc, IIndexSorter.DocComparator[] comparators)
     {
         PackableDocMap packableDocMap = SortAndLeaveUnpacked(maxDoc, comparators);
         return packableDocMap != null ? packableDocMap.Pack() : packableDocMap;
     }
 
-    internal PackableDocMap SortAndLeaveUnpacked(int maxDoc, IndexSorter.DocComparator[] comparators)
+    internal PackableDocMap SortAndLeaveUnpacked(int maxDoc, IIndexSorter.DocComparator[] comparators)
     {
-        IndexSorter.DocComparator comparator = (docID1, docID2) =>
+        IIndexSorter.DocComparator comparator = (docID1, docID2) =>
         {
             for (int i = 0; i < comparators.Length; i++)
             {

@@ -25,7 +25,7 @@ namespace Lucene.Search;
 /// <para>See <c>FieldComparator</c></para>
 /// <para>This API is experimental and might change in incompatible ways in the next release.</para>
 /// </remarks>
-public interface LeafFieldComparator
+public interface ILeafFieldComparator
 {
     /// <summary>
     /// Set the bottom slot, ie the "weakest" (sorted last) entry in the queue. When <c>CompareBottom</c> is called, you should compare against this slot. This will always be called

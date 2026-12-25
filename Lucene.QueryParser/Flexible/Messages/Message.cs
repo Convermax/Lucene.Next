@@ -16,7 +16,7 @@ namespace Lucene.QueryParsers.Flexible.Messages;
 /// Message Interface for a lazy loading. For Native Language Support (NLS), system of software
 /// internationalization.
 /// </summary>
-public interface Message
+public interface IMessage
 {
     string GetKey();
     object[] GetArguments();

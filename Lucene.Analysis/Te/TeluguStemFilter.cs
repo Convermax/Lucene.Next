@@ -8,13 +8,13 @@ namespace Lucene.Analysis.Te;
 /// <remarks>Since: 9.0.0</remarks>
 public sealed class TeluguStemFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAttribute;
-    private readonly KeywordAttribute keywordAttribute;
+    private readonly ICharTermAttribute termAttribute;
+    private readonly IKeywordAttribute keywordAttribute;
     private readonly TeluguStemmer teluguStemmer = new TeluguStemmer();
     public TeluguStemFilter(TokenStream input) : base(input)
     {
-        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAttribute = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAttribute = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
     }
 
     public override bool IncrementToken()

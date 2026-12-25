@@ -34,8 +34,8 @@ public class TestQueryRescorerWithSpans : LuceneTestCase
         w.Dispose();
         // Do ordinary BooleanQuery:
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term("field", "wizard")), BooleanClause.Occur.SHOULD);
-        bq.Add(new TermQuery(new Term("field", "oz")), BooleanClause.Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "oz")), Occur.SHOULD);
         IndexSearcher searcher = GetSearcher(r);
         TopDocs hits = searcher.Search(bq.Build(), 10);
         AssertEquals(2, hits.totalHits.value);
@@ -71,8 +71,8 @@ public class TestQueryRescorerWithSpans : LuceneTestCase
         w.Dispose();
         // Do ordinary BooleanQuery:
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term("field", "wizard")), BooleanClause.Occur.SHOULD);
-        bq.Add(new TermQuery(new Term("field", "oz")), BooleanClause.Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "wizard")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("field", "oz")), Occur.SHOULD);
         IndexSearcher searcher = GetSearcher(r);
         TopDocs hits = searcher.Search(bq.Build(), 10);
         AssertEquals(2, hits.totalHits.value);

@@ -120,13 +120,13 @@ public abstract class SortedDocValues : DocValuesIterator
         TermsEnum @in = TermsEnum();
         switch (automaton.type)
         {
-            case CompiledAutomaton.AUTOMATON_TYPE.NONE:
+            case CompiledAutomaton.AutomatonType.NONE:
                 return Index.TermsEnum.EMPTY;
-            case CompiledAutomaton.AUTOMATON_TYPE.ALL:
+            case CompiledAutomaton.AutomatonType.ALL:
                 return @in;
-            case CompiledAutomaton.AUTOMATON_TYPE.SINGLE:
+            case CompiledAutomaton.AutomatonType.SINGLE:
                 return new SingleTermsEnum(@in, automaton.term);
-            case CompiledAutomaton.AUTOMATON_TYPE.NORMAL:
+            case CompiledAutomaton.AutomatonType.NORMAL:
                 return new AutomatonTermsEnum(@in, automaton);
             default:
                 // unreachable

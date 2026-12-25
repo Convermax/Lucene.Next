@@ -6,7 +6,7 @@ namespace Lucene.Util;
 /// Base implementation for a bit set.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public abstract class BitSet : Bits, Accountable
+public abstract class BitSet : IBits, IAccountable
 {
     /// <summary>
     /// Build a <see cref="BitSet"/> from the content of the provided <see cref="DocIdSetIterator"/>. NOTE: this

@@ -1,5 +1,4 @@
 using Lucene.Index;
-using static Lucene.Search.TotalHits;
 
 namespace Lucene.Search;
 
@@ -15,9 +14,9 @@ namespace Lucene.Search;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.Entry>, IDocCollectorBase
 {
-    private abstract class TopFieldLeafCollector : LeafCollector
+    private abstract class TopFieldLeafCollector : ILeafCollector
     {
-        internal readonly LeafFieldComparator comparator;
+        internal readonly ILeafFieldComparator comparator;
         internal readonly int reverseMul;
         internal Scorable scorer;
         internal TopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, LeafReaderContext context, bool paging, TopFieldCollector pclass)
@@ -27,7 +26,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             // may combine segments with different index sorts (GITHUB#14399).
 
             this.comparator = queue.GetLeafComparator(context, paging);
-            if (this.pclass.totalHitsRelation == TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO)
+            if (this.pclass.totalHitsRelation == TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO)
             {
                 // we only get told when the threshold is crossed, which may have been in a previous segment
                 comparator.SetHitsThresholdReached();
@@ -45,11 +44,11 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 this.pclass.UpdateGlobalMinCompetitiveScore(scorer);
             }
 
-            if (this.pclass.scoreMode.IsExhaustive() == false && this.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO && this.pclass.totalHits > this.pclass.totalHitsThreshold)
+            if (this.pclass.scoreMode.IsExhaustive() == false && this.pclass.totalHitsRelation == TotalHitsRelation.EQUAL_TO && this.pclass.totalHits > this.pclass.totalHitsThreshold)
             {
                 // for the first time hitsThreshold is reached, notify comparator about this
                 comparator.SetHitsThresholdReached();
-                this.pclass.totalHitsRelation = TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO;
+                this.pclass.totalHitsRelation = TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
             }
         }
 
@@ -60,7 +59,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 // since docs are visited in doc Id order, if compare is 0, it means
                 // this document is larger than anything else in the queue, and
                 // therefore not competitive.
-                if (this.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO)
+                if (this.pclass.totalHitsRelation == TotalHitsRelation.EQUAL_TO)
                 {
                     // we can start setting the min competitive score if the
                     // threshold is reached for the first time here.
@@ -133,12 +132,12 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             this.queue = queue;
         }
 
-        public override LeafCollector GetLeafCollector(LeafReaderContext context)
+        public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             // reset the minimum competitive score
             minCompetitiveScore = 0F;
             docBase = context.docBase;
-            LeafCollector collector = new AnonymousTopFieldLeafCollector(queue, context, this);
+            ILeafCollector collector = new AnonymousTopFieldLeafCollector(queue, context, this);
             if (needsScores)
             {
                 // score-based comparators may need to call score() multiple times, e.g. once for the
@@ -200,13 +199,13 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             }
         }
 
-        public override LeafCollector GetLeafCollector(LeafReaderContext context)
+        public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             // reset the minimum competitive score
             minCompetitiveScore = 0F;
             docBase = context.docBase;
             int afterDoc = after.doc - docBase;
-            LeafCollector collector = new AnonymousTopFieldLeafCollector1(queue, context, this, afterDoc);
+            ILeafCollector collector = new AnonymousTopFieldLeafCollector1(queue, context, this, afterDoc);
             if (needsScores)
             {
                 // score-based comparators may need to call score() multiple times, e.g. once for the
@@ -234,7 +233,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 if (topCmp > 0 || (topCmp == 0 && doc <= afterDoc))
                 {
                     // Already collected on a previous page
-                    if (this.pclass.totalHitsRelation == TotalHits.Relation.EQUAL_TO)
+                    if (this.pclass.totalHitsRelation == TotalHitsRelation.EQUAL_TO)
                     {
                         this.pclass.// check if totalHitsThreshold is reached and we can update competitive score
                         // necessary to account for possible update to global min competitive score
@@ -334,7 +333,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             {
                 scorer.SetMinCompetitiveScore(score);
                 minCompetitiveScore = score;
-                totalHitsRelation = TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO;
+                totalHitsRelation = TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
             }
         }
     }
@@ -350,7 +349,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             {
                 scorer.SetMinCompetitiveScore(minScore);
                 minCompetitiveScore = minScore;
-                totalHitsRelation = TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO;
+                totalHitsRelation = TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
                 if (minScoreAcc != null)
                 {
                     minScoreAcc.Accumulate(DocScoreEncoder.Encode(docBase, minScore));
@@ -456,6 +455,6 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     /// </summary>
     public virtual bool IsEarlyTerminated()
     {
-        return totalHitsRelation == Relation.GREATER_THAN_OR_EQUAL_TO;
+        return totalHitsRelation == TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
     }
 }

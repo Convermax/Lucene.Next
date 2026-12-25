@@ -6,7 +6,7 @@ namespace Lucene.Analysis.Hunspell;
 /// impossible words. Implementations may use character case, n-grams or whatever they like.
 /// </summary>
 /// <seealso cref="NGramFragmentChecker"/>
-public interface FragmentChecker
+public interface IFragmentChecker
 {
     public static FragmentChecker EVERYTHING_POSSIBLE = (word, start, end) => false;
     /// <summary>

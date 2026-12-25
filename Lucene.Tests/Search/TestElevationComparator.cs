@@ -51,9 +51,9 @@ public class TestElevationComparator : LuceneTestCase
     {
         BooleanQuery.Builder newq = new BooleanQuery.Builder();
         TermQuery query = new TermQuery(new Term("title", "ipod"));
-        newq.Add(query, BooleanClause.Occur.SHOULD);
-        newq.Add(GetElevatedQuery(new string[] { "id", "a", "id", "x" }), BooleanClause.Occur.SHOULD);
-        Sort sort = new Sort(new SortField("id", new ElevationComparatorSource(priority), false), new SortField(null, SortField.Type.SCORE, reversed));
+        newq.Add(query, Occur.SHOULD);
+        newq.Add(GetElevatedQuery(new string[] { "id", "a", "id", "x" }), Occur.SHOULD);
+        Sort sort = new Sort(new SortField("id", new ElevationComparatorSource(priority), false), new SortField(null, SortFieldType.SCORE, reversed));
         TopDocs topDocs = searcher.Search(newq.Build(), new TopFieldCollectorManager(sort, 50, null, int.MaxValue));
         int nDocsReturned = topDocs.scoreDocs.Length;
         AssertEquals(4, nDocsReturned);
@@ -89,7 +89,7 @@ public class TestElevationComparator : LuceneTestCase
         int max = (vals.Length / 2) + 5;
         for (int i = 0; i < vals.Length - 1; i += 2)
         {
-            b.Add(new TermQuery(new Term(vals[i], vals[i + 1])), BooleanClause.Occur.SHOULD);
+            b.Add(new TermQuery(new Term(vals[i], vals[i + 1])), Occur.SHOULD);
             priority.Put(new BytesRef(vals[i + 1]), max--);// System.out.println(" pri doc=" + vals[i+1] + " pri=" + (1+max));
         }
 
@@ -113,7 +113,7 @@ public class TestElevationComparator : LuceneTestCase
     }
 }
 
-internal class ElevationComparatorSource : FieldComparatorSource
+internal class ElevationComparatorSource : IFieldComparatorSource
 {
     private readonly Dictionary<BytesRef, int> priority;
     public ElevationComparatorSource(Dictionary<BytesRef, int> boosts)
@@ -126,7 +126,7 @@ internal class ElevationComparatorSource : FieldComparatorSource
         return new AnonymousFieldComparator(this, numHits, fieldname);
     }
 
-    private sealed class AnonymousLeafFieldComparator : LeafFieldComparator
+    private sealed class AnonymousLeafFieldComparator : ILeafFieldComparator
     {
         public void SetBottom(int slot)
         {
@@ -182,7 +182,7 @@ internal class ElevationComparatorSource : FieldComparatorSource
     {
         internal readonly int[] values;
         internal int bottomVal;
-        public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+        public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
         {
             return new AnonymousLeafFieldComparator(pclass, this, context);
         }

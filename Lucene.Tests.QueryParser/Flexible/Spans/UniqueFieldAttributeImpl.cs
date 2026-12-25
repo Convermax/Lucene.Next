@@ -16,10 +16,10 @@ using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Flexible.Spans;
 
-public class UniqueFieldAttributeImpl : AttributeImpl, UniqueFieldAttribute
+public class UniqueFieldAttribute : AttributeImpl, IUniqueFieldAttribute
 {
     private CharSequence uniqueField;
-    public UniqueFieldAttributeImpl()
+    public UniqueFieldAttribute()
     {
         Clear();
     }
@@ -41,20 +41,20 @@ public class UniqueFieldAttributeImpl : AttributeImpl, UniqueFieldAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        if (!(target is UniqueFieldAttributeImpl))
+        if (!(target is UniqueFieldAttribute))
         {
             throw new ArgumentException("cannot copy the values from attribute UniqueFieldAttribute to an instance of " + target.GetType().GetName());
         }
 
-        UniqueFieldAttributeImpl uniqueFieldAttr = (UniqueFieldAttributeImpl)(target);
+        UniqueFieldAttribute uniqueFieldAttr = (UniqueFieldAttribute)(target);
         uniqueFieldAttr.uniqueField = uniqueField.ToString();
     }
 
     public override bool Equals(object other)
     {
-        if (other is UniqueFieldAttributeImpl)
+        if (other is UniqueFieldAttribute)
         {
-            return ((UniqueFieldAttributeImpl)(other)).uniqueField.Equals(this.uniqueField);
+            return ((UniqueFieldAttribute)(other)).uniqueField.Equals(this.uniqueField);
         }
 
         return false;
@@ -67,6 +67,6 @@ public class UniqueFieldAttributeImpl : AttributeImpl, UniqueFieldAttribute
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector.Reflect(typeof(UniqueFieldAttribute), "uniqueField", uniqueField);
+        reflector.Reflect(typeof(IUniqueFieldAttribute), "uniqueField", uniqueField);
     }
 }

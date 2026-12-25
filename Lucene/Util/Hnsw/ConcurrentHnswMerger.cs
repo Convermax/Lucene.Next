@@ -14,7 +14,7 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
     /// <summary>
     /// </summary>
     /// <param name = "fieldInfo">FieldInfo for the field being merged</param>
-    public ConcurrentHnswMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, TaskExecutor taskExecutor, int numWorker) : this(fieldInfo, scorerSupplier, M, beamWidth, taskExecutor, numWorker, null)
+    public ConcurrentHnswMerger(FieldInfo fieldInfo, IRandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, TaskExecutor taskExecutor, int numWorker) : this(fieldInfo, scorerSupplier, M, beamWidth, taskExecutor, numWorker, null)
     {
     }
 
@@ -22,13 +22,13 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
     /// <param name="abortCheck">optional check invoked before every node insertion during graph construction;
     /// may throw <c>Lucene.Index.MergePolicy.MergeAbortedException</c> to abort the
     /// build when the surrounding merge has been aborted, or null</param>
-    public ConcurrentHnswMerger(FieldInfo fieldInfo, RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, TaskExecutor taskExecutor, int numWorker, IORunnable abortCheck) : base(fieldInfo, scorerSupplier, M, beamWidth, abortCheck)
+    public ConcurrentHnswMerger(FieldInfo fieldInfo, IRandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, TaskExecutor taskExecutor, int numWorker, IORunnable abortCheck) : base(fieldInfo, scorerSupplier, M, beamWidth, abortCheck)
     {
         this.taskExecutor = taskExecutor;
         this.numWorker = numWorker;
     }
 
-    protected override HnswBuilder CreateBuilder(KnnVectorValues mergedVectorValues, int maxOrd)
+    protected override IHnswBuilder CreateBuilder(KnnVectorValues mergedVectorValues, int maxOrd)
     {
         if (largestGraphReader == null)
         {
@@ -45,7 +45,7 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
         IList<IOSupplier<HnswGraph>> otherGraphs = new List<IOSupplier<HnswGraph>>(graphs.Length - 1);
         for (int i = 1; i < graphReaders.Count; i++)
         {
-            HnswGraphProvider provider = (HnswGraphProvider)graphReaders[i].reader;
+            IHnswGraphProvider provider = (IHnswGraphProvider)graphReaders[i].reader;
             otherGraphs.Add(() => provider.GetGraph(fieldInfo.name));
         }
 

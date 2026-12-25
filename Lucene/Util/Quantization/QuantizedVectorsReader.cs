@@ -7,7 +7,7 @@ namespace Lucene.Util.Quantization;
 /// Quantized vector reader
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface QuantizedVectorsReader : IDisposable, Accountable
+public interface IQuantizedVectorsReader : IDisposable, IAccountable
 {
     BaseQuantizedByteVectorValues GetQuantizedVectorValues(string fieldName);
     ScalarQuantizer GetQuantizationState(string fieldName);
@@ -20,5 +20,5 @@ public interface QuantizedVectorsReader : IDisposable, Accountable
     /// <returns>a scorer over the newly merged flat vectors, which should be closed as it may hold
     ///     temporary file handles to read over auxiliary data structures</returns>
     /// <exception cref = "IOException">if an I/O error occurs when merging</exception>
-    CloseableRandomVectorScorerSupplier GetRandomVectorScorerSupplierForMerge(FieldInfo fieldInfo, SegmentWriteState segmentWriteState);
+    ICloseableRandomVectorScorerSupplier GetRandomVectorScorerSupplierForMerge(FieldInfo fieldInfo, SegmentWriteState segmentWriteState);
 }

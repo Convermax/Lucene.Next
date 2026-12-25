@@ -19,12 +19,12 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// <summary>
 /// Builds a <see cref="BooleanQuery"/> from a <see cref="MinShouldMatchNode"/>.
 /// </summary>
-public class MinShouldMatchNodeBuilder : QueryBuilder
+public class MinShouldMatchNodeBuilder : IQueryBuilder
 {
-    public virtual Query Build(QueryNode queryNode)
+    public virtual Query Build(IQueryNode queryNode)
     {
         MinShouldMatchNode mmNode = (MinShouldMatchNode)(queryNode);
-        IList<QueryNode> children = queryNode.GetChildren();
+        IList<IQueryNode> children = queryNode.GetChildren();
         if (children.Count != 1)
         {
             throw new Exception("Unexpected number of node children: " + children.Count);
@@ -38,7 +38,7 @@ public class MinShouldMatchNodeBuilder : QueryBuilder
         return builder.Build();
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

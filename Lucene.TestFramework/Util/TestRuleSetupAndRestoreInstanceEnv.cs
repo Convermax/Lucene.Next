@@ -2,7 +2,7 @@ using Lucene.Search;
 
 namespace Lucene.Tests.Util;
 
-internal sealed class TestRuleSetupAndRestoreInstanceEnv : BeforeAfterCallback
+internal sealed class TestRuleSetupAndRestoreInstanceEnv : IBeforeAfterCallback
 {
     private int savedBoolMaxClauseCount;
     public void Before()

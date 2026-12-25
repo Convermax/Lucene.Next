@@ -230,7 +230,7 @@ public abstract class SpanWeight : Weight
         internal int endOffset;
     }
 
-    public override Matches Matches(LeafReaderContext context, int doc)
+    public override IMatches Matches(LeafReaderContext context, int doc)
     {
         return MatchesUtils.ForField(field, () =>
         {
@@ -244,7 +244,7 @@ public abstract class SpanWeight : Weight
         });
     }
 
-    private sealed class AnonymousSpanCollector : SpanCollector
+    private sealed class AnonymousSpanCollector : ISpanCollector
     {
         private readonly AnonymousMatchesIterator pclass;
 
@@ -276,7 +276,7 @@ public abstract class SpanWeight : Weight
         }
     }
 
-    private sealed class AnonymousMatchesIterator1 : MatchesIterator
+    private sealed class AnonymousMatchesIterator1 : IMatchesIterator
     {
         internal int upto = -1;
         private AnonymousMatchesIterator aclass;
@@ -312,7 +312,7 @@ public abstract class SpanWeight : Weight
             return this.aclass.innerTerms[upto].endOffset;
         }
 
-        public MatchesIterator GetSubMatches()
+        public IMatchesIterator GetSubMatches()
         {
             return null;
         }
@@ -323,11 +323,11 @@ public abstract class SpanWeight : Weight
         }
     }
 
-    private sealed class AnonymousMatchesIterator : MatchesIterator
+    private sealed class AnonymousMatchesIterator : IMatchesIterator
     {
         internal int innerTermCount = 0;
         internal TermMatch[] innerTerms = new TermMatch[0];
-        internal SpanCollector termCollector;
+        internal ISpanCollector termCollector;
         public bool Next()
         {
             innerTermCount = 0;
@@ -364,7 +364,7 @@ public abstract class SpanWeight : Weight
             return innerTerms[innerTermCount - 1].endOffset;
         }
 
-        public MatchesIterator GetSubMatches()
+        public IMatchesIterator GetSubMatches()
         {
             if (innerTermCount == 0)
             {

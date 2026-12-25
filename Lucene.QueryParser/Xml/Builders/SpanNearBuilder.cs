@@ -20,8 +20,8 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// </summary>
 public class SpanNearBuilder : SpanBuilderBase
 {
-    private readonly SpanQueryBuilder factory;
-    public SpanNearBuilder(SpanQueryBuilder factory)
+    private readonly ISpanQueryBuilder factory;
+    public SpanNearBuilder(ISpanQueryBuilder factory)
     {
         this.factory = factory;
     }

@@ -64,9 +64,10 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     public BytesRef(byte[] bytes) : this(bytes, 0, bytes.Length)
     {
     }
+
     /// <summary>
-      /// This instance will directly reference bytes w/o making a copy. bytes should not be null
-      /// </summary>
+    /// This instance will directly reference bytes w/o making a copy. bytes should not be null
+    /// </summary>
     public BytesRef(string str) : this(Encoding.UTF8.GetBytes(str))
     {
     }

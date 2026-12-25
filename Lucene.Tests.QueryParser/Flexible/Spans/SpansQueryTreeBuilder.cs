@@ -19,7 +19,7 @@ using Xunit.Abstractions;
 
 namespace Lucene.QueryParsers.Flexible.Spans;
 
-public class SpansQueryTreeBuilder : QueryTreeBuilder, StandardQueryBuilder
+public class SpansQueryTreeBuilder : QueryTreeBuilder, IStandardQueryBuilder
 {
     public SpansQueryTreeBuilder()
     {
@@ -27,12 +27,12 @@ public class SpansQueryTreeBuilder : QueryTreeBuilder, StandardQueryBuilder
         SetBuilder(typeof(FieldQueryNode), new SpanTermQueryNodeBuilder());
     }
 
-    public override SpanQuery Build(QueryNode queryTree)
+    public override SpanQuery Build(IQueryNode queryTree)
     {
         return (SpanQuery)(base.Build(queryTree));
     }
 
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

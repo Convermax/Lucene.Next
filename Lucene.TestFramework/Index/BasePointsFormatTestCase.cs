@@ -161,7 +161,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         w.Dispose();
         DirectoryReader r = DirectoryReader.Open(dir);
         AssertEquals(1, r.NumDocs());
-        Bits liveDocs = MultiBits.GetLiveDocs(r);
+        IBits liveDocs = MultiBits.GetLiveDocs(r);
         foreach (LeafReaderContext ctx in r.Leaves())
         {
             PointValues values = ctx.Reader().GetPointValues("dim");
@@ -197,9 +197,9 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     {
         private int[] docIDToID;
         private JavaBitSet seen;
-        private Bits liveDocs;
+        private IBits liveDocs;
 
-        public AnonymousIntersectVisitor2(int[] docIDToID, JavaBitSet seen, Bits liveDocs)
+        public AnonymousIntersectVisitor2(int[] docIDToID, JavaBitSet seen, IBits liveDocs)
         {
             this.docIDToID = docIDToID;
             this.seen = seen;
@@ -935,7 +935,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 }
             }
 
-            Bits liveDocs = MultiBits.GetLiveDocs(r);
+            IBits liveDocs = MultiBits.GetLiveDocs(r);
             // Verify min/max values are correct:
             byte[] minValues = new byte[numIndexDims * numBytesPerDim];
             Arrays.Fill(minValues, (byte)0xff);
@@ -1091,14 +1091,14 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     {
         private int numBytesPerDim;
         private byte[][] queryMin;
-        private readonly Bits liveDocs;
+        private readonly IBits liveDocs;
         private readonly int docBase;
         private readonly JavaBitSet hits;
         private readonly int[] docIDToID;
         private readonly byte[][] queryMax;
         private readonly int numIndexDims;
 
-        public AnonymousIntersectVisitor4(int numBytesPerDim, byte[][] queryMin, Bits liveDocs, int docBase, JavaBitSet hits, int[] docIDToID, byte[][] queryMax, int numIndexDims)
+        public AnonymousIntersectVisitor4(int numBytesPerDim, byte[][] queryMin, IBits liveDocs, int docBase, JavaBitSet hits, int[] docIDToID, byte[][] queryMax, int numIndexDims)
         {
             this.numBytesPerDim = numBytesPerDim;
             this.queryMin = queryMin;
@@ -1170,9 +1170,9 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private void AssertSize(PointValues.PointTree tree)
+    private void AssertSize(PointValues.IPointTree tree)
     {
-        PointValues.PointTree clone = tree.Clone();
+        PointValues.IPointTree clone = tree.Clone();
         AssertEquals(clone.Size(), tree.Size());
         // rarely continue with the clone tree
         tree = Rarely() ? clone : tree;
@@ -1236,7 +1236,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private void RandomPointTreeNavigation(PointValues.PointTree tree)
+    private void RandomPointTreeNavigation(PointValues.IPointTree tree)
     {
         byte[] minPackedValue = (byte[])tree.GetMinPackedValue().Clone();
         byte[] maxPackedValue = (byte[])tree.GetMaxPackedValue().Clone();
@@ -1474,7 +1474,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         return new AnonymousPointValues(size, docCount, estimatedPointCount);
     }
 
-    private sealed class AnonymousPointTree : PointValues.PointTree
+    private sealed class AnonymousPointTree : PointValues.IPointTree
     {
         private long estimatedPointCount;
 
@@ -1483,7 +1483,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             this.estimatedPointCount = estimatedPointCount;
         }
 
-        public PointValues.PointTree Clone()
+        public PointValues.IPointTree Clone()
         {
             throw new NotSupportedException();
         }
@@ -1536,7 +1536,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousPointValues : PointValues
     {
-        public override PointValues.PointTree GetPointTree()
+        public override PointValues.IPointTree GetPointTree()
         {
             return new AnonymousPointTree(estimatedPointCount);
         }

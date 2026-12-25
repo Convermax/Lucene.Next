@@ -37,8 +37,8 @@ namespace Lucene.Analysis.Pattern;
 /// <remarks>See <c>Pattern</c></remarks>
 public sealed class PatternTokenizer : Tokenizer
 {
-    private readonly CharTermAttribute termAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IOffsetAttribute offsetAtt;
     private readonly StringBuilder str = new StringBuilder();
     private int index;
     private readonly int group;
@@ -55,8 +55,8 @@ public sealed class PatternTokenizer : Tokenizer
     /// </summary>
     public PatternTokenizer(AttributeFactory factory, Regex pattern, int group) : base(factory)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         this.group = group;
         // Use "" instead of str so don't consume chars
         // (fillBuffer) from the input on throwing IAE below:

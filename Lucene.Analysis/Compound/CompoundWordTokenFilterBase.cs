@@ -29,10 +29,10 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
     protected readonly int minSubwordSize;
     protected readonly int maxSubwordSize;
     protected readonly bool onlyLongestMatch;
-    protected readonly CharTermAttribute termAtt;
-    protected readonly OffsetAttribute offsetAtt;
-    private readonly PositionIncrementAttribute posIncAtt;
-    private readonly TypeAttribute typeAtt;
+    protected readonly ICharTermAttribute termAtt;
+    protected readonly IOffsetAttribute offsetAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
+    private readonly ITypeAttribute typeAtt;
     private State current;
     protected CompoundWordTokenFilterBase(TokenStream input, CharArraySet dictionary, bool onlyLongestMatch) : this(input, dictionary, DEFAULT_MIN_WORD_SIZE, DEFAULT_MIN_SUBWORD_SIZE, DEFAULT_MAX_SUBWORD_SIZE, onlyLongestMatch)
     {
@@ -44,10 +44,10 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
 
     protected CompoundWordTokenFilterBase(TokenStream input, CharArraySet dictionary, int minWordSize, int minSubwordSize, int maxSubwordSize, bool onlyLongestMatch) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         this.tokens = new ArrayDeque<CompoundToken>();
         if (minWordSize < 0)
         {

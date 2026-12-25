@@ -6,7 +6,7 @@ namespace Lucene.Search;
 /// A DocIdSet contains a set of doc ids. Implementing classes must only implement <c>GetEnumerator</c>
 /// to provide access to the set.
 /// </summary>
-public abstract class DocIdSet : Accountable
+public abstract class DocIdSet : IAccountable
 {
     /// <summary>
     /// An empty <c>DocIdSet</c> instance

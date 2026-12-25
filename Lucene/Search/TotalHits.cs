@@ -11,23 +11,8 @@ namespace Lucene.Search;
 /// <param name="relation">Whether <c>Value</c> is the exact hit count, in which case <c>Relation</c> is
 ///     equal to <c>Relation.EQUAL_TO</c>, or a lower bound of the total hit count, in which case
 ///     <c>Relation</c> is equal to <c>Relation.GREATER_THAN_OR_EQUAL_TO</c>.</param>
-public record TotalHits(long value, TotalHits.Relation relation) : ValidatedRecord
+public record TotalHits(long value, TotalHitsRelation relation) : ValidatedRecord
 {
-    /// <summary>
-    /// How the <c>TotalHits.Value</c> should be interpreted.
-    /// </summary>
-    public enum Relation
-    {
-        /// <summary>
-        /// The total hit count is equal to <c>TotalHits.Value</c>.
-        /// </summary>
-        EQUAL_TO,
-        /// <summary>
-        /// The total hit count is greater than or equal to <c>TotalHits.Value</c>.
-        /// </summary>
-        GREATER_THAN_OR_EQUAL_TO
-    }
-
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -43,6 +28,21 @@ public record TotalHits(long value, TotalHits.Relation relation) : ValidatedReco
 
     public override string ToString()
     {
-        return value + (relation == Relation.EQUAL_TO ? "" : "+") + " hits";
+        return value + (relation == TotalHitsRelation.EQUAL_TO ? "" : "+") + " hits";
     }
+}
+
+/// <summary>
+/// How the <c>TotalHits.Value</c> should be interpreted.
+/// </summary>
+public enum TotalHitsRelation
+{
+    /// <summary>
+    /// The total hit count is equal to <c>TotalHits.Value</c>.
+    /// </summary>
+    EQUAL_TO,
+    /// <summary>
+    /// The total hit count is greater than or equal to <c>TotalHits.Value</c>.
+    /// </summary>
+    GREATER_THAN_OR_EQUAL_TO
 }

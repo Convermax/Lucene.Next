@@ -8,7 +8,7 @@ namespace Lucene.Analysis.El;
 /// </para>
 /// <para>
 /// To prevent terms from being stemmed use an instance of <see cref="Lucene.Analysis.Miscellaneous.SetKeywordMarkerFilter"/> or a
-/// custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="KeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
+/// custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="IKeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
 /// </para>
 /// <para>
 /// NOTE: Input is expected to be casefolded for Greek (including folding of final sigma to
@@ -19,12 +19,12 @@ namespace Lucene.Analysis.El;
 public sealed class GreekStemFilter : TokenFilter
 {
     private readonly GreekStemmer stemmer = new GreekStemmer();
-    private readonly CharTermAttribute termAtt;
-    private readonly KeywordAttribute keywordAttr;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IKeywordAttribute keywordAttr;
     public GreekStemFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
     }
 
     public override bool IncrementToken()

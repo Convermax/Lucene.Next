@@ -4,7 +4,6 @@ using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Misc.Index;
 
@@ -63,7 +62,7 @@ public class TestPKIndexSplitter : LuceneTestCase
 
     private void CheckContents(IndexReader ir, string indexname)
     {
-        Bits liveDocs = MultiBits.GetLiveDocs(ir);
+        IBits liveDocs = MultiBits.GetLiveDocs(ir);
         for (int i = 0; i < ir.MaxDoc(); i++)
         {
             if (liveDocs == null || liveDocs[i])

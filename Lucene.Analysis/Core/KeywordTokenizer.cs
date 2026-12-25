@@ -15,8 +15,8 @@ public sealed class KeywordTokenizer : Tokenizer
     public static readonly int DEFAULT_BUFFER_SIZE = 256;
     private bool done = false;
     private int finalOffset;
-    private CharTermAttribute termAtt;
-    private OffsetAttribute offsetAtt;
+    private ICharTermAttribute termAtt;
+    private IOffsetAttribute offsetAtt;
     public KeywordTokenizer() : this(DEFAULT_BUFFER_SIZE)
     {
     }
@@ -45,8 +45,8 @@ public sealed class KeywordTokenizer : Tokenizer
 
     private void Init()
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
     }
 
     public override bool IncrementToken()

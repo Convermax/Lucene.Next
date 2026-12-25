@@ -6,7 +6,7 @@ namespace Lucene.Misc;
 /// Default implementation of <c>MemoryTracker</c> that tracks allocations and allows setting a
 /// memory limit per collector
 /// </summary>
-public class CollectorMemoryTracker : MemoryTracker
+public class CollectorMemoryTracker : IMemoryTracker
 {
     private readonly string name;
     private readonly AtomicInt64 memoryUsage;

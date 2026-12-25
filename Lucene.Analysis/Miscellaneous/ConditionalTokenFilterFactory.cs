@@ -9,7 +9,7 @@ namespace Lucene.Analysis.Miscellaneous;
 /// <para>Since: 7.4.0</para>
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
-public abstract class ConditionalTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public abstract class ConditionalTokenFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -56,13 +56,13 @@ public abstract class ConditionalTokenFilterFactory : TokenFilterFactory, Resour
         return Create(input, innerStream);
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         if (innerFilters == null)
             return;
         foreach (TokenFilterFactory factory in innerFilters)
         {
-            if (factory is ResourceLoaderAware rla)
+            if (factory is IResourceLoaderAware rla)
             {
                 rla.Inform(loader);
             }
@@ -72,9 +72,9 @@ public abstract class ConditionalTokenFilterFactory : TokenFilterFactory, Resour
     }
 
     /// <summary>
-    /// Initialises this component with the corresponding <see cref="ResourceLoader"/>
+    /// Initialises this component with the corresponding <see cref="IResourceLoader"/>
     /// </summary>
-    protected virtual void DoInform(ResourceLoader loader)
+    protected virtual void DoInform(IResourceLoader loader)
     {
     }
 

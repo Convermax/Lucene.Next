@@ -3,19 +3,19 @@ using Lucene.Util;
 
 namespace Lucene.Queries.Intervals;
 
-internal class CachingMatchesIterator : FilterMatchesIterator, IntervalMatchesIterator
+internal class CachingMatchesIterator : FilterMatchesIterator, IIntervalMatchesIterator
 {
     private int[] posAndOffsets = new int[4 * 4];
     private Query[] matchingQueries = new Query[4];
     private int count = 0;
-    internal CachingMatchesIterator(IntervalMatchesIterator @in) : base(@in)
+    internal CachingMatchesIterator(IIntervalMatchesIterator @in) : base(@in)
     {
     }
 
     internal virtual void Cache()
     {
         count = 0;
-        MatchesIterator mi = @in.GetSubMatches();
+        IMatchesIterator mi = @in.GetSubMatches();
         if (mi == null)
         {
             count = 1;
@@ -60,7 +60,7 @@ internal class CachingMatchesIterator : FilterMatchesIterator, IntervalMatchesIt
         return posAndOffsets[(count - 1) * 4 + 3];
     }
 
-    public override MatchesIterator GetSubMatches()
+    public override IMatchesIterator GetSubMatches()
     {
         // We always return a submatches, even if there's only a single
         // cached submatch, because this way we can return the correct
@@ -69,7 +69,7 @@ internal class CachingMatchesIterator : FilterMatchesIterator, IntervalMatchesIt
         return new AnonymousMatchesIterator(this);
     }
 
-    private sealed class AnonymousMatchesIterator : MatchesIterator
+    private sealed class AnonymousMatchesIterator : IMatchesIterator
     {
         internal int upto = -1;
         public bool Next()
@@ -98,7 +98,7 @@ internal class CachingMatchesIterator : FilterMatchesIterator, IntervalMatchesIt
             return this.pclass.posAndOffsets[upto * 4 + 3];
         }
 
-        public MatchesIterator GetSubMatches()
+        public IMatchesIterator GetSubMatches()
         {
             return null;
         }
@@ -122,11 +122,11 @@ internal class CachingMatchesIterator : FilterMatchesIterator, IntervalMatchesIt
 
     public virtual int Gaps()
     {
-        return ((IntervalMatchesIterator)@in).Gaps();
+        return ((IIntervalMatchesIterator)@in).Gaps();
     }
 
     public virtual int Width()
     {
-        return ((IntervalMatchesIterator)@in).Width();
+        return ((IIntervalMatchesIterator)@in).Width();
     }
 }

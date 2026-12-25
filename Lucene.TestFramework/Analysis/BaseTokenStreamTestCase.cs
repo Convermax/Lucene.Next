@@ -19,7 +19,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     /// Attribute that records if it was cleared or not. This is used for testing that
     /// clearAttributes() was called correctly.
     /// </summary>
-    public interface CheckClearAttributesAttribute : Lucene.Util.Attribute
+    public interface ICheckClearAttributesAttribute : Lucene.Util.IAttribute
     {
         bool GetAndResetClearCalled();
     }
@@ -28,7 +28,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     /// Attribute that records if it was cleared or not. This is used for testing that
     /// clearAttributes() was called correctly.
     /// </summary>
-    public sealed class CheckClearAttributesAttributeImpl : AttributeImpl, CheckClearAttributesAttribute
+    public sealed class CheckClearAttributesAttribute : AttributeImpl, ICheckClearAttributesAttribute
     {
         private bool clearCalled = false;
         public bool GetAndResetClearCalled()
@@ -50,7 +50,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
         public override bool Equals(object other)
         {
-            return (other is CheckClearAttributesAttributeImpl && ((CheckClearAttributesAttributeImpl)other).clearCalled == this.clearCalled);
+            return (other is CheckClearAttributesAttribute && ((CheckClearAttributesAttribute)other).clearCalled == this.clearCalled);
         }
 
         public override int GetHashCode()
@@ -65,7 +65,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
         public override void ReflectWith(AttributeReflector reflector)
         {
-            reflector(typeof(CheckClearAttributesAttribute), "clearCalled", clearCalled);
+            reflector(typeof(ICheckClearAttributesAttribute), "clearCalled", clearCalled);
         }
     }
 
@@ -76,77 +76,77 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     public static void AssertTokenStreamContents(TokenStream ts, string[] output, int[] startOffsets, int[] endOffsets, string[] types, int[] posIncrements, int[] posLengths, int? finalOffset, int? finalPosInc, bool[] keywordAtts, bool graphOffsetsAreCorrect, byte[][] payloads, int[] flags, float[] boost)
     {
         AssertNotNull(output);
-        CheckClearAttributesAttribute checkClearAtt = ts.AddAttribute<CheckClearAttributesAttribute>(typeof(CheckClearAttributesAttribute));
-        CharTermAttribute termAtt = null;
+        ICheckClearAttributesAttribute checkClearAtt = ts.AddAttribute<ICheckClearAttributesAttribute>(typeof(ICheckClearAttributesAttribute));
+        ICharTermAttribute termAtt = null;
         if (output.Length > 0)
         {
-            AssertTrue("has no CharTermAttribute", ts.HasAttribute(typeof(CharTermAttribute)));
-            termAtt = ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            AssertTrue("has no CharTermAttribute", ts.HasAttribute(typeof(ICharTermAttribute)));
+            termAtt = ts.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
             // every UTF-16 character-based TokenStream MUST provide a TermToBytesRefAttribute,
             // implemented by same instance like the CharTermAttribute:
-            AssertTrue("has no TermToBytesRefAttribute", ts.HasAttribute(typeof(TermToBytesRefAttribute)));
-            TermToBytesRefAttribute bytesAtt = ts.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+            AssertTrue("has no TermToBytesRefAttribute", ts.HasAttribute(typeof(ITermToBytesRefAttribute)));
+            ITermToBytesRefAttribute bytesAtt = ts.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
             // ConcatenateGraphFilter has some tricky logic violating this. We have an extra assert there:
-            if (!Objects.Equals(bytesAtt.GetType().GetSimpleName(), "BytesRefBuilderTermAttributeImpl"))
+            if (!Objects.Equals(bytesAtt.GetType().GetSimpleName(), "BytesRefBuilderTermAttribute"))
             {
-                AssertSame<Lucene.Util.Attribute>("TermToBytesRefAttribute must be implemented by same instance", termAtt, bytesAtt);
+                AssertSame<Lucene.Util.IAttribute>("TermToBytesRefAttribute must be implemented by same instance", termAtt, bytesAtt);
             }
         }
 
-        OffsetAttribute offsetAtt = null;
+        IOffsetAttribute offsetAtt = null;
         if (startOffsets != null || endOffsets != null || finalOffset != null)
         {
-            AssertTrue("has no OffsetAttribute", ts.HasAttribute(typeof(OffsetAttribute)));
-            offsetAtt = ts.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            AssertTrue("has no OffsetAttribute", ts.HasAttribute(typeof(IOffsetAttribute)));
+            offsetAtt = ts.GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         }
 
-        TypeAttribute typeAtt = null;
+        ITypeAttribute typeAtt = null;
         if (types != null)
         {
-            AssertTrue("has no TypeAttribute", ts.HasAttribute(typeof(TypeAttribute)));
-            typeAtt = ts.GetAttribute<TypeAttribute>(typeof(TypeAttribute));
+            AssertTrue("has no TypeAttribute", ts.HasAttribute(typeof(ITypeAttribute)));
+            typeAtt = ts.GetAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         }
 
-        PositionIncrementAttribute posIncrAtt = null;
+        IPositionIncrementAttribute posIncrAtt = null;
         if (posIncrements != null || finalPosInc != null)
         {
-            AssertTrue("has no PositionIncrementAttribute", ts.HasAttribute(typeof(PositionIncrementAttribute)));
-            posIncrAtt = ts.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            AssertTrue("has no PositionIncrementAttribute", ts.HasAttribute(typeof(IPositionIncrementAttribute)));
+            posIncrAtt = ts.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
-        PositionLengthAttribute posLengthAtt = null;
+        IPositionLengthAttribute posLengthAtt = null;
         if (posLengths != null)
         {
-            AssertTrue("has no PositionLengthAttribute", ts.HasAttribute(typeof(PositionLengthAttribute)));
-            posLengthAtt = ts.GetAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
+            AssertTrue("has no PositionLengthAttribute", ts.HasAttribute(typeof(IPositionLengthAttribute)));
+            posLengthAtt = ts.GetAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
         }
 
-        KeywordAttribute keywordAtt = null;
+        IKeywordAttribute keywordAtt = null;
         if (keywordAtts != null)
         {
-            AssertTrue("has no KeywordAttribute", ts.HasAttribute(typeof(KeywordAttribute)));
-            keywordAtt = ts.GetAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+            AssertTrue("has no KeywordAttribute", ts.HasAttribute(typeof(IKeywordAttribute)));
+            keywordAtt = ts.GetAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
         }
 
-        PayloadAttribute payloadAtt = null;
+        IPayloadAttribute payloadAtt = null;
         if (payloads != null)
         {
-            AssertTrue("has no PayloadAttribute", ts.HasAttribute(typeof(PayloadAttribute)));
-            payloadAtt = ts.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            AssertTrue("has no PayloadAttribute", ts.HasAttribute(typeof(IPayloadAttribute)));
+            payloadAtt = ts.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         }
 
-        Lucene.Analysis.TokenAttributes.FlagsAttribute flagsAtt = null;
+        Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt = null;
         if (flags != null)
         {
-            AssertTrue("has no FlagsAttribute", ts.HasAttribute(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute)));
-            flagsAtt = ts.GetAttribute<Lucene.Analysis.TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
+            AssertTrue("has no FlagsAttribute", ts.HasAttribute(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute)));
+            flagsAtt = ts.GetAttribute<Lucene.Analysis.TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
         }
 
-        BoostAttribute boostAtt = null;
+        IBoostAttribute boostAtt = null;
         if (boost != null)
         {
-            AssertTrue("has no BoostAttribute", ts.HasAttribute(typeof(BoostAttribute)));
-            boostAtt = ts.GetAttribute<BoostAttribute>(typeof(BoostAttribute));
+            AssertTrue("has no BoostAttribute", ts.HasAttribute(typeof(IBoostAttribute)));
+            boostAtt = ts.GetAttribute<IBoostAttribute>(typeof(IBoostAttribute));
         }
 
         // Maps position to the start/end offset:
@@ -305,7 +305,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
         if (ts.IncrementToken())
         {
-            Fail("TokenStream has more tokens than expected (expected count=" + output.Length + "); extra token=" + ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute)));
+            Fail("TokenStream has more tokens than expected (expected count=" + output.Length + "); extra token=" + ts.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute)));
         }
 
         // repeat our extra safety checks for end()
@@ -801,7 +801,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     if (random.NextInt(7) == 0)
                     {
                         // pile up a multivalued field
-                        IndexableFieldType ft = field.FieldType();
+                        IIndexableFieldType ft = field.FieldType();
                         currentField = new Field("dummy", bogus, ft);
                         doc.Add(currentField);
                     }
@@ -892,11 +892,11 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         int remainder = random.NextInt(10);
         TextReader reader = new StringReader(text);
         TokenStream ts = a.TokenStream("dummy", useCharFilter ? new MockCharFilter(reader, remainder) : reader);
-        CharTermAttribute termAtt = ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        OffsetAttribute offsetAtt = ts.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        PositionIncrementAttribute posIncAtt = ts.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        PositionLengthAttribute posLengthAtt = ts.GetAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        TypeAttribute typeAtt = ts.GetAttribute<TypeAttribute>(typeof(TypeAttribute));
+        ICharTermAttribute termAtt = ts.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        IOffsetAttribute offsetAtt = ts.GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        IPositionIncrementAttribute posIncAtt = ts.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        IPositionLengthAttribute posLengthAtt = ts.GetAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        ITypeAttribute typeAtt = ts.GetAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         IList<string> tokens = new List<string>();
         IList<string> types = new List<string>();
         IList<int> positions = new List<int>();
@@ -1274,10 +1274,10 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         using (TokenStream ts = analyzer.TokenStream("field", text))
         {
             StringBuilder b = new StringBuilder();
-            CharTermAttribute termAtt = ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            PositionIncrementAttribute posIncAtt = ts.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-            PositionLengthAttribute posLengthAtt = ts.GetAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-            OffsetAttribute offsetAtt = ts.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            ICharTermAttribute termAtt = ts.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            IPositionIncrementAttribute posIncAtt = ts.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            IPositionLengthAttribute posLengthAtt = ts.GetAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+            IOffsetAttribute offsetAtt = ts.GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
             AssertNotNull(offsetAtt);
             ts.Reset();
             int pos = -1;

@@ -20,7 +20,7 @@ namespace Lucene.Util;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public sealed class StripedFrequencyTracker : Accountable
+public sealed class StripedFrequencyTracker : IAccountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(StripedFrequencyTracker));
 
@@ -140,7 +140,7 @@ public sealed class StripedFrequencyTracker : Accountable
     /// frequency of a key is computed by scanning the buffer, which is faster than maintaining a
     /// frequency hash table on every add and keeps <see cref="Add"/> constant-time.
     /// </summary>
-    private sealed class Stripe : Accountable
+    private sealed class Stripe : IAccountable
     {
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Stripe));
 

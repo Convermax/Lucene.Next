@@ -18,7 +18,7 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// <summary>
 /// Builder for <see cref="ConstantScoreQuery"/>
 /// </summary>
-public class ConstantScoreQueryBuilder : QueryBuilder
+public class ConstantScoreQueryBuilder : IQueryBuilder
 {
     private readonly QueryBuilderFactory queryFactory;
     public ConstantScoreQueryBuilder(QueryBuilderFactory queryFactory)

@@ -691,7 +691,7 @@ public class BpVectorReorderer : AbstractBPReorderer
         using (IndexReader reader = DirectoryReader.Open(directory))
         {
             IndexWriterConfig iwc = new IndexWriterConfig();
-            iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+            iwc.SetOpenMode(OpenMode.CREATE);
             using (IndexWriter writer = new IndexWriter(directory, iwc))
             {
                 foreach (LeafReaderContext ctx in reader.Leaves())

@@ -34,9 +34,9 @@ namespace Lucene.Search;
 public sealed class SearcherManager : ReferenceManager<IndexSearcher>
 {
     private readonly SearcherFactory searcherFactory;
-    private RefreshCommitSupplier refreshCommitSupplier = new AnonymousRefreshCommitSupplier();
+    private IRefreshCommitSupplier refreshCommitSupplier = new AnonymousRefreshCommitSupplier();
 
-    class AnonymousRefreshCommitSupplier : RefreshCommitSupplier
+    class AnonymousRefreshCommitSupplier : IRefreshCommitSupplier
     {
     }
 
@@ -86,7 +86,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <param name="refreshCommitSupplier">supplier for providing the commit to refresh on</param>
     /// <exception cref="IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes, SearcherFactory searcherFactory, RefreshCommitSupplier refreshCommitSupplier)
+    public SearcherManager(IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes, SearcherFactory searcherFactory, IRefreshCommitSupplier refreshCommitSupplier)
     {
         if (searcherFactory == null)
         {
@@ -140,7 +140,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <param name="refreshCommitSupplier">supplier for providing the commit to refresh on</param>
     /// <exception cref="IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(DirectoryReader reader, SearcherFactory searcherFactory, RefreshCommitSupplier refreshCommitSupplier)
+    public SearcherManager(DirectoryReader reader, SearcherFactory searcherFactory, IRefreshCommitSupplier refreshCommitSupplier)
     {
         if (searcherFactory == null)
         {

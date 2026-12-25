@@ -8,18 +8,18 @@ namespace Lucene.Analysis.Gl;
 /// </para>
 /// <para>
 /// To prevent terms from being stemmed use an instance of <see cref="Lucene.Analysis.Miscellaneous.SetKeywordMarkerFilter"/> or a
-/// custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="KeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
+/// custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="IKeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
 /// </para>
 /// </summary>
 public sealed class GalicianStemFilter : TokenFilter
 {
     private readonly GalicianStemmer stemmer = new GalicianStemmer();
-    private readonly CharTermAttribute termAtt;
-    private readonly KeywordAttribute keywordAttr;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IKeywordAttribute keywordAttr;
     public GalicianStemFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
     }
 
     public override bool IncrementToken()

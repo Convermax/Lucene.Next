@@ -290,7 +290,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     }
 
     internal static readonly Type ISE = typeof(InvalidOperationException);
-    internal static T GetAndUnwrap<T>(Future<T> future)
+    internal static T GetAndUnwrap<T>(IFuture<T> future)
     {
         try
         {

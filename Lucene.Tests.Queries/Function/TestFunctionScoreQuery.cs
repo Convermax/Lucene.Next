@@ -82,7 +82,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
     // CustomScoreQuery and BoostedQuery equivalent
     public virtual void TestScoreModifyingSource()
     {
-        BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term(TEXT_FIELD, "first")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term(TEXT_FIELD, "text")), BooleanClause.Occur.SHOULD).Build();
+        BooleanQuery bq = new BooleanQuery.Builder().Add(new TermQuery(new Term(TEXT_FIELD, "first")), Occur.SHOULD).Add(new TermQuery(new Term(TEXT_FIELD, "text")), Occur.SHOULD).Build();
         TopDocs plain = searcher.Search(bq, 1);
         FunctionScoreQuery fq = FunctionScoreQuery.BoostByValue(bq, DoubleValuesSource.FromIntField("iii"));
         QueryUtils.Check(Random(), fq, searcher, Rarely());
@@ -428,7 +428,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query q = new BooleanQuery.Builder().Add(new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "rare")), DoubleValuesSource.FromLongField("val")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term(TEXT_FIELD, "common")), BooleanClause.Occur.SHOULD).Build();
+                Query q = new BooleanQuery.Builder().Add(new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "rare")), DoubleValuesSource.FromLongField("val")), Occur.SHOULD).Add(new TermQuery(new Term(TEXT_FIELD, "common")), Occur.SHOULD).Build();
 
                 // more hits than the total hits threshold, so that non-competitive hits get skipped
                 TopDocs topDocs = searcher.Search(q, 10);

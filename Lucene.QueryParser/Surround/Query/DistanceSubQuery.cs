@@ -3,7 +3,7 @@ namespace Lucene.QueryParsers.Surround.Query;
 /// <summary>
 /// Interface for queries that can be nested as subqueries into a span near.
 /// </summary>
-public interface DistanceSubQuery
+public interface IDistanceSubQuery
 {
     /// <summary>
     /// When distanceSubQueryNotAllowed() returns non null, the reason why the subquery is not allowed

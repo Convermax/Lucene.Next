@@ -19,7 +19,7 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// <summary>
 /// Base class for building <see cref="SpanQuery"/>s
 /// </summary>
-public abstract class SpanBuilderBase : SpanQueryBuilder
+public abstract class SpanBuilderBase : ISpanQueryBuilder
 {
     public virtual Query GetQuery(Element e)
     {

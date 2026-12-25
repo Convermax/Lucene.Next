@@ -44,8 +44,8 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
         Query required = new TermQuery(new Term("field", "this"));
         Query prohibited = new TermQuery(new Term("field", "3"));
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new AssertNeedsScores(required, ScoreMode.TOP_SCORES), BooleanClause.Occur.MUST);
-        bq.Add(new AssertNeedsScores(prohibited, ScoreMode.COMPLETE_NO_SCORES), BooleanClause.Occur.MUST_NOT);
+        bq.Add(new AssertNeedsScores(required, ScoreMode.TOP_SCORES), Occur.MUST);
+        bq.Add(new AssertNeedsScores(prohibited, ScoreMode.COMPLETE_NO_SCORES), Occur.MUST_NOT);
         // we exclude 3
         AssertEquals(4, searcher.Search(bq.Build(), 5).totalHits.value);
     }

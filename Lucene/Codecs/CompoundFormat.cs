@@ -172,7 +172,7 @@ public abstract class CompoundFormat
         }
 
         // Apply appropriate threshold based on merge policy's size unit
-        if (mergePolicy.GetSizeUnit() == MergePolicy.SizeUnit.DOCS)
+        if (mergePolicy.GetSizeUnit() == SizeUnit.DOCS)
         {
             return mergedInfoSize <= this.cfsThresholdDocSize;
         }

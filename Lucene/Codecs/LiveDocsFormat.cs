@@ -20,12 +20,12 @@ public abstract class LiveDocsFormat
     /// <summary>
     /// Read live docs bits.
     /// </summary>
-    public abstract Bits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context);
+    public abstract IBits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context);
     /// <summary>
     /// Persist live docs bits. Use <c>SegmentCommitInfo.GetNextDelGen</c> to determine the generation
     /// of the deletes file you should write to.
     /// </summary>
-    public abstract void WriteLiveDocs(Bits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context);
+    public abstract void WriteLiveDocs(IBits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context);
     /// <summary>
     /// Records all files in use by this <see cref="SegmentCommitInfo"/> into the files argument.
     /// </summary>

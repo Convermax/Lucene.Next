@@ -20,7 +20,7 @@ public class TestIndexWriterReader : LuceneTestCase
         PostingsEnum td = TestUtil.Docs(Random(), r, t.Field(), new BytesRef(t.Text()), null, 0);
         if (td != null)
         {
-            Bits liveDocs = MultiBits.GetLiveDocs(r);
+            IBits liveDocs = MultiBits.GetLiveDocs(r);
             while (td.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
             {
                 td.DocID();

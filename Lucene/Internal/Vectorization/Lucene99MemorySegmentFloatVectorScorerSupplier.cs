@@ -19,7 +19,7 @@ namespace Lucene.Internal.Vectorization;
 /// <summary>
 /// A score supplier of vectors whose element size is byte.
 /// </summary>
-public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVectorScorerSupplier
+public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVectorScorerSupplier
 {
     internal readonly int vectorByteSize;
     internal readonly int maxOrd;
@@ -31,11 +31,11 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVec
     /// Return an optional whose value, if present, is the scorer supplier. Otherwise, an empty
     /// optional is returned.
     /// </summary>
-    internal static Optional<RandomVectorScorerSupplier> Create(VectorSimilarityFunction type, IndexInput input, FloatVectorValues values)
+    internal static Optional<IRandomVectorScorerSupplier> Create(VectorSimilarityFunction type, IndexInput input, FloatVectorValues values)
     {
         input = FilterIndexInput.UnwrapOnlyTest(input);
         MemorySegment seg;
-        if (!(input is MemorySegmentAccessInput msInput && (seg = msInput.SegmentSliceOrNull(0L, msInput.Length())) != null))
+        if (!(input is IMemorySegmentAccessInput msInput && (seg = msInput.SegmentSliceOrNull(0L, msInput.Length())) != null))
         {
             return Optional.Empty();
         }
@@ -74,7 +74,7 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVec
         {
         }
 
-        public override UpdateableRandomVectorScorer Scorer()
+        public override IUpdateableRandomVectorScorer Scorer()
         {
             return new AnonymousAbstractBulkScorer(values, this);
         }
@@ -117,7 +117,7 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVec
         {
         }
 
-        public override UpdateableRandomVectorScorer Scorer()
+        public override IUpdateableRandomVectorScorer Scorer()
         {
             return new AnonymousAbstractBulkScorer1(values, this);
         }
@@ -159,7 +159,7 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVec
         {
         }
 
-        public override UpdateableRandomVectorScorer Scorer()
+        public override IUpdateableRandomVectorScorer Scorer()
         {
             return new AnonymousAbstractBulkScorer2(values, this);
         }
@@ -202,7 +202,7 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVec
         {
         }
 
-        public override UpdateableRandomVectorScorer Scorer()
+        public override IUpdateableRandomVectorScorer Scorer()
         {
             return new AnonymousAbstractBulkScorer3(values, this);
         }
@@ -239,7 +239,7 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVec
         private readonly Lucene99MemorySegmentFloatVectorScorerSupplier pclass;
     }
 
-    internal abstract class AbstractBulkScorer : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
+    internal abstract class AbstractBulkScorer : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
     {
         private int queryOrd;
         internal readonly float[] scratchScores = new float[4];
@@ -325,6 +325,6 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : RandomVec
         private readonly Lucene99MemorySegmentFloatVectorScorerSupplier pclass;
     }
 
-    public abstract Lucene.Util.Hnsw.UpdateableRandomVectorScorer Scorer();
-    public abstract Lucene.Util.Hnsw.RandomVectorScorerSupplier Copy();
+    public abstract Lucene.Util.Hnsw.IUpdateableRandomVectorScorer Scorer();
+    public abstract Lucene.Util.Hnsw.IRandomVectorScorerSupplier Copy();
 }

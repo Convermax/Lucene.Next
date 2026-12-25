@@ -83,7 +83,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         // bulk get
         if (Asserts.Enabled && !(index % valuesPerBlock == 0))
             throw new InvalidOperationException("index%valuesPerBlock==0");
-        PackedInts.Decoder decoder = BulkOperation.Of(PackedInts.Format.PACKED_SINGLE_BLOCK, bitsPerValue);
+        PackedInts.IDecoder decoder = BulkOperation.Of(PackedInts.Format.PACKED_SINGLE_BLOCK, bitsPerValue);
         if (Asserts.Enabled && !(decoder.LongBlockCount() == 1))
             throw new InvalidOperationException("decoder.LongBlockCount()==1");
         if (Asserts.Enabled && !(decoder.LongValueCount() == valuesPerBlock))

@@ -13,7 +13,7 @@ namespace Lucene.Codecs.Lucene90.Compressing;
 /// <see cref="Lucene.Codecs.TermVectorsWriter"/> for <see cref="Lucene90CompressingTermVectorsFormat"/>.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Accountable
+public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IAccountable
 {
     internal static readonly string VECTORS_EXTENSION = "tvd";
     internal static readonly string VECTORS_INDEX_EXTENSION = "tvx";
@@ -1095,8 +1095,8 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
         return positionsBuf.Length + startOffsetsBuf.Length + lengthsBuf.Length + payloadLengthsBuf.Length + termSuffixes.RamBytesUsed() + payloadBytes.RamBytesUsed() + lastTerm.bytes.Length + scratchBuffer.RamBytesUsed();
     }
 
-    public ICollection<Accountable> GetChildResources()
+    public ICollection<IAccountable> GetChildResources()
     {
-        return ListUtils.Of<Accountable>(termSuffixes, payloadBytes);
+        return ListUtils.Of<IAccountable>(termSuffixes, payloadBytes);
     }
 }

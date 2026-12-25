@@ -18,7 +18,7 @@ namespace Lucene.Analysis.Cjk;
 /// </summary>
 public sealed class CJKWidthFilter : TokenFilter
 {
-    private CharTermAttribute termAtt;
+    private ICharTermAttribute termAtt;
     /* halfwidth kana mappings: 0xFF65-0xFF9D
      *
      * note: 0xFF9C and 0xFF9D are only mapped to 0x3099 and 0x309A
@@ -89,7 +89,7 @@ public sealed class CJKWidthFilter : TokenFilter
     };
     public CJKWidthFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

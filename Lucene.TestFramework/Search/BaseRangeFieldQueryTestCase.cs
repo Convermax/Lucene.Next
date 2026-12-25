@@ -258,7 +258,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         IndexSearcher s = NewSearcher(r);
         int dimensions = ranges[0][0].NumDimensions();
         int iters = AtLeast(25);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; ++iter)
         {

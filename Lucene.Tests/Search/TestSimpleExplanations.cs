@@ -114,8 +114,8 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     public virtual void TestDMQ5()
     {
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.SHOULD);
-        booleanQuery.Add(new TermQuery(new Term(FIELD, "QQ")), BooleanClause.Occur.MUST_NOT);
+        booleanQuery.Add(new TermQuery(new Term(FIELD, "yy")), Occur.SHOULD);
+        booleanQuery.Add(new TermQuery(new Term(FIELD, "QQ")), Occur.MUST_NOT);
         DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList<Query>(booleanQuery.Build(), new TermQuery(new Term(FIELD, "xx"))), 0.5F);
         Qtest(q, new int[] { 2, 3 });
     }
@@ -123,8 +123,8 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     public virtual void TestDMQ6()
     {
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.MUST_NOT);
-        booleanQuery.Add(new TermQuery(new Term(FIELD, "w3")), BooleanClause.Occur.SHOULD);
+        booleanQuery.Add(new TermQuery(new Term(FIELD, "yy")), Occur.MUST_NOT);
+        booleanQuery.Add(new TermQuery(new Term(FIELD, "w3")), Occur.SHOULD);
         DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList<Query>(booleanQuery.Build(), new TermQuery(new Term(FIELD, "xx"))), 0.5F);
         Qtest(q, new int[] { 0, 1, 2, 3 });
     }
@@ -132,8 +132,8 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     public virtual void TestDMQ7()
     {
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.MUST_NOT);
-        booleanQuery.Add(new TermQuery(new Term(FIELD, "w3")), BooleanClause.Occur.SHOULD);
+        booleanQuery.Add(new TermQuery(new Term(FIELD, "yy")), Occur.MUST_NOT);
+        booleanQuery.Add(new TermQuery(new Term(FIELD, "w3")), Occur.SHOULD);
         DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList<Query>(booleanQuery.Build(), new TermQuery(new Term(FIELD, "w2"))), 0.5F);
         Qtest(q, new int[] { 0, 1, 2, 3 });
     }
@@ -141,9 +141,9 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     public virtual void TestDMQ8()
     {
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.SHOULD);
+        booleanQuery.Add(new TermQuery(new Term(FIELD, "yy")), Occur.SHOULD);
         TermQuery boostedQuery = new TermQuery(new Term(FIELD, "w5"));
-        booleanQuery.Add(new BoostQuery(boostedQuery, 100), BooleanClause.Occur.SHOULD);
+        booleanQuery.Add(new BoostQuery(boostedQuery, 100), Occur.SHOULD);
         TermQuery xxBoostedQuery = new TermQuery(new Term(FIELD, "xx"));
         DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList<Query>(booleanQuery.Build(), new BoostQuery(xxBoostedQuery, 100000)), 0.5F);
         Qtest(q, new int[] { 0, 2, 3 });
@@ -152,9 +152,9 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     public virtual void TestDMQ9()
     {
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.SHOULD);
+        booleanQuery.Add(new TermQuery(new Term(FIELD, "yy")), Occur.SHOULD);
         TermQuery boostedQuery = new TermQuery(new Term(FIELD, "w5"));
-        booleanQuery.Add(new BoostQuery(boostedQuery, 100), BooleanClause.Occur.SHOULD);
+        booleanQuery.Add(new BoostQuery(boostedQuery, 100), Occur.SHOULD);
         TermQuery xxBoostedQuery = new TermQuery(new Term(FIELD, "xx"));
         DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList<Query>(booleanQuery.Build(), new BoostQuery(xxBoostedQuery, 0)), 0.5F);
         Qtest(q, new int[] { 0, 2, 3 });
@@ -213,184 +213,184 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     public virtual void TestBQ1()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(FIELD, "w2")), BooleanClause.Occur.MUST);
+        query.Add(new TermQuery(new Term(FIELD, "w1")), Occur.MUST);
+        query.Add(new TermQuery(new Term(FIELD, "w2")), Occur.MUST);
         Qtest(query.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBQ2()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(FIELD, "w3")), BooleanClause.Occur.MUST);
+        query.Add(new TermQuery(new Term(FIELD, "yy")), Occur.MUST);
+        query.Add(new TermQuery(new Term(FIELD, "w3")), Occur.MUST);
         Qtest(query.Build(), new int[] { 2, 3 });
     }
 
     public virtual void TestBQ3()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.SHOULD);
-        query.Add(new TermQuery(new Term(FIELD, "w3")), BooleanClause.Occur.MUST);
+        query.Add(new TermQuery(new Term(FIELD, "yy")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term(FIELD, "w3")), Occur.MUST);
         Qtest(query.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBQ4()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.SHOULD);
+        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(FIELD, "xx")), BooleanClause.Occur.MUST_NOT);
-        innerQuery.Add(new TermQuery(new Term(FIELD, "w2")), BooleanClause.Occur.SHOULD);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.SHOULD);
+        innerQuery.Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST_NOT);
+        innerQuery.Add(new TermQuery(new Term(FIELD, "w2")), Occur.SHOULD);
+        outerQuery.Add(innerQuery.Build(), Occur.SHOULD);
         Qtest(outerQuery.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBQ5()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.SHOULD);
+        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), BooleanClause.Occur.MUST);
-        innerQuery.Add(new TermQuery(new Term(FIELD, "w2")), BooleanClause.Occur.SHOULD);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.SHOULD);
+        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), Occur.MUST);
+        innerQuery.Add(new TermQuery(new Term(FIELD, "w2")), Occur.SHOULD);
+        outerQuery.Add(innerQuery.Build(), Occur.SHOULD);
         Qtest(outerQuery.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBQ6()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.SHOULD);
+        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), BooleanClause.Occur.MUST_NOT);
-        innerQuery.Add(new TermQuery(new Term(FIELD, "w5")), BooleanClause.Occur.SHOULD);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.MUST_NOT);
+        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), Occur.MUST_NOT);
+        innerQuery.Add(new TermQuery(new Term(FIELD, "w5")), Occur.SHOULD);
+        outerQuery.Add(innerQuery.Build(), Occur.MUST_NOT);
         Qtest(outerQuery.Build(), new int[] { 1, 2, 3 });
     }
 
     public virtual void TestBQ7()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.MUST);
+        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.MUST);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), BooleanClause.Occur.SHOULD);
+        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), Occur.SHOULD);
         BooleanQuery.Builder childLeft = new BooleanQuery.Builder();
-        childLeft.Add(new TermQuery(new Term(FIELD, "xx")), BooleanClause.Occur.SHOULD);
-        childLeft.Add(new TermQuery(new Term(FIELD, "w2")), BooleanClause.Occur.MUST_NOT);
-        innerQuery.Add(childLeft.Build(), BooleanClause.Occur.SHOULD);
+        childLeft.Add(new TermQuery(new Term(FIELD, "xx")), Occur.SHOULD);
+        childLeft.Add(new TermQuery(new Term(FIELD, "w2")), Occur.MUST_NOT);
+        innerQuery.Add(childLeft.Build(), Occur.SHOULD);
         BooleanQuery.Builder childRight = new BooleanQuery.Builder();
-        childRight.Add(new TermQuery(new Term(FIELD, "w3")), BooleanClause.Occur.MUST);
-        childRight.Add(new TermQuery(new Term(FIELD, "w4")), BooleanClause.Occur.MUST);
-        innerQuery.Add(childRight.Build(), BooleanClause.Occur.SHOULD);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.MUST);
+        childRight.Add(new TermQuery(new Term(FIELD, "w3")), Occur.MUST);
+        childRight.Add(new TermQuery(new Term(FIELD, "w4")), Occur.MUST);
+        innerQuery.Add(childRight.Build(), Occur.SHOULD);
+        outerQuery.Add(innerQuery.Build(), Occur.MUST);
         Qtest(outerQuery.Build(), new int[] { 0 });
     }
 
     public virtual void TestBQ8()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.MUST);
+        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.MUST);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), BooleanClause.Occur.SHOULD);
+        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), Occur.SHOULD);
         BooleanQuery.Builder childLeft = new BooleanQuery.Builder();
-        childLeft.Add(new TermQuery(new Term(FIELD, "xx")), BooleanClause.Occur.SHOULD);
-        childLeft.Add(new TermQuery(new Term(FIELD, "w2")), BooleanClause.Occur.MUST_NOT);
-        innerQuery.Add(childLeft.Build(), BooleanClause.Occur.SHOULD);
+        childLeft.Add(new TermQuery(new Term(FIELD, "xx")), Occur.SHOULD);
+        childLeft.Add(new TermQuery(new Term(FIELD, "w2")), Occur.MUST_NOT);
+        innerQuery.Add(childLeft.Build(), Occur.SHOULD);
         BooleanQuery.Builder childRight = new BooleanQuery.Builder();
-        childRight.Add(new TermQuery(new Term(FIELD, "w3")), BooleanClause.Occur.MUST);
-        childRight.Add(new TermQuery(new Term(FIELD, "w4")), BooleanClause.Occur.MUST);
-        innerQuery.Add(childRight.Build(), BooleanClause.Occur.SHOULD);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.SHOULD);
+        childRight.Add(new TermQuery(new Term(FIELD, "w3")), Occur.MUST);
+        childRight.Add(new TermQuery(new Term(FIELD, "w4")), Occur.MUST);
+        innerQuery.Add(childRight.Build(), Occur.SHOULD);
+        outerQuery.Add(innerQuery.Build(), Occur.SHOULD);
         Qtest(outerQuery.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBQ9()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.MUST);
+        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.MUST);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), BooleanClause.Occur.SHOULD);
+        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), Occur.SHOULD);
         BooleanQuery.Builder childLeft = new BooleanQuery.Builder();
-        childLeft.Add(new TermQuery(new Term(FIELD, "xx")), BooleanClause.Occur.MUST_NOT);
-        childLeft.Add(new TermQuery(new Term(FIELD, "w2")), BooleanClause.Occur.SHOULD);
-        innerQuery.Add(childLeft.Build(), BooleanClause.Occur.SHOULD);
+        childLeft.Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST_NOT);
+        childLeft.Add(new TermQuery(new Term(FIELD, "w2")), Occur.SHOULD);
+        innerQuery.Add(childLeft.Build(), Occur.SHOULD);
         BooleanQuery.Builder childRight = new BooleanQuery.Builder();
-        childRight.Add(new TermQuery(new Term(FIELD, "w3")), BooleanClause.Occur.MUST);
-        childRight.Add(new TermQuery(new Term(FIELD, "w4")), BooleanClause.Occur.MUST);
-        innerQuery.Add(childRight.Build(), BooleanClause.Occur.MUST_NOT);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.SHOULD);
+        childRight.Add(new TermQuery(new Term(FIELD, "w3")), Occur.MUST);
+        childRight.Add(new TermQuery(new Term(FIELD, "w4")), Occur.MUST);
+        innerQuery.Add(childRight.Build(), Occur.MUST_NOT);
+        outerQuery.Add(innerQuery.Build(), Occur.SHOULD);
         Qtest(outerQuery.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBQ10()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.MUST);
+        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.MUST);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), BooleanClause.Occur.SHOULD);
+        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), Occur.SHOULD);
         BooleanQuery.Builder childLeft = new BooleanQuery.Builder();
-        childLeft.Add(new TermQuery(new Term(FIELD, "xx")), BooleanClause.Occur.MUST_NOT);
-        childLeft.Add(new TermQuery(new Term(FIELD, "w2")), BooleanClause.Occur.SHOULD);
-        innerQuery.Add(childLeft.Build(), BooleanClause.Occur.SHOULD);
+        childLeft.Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST_NOT);
+        childLeft.Add(new TermQuery(new Term(FIELD, "w2")), Occur.SHOULD);
+        innerQuery.Add(childLeft.Build(), Occur.SHOULD);
         BooleanQuery.Builder childRight = new BooleanQuery.Builder();
-        childRight.Add(new TermQuery(new Term(FIELD, "w3")), BooleanClause.Occur.MUST);
-        childRight.Add(new TermQuery(new Term(FIELD, "w4")), BooleanClause.Occur.MUST);
-        innerQuery.Add(childRight.Build(), BooleanClause.Occur.MUST_NOT);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.MUST);
+        childRight.Add(new TermQuery(new Term(FIELD, "w3")), Occur.MUST);
+        childRight.Add(new TermQuery(new Term(FIELD, "w4")), Occur.MUST);
+        innerQuery.Add(childRight.Build(), Occur.MUST_NOT);
+        outerQuery.Add(innerQuery.Build(), Occur.MUST);
         Qtest(outerQuery.Build(), new int[] { 1 });
     }
 
     public virtual void TestBQ11()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.SHOULD);
+        query.Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD);
         TermQuery boostedQuery = new TermQuery(new Term(FIELD, "w1"));
-        query.Add(new BoostQuery(boostedQuery, 1000), BooleanClause.Occur.SHOULD);
+        query.Add(new BoostQuery(boostedQuery, 1000), Occur.SHOULD);
         Qtest(query.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBQ14()
     {
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        q.Add(new TermQuery(new Term(FIELD, "QQQQQ")), BooleanClause.Occur.SHOULD);
-        q.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.SHOULD);
+        q.Add(new TermQuery(new Term(FIELD, "QQQQQ")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD);
         Qtest(q.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBQ15()
     {
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        q.Add(new TermQuery(new Term(FIELD, "QQQQQ")), BooleanClause.Occur.MUST_NOT);
-        q.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.SHOULD);
+        q.Add(new TermQuery(new Term(FIELD, "QQQQQ")), Occur.MUST_NOT);
+        q.Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD);
         Qtest(q.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBQ16()
     {
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        q.Add(new TermQuery(new Term(FIELD, "QQQQQ")), BooleanClause.Occur.SHOULD);
+        q.Add(new TermQuery(new Term(FIELD, "QQQQQ")), Occur.SHOULD);
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.SHOULD);
-        booleanQuery.Add(new TermQuery(new Term(FIELD, "xx")), BooleanClause.Occur.MUST_NOT);
-        q.Add(booleanQuery.Build(), BooleanClause.Occur.SHOULD);
+        booleanQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD);
+        booleanQuery.Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST_NOT);
+        q.Add(booleanQuery.Build(), Occur.SHOULD);
         Qtest(q.Build(), new int[] { 0, 1 });
     }
 
     public virtual void TestBQ17()
     {
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        q.Add(new TermQuery(new Term(FIELD, "w2")), BooleanClause.Occur.SHOULD);
+        q.Add(new TermQuery(new Term(FIELD, "w2")), Occur.SHOULD);
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.SHOULD);
-        booleanQuery.Add(new TermQuery(new Term(FIELD, "xx")), BooleanClause.Occur.MUST_NOT);
-        q.Add(booleanQuery.Build(), BooleanClause.Occur.SHOULD);
+        booleanQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD);
+        booleanQuery.Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST_NOT);
+        q.Add(booleanQuery.Build(), Occur.SHOULD);
         Qtest(q.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBQ19()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.MUST_NOT);
-        query.Add(new TermQuery(new Term(FIELD, "w3")), BooleanClause.Occur.SHOULD);
+        query.Add(new TermQuery(new Term(FIELD, "yy")), Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(FIELD, "w3")), Occur.SHOULD);
         Qtest(query.Build(), new int[] { 0, 1 });
     }
 
@@ -398,180 +398,180 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     {
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         q.SetMinimumNumberShouldMatch(2);
-        q.Add(new TermQuery(new Term(FIELD, "QQQQQ")), BooleanClause.Occur.SHOULD);
-        q.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.SHOULD);
-        q.Add(new TermQuery(new Term(FIELD, "zz")), BooleanClause.Occur.SHOULD);
-        q.Add(new TermQuery(new Term(FIELD, "w5")), BooleanClause.Occur.SHOULD);
-        q.Add(new TermQuery(new Term(FIELD, "w4")), BooleanClause.Occur.SHOULD);
+        q.Add(new TermQuery(new Term(FIELD, "QQQQQ")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term(FIELD, "yy")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term(FIELD, "zz")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term(FIELD, "w5")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term(FIELD, "w4")), Occur.SHOULD);
         Qtest(q.Build(), new int[] { 0, 3 });
     }
 
     public virtual void TestBQ21()
     {
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        q.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.SHOULD);
-        q.Add(new TermQuery(new Term(FIELD, "zz")), BooleanClause.Occur.SHOULD);
+        q.Add(new TermQuery(new Term(FIELD, "yy")), Occur.SHOULD);
+        q.Add(new TermQuery(new Term(FIELD, "zz")), Occur.SHOULD);
         Qtest(q.Build(), new int[] { 1, 2, 3 });
     }
 
     public virtual void TestBQ23()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.FILTER);
-        query.Add(new TermQuery(new Term(FIELD, "w2")), BooleanClause.Occur.FILTER);
+        query.Add(new TermQuery(new Term(FIELD, "w1")), Occur.FILTER);
+        query.Add(new TermQuery(new Term(FIELD, "w2")), Occur.FILTER);
         Qtest(query.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBQ24()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.FILTER);
-        query.Add(new TermQuery(new Term(FIELD, "w2")), BooleanClause.Occur.SHOULD);
+        query.Add(new TermQuery(new Term(FIELD, "w1")), Occur.FILTER);
+        query.Add(new TermQuery(new Term(FIELD, "w2")), Occur.SHOULD);
         Qtest(query.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBQ25()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.FILTER);
-        query.Add(new TermQuery(new Term(FIELD, "w2")), BooleanClause.Occur.MUST);
+        query.Add(new TermQuery(new Term(FIELD, "w1")), Occur.FILTER);
+        query.Add(new TermQuery(new Term(FIELD, "w2")), Occur.MUST);
         Qtest(query.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestBQ26()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.FILTER);
-        query.Add(new TermQuery(new Term(FIELD, "xx")), BooleanClause.Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(FIELD, "w1")), Occur.FILTER);
+        query.Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST_NOT);
         Qtest(query.Build(), new int[] { 0, 1 });
     }
 
     public virtual void TestMultiFieldBQ1()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(ALTFIELD, "w2")), BooleanClause.Occur.MUST);
+        query.Add(new TermQuery(new Term(FIELD, "w1")), Occur.MUST);
+        query.Add(new TermQuery(new Term(ALTFIELD, "w2")), Occur.MUST);
         Qtest(query.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestMultiFieldBQ2()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(ALTFIELD, "w3")), BooleanClause.Occur.MUST);
+        query.Add(new TermQuery(new Term(FIELD, "yy")), Occur.MUST);
+        query.Add(new TermQuery(new Term(ALTFIELD, "w3")), Occur.MUST);
         Qtest(query.Build(), new int[] { 2, 3 });
     }
 
     public virtual void TestMultiFieldBQ3()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(FIELD, "yy")), BooleanClause.Occur.SHOULD);
-        query.Add(new TermQuery(new Term(ALTFIELD, "w3")), BooleanClause.Occur.MUST);
+        query.Add(new TermQuery(new Term(FIELD, "yy")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term(ALTFIELD, "w3")), Occur.MUST);
         Qtest(query.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestMultiFieldBQ4()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.SHOULD);
+        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(FIELD, "xx")), BooleanClause.Occur.MUST_NOT);
-        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "w2")), BooleanClause.Occur.SHOULD);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.SHOULD);
+        innerQuery.Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST_NOT);
+        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "w2")), Occur.SHOULD);
+        outerQuery.Add(innerQuery.Build(), Occur.SHOULD);
         Qtest(outerQuery.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestMultiFieldBQ5()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.SHOULD);
+        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "qq")), BooleanClause.Occur.MUST);
-        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "w2")), BooleanClause.Occur.SHOULD);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.SHOULD);
+        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "qq")), Occur.MUST);
+        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "w2")), Occur.SHOULD);
+        outerQuery.Add(innerQuery.Build(), Occur.SHOULD);
         Qtest(outerQuery.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestMultiFieldBQ6()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.SHOULD);
+        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "qq")), BooleanClause.Occur.MUST_NOT);
-        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "w5")), BooleanClause.Occur.SHOULD);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.MUST_NOT);
+        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "qq")), Occur.MUST_NOT);
+        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "w5")), Occur.SHOULD);
+        outerQuery.Add(innerQuery.Build(), Occur.MUST_NOT);
         Qtest(outerQuery.Build(), new int[] { 1, 2, 3 });
     }
 
     public virtual void TestMultiFieldBQ7()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.MUST);
+        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.MUST);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "qq")), BooleanClause.Occur.SHOULD);
+        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "qq")), Occur.SHOULD);
         BooleanQuery.Builder childLeft = new BooleanQuery.Builder();
-        childLeft.Add(new TermQuery(new Term(ALTFIELD, "xx")), BooleanClause.Occur.SHOULD);
-        childLeft.Add(new TermQuery(new Term(ALTFIELD, "w2")), BooleanClause.Occur.MUST_NOT);
-        innerQuery.Add(childLeft.Build(), BooleanClause.Occur.SHOULD);
+        childLeft.Add(new TermQuery(new Term(ALTFIELD, "xx")), Occur.SHOULD);
+        childLeft.Add(new TermQuery(new Term(ALTFIELD, "w2")), Occur.MUST_NOT);
+        innerQuery.Add(childLeft.Build(), Occur.SHOULD);
         BooleanQuery.Builder childRight = new BooleanQuery.Builder();
-        childRight.Add(new TermQuery(new Term(ALTFIELD, "w3")), BooleanClause.Occur.MUST);
-        childRight.Add(new TermQuery(new Term(ALTFIELD, "w4")), BooleanClause.Occur.MUST);
-        innerQuery.Add(childRight.Build(), BooleanClause.Occur.SHOULD);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.MUST);
+        childRight.Add(new TermQuery(new Term(ALTFIELD, "w3")), Occur.MUST);
+        childRight.Add(new TermQuery(new Term(ALTFIELD, "w4")), Occur.MUST);
+        innerQuery.Add(childRight.Build(), Occur.SHOULD);
+        outerQuery.Add(innerQuery.Build(), Occur.MUST);
         Qtest(outerQuery.Build(), new int[] { 0 });
     }
 
     public virtual void TestMultiFieldBQ8()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(ALTFIELD, "w1")), BooleanClause.Occur.MUST);
+        outerQuery.Add(new TermQuery(new Term(ALTFIELD, "w1")), Occur.MUST);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), BooleanClause.Occur.SHOULD);
+        innerQuery.Add(new TermQuery(new Term(FIELD, "qq")), Occur.SHOULD);
         BooleanQuery.Builder childLeft = new BooleanQuery.Builder();
-        childLeft.Add(new TermQuery(new Term(ALTFIELD, "xx")), BooleanClause.Occur.SHOULD);
-        childLeft.Add(new TermQuery(new Term(FIELD, "w2")), BooleanClause.Occur.MUST_NOT);
-        innerQuery.Add(childLeft.Build(), BooleanClause.Occur.SHOULD);
+        childLeft.Add(new TermQuery(new Term(ALTFIELD, "xx")), Occur.SHOULD);
+        childLeft.Add(new TermQuery(new Term(FIELD, "w2")), Occur.MUST_NOT);
+        innerQuery.Add(childLeft.Build(), Occur.SHOULD);
         BooleanQuery.Builder childRight = new BooleanQuery.Builder();
-        childRight.Add(new TermQuery(new Term(ALTFIELD, "w3")), BooleanClause.Occur.MUST);
-        childRight.Add(new TermQuery(new Term(FIELD, "w4")), BooleanClause.Occur.MUST);
-        innerQuery.Add(childRight.Build(), BooleanClause.Occur.SHOULD);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.SHOULD);
+        childRight.Add(new TermQuery(new Term(ALTFIELD, "w3")), Occur.MUST);
+        childRight.Add(new TermQuery(new Term(FIELD, "w4")), Occur.MUST);
+        innerQuery.Add(childRight.Build(), Occur.SHOULD);
+        outerQuery.Add(innerQuery.Build(), Occur.SHOULD);
         Qtest(outerQuery.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestMultiFieldBQ9()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.MUST);
+        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.MUST);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "qq")), BooleanClause.Occur.SHOULD);
+        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "qq")), Occur.SHOULD);
         BooleanQuery.Builder childLeft = new BooleanQuery.Builder();
-        childLeft.Add(new TermQuery(new Term(FIELD, "xx")), BooleanClause.Occur.MUST_NOT);
-        childLeft.Add(new TermQuery(new Term(FIELD, "w2")), BooleanClause.Occur.SHOULD);
-        innerQuery.Add(childLeft.Build(), BooleanClause.Occur.SHOULD);
+        childLeft.Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST_NOT);
+        childLeft.Add(new TermQuery(new Term(FIELD, "w2")), Occur.SHOULD);
+        innerQuery.Add(childLeft.Build(), Occur.SHOULD);
         BooleanQuery.Builder childRight = new BooleanQuery.Builder();
-        childRight.Add(new TermQuery(new Term(ALTFIELD, "w3")), BooleanClause.Occur.MUST);
-        childRight.Add(new TermQuery(new Term(FIELD, "w4")), BooleanClause.Occur.MUST);
-        innerQuery.Add(childRight.Build(), BooleanClause.Occur.MUST_NOT);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.SHOULD);
+        childRight.Add(new TermQuery(new Term(ALTFIELD, "w3")), Occur.MUST);
+        childRight.Add(new TermQuery(new Term(FIELD, "w4")), Occur.MUST);
+        innerQuery.Add(childRight.Build(), Occur.MUST_NOT);
+        outerQuery.Add(innerQuery.Build(), Occur.SHOULD);
         Qtest(outerQuery.Build(), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestMultiFieldBQ10()
     {
         BooleanQuery.Builder outerQuery = new BooleanQuery.Builder();
-        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.MUST);
+        outerQuery.Add(new TermQuery(new Term(FIELD, "w1")), Occur.MUST);
         BooleanQuery.Builder innerQuery = new BooleanQuery.Builder();
-        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "qq")), BooleanClause.Occur.SHOULD);
+        innerQuery.Add(new TermQuery(new Term(ALTFIELD, "qq")), Occur.SHOULD);
         BooleanQuery.Builder childLeft = new BooleanQuery.Builder();
-        childLeft.Add(new TermQuery(new Term(FIELD, "xx")), BooleanClause.Occur.MUST_NOT);
-        childLeft.Add(new TermQuery(new Term(ALTFIELD, "w2")), BooleanClause.Occur.SHOULD);
-        innerQuery.Add(childLeft.Build(), BooleanClause.Occur.SHOULD);
+        childLeft.Add(new TermQuery(new Term(FIELD, "xx")), Occur.MUST_NOT);
+        childLeft.Add(new TermQuery(new Term(ALTFIELD, "w2")), Occur.SHOULD);
+        innerQuery.Add(childLeft.Build(), Occur.SHOULD);
         BooleanQuery.Builder childRight = new BooleanQuery.Builder();
-        childRight.Add(new TermQuery(new Term(ALTFIELD, "w3")), BooleanClause.Occur.MUST);
-        childRight.Add(new TermQuery(new Term(FIELD, "w4")), BooleanClause.Occur.MUST);
-        innerQuery.Add(childRight.Build(), BooleanClause.Occur.MUST_NOT);
-        outerQuery.Add(innerQuery.Build(), BooleanClause.Occur.MUST);
+        childRight.Add(new TermQuery(new Term(ALTFIELD, "w3")), Occur.MUST);
+        childRight.Add(new TermQuery(new Term(FIELD, "w4")), Occur.MUST);
+        innerQuery.Add(childRight.Build(), Occur.MUST_NOT);
+        outerQuery.Add(innerQuery.Build(), Occur.MUST);
         Qtest(outerQuery.Build(), new int[] { 1 });
     }
 
@@ -579,9 +579,9 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         PhraseQuery leftChild = new PhraseQuery(FIELD, "w1", "w2");
-        query.Add(leftChild, BooleanClause.Occur.SHOULD);
+        query.Add(leftChild, Occur.SHOULD);
         PhraseQuery rightChild = new PhraseQuery(ALTFIELD, "w1", "w2");
-        query.Add(rightChild, BooleanClause.Occur.SHOULD);
+        query.Add(rightChild, Occur.SHOULD);
         Qtest(query.Build(), new int[] { 0 });
     }
 
@@ -589,9 +589,9 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         PhraseQuery leftChild = new PhraseQuery(FIELD, "w1", "w3");
-        query.Add(leftChild, BooleanClause.Occur.SHOULD);
+        query.Add(leftChild, Occur.SHOULD);
         PhraseQuery rightChild = new PhraseQuery(ALTFIELD, "w1", "w3");
-        query.Add(rightChild, BooleanClause.Occur.SHOULD);
+        query.Add(rightChild, Occur.SHOULD);
         Qtest(query.Build(), new int[] { 1, 3 });
     }
 
@@ -599,9 +599,9 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         PhraseQuery leftChild = new PhraseQuery(1, FIELD, "w1", "w2");
-        query.Add(leftChild, BooleanClause.Occur.SHOULD);
+        query.Add(leftChild, Occur.SHOULD);
         PhraseQuery rightChild = new PhraseQuery(1, ALTFIELD, "w1", "w2");
-        query.Add(rightChild, BooleanClause.Occur.SHOULD);
+        query.Add(rightChild, Occur.SHOULD);
         Qtest(query.Build(), new int[] { 0, 1, 2 });
     }
 
@@ -609,9 +609,9 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         PhraseQuery leftChild = new PhraseQuery(1, FIELD, "w2", "w3");
-        query.Add(leftChild, BooleanClause.Occur.SHOULD);
+        query.Add(leftChild, Occur.SHOULD);
         PhraseQuery rightChild = new PhraseQuery(1, ALTFIELD, "w2", "w3");
-        query.Add(rightChild, BooleanClause.Occur.SHOULD);
+        query.Add(rightChild, Occur.SHOULD);
         Qtest(query.Build(), new int[] { 0, 1, 2, 3 });
     }
 
@@ -619,9 +619,9 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         PhraseQuery leftChild = new PhraseQuery(1, FIELD, "w3", "w2");
-        query.Add(leftChild, BooleanClause.Occur.SHOULD);
+        query.Add(leftChild, Occur.SHOULD);
         PhraseQuery rightChild = new PhraseQuery(1, ALTFIELD, "w3", "w2");
-        query.Add(rightChild, BooleanClause.Occur.SHOULD);
+        query.Add(rightChild, Occur.SHOULD);
         Qtest(query.Build(), new int[] { 1, 3 });
     }
 
@@ -629,9 +629,9 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         PhraseQuery leftChild = new PhraseQuery(2, FIELD, "w3", "w2");
-        query.Add(leftChild, BooleanClause.Occur.SHOULD);
+        query.Add(leftChild, Occur.SHOULD);
         PhraseQuery rightChild = new PhraseQuery(2, ALTFIELD, "w3", "w2");
-        query.Add(rightChild, BooleanClause.Occur.SHOULD);
+        query.Add(rightChild, Occur.SHOULD);
         Qtest(query.Build(), new int[] { 0, 1, 3 });
     }
 
@@ -639,9 +639,9 @@ public class TestSimpleExplanations : BaseExplanationTestCase
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         PhraseQuery leftChild = new PhraseQuery(3, FIELD, "w3", "w2");
-        query.Add(leftChild, BooleanClause.Occur.SHOULD);
+        query.Add(leftChild, Occur.SHOULD);
         PhraseQuery rightChild = new PhraseQuery(1, ALTFIELD, "w3", "w2");
-        query.Add(rightChild, BooleanClause.Occur.SHOULD);
+        query.Add(rightChild, Occur.SHOULD);
         Qtest(query.Build(), new int[] { 0, 1, 2, 3 });
     }
 

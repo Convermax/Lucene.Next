@@ -92,6 +92,7 @@ public static class ScoreModeUtils
     {
         return PropMap[mode].needsScores;
     }
+
     /// <summary>
     /// /**
     /// Returns <c>true</c> if for this <see cref="ScoreMode"/> it is necessary to process all documents, or

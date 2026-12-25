@@ -4,11 +4,11 @@ using Lucene.Util;
 namespace Lucene.Codecs;
 
 /// <summary>
-/// One leaf <see cref="Lucene.Index.PointValues.PointTree"/> whose order of points can be changed. This class is useful for codecs
+/// One leaf <see cref="Lucene.Index.PointValues.IPointTree"/> whose order of points can be changed. This class is useful for codecs
 /// to optimize flush.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public abstract class MutablePointTree : PointValues.PointTree
+public abstract class MutablePointTree : PointValues.IPointTree
 {
     /// <summary>
     /// Sole constructor.
@@ -41,7 +41,7 @@ public abstract class MutablePointTree : PointValues.PointTree
     /// Restore values between i-th and j-th(excluding) in temporary storage into original storage.
     /// </summary>
     public abstract void Restore(int i, int j);
-    public PointValues.PointTree Clone()
+    public PointValues.IPointTree Clone()
     {
         throw new NotSupportedException();
     }

@@ -25,7 +25,7 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
         }
 
         private readonly Analyzer analyzer1;
-        public AnonymousDelegatingAnalyzerWrapper(Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
+        public AnonymousDelegatingAnalyzerWrapper(ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
         {
             this.analyzer1 = analyzer1;
         }
@@ -39,7 +39,7 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
         }
 
         private readonly Analyzer analyzer2;
-        public AnonymousDelegatingAnalyzerWrapper1(Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer2) : base(fallbackStrategy)
+        public AnonymousDelegatingAnalyzerWrapper1(ReuseStrategy fallbackStrategy, Analyzer analyzer2) : base(fallbackStrategy)
         {
             this.analyzer2 = analyzer2;
         }
@@ -60,7 +60,7 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
         }
 
         private readonly Analyzer analyzer1;
-        public AnonymousDelegatingAnalyzerWrapper2(Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
+        public AnonymousDelegatingAnalyzerWrapper2(ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
         {
             this.analyzer1 = analyzer1;
         }
@@ -95,7 +95,7 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
         }
 
         private readonly Analyzer analyzer1;
-        public AnonymousDelegatingAnalyzerWrapper3(Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
+        public AnonymousDelegatingAnalyzerWrapper3(ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
         {
             this.analyzer1 = analyzer1;
         }

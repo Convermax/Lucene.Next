@@ -19,24 +19,24 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// <summary>
 /// Builds a <see cref="TermQuery"/> object from a <see cref="FieldQueryNode"/> object.
 /// </summary>
-public class FieldQueryNodeBuilder : StandardQueryBuilder
+public class FieldQueryNodeBuilder : IStandardQueryBuilder
 {
     public FieldQueryNodeBuilder()
     {
     }
 
-    public virtual TermQuery Build(QueryNode queryNode)
+    public virtual TermQuery Build(IQueryNode queryNode)
     {
         FieldQueryNode fieldNode = (FieldQueryNode)(queryNode);
         return new TermQuery(new Term(fieldNode.GetFieldAsString(), fieldNode.GetTextAsString()));
     }
 
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

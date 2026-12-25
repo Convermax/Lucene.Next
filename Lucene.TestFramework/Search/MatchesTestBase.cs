@@ -89,14 +89,14 @@ public abstract class MatchesTestBase : LuceneTestCase
             IList<LeafReaderContext> leafContexts = searcher.GetLeafContexts();
             LeafReaderContext ctx = leafContexts[ReaderUtil.SubIndex(expected[i][0], leafContexts)];
             int doc = expected[i][0] - ctx.docBase;
-            Matches matches = w.Matches(ctx, doc);
+            IMatches matches = w.Matches(ctx, doc);
             if (matches == null)
             {
                 AssertEquals(expected[i].Length, 1);
                 continue;
             }
 
-            MatchesIterator it = matches.GetMatches(field);
+            IMatchesIterator it = matches.GetMatches(field);
             if (expected[i].Length == 1)
             {
                 AssertNull(it);
@@ -123,14 +123,14 @@ public abstract class MatchesTestBase : LuceneTestCase
             IList<LeafReaderContext> leafContexts = searcher.GetLeafContexts();
             LeafReaderContext ctx = leafContexts[ReaderUtil.SubIndex(i, leafContexts)];
             int doc = i - ctx.docBase;
-            Matches matches = w.Matches(ctx, doc);
+            IMatches matches = w.Matches(ctx, doc);
             if (matches == null)
             {
                 AssertEquals("Expected to get matches on document " + i, 0, expected[i]);
                 continue;
             }
 
-            MatchesIterator it = matches.GetMatches(field);
+            IMatchesIterator it = matches.GetMatches(field);
             if (expected[i] == 0)
             {
                 AssertNull(it);
@@ -157,7 +157,7 @@ public abstract class MatchesTestBase : LuceneTestCase
     /// <param name = "it">an iterator</param>
     /// <param name = "expected">an array of expected start and end pairs and start and end offsets; the entry
     ///     at position 0 is ignored</param>
-    protected virtual void CheckFieldMatches(MatchesIterator it, int[] expected)
+    protected virtual void CheckFieldMatches(IMatchesIterator it, int[] expected)
     {
         int pos = 1;
         while (it.Next())
@@ -189,10 +189,10 @@ public abstract class MatchesTestBase : LuceneTestCase
             IList<LeafReaderContext> leafContexts = searcher.GetLeafContexts();
             LeafReaderContext ctx = leafContexts[ReaderUtil.SubIndex(i, leafContexts)];
             int doc = i - ctx.docBase;
-            Matches matches = w.Matches(ctx, doc);
+            IMatches matches = w.Matches(ctx, doc);
             if (expected[i])
             {
-                MatchesIterator mi = matches.GetMatches(field);
+                IMatchesIterator mi = matches.GetMatches(field);
                 AssertTrue(mi.Next());
                 AssertEquals(-1, mi.StartPosition());
                 while (mi.Next())
@@ -221,7 +221,7 @@ public abstract class MatchesTestBase : LuceneTestCase
             IList<LeafReaderContext> leafContexts = searcher.GetLeafContexts();
             LeafReaderContext ctx = leafContexts[ReaderUtil.SubIndex(i, leafContexts)];
             int doc = i - ctx.docBase;
-            Matches matches = w.Matches(ctx, doc);
+            IMatches matches = w.Matches(ctx, doc);
             if (matches == null)
             {
                 AssertEquals("Expected to get no matches on document " + i, 0, expectedNames[i].Length);
@@ -252,13 +252,13 @@ public abstract class MatchesTestBase : LuceneTestCase
             IList<LeafReaderContext> leafContexts = searcher.GetLeafContexts();
             LeafReaderContext ctx = leafContexts[ReaderUtil.SubIndex(i, leafContexts)];
             int doc = i - ctx.docBase;
-            Matches matches = w.Matches(ctx, doc);
+            IMatches matches = w.Matches(ctx, doc);
             if (matches == null)
             {
                 return;
             }
 
-            MatchesIterator mi = matches.GetMatches(field);
+            IMatchesIterator mi = matches.GetMatches(field);
             if (mi == null)
             {
                 return;
@@ -285,14 +285,14 @@ public abstract class MatchesTestBase : LuceneTestCase
             IList<LeafReaderContext> leafContexts = searcher.GetLeafContexts();
             LeafReaderContext ctx = leafContexts[ReaderUtil.SubIndex(i, leafContexts)];
             int doc = i - ctx.docBase;
-            Matches matches = w.Matches(ctx, doc);
+            IMatches matches = w.Matches(ctx, doc);
             if (matches == null)
             {
                 AssertEquals(expected[i].Length, 0);
                 continue;
             }
 
-            MatchesIterator it = matches.GetMatches(field);
+            IMatchesIterator it = matches.GetMatches(field);
             if (expected[i].Length == 0)
             {
                 AssertNull(it);
@@ -303,13 +303,13 @@ public abstract class MatchesTestBase : LuceneTestCase
         }
     }
 
-    private void CheckTerms(TermMatch[][] expected, MatchesIterator it)
+    private void CheckTerms(TermMatch[][] expected, IMatchesIterator it)
     {
         int upTo = 0;
         while (it.Next())
         {
             HashSet<TermMatch> expectedMatches = new HashSet<TermMatch>(Arrays.AsList(expected[upTo]));
-            MatchesIterator submatches = it.GetSubMatches();
+            IMatchesIterator submatches = it.GetSubMatches();
             while (submatches.Next())
             {
                 TermMatch tm = new TermMatch(submatches.StartPosition(), submatches.StartOffset(), submatches.EndOffset());

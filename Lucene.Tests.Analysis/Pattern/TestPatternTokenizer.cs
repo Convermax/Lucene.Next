@@ -114,7 +114,7 @@ public class TestPatternTokenizer : BaseTokenStreamTestCase
     private static string TsToString(TokenStream @in)
     {
         StringBuilder @out = new StringBuilder();
-        CharTermAttribute termAtt = @in.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        ICharTermAttribute termAtt = @in.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         // extra safety to enforce, that the state is not preserved and also
         // assign bogus values
         @in.ClearAttributes();

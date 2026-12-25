@@ -11,7 +11,7 @@ public abstract class VectorColumn : Column
     /// Creates a VectorColumn with the given field name, type, and density.
     /// </summary>
     /// <exception cref="ArgumentException">if <c>fieldType.vectorDimension() &lt;= 0</c></exception>
-    private protected VectorColumn(string name, IndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
+    private protected VectorColumn(string name, IIndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
     {
     }
 }
@@ -43,7 +43,7 @@ public abstract class VectorColumn<T> : VectorColumn
     /// Creates a VectorColumn with the given field name, type, and density.
     /// </summary>
     /// <exception cref="ArgumentException">if <c>fieldType.vectorDimension() &lt;= 0</c></exception>
-    protected VectorColumn(string name, IndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
+    protected VectorColumn(string name, IIndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
     {
         if (fieldType.VectorDimension() <= 0)
         {

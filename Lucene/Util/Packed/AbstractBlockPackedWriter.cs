@@ -120,7 +120,7 @@ public abstract class AbstractBlockPackedWriter
     protected abstract void Flush();
     protected void WriteValues(int bitsRequired)
     {
-        PackedInts.Encoder encoder = PackedInts.GetEncoder(PackedInts.Format.PACKED, PackedInts.VERSION_CURRENT, bitsRequired);
+        PackedInts.IEncoder encoder = PackedInts.GetEncoder(PackedInts.Format.PACKED, PackedInts.VERSION_CURRENT, bitsRequired);
         int iterations = values.Length / encoder.ByteValueCount();
         int blockSize = encoder.ByteBlockCount() * iterations;
         if (blocks == null || blocks.Length < blockSize)

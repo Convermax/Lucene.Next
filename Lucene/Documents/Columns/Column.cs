@@ -33,7 +33,7 @@ public abstract class Column
     }
 
     private readonly string name;
-    private readonly IndexableFieldType fieldType;
+    private readonly IIndexableFieldType fieldType;
     private readonly DensityEnum density;
     /// <summary>
     /// Creates a Column with the given field name, type, and density.
@@ -41,7 +41,7 @@ public abstract class Column
     /// <param name = "name">the field name</param>
     /// <param name = "fieldType">describes how this field should be indexed</param>
     /// <param name = "density">whether this column has a value for every document in the batch</param>
-    protected Column(string name, IndexableFieldType fieldType, DensityEnum density)
+    protected Column(string name, IIndexableFieldType fieldType, DensityEnum density)
     {
         this.name = Objects.RequireNonNull(name, "field name must not be null");
         this.fieldType = Objects.RequireNonNull(fieldType, "field type must not be null");
@@ -59,7 +59,7 @@ public abstract class Column
     /// <summary>
     /// Returns the field type describing how this field is indexed.
     /// </summary>
-    public virtual IndexableFieldType FieldType()
+    public virtual IIndexableFieldType FieldType()
     {
         return fieldType;
     }

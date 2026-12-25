@@ -3,7 +3,6 @@ using Lucene.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
@@ -51,7 +50,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         private int i;
         private Scorable scorer;
@@ -118,7 +117,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector1 : LeafCollector
+    private sealed class AnonymousLeafCollector1 : ILeafCollector
     {
         private int i;
         private Scorable scorer;
@@ -177,7 +176,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector2 : LeafCollector
+    private sealed class AnonymousLeafCollector2 : ILeafCollector
     {
         private int i;
         private Scorable scorer;
@@ -227,7 +226,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector3 : LeafCollector
+    private sealed class AnonymousLeafCollector3 : ILeafCollector
     {
         private int i;
         private Scorable scorer;
@@ -283,7 +282,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector4 : LeafCollector
+    private sealed class AnonymousLeafCollector4 : ILeafCollector
     {
         private int i;
         private Scorable scorer;
@@ -344,7 +343,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector5 : LeafCollector
+    private sealed class AnonymousLeafCollector5 : ILeafCollector
     {
         private int i;
         private Scorable scorer;
@@ -439,7 +438,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         doc1.Add(new StringField("field", "quux", Field.Store.NO));
         Document doc2 = new Document();
         Document doc3 = new Document();
-        foreach (IndexableField field in doc1)
+        foreach (IIndexableField field in doc1)
         {
             doc2.Add(field);
             doc3.Add(field);
@@ -457,7 +456,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         Query query = new BooleanQuery.Builder().Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("field", "foo"))), 1F), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("field", "bar"))), 1.5F), Occur.SHOULD).Add(new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("field", "quux"))), 0.1F), Occur.SHOULD).Build();
         IndexSearcher searcher = NewSearcher(reader);
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1F);
-        Bits liveDocs = new AnonymousBits();
+        IBits liveDocs = new AnonymousBits();
         // Test min competitive scores that exercise different execution modes
         foreach (float minCompetitiveScore in new float[]
         {
@@ -470,7 +469,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         )
         {
             BulkScorer scorer = weight.BulkScorer(searcher.GetIndexReader().Leaves()[0]);
-            LeafCollector collector = new AnonymousLeafCollector6(minCompetitiveScore);
+            ILeafCollector collector = new AnonymousLeafCollector6(minCompetitiveScore);
             scorer.Score(collector, liveDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
             collector.Finish();
         }
@@ -479,7 +478,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousBits : Bits
+    private sealed class AnonymousBits : IBits
     {
         public bool Get(int index)
         {
@@ -492,7 +491,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector6 : LeafCollector
+    private sealed class AnonymousLeafCollector6 : ILeafCollector
     {
         internal int i = 0;
         private float minCompetitiveScore;
@@ -577,7 +576,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector7 : LeafCollector
+    private sealed class AnonymousLeafCollector7 : ILeafCollector
     {
         private int i;
         private Scorable scorer;
@@ -648,13 +647,13 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TOP_SCORES, 1F).Scorer(context);
                 BulkScorer bulkScorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), filterScorer);
                 // acceptDocs that excludes doc 1
-                Bits acceptDocs = new AnonymousBits1(numDocs);
+                IBits acceptDocs = new AnonymousBits1(numDocs);
                 bulkScorer.Score(new AnonymousLeafCollector8(), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
             }
         }
     }
 
-    private sealed class AnonymousBits1 : Bits
+    private sealed class AnonymousBits1 : IBits
     {
         public bool Get(int index)
         {
@@ -673,7 +672,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector8 : LeafCollector
+    private sealed class AnonymousLeafCollector8 : ILeafCollector
     {
         private int i;
         private Scorable scorer;
@@ -923,7 +922,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector9 : LeafCollector
+    private sealed class AnonymousLeafCollector9 : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -997,7 +996,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLeafCollector10 : LeafCollector
+    private sealed class AnonymousLeafCollector10 : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -1096,7 +1095,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(collectedDocs[0], scoredDocs[0]);
     }
 
-    private sealed class AnonymousLeafCollector11 : LeafCollector
+    private sealed class AnonymousLeafCollector11 : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -1318,11 +1317,11 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         Query dense1 = new CountingScorerQuery(new TermQuery(new Term("body", "dense1")), minAdvanceShallowTarget, minGetMaxScoreUpTo, new int[1]);
         Query dense2 = new TermQuery(new Term("body", "dense2"));
 
-        BooleanQuery innerOr = new BooleanQuery.Builder().Add(dense1, BooleanClause.Occur.SHOULD).Add(dense2, BooleanClause.Occur.SHOULD).Build();
+        BooleanQuery innerOr = new BooleanQuery.Builder().Add(dense1, Occur.SHOULD).Add(dense2, Occur.SHOULD).Build();
 
         Query filter = new TermQuery(new Term("filter", "yes"));
 
-        BooleanQuery outerQuery = new BooleanQuery.Builder().Add(innerOr, BooleanClause.Occur.MUST).Add(filter, BooleanClause.Occur.FILTER).Build();
+        BooleanQuery outerQuery = new BooleanQuery.Builder().Add(innerOr, Occur.MUST).Add(filter, Occur.FILTER).Build();
 
         Query rewritten = searcher.Rewrite(outerQuery);
         Weight weight = searcher.CreateWeight(rewritten, ScoreMode.TOP_SCORES, 1F);
@@ -1344,7 +1343,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLeafCollector12() : LeafCollector
+    private sealed class AnonymousLeafCollector12() : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -1374,12 +1373,12 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         IndexSearcher searcher = new IndexSearcher(reader);
         searcher.SetQueryCache(null);
 
-        BooleanQuery innerOr = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "dense1")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("body", "dense2")), BooleanClause.Occur.SHOULD).Build();
+        BooleanQuery innerOr = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "dense1")), Occur.SHOULD).Add(new TermQuery(new Term("body", "dense2")), Occur.SHOULD).Build();
 
         int[] twoPhaseIntoBitSetCalls = new int[] { 0 };
         Query delegateFilterQuery = SortedNumericDocValuesField.NewSlowRangeQuery("filter", 1, 1);
         Query filterQuery = new CountingFilterQuery(delegateFilterQuery, null, twoPhaseIntoBitSetCalls, new int[1]);
-        BooleanQuery outerQuery = new BooleanQuery.Builder().Add(innerOr, BooleanClause.Occur.MUST).Add(filterQuery, BooleanClause.Occur.FILTER).Build();
+        BooleanQuery outerQuery = new BooleanQuery.Builder().Add(innerOr, Occur.MUST).Add(filterQuery, Occur.FILTER).Build();
         TopDocs topDocs = searcher.Search(outerQuery, 1000);
         AssertEquals(500, topDocs.totalHits.value);
         AssertTrue("Expected twoPhaseIntoBitSetCalls() to be called on the two-phase filter", twoPhaseIntoBitSetCalls[0] > 0);
@@ -1445,7 +1444,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                         return @in.GetMaxScore(upTo);
                     }
 
-                    public override void NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
+                    public override void NextDocsAndScores(int upTo, IBits liveDocs, DocAndFloatFeatureBuffer buffer)
                     {
                         @in.NextDocsAndScores(upTo, liveDocs, buffer);
                         pclass.scoredDocs[0] += buffer.size;

@@ -11490,7 +11490,7 @@ public sealed class UAX29URLEmailTokenizerImpl
     /// <summary>
     /// Fills CharTermAttribute with the current token text.
     /// </summary>
-    public void GetText(CharTermAttribute t)
+    public void GetText(ICharTermAttribute t)
     {
         t.CopyBuffer(zzBuffer, zzStartRead, zzMarkedPos - zzStartRead);
     }

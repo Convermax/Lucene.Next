@@ -22,20 +22,20 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// <summary>
 /// Builds a BooleanQuery of SHOULD clauses, possibly with some minimum number to match.
 /// </summary>
-public class AnyQueryNodeBuilder : StandardQueryBuilder
+public class AnyQueryNodeBuilder : IStandardQueryBuilder
 {
     public AnyQueryNodeBuilder()
     {
     }
 
-    public virtual BooleanQuery Build(QueryNode queryNode)
+    public virtual BooleanQuery Build(IQueryNode queryNode)
     {
         AnyQueryNode andNode = (AnyQueryNode)(queryNode);
         BooleanQuery.Builder bQuery = new BooleanQuery.Builder();
-        IList<QueryNode> children = andNode.GetChildren();
+        IList<IQueryNode> children = andNode.GetChildren();
         if (children != null)
         {
-            foreach (QueryNode child in children)
+            foreach (IQueryNode child in children)
             {
                 object obj = child.GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID);
                 if (obj != null)
@@ -43,7 +43,7 @@ public class AnyQueryNodeBuilder : StandardQueryBuilder
                     Query query = (Query)(obj);
                     try
                     {
-                        bQuery.Add(query, BooleanClause.Occur.SHOULD);
+                        bQuery.Add(query, Occur.SHOULD);
                     }
                     catch (TooManyClauses ex)
                     {
@@ -57,12 +57,12 @@ public class AnyQueryNodeBuilder : StandardQueryBuilder
         return bQuery.Build();
     }
 
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

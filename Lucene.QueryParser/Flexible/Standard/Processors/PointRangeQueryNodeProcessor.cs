@@ -40,7 +40,7 @@ public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
     {
     }
 
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         if (node is TermRangeQueryNode termRangeNode)
         {
@@ -125,12 +125,12 @@ public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

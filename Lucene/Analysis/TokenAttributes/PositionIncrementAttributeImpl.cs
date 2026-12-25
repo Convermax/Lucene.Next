@@ -3,15 +3,15 @@ using Lucene.Util;
 namespace Lucene.Analysis.TokenAttributes;
 
 /// <summary>
-/// Default implementation of <see cref="PositionIncrementAttribute"/>.
+/// Default implementation of <see cref="IPositionIncrementAttribute"/>.
 /// </summary>
-public class PositionIncrementAttributeImpl : AttributeImpl, PositionIncrementAttribute
+public class PositionIncrementAttribute : AttributeImpl, IPositionIncrementAttribute
 {
     private int positionIncrement = 1;
     /// <summary>
     /// Initialize this attribute with position increment of 1
     /// </summary>
-    public PositionIncrementAttributeImpl()
+    public PositionIncrementAttribute()
     {
     }
 
@@ -47,7 +47,7 @@ public class PositionIncrementAttributeImpl : AttributeImpl, PositionIncrementAt
             return true;
         }
 
-        if (other is PositionIncrementAttributeImpl _other)
+        if (other is PositionIncrementAttribute _other)
         {
             return positionIncrement == _other.positionIncrement;
         }
@@ -62,12 +62,12 @@ public class PositionIncrementAttributeImpl : AttributeImpl, PositionIncrementAt
 
     public override void CopyTo(AttributeImpl target)
     {
-        PositionIncrementAttribute t = (PositionIncrementAttribute)target;
+        IPositionIncrementAttribute t = (IPositionIncrementAttribute)target;
         t.SetPositionIncrement(positionIncrement);
     }
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector(typeof(PositionIncrementAttribute), "positionIncrement", positionIncrement);
+        reflector(typeof(IPositionIncrementAttribute), "positionIncrement", positionIncrement);
     }
 }

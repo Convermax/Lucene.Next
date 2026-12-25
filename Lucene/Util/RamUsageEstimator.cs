@@ -404,7 +404,7 @@ public sealed class RamUsageEstimator
                 return;
             }
 
-            if (query is Accountable a)
+            if (query is IAccountable a)
             {
                 total += a.RamBytesUsed();
             }
@@ -421,7 +421,7 @@ public sealed class RamUsageEstimator
             }
         }
 
-        public override QueryVisitor GetSubVisitor(BooleanClause.Occur occur, Query parent)
+        public override QueryVisitor GetSubVisitor(Occur occur, Query parent)
         {
             return this;
         }
@@ -441,7 +441,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(Query q, long defSize)
     {
-        if (q is Accountable a)
+        if (q is IAccountable a)
         {
             return a.RamBytesUsed();
         }
@@ -484,7 +484,7 @@ public sealed class RamUsageEstimator
         long size;
         switch (o)
         {
-            case Accountable a:
+            case IAccountable a:
                 size = a.RamBytesUsed();
                 break;
             case string s:
@@ -569,9 +569,9 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// Returns the size in bytes of the <see cref="Accountable"/> object, using its <c>Accountable.RamBytesUsed()</c> method. Returns 0, if the <see cref="Accountable"/> object is null.
+    /// Returns the size in bytes of the <see cref="IAccountable"/> object, using its <c>Accountable.RamBytesUsed()</c> method. Returns 0, if the <see cref="IAccountable"/> object is null.
     /// </summary>
-    public static long SizeOf(Accountable accountable)
+    public static long SizeOf(IAccountable accountable)
     {
         if (accountable == null)
         {
@@ -805,13 +805,13 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// Return the size of the provided array of <see cref="Accountable"/>s by summing up the shallow size of
-    /// the array and the memory usage reported by each <see cref="Accountable"/>.
+    /// Return the size of the provided array of <see cref="IAccountable"/>s by summing up the shallow size of
+    /// the array and the memory usage reported by each <see cref="IAccountable"/>.
     /// </summary>
-    public static long SizeOf(Accountable[] accountables)
+    public static long SizeOf(IAccountable[] accountables)
     {
         long size = ShallowSizeOf(accountables);
-        foreach (Accountable accountable in accountables)
+        foreach (IAccountable accountable in accountables)
         {
             if (accountable != null)
             {

@@ -17,7 +17,7 @@ namespace Lucene.Codecs;
 /// </para>
 /// </summary>
 /// <seealso cref="ServiceLoader"/>
-public abstract class Codec : NamedSPILoader<Codec>.NamedSPI
+public abstract class Codec : NamedSPILoader<Codec>.INamedSPI
 {
     /// <summary>
     /// This static holder class prevents classloading deadlock by delaying init of default codecs and

@@ -130,7 +130,7 @@ public sealed class IndexOrDocValuesQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.MUST, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.MUST, this);
         indexQuery.Visit(v);
         dvQuery.Visit(v);
     }
@@ -184,7 +184,7 @@ public sealed class IndexOrDocValuesQuery : Query
 
     private sealed class AnonymousWeight : Weight
     {
-        public override Matches Matches(LeafReaderContext context, int doc)
+        public override IMatches Matches(LeafReaderContext context, int doc)
         {
             // We need to check a single doc, so the dv query should perform better
             return dvWeight.Matches(context, doc);

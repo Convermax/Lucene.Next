@@ -142,9 +142,9 @@ internal class OffsetIntervalsSource : IntervalsSource
         }
     }
 
-    public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
+    public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        IntervalMatchesIterator mi = @in.Matches(field, ctx, doc);
+        IIntervalMatchesIterator mi = @in.Matches(field, ctx, doc);
         if (mi == null)
         {
             return null;
@@ -155,7 +155,7 @@ internal class OffsetIntervalsSource : IntervalsSource
 
     public override void Visit(string field, QueryVisitor visitor)
     {
-        @in.Visit(field, visitor.GetSubVisitor(BooleanClause.Occur.MUST, new IntervalQuery(field, this)));
+        @in.Visit(field, visitor.GetSubVisitor(Occur.MUST, new IntervalQuery(field, this)));
     }
 
     public override int MinExtent()

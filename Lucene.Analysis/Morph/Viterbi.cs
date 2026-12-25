@@ -21,8 +21,8 @@ public abstract class Viterbi<T, U>
     protected static readonly int MAX_UNKNOWN_WORD_LENGTH = 1024;
     private static readonly int MAX_BACKTRACE_GAP = 1024;
     private readonly TokenInfoFST fst;
-    private readonly BinaryDictionary<MorphData> dictionary;
-    private readonly Dictionary<MorphData> userDictionary;
+    private readonly BinaryDictionary<IMorphData> dictionary;
+    private readonly IDictionary<IMorphData> userDictionary;
     protected readonly ConnectionCosts costs;
     private readonly FST.Arc<Long> arc = new FST.Arc<Long>();
     private readonly FST.BytesReader fstReader;
@@ -42,7 +42,7 @@ public abstract class Viterbi<T, U>
     protected bool outputNBest = false;
     protected bool enableSpacePenaltyFactor = false;
     protected bool outputLongestUserEntryOnly = false;
-    protected Viterbi(TokenInfoFST fst, FST.BytesReader fstReader, BinaryDictionary<MorphData> dictionary, TokenInfoFST userFST, FST.BytesReader userFSTReader, Dictionary<MorphData> userDictionary, ConnectionCosts costs, Type positionImpl)
+    protected Viterbi(TokenInfoFST fst, FST.BytesReader fstReader, BinaryDictionary<IMorphData> dictionary, TokenInfoFST userFST, FST.BytesReader userFSTReader, IDictionary<IMorphData> userDictionary, ConnectionCosts costs, Type positionImpl)
     {
         this.fst = fst;
         this.fstReader = fstReader;
@@ -407,7 +407,7 @@ public abstract class Viterbi<T, U>
     /// <summary>
     /// Add a token on the minimum cost path to the pending token list.
     /// </summary>
-    protected void Add(MorphData morphData, Position fromPosData, int wordPos, int endPos, int wordID, TokenType type, bool addPenalty)
+    protected void Add(IMorphData morphData, Position fromPosData, int wordPos, int endPos, int wordID, TokenType type, bool addPenalty)
     {
         int wordCost = morphData.GetWordCost(wordID);
         int leftID = morphData.GetLeftId(wordID);
@@ -464,7 +464,7 @@ public abstract class Viterbi<T, U>
     /// <summary>
     /// Returns the space penalty.
     /// </summary>
-    protected virtual int ComputeSpacePenalty(MorphData morphData, int wordID, int numSpaces)
+    protected virtual int ComputeSpacePenalty(IMorphData morphData, int wordID, int numSpaces)
     {
         return 0;
     }

@@ -19,11 +19,11 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     internal bool reset = false;
     private sealed class AssertingLowerCaseFilter : TokenFilter
     {
-        private readonly CharTermAttribute termAtt;
+        private readonly ICharTermAttribute termAtt;
         public AssertingLowerCaseFilter(TestConditionalTokenFilter pclass, TokenStream @in) : base(@in)
         {
             this.pclass = pclass;
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -61,11 +61,11 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     private class SkipMatchingFilter : ConditionalTokenFilter
     {
         private readonly Regex pattern;
-        private readonly CharTermAttribute termAtt;
+        private readonly ICharTermAttribute termAtt;
         internal SkipMatchingFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory, string termRegex) : base(input, inputFactory)
         {
             pattern = new Regex(termRegex, RegexOptions.Compiled);
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         protected override bool ShouldFilter()
@@ -86,12 +86,12 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 
     private sealed class TokenSplitter : TokenFilter
     {
-        internal readonly CharTermAttribute termAtt;
+        internal readonly ICharTermAttribute termAtt;
         internal State state = null;
         internal string half;
         public TokenSplitter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -125,10 +125,10 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
 
     private sealed class EndTrimmingFilter : FilteringTokenFilter
     {
-        internal readonly OffsetAttribute offsetAtt;
+        internal readonly IOffsetAttribute offsetAtt;
         public EndTrimmingFilter(TokenStream @in) : base(@in)
         {
-            offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         }
 
         protected override bool Accept()
@@ -358,10 +358,10 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     private sealed class PositionAssertingTokenFilter : TokenFilter
     {
         internal bool reset = false;
-        internal readonly PositionIncrementAttribute posIncAtt;
+        internal readonly IPositionIncrementAttribute posIncAtt;
         public PositionAssertingTokenFilter(TokenStream input) : base(input)
         {
-            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         public override void Reset()

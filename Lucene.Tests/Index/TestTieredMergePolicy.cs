@@ -770,7 +770,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
 
     public virtual void TestMergeSizeIsLessThanFloorSize()
     {
-        MergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
+        IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
         SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
         // 5*mergeFactor 1MB segments
         for (int i = 0; i < 5 * 8; ++i)
@@ -813,7 +813,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
     {
         AtomicInt64 segNameGenerator = new AtomicInt64();
         IOStats stats = new IOStats();
-        MergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
+        IMergeContext mergeContext = new MockMergeContext(v => v.GetDelCount());
         SegmentInfos segmentInfos = new SegmentInfos(Version.LATEST.major);
         TieredMergePolicy mp = new TieredMergePolicy();
         for (int i = 0; i < 31; ++i)

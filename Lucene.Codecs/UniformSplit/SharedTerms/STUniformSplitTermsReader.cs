@@ -28,7 +28,7 @@ public class STUniformSplitTermsReader : UniformSplitTermsReader
         {
             FieldMetadata unionFieldMetadata = CreateUnionFieldMetadata(fieldMetadataCollection);
             // Share the same immutable dictionary between all fields.
-            IndexDictionary.BrowserSupplier dictionaryBrowserSupplier = CreateDictionaryBrowserSupplier(state, dictionaryInput, unionFieldMetadata, blockDecoder, dictionaryOnHeap);
+            IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier = CreateDictionaryBrowserSupplier(state, dictionaryInput, unionFieldMetadata, blockDecoder, dictionaryOnHeap);
             foreach (FieldMetadata fieldMetadata in fieldMetadataCollection)
             {
                 fieldToTermsMap.Put(fieldMetadata.GetFieldInfo().name, new STUniformSplitTerms(blockInput, fieldMetadata, unionFieldMetadata, postingsReader, blockDecoder, fieldInfos, dictionaryBrowserSupplier));

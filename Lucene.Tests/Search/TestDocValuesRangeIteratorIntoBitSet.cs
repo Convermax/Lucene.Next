@@ -115,7 +115,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
         Query ageOnly = SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40);
         Query scoreOnly = SortedNumericDocValuesField.NewSlowRangeQuery("score", 100, 500);
-        Query both = new BooleanQuery.Builder().Add(ageOnly, BooleanClause.Occur.FILTER).Add(scoreOnly, BooleanClause.Occur.FILTER).Build();
+        Query both = new BooleanQuery.Builder().Add(ageOnly, Occur.FILTER).Add(scoreOnly, Occur.FILTER).Build();
 
         AssertEquals("Multi-field count must match linear scan", expectedBoth, searcher.Count(both));
         AssertTrue("Conjunction must be <= age-only count", searcher.Count(both) <= searcher.Count(ageOnly));
@@ -124,7 +124,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
     public virtual void TestResultsAreRepeatable()
     {
-        Query q = new BooleanQuery.Builder().Add(SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40), BooleanClause.Occur.FILTER).Add(SortedNumericDocValuesField.NewSlowRangeQuery("score", 100, 500), BooleanClause.Occur.FILTER).Build();
+        Query q = new BooleanQuery.Builder().Add(SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40), Occur.FILTER).Add(SortedNumericDocValuesField.NewSlowRangeQuery("score", 100, 500), Occur.FILTER).Build();
 
         int count1 = searcher.Count(q);
         int count2 = searcher.Count(q);
@@ -149,7 +149,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                 expectedScore0++;
         }
 
-        Query combined = new BooleanQuery.Builder().Add(ageQ, BooleanClause.Occur.FILTER).Add(scoreQ, BooleanClause.Occur.FILTER).Build();
+        Query combined = new BooleanQuery.Builder().Add(ageQ, Occur.FILTER).Add(scoreQ, Occur.FILTER).Build();
 
         AssertEquals("Should match only docs where score=0", expectedScore0, searcher.Count(combined));
     }

@@ -162,15 +162,15 @@ public sealed class FeatureField : Field
 
     private sealed class FeatureTokenStream : TokenStream
     {
-        private readonly CharTermAttribute termAttribute;
-        private readonly TermFrequencyAttribute freqAttribute;
+        private readonly ICharTermAttribute termAttribute;
+        private readonly ITermFrequencyAttribute freqAttribute;
         private bool used = true;
         private string value = null;
         private int freq = 0;
         internal FeatureTokenStream()
         {
-            termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            freqAttribute = AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
+            termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            freqAttribute = AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
         }
 
         /// <summary>
@@ -241,7 +241,7 @@ public sealed class FeatureField : Field
             return new AnonymousSimScorer(w);
         }
 
-        private sealed class AnonymousBulkSimScorer : Similarity.BulkSimScorer
+        private sealed class AnonymousBulkSimScorer : Similarity.IBulkSimScorer
         {
             private AnonymousSimScorer pclass;
 
@@ -273,7 +273,7 @@ public sealed class FeatureField : Field
                 return DoScore(f);
             }
 
-            public override Similarity.BulkSimScorer AsBulkSimScorer()
+            public override Similarity.IBulkSimScorer AsBulkSimScorer()
             {
                 return new AnonymousBulkSimScorer(this);
             }
@@ -347,7 +347,7 @@ public sealed class FeatureField : Field
             return new AnonymousSimScorer1(this, weight);
         }
 
-        private sealed class AnonymousBulkSimScorer1 : Similarity.BulkSimScorer
+        private sealed class AnonymousBulkSimScorer1 : Similarity.IBulkSimScorer
         {
             private AnonymousSimScorer1 aclass;
 
@@ -379,7 +379,7 @@ public sealed class FeatureField : Field
                 return DoScore(f);
             }
 
-            public override Similarity.BulkSimScorer AsBulkSimScorer()
+            public override Similarity.IBulkSimScorer AsBulkSimScorer()
             {
                 return new AnonymousBulkSimScorer1(this);
             }
@@ -456,7 +456,7 @@ public sealed class FeatureField : Field
             return new AnonymousSimScorer2(this, weight);
         }
 
-        private sealed class AnonymousBulkSimScorer2 : Similarity.BulkSimScorer
+        private sealed class AnonymousBulkSimScorer2 : Similarity.IBulkSimScorer
         {
             private readonly AnonymousSimScorer2 aclass;
 
@@ -491,7 +491,7 @@ public sealed class FeatureField : Field
                 return DoScore(f);
             }
 
-            public override Similarity.BulkSimScorer AsBulkSimScorer()
+            public override Similarity.IBulkSimScorer AsBulkSimScorer()
             {
                 return new AnonymousBulkSimScorer2(this);
             }
@@ -552,7 +552,7 @@ public sealed class FeatureField : Field
             return new AnonymousSimScorer3(this, weight);
         }
 
-        private sealed class AnonymousBulkSimScorer3 : Similarity.BulkSimScorer
+        private sealed class AnonymousBulkSimScorer3 : Similarity.IBulkSimScorer
         {
             private readonly AnonymousSimScorer3 aclass;
 
@@ -587,7 +587,7 @@ public sealed class FeatureField : Field
                 return DoScore(f);
             }
 
-            public override Similarity.BulkSimScorer AsBulkSimScorer()
+            public override Similarity.IBulkSimScorer AsBulkSimScorer()
             {
                 return new AnonymousBulkSimScorer3(this);
             }

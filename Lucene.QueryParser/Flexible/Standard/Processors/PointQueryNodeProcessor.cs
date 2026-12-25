@@ -28,7 +28,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// upper and lower inclusive and lower and upper equals to the value represented by the <see cref="FieldQueryNode"/> converted to <see cref="Number"/>. It means that <b>field:1</b> is converted to
 /// <b>field:[1 TO 1]</b>. <br/>
 /// <br/>
-/// Note that <see cref="FieldQueryNode"/>s children of a <see cref="RangeQueryNode{T}"/> are ignored.
+/// Note that <see cref="FieldQueryNode"/>s children of a <see cref="IRangeQueryNode{T}"/> are ignored.
 /// </summary>
 /// <remarks>See <c>ConfigurationKeys.POINTS_CONFIG</c></remarks>
 /// <seealso cref="FieldQueryNode"/>
@@ -43,9 +43,9 @@ public class PointQueryNodeProcessor : QueryNodeProcessorImpl
     {
     }
 
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
-        if (node is FieldQueryNode && !(node.GetParent() is RangeQueryNode))
+        if (node is FieldQueryNode && !(node.GetParent() is IRangeQueryNode))
         {
             QueryConfigHandler config = GetQueryConfigHandler();
             if (config != null)
@@ -104,12 +104,12 @@ public class PointQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

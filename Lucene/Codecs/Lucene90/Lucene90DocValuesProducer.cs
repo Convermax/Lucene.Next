@@ -479,8 +479,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     }
 
     // Cached VectorizationProvider instance to avoid repeated stack walks in ensureCaller()
-    private static readonly DocValuesRangeSupport DOC_VALUES_RANGE_SUPPORT = VectorizationProvider.GetInstance().GetDocValuesRangeSupport();
-    private static readonly DocValuesBulkDecodeSupport DOC_VALUES_BULK_DECODE_SUPPORT = VectorizationProvider.GetInstance().GetDocValuesBulkDecodeSupport();
+    private static readonly IDocValuesRangeSupport DOC_VALUES_RANGE_SUPPORT = VectorizationProvider.GetInstance().GetDocValuesRangeSupport();
+    private static readonly IDocValuesBulkDecodeSupport DOC_VALUES_BULK_DECODE_SUPPORT = VectorizationProvider.GetInstance().GetDocValuesBulkDecodeSupport();
     internal static void RangeIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
     {
         DOC_VALUES_RANGE_SUPPORT.RangeIntoBitSet(values, fromDoc, toDoc, minValue, maxValue, bitSet, offset);
@@ -595,7 +595,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         return 0;
     }
 
-    private static byte[] BulkDecodeByteAlignedValues(RandomAccessInput slice, NumericEntry entry, int size, int[] docs, int docsOffset, long[] values, int valuesOffset, byte[] bytes)
+    private static byte[] BulkDecodeByteAlignedValues(IRandomAccessInput slice, NumericEntry entry, int size, int[] docs, int docsOffset, long[] values, int valuesOffset, byte[] bytes)
     {
         if (CanBulkDecodeByteAligned(entry) == false || IsContiguous(size, docs, docsOffset) == false)
         {
@@ -830,7 +830,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
     }
 
-    private Util.LongValues GetDirectReaderInstance(RandomAccessInput slice, int bitsPerValue, long offset, long numValues)
+    private Util.LongValues GetDirectReaderInstance(IRandomAccessInput slice, int bitsPerValue, long offset, long numValues)
     {
         if (merging)
         {
@@ -943,7 +943,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
             else
             {
-                RandomAccessInput slice = data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+                IRandomAccessInput slice = data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
                 // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
                 if (slice.Length() > 0)
@@ -988,7 +988,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
             else
             {
-                RandomAccessInput slice = data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+                IRandomAccessInput slice = data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
                 // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
                 if (slice.Length() > 0)
@@ -1062,7 +1062,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             base.LongValues(size, docs, docsOffset, values, valuesOffset, defaultValue);
         }
 
-        public AnonymousDenseNumericDocValues1(Lucene90DocValuesProducer pclass, int maxDoc, NumericEntry entry, RandomAccessInput slice) : base(maxDoc)
+        public AnonymousDenseNumericDocValues1(Lucene90DocValuesProducer pclass, int maxDoc, NumericEntry entry, IRandomAccessInput slice) : base(maxDoc)
         {
             vBPVReader = new VaryingBPVReader(pclass, entry, slice);
         }
@@ -1096,9 +1096,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly long[] table;
         private readonly Lucene.Util.LongValues values;
-        private readonly RandomAccessInput slice;
+        private readonly IRandomAccessInput slice;
         private readonly NumericEntry entry;
-        public AnonymousDenseNumericDocValues2(int maxDoc, long[] table, Lucene.Util.LongValues values, RandomAccessInput slice, NumericEntry entry) : base(maxDoc)
+        public AnonymousDenseNumericDocValues2(int maxDoc, long[] table, Lucene.Util.LongValues values, IRandomAccessInput slice, NumericEntry entry) : base(maxDoc)
         {
             this.table = table;
             this.values = values;
@@ -1139,9 +1139,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         private readonly Lucene.Util.LongValues values;
-        private readonly RandomAccessInput slice;
+        private readonly IRandomAccessInput slice;
         private readonly NumericEntry entry;
-        public AnonymousDenseNumericDocValues3(int maxDoc, Lucene.Util.LongValues values, RandomAccessInput slice, NumericEntry entry) : base(maxDoc)
+        public AnonymousDenseNumericDocValues3(int maxDoc, Lucene.Util.LongValues values, IRandomAccessInput slice, NumericEntry entry) : base(maxDoc)
         {
             this.values = values;
             this.slice = slice;
@@ -1205,9 +1205,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private readonly long mul;
         private readonly Lucene.Util.LongValues values;
         private readonly long delta;
-        private readonly RandomAccessInput slice;
+        private readonly IRandomAccessInput slice;
         private readonly NumericEntry entry;
-        public AnonymousDenseNumericDocValues4(int maxDoc, long mul, Lucene.Util.LongValues values, long delta, RandomAccessInput slice, NumericEntry entry) : base(maxDoc)
+        public AnonymousDenseNumericDocValues4(int maxDoc, long mul, Lucene.Util.LongValues values, long delta, IRandomAccessInput slice, NumericEntry entry) : base(maxDoc)
         {
             this.mul = mul;
             this.values = values;
@@ -1241,7 +1241,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         private new readonly IndexedDISI disi;
-        public AnonymousSparseNumericDocValues1(Lucene90DocValuesProducer pclass, IndexedDISI disi, NumericEntry entry, RandomAccessInput slice) : base(disi)
+        public AnonymousSparseNumericDocValues1(Lucene90DocValuesProducer pclass, IndexedDISI disi, NumericEntry entry, IRandomAccessInput slice) : base(disi)
         {
             this.disi = disi;
             vBPVReader = new VaryingBPVReader(pclass, entry, slice);
@@ -1310,7 +1310,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
         else
         {
-            RandomAccessInput slice = data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+            IRandomAccessInput slice = data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
             // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
             if (slice.Length() > 0)
@@ -1378,7 +1378,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        public AnonymousLongValues1(Lucene90DocValuesProducer pclass, NumericEntry entry, RandomAccessInput slice)
+        public AnonymousLongValues1(Lucene90DocValuesProducer pclass, NumericEntry entry, IRandomAccessInput slice)
         {
             vBPVReader = new VaryingBPVReader(pclass, entry, slice);
         }
@@ -1544,7 +1544,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return DocValues.EmptyBinary();
         }
 
-        RandomAccessInput bytesSlice = data.RandomAccessSlice(entry.dataOffset, entry.dataLength);
+        IRandomAccessInput bytesSlice = data.RandomAccessSlice(entry.dataOffset, entry.dataLength);
         // Prefetch the first page of data. Following pages are expected to get prefetched through
         // read-ahead.
         if (bytesSlice.Length() > 0)
@@ -1564,7 +1564,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             else
             {
                 // variable length
-                RandomAccessInput addressesData = this.data.RandomAccessSlice(entry.addressesOffset, entry.addressesLength);
+                IRandomAccessInput addressesData = this.data.RandomAccessSlice(entry.addressesOffset, entry.addressesLength);
                 // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
                 if (addressesData.Length() > 0)
@@ -1589,7 +1589,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             else
             {
                 // variable length
-                RandomAccessInput addressesData = this.data.RandomAccessSlice(entry.addressesOffset, entry.addressesLength);
+                IRandomAccessInput addressesData = this.data.RandomAccessSlice(entry.addressesOffset, entry.addressesLength);
                 // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
                 if (addressesData.Length() > 0)
@@ -1614,9 +1614,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly // fixed length
         int length;
-        private readonly RandomAccessInput bytesSlice;
+        private readonly IRandomAccessInput bytesSlice;
         public AnonymousDenseBinaryDocValues(int maxDoc, // fixed length
-        int length, RandomAccessInput bytesSlice) : base(maxDoc)
+        int length, IRandomAccessInput bytesSlice) : base(maxDoc)
         {
             bytes = new BytesRef(new byte[length], 0, length);
             this.length = length;
@@ -1636,8 +1636,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         private readonly Lucene.Util.LongValues addresses;
-        private readonly RandomAccessInput bytesSlice;
-        public AnonymousDenseBinaryDocValues1(int maxDoc, BinaryEntry entry, Lucene.Util.LongValues addresses, RandomAccessInput bytesSlice) : base(maxDoc)
+        private readonly IRandomAccessInput bytesSlice;
+        public AnonymousDenseBinaryDocValues1(int maxDoc, BinaryEntry entry, Lucene.Util.LongValues addresses, IRandomAccessInput bytesSlice) : base(maxDoc)
         {
             bytes = new BytesRef(new byte[entry.maxLength], 0, entry.maxLength);
             this.addresses = addresses;
@@ -1657,9 +1657,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private new readonly IndexedDISI disi;
         private readonly // fixed length
         int length;
-        private readonly RandomAccessInput bytesSlice;
+        private readonly IRandomAccessInput bytesSlice;
         public AnonymousSparseBinaryDocValues(IndexedDISI disi, // fixed length
-        int length, RandomAccessInput bytesSlice) : base(disi)
+        int length, IRandomAccessInput bytesSlice) : base(disi)
         {
             this.disi = disi;
             this.length = length;
@@ -1682,8 +1682,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private new readonly IndexedDISI disi;
         private readonly Lucene.Util.LongValues addresses;
-        private readonly RandomAccessInput bytesSlice;
-        public AnonymousSparseBinaryDocValues1(IndexedDISI disi, BinaryEntry entry, Lucene.Util.LongValues addresses, RandomAccessInput bytesSlice) : base(disi)
+        private readonly IRandomAccessInput bytesSlice;
+        public AnonymousSparseBinaryDocValues1(IndexedDISI disi, BinaryEntry entry, Lucene.Util.LongValues addresses, IRandomAccessInput bytesSlice) : base(disi)
         {
             this.disi = disi;
             this.addresses = addresses;
@@ -1709,7 +1709,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 throw new InvalidOperationException("Ordinals shouldn't use GCD, offset or table compression");
             }
 
-            RandomAccessInput slice = data.RandomAccessSlice(ordsEntry.valuesOffset, ordsEntry.valuesLength);
+            IRandomAccessInput slice = data.RandomAccessSlice(ordsEntry.valuesOffset, ordsEntry.valuesLength);
             // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
             if (slice.Length() > 0)
@@ -2013,7 +2013,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         internal readonly IndexInput bytes;
         internal readonly long blockMask;
         internal readonly Lucene.Util.LongValues indexAddresses;
-        internal readonly RandomAccessInput indexBytes;
+        internal readonly IRandomAccessInput indexBytes;
         internal readonly BytesRef term;
         internal readonly BytesRef blockBuffer;
         internal readonly ByteArrayDataInput blockInput;
@@ -2024,11 +2024,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             this.pclass = pclass;
             this.entry = entry;
-            RandomAccessInput addressesSlice = data.RandomAccessSlice(entry.termsAddressesOffset, entry.termsAddressesLength);
+            IRandomAccessInput addressesSlice = data.RandomAccessSlice(entry.termsAddressesOffset, entry.termsAddressesLength);
             blockAddresses = DirectMonotonicReader.GetInstance(entry.termsAddressesMeta, addressesSlice, this.pclass.merging);
             bytes = data.Slice("terms", entry.termsDataOffset, entry.termsDataLength);
             blockMask = (1L << Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT) - 1;
-            RandomAccessInput indexAddressesSlice = data.RandomAccessSlice(entry.termsIndexAddressesOffset, entry.termsIndexAddressesLength);
+            IRandomAccessInput indexAddressesSlice = data.RandomAccessSlice(entry.termsIndexAddressesOffset, entry.termsIndexAddressesLength);
             indexAddresses = DirectMonotonicReader.GetInstance(entry.termsIndexAddressesMeta, indexAddressesSlice, this.pclass.merging);
             indexBytes = data.RandomAccessSlice(entry.termsIndexOffset, entry.termsIndexLength);
             term = new BytesRef(entry.maxTermLength);
@@ -2306,7 +2306,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return DocValues.Singleton(GetNumeric(entry));
         }
 
-        RandomAccessInput addressesInput = data.RandomAccessSlice(entry.addressesOffset, entry.addressesLength);
+        IRandomAccessInput addressesInput = data.RandomAccessSlice(entry.addressesOffset, entry.addressesLength);
         // Prefetch the first page of data. Following pages are expected to get prefetched through
         // read-ahead.
         if (addressesInput.Length() > 0)
@@ -2416,7 +2416,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
                 if (rawValues == null)
                 {
-                    RandomAccessInput rawSlice = pclass.data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+                    IRandomAccessInput rawSlice = pclass.data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
                     rawValues = this.pclass.GetDirectReaderInstance(rawSlice, entry.bitsPerValue, 0L, entry.numValues);
                 }
 
@@ -2577,7 +2577,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
                 if (rawValues == null)
                 {
-                    RandomAccessInput rawSlice = pclass.data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+                    IRandomAccessInput rawSlice = pclass.data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
                     rawValues = this.pclass.GetDirectReaderInstance(rawSlice, entry.bitsPerValue, 0L, entry.numValues);
                 }
 
@@ -2664,7 +2664,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 throw new InvalidOperationException("Ordinals shouldn't use GCD, offset or table compression");
             }
 
-            RandomAccessInput addressesInput = data.RandomAccessSlice(ordsEntry.addressesOffset, ordsEntry.addressesLength);
+            IRandomAccessInput addressesInput = data.RandomAccessSlice(ordsEntry.addressesOffset, ordsEntry.addressesLength);
             // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
             if (addressesInput.Length() > 0)
@@ -2673,7 +2673,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
 
             Lucene.Util.LongValues addresses = DirectMonotonicReader.GetInstance(ordsEntry.addressesMeta, addressesInput);
-            RandomAccessInput slice = data.RandomAccessSlice(ordsEntry.valuesOffset, ordsEntry.valuesLength);
+            IRandomAccessInput slice = data.RandomAccessSlice(ordsEntry.valuesOffset, ordsEntry.valuesLength);
             // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
             if (slice.Length() > 0)
@@ -2938,8 +2938,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     private class VaryingBPVReader
     {
         // 2 slices to avoid cache thrashing when using rank
-        internal readonly RandomAccessInput slice;
-        internal readonly RandomAccessInput rankSlice;
+        internal readonly IRandomAccessInput slice;
+        internal readonly IRandomAccessInput rankSlice;
         internal readonly NumericEntry entry;
         internal readonly int shift;
         internal readonly long mul;
@@ -2949,7 +2949,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         internal long offset;
         internal long blockEndOffset;
         internal Lucene.Util.LongValues values;
-        internal VaryingBPVReader(Lucene90DocValuesProducer pclass, NumericEntry entry, RandomAccessInput slice)
+        internal VaryingBPVReader(Lucene90DocValuesProducer pclass, NumericEntry entry, IRandomAccessInput slice)
         {
             this.pclass = pclass;
             this.entry = entry;

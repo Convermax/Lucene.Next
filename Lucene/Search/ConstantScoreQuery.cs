@@ -70,7 +70,7 @@ public sealed class ConstantScoreQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        query.Visit(visitor.GetSubVisitor(BooleanClause.Occur.FILTER, this));
+        query.Visit(visitor.GetSubVisitor(Occur.FILTER, this));
     }
 
     /// <summary>
@@ -89,12 +89,12 @@ public sealed class ConstantScoreQuery : Query
             this.theScore = theScore;
         }
 
-        public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+        public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
         {
             return bulkScorer.Score(WrapCollector(collector), acceptDocs, min, max);
         }
 
-        private LeafCollector WrapCollector(LeafCollector collector)
+        private ILeafCollector WrapCollector(ILeafCollector collector)
         {
             return new AnonymousFilterLeafCollector(collector, this);
         }
@@ -114,11 +114,11 @@ public sealed class ConstantScoreQuery : Query
             }
         }
 
-        private sealed class AnonymousFilterLeafCollector : FilterLeafCollector, LeafCollector
+        private sealed class AnonymousFilterLeafCollector : FilterLeafCollector, ILeafCollector
         {
             private readonly ConstantBulkScorer pclass;
 
-            public AnonymousFilterLeafCollector(LeafCollector @in, ConstantBulkScorer pclass) : base(@in)
+            public AnonymousFilterLeafCollector(ILeafCollector @in, ConstantBulkScorer pclass) : base(@in)
             {
                 this.pclass = pclass;
             }
@@ -236,7 +236,7 @@ public sealed class ConstantScoreQuery : Query
             return new AnonymousScorerSupplier(innerScorerSupplier, this, innerWeight, scoreMode);
         }
 
-        public override Matches Matches(LeafReaderContext context, int doc)
+        public override IMatches Matches(LeafReaderContext context, int doc)
         {
             return innerWeight.Matches(context, doc);
         }

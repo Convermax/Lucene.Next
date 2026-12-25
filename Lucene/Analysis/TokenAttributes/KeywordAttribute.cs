@@ -6,7 +6,7 @@ namespace Lucene.Analysis.TokenAttributes;
 /// modified. Stemming filters for instance can use this attribute to conditionally skip a term if
 /// <c>IsKeyword()</c> returns <c>true</c>.
 /// </summary>
-public interface KeywordAttribute : Lucene.Util.Attribute
+public interface IKeywordAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
     /// Returns <c>true</c> if the current token is a keyword, otherwise <c>false</c>

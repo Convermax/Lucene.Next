@@ -57,7 +57,7 @@ public partial class FSTCompiler<T>
     internal static readonly float DIRECT_ADDRESSING_MAX_OVERSIZE_WITH_CREDIT_FACTOR = 1.66F;
     // a FSTReader used when a non-FSTReader DataOutput is configured.
     // it will throw exceptions if attempt to call getReverseBytesReader() or writeTo(DataOutput)
-    private static readonly FSTReader NULL_FST_READER = new NullFSTReader();
+    private static readonly IFSTReader NULL_FST_READER = new NullFSTReader();
     private readonly FSTSuffixNodeCache<T> suffixDedupCache;
     // a temporary FST used during building for FSTSuffixNodeCache cache
     internal readonly FST<T> fst;
@@ -112,7 +112,7 @@ public partial class FSTCompiler
 
 public partial class FSTCompiler<T> : FSTCompiler
 {
-    internal FSTCompiler(FST.INPUT_TYPE inputType, double suffixRAMLimitMB, Outputs<T> outputs, bool allowFixedLengthArcs, DataOutput dataOutput, float directAddressingMaxOversizingFactor, int version)
+    internal FSTCompiler(FST.InputType inputType, double suffixRAMLimitMB, Outputs<T> outputs, bool allowFixedLengthArcs, DataOutput dataOutput, float directAddressingMaxOversizingFactor, int version)
     {
         this.allowFixedLengthArcs = allowFixedLengthArcs;
         this.directAddressingMaxOversizingFactor = directAddressingMaxOversizingFactor;
@@ -152,7 +152,7 @@ public partial class FSTCompiler
     /// This class is used for FST backed by non-FSTReader DataOutput. It does not allow getting the
     /// reverse BytesReader nor writing to a DataOutput.
     /// </summary>
-    internal sealed class NullFSTReader : FSTReader
+    internal sealed class NullFSTReader : IFSTReader
     {
         public long RamBytesUsed()
         {
@@ -174,15 +174,15 @@ public partial class FSTCompiler
 public partial class FSTCompiler<T> : FSTCompiler
 {
     /// <summary>
-    /// Get the respective <see cref="FSTReader"/> of the <see cref="DataOutput"/>. To call this method, you need
+    /// Get the respective <see cref="IFSTReader"/> of the <see cref="DataOutput"/>. To call this method, you need
     /// to use the default DataOutput or <c>GetOnHeapReaderWriter(int)</c>, otherwise we will throw
     /// an exception.
     /// </summary>
     /// <returns>the DataOutput as FSTReader</returns>
     /// <exception cref="InvalidOperationException">if the DataOutput does not implement FSTReader</exception>
-    public virtual FSTReader GetFSTReader()
+    public virtual IFSTReader GetFSTReader()
     {
-        if (dataOutput is FSTReader fstReader)
+        if (dataOutput is IFSTReader fstReader)
         {
             return fstReader;
         }
@@ -205,20 +205,20 @@ public partial class FSTCompiler
     public class Builder<T>
         where T : class
     {
-        private readonly FST.INPUT_TYPE inputType;
+        private readonly FST.InputType inputType;
         private readonly Outputs<T> outputs;
         private double suffixRAMLimitMB = 32.0;
         private bool allowFixedLengthArcs = true;
         private DataOutput dataOutput;
         private float directAddressingMaxOversizingFactor = FSTCompiler<T>.DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR;
         private int version = FST.VERSION_CURRENT;
-        /// <param name="inputType">The input type (transition labels). Can be anything from <see cref="INPUT_TYPE"/>
+        /// <param name="inputType">The input type (transition labels). Can be anything from <see cref="InputType"/>
         ///     enumeration. Shorter types will consume less memory. Strings (character sequences) are
         ///     represented as <c>INPUT_TYPE.BYTE4</c> (full unicode codepoints).</param>
         /// <param name="outputs">The output type for each input sequence. Applies only if building an FST. For
         ///     FSA, use <see cref="NoOutputs.GetSingleton()"/> and <see cref="NoOutputs.GetNoOutput()"/> as the
         ///     singleton output object.</param>
-        public Builder(FST.INPUT_TYPE inputType, Outputs<T> outputs)
+        public Builder(FST.InputType inputType, Outputs<T> outputs)
         {
             this.inputType = inputType;
             this.outputs = outputs;
@@ -568,13 +568,13 @@ public partial class FSTCompiler<T> : FSTCompiler
     {
         if (Asserts.Enabled && !(v >= 0))
             throw new InvalidOperationException("v=" + v);
-        if (fst.metadata.inputType == FST.INPUT_TYPE.BYTE1)
+        if (fst.metadata.inputType == FST.InputType.BYTE1)
         {
             if (Asserts.Enabled && !(v <= 255))
                 throw new InvalidOperationException("v=" + v);
             @out.WriteByte((byte)v);
         }
-        else if (fst.metadata.inputType == FST.INPUT_TYPE.BYTE2)
+        else if (fst.metadata.inputType == FST.InputType.BYTE2)
         {
             if (Asserts.Enabled && !(v <= 65535))
                 throw new InvalidOperationException("v=" + v);
@@ -1042,13 +1042,13 @@ public partial class FSTCompiler<T> : FSTCompiler
     {
         // really an "unsigned" byte
         internal int label;
-        internal Node target;
+        internal INode target;
         internal bool isFinal;
         internal T output;
         internal T nextFinalOutput;
     }
 
-    internal interface Node
+    internal interface INode
     {
         bool IsCompiled();
     }
@@ -1056,7 +1056,7 @@ public partial class FSTCompiler<T> : FSTCompiler
     public virtual long FstRamBytesUsed()
     {
         long ramBytesUsed = scratchBytes.RamBytesUsed();
-        if (dataOutput is Accountable accountable)
+        if (dataOutput is IAccountable accountable)
         {
             ramBytesUsed += accountable.RamBytesUsed();
         }
@@ -1074,7 +1074,7 @@ public partial class FSTCompiler<T> : FSTCompiler
         return numBytesWritten;
     }
 
-    internal sealed class CompiledNode : Node
+    internal sealed class CompiledNode : INode
     {
         internal long node;
         public bool IsCompiled()
@@ -1086,7 +1086,7 @@ public partial class FSTCompiler<T> : FSTCompiler
     /// <summary>
     /// Expert: holds a pending (seen but not yet serialized) Node.
     /// </summary>
-    internal sealed class UnCompiledNode<T> : Node
+    internal sealed class UnCompiledNode<T> : INode
         where T : class
     {
         internal readonly FSTCompiler<T> owner;
@@ -1137,7 +1137,7 @@ public partial class FSTCompiler<T> : FSTCompiler
             return arcs[numArcs - 1].output;
         }
 
-        internal void AddArc(int label, Node target)
+        internal void AddArc(int label, INode target)
         {
             if (Asserts.Enabled && !(label >= 0))
                 throw new InvalidOperationException("label>=0");
@@ -1161,7 +1161,7 @@ public partial class FSTCompiler<T> : FSTCompiler
             arc.isFinal = false;
         }
 
-        internal void ReplaceLast(int labelToMatch, Node target, T nextFinalOutput, bool isFinal)
+        internal void ReplaceLast(int labelToMatch, INode target, T nextFinalOutput, bool isFinal)
         {
             if (Asserts.Enabled && !(numArcs > 0))
                 throw new InvalidOperationException("numArcs>0");

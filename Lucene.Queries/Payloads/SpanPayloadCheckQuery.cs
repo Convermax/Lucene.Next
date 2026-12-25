@@ -107,7 +107,7 @@ public class SpanPayloadCheckQuery : SpanQuery
     {
         if (visitor.AcceptField(match.GetField()))
         {
-            match.Visit(visitor.GetSubVisitor(BooleanClause.Occur.MUST, this));
+            match.Visit(visitor.GetSubVisitor(Occur.MUST, this));
         }
     }
 
@@ -182,11 +182,11 @@ public class SpanPayloadCheckQuery : SpanQuery
         }
     }
 
-    private class PayloadChecker : SpanCollector
+    private class PayloadChecker : ISpanCollector
     {
         private int upto = 0;
         private bool matches = true;
-        private readonly PayloadMatcher payloadMatcher;
+        private readonly IPayloadMatcher payloadMatcher;
         public virtual void CollectLeaf(PostingsEnum postings, int position, Term term)
         {
             if (!matches)

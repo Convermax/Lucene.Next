@@ -28,11 +28,11 @@ public sealed class FixedShingleFilter : GraphTokenFilter
     private readonly int shingleSize;
     private readonly string tokenSeparator;
     private readonly string fillerToken;
-    private readonly PositionIncrementAttribute incAtt;
-    private readonly OffsetAttribute offsetAtt;
-    private readonly CharTermAttribute termAtt;
-    private readonly TypeAttribute typeAtt;
-    private readonly CharTermAttribute buffer = new CharTermAttributeImpl();
+    private readonly IPositionIncrementAttribute incAtt;
+    private readonly IOffsetAttribute offsetAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly ITypeAttribute typeAtt;
+    private readonly ICharTermAttribute buffer = new CharTermAttribute();
     // Accumulates position increments from base tokens until a shingle is emitted. This is needed
     // when a base token cannot produce a shingle but a later token, possibly stacked at the same
     // position, can.
@@ -55,11 +55,11 @@ public sealed class FixedShingleFilter : GraphTokenFilter
     /// <param name = "fillerToken">a String to use to represent gaps in the input stream (due to eg stopwords)</param>
     public FixedShingleFilter(TokenStream input, int shingleSize, string tokenSeparator, string fillerToken) : base(input)
     {
-        incAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
-        buffer = new CharTermAttributeImpl();
+        incAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        buffer = new CharTermAttribute();
         if (shingleSize <= 1 || shingleSize > MAX_SHINGLE_SIZE)
         {
             throw new ArgumentException("Shingle size must be between 2 and " + MAX_SHINGLE_SIZE + ", got " + shingleSize);

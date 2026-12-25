@@ -28,7 +28,7 @@ public class Test2BTerms : LuceneTestCase
         public MyTokenStream(Random random, int tokensPerDoc) : base(new MyAttributeFactory(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY))
         {
             this.tokensPerDoc = tokensPerDoc;
-            AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+            AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
             bytes.length = TOKEN_LEN;
             this.random = random;
             nextSave = TestUtil.NextInt(random, 500000, 1000000);
@@ -66,7 +66,7 @@ public class Test2BTerms : LuceneTestCase
             tokenCount = 0;
         }
 
-        private sealed class MyTermAttributeImpl : AttributeImpl, TermToBytesRefAttribute
+        private sealed class MyTermAttributeImpl : AttributeImpl, ITermToBytesRefAttribute
         {
             public BytesRef GetBytesRef()
             {
@@ -89,7 +89,7 @@ public class Test2BTerms : LuceneTestCase
 
             public override void ReflectWith(AttributeReflector reflector)
             {
-                reflector(typeof(TermToBytesRefAttribute), "bytes", GetBytesRef());
+                reflector(typeof(ITermToBytesRefAttribute), "bytes", GetBytesRef());
             }
         }
 
@@ -103,9 +103,9 @@ public class Test2BTerms : LuceneTestCase
 
             public override AttributeImpl CreateAttributeInstance(Type attClass)
             {
-                if (attClass == typeof(TermToBytesRefAttribute))
+                if (attClass == typeof(ITermToBytesRefAttribute))
                     return new MyTermAttributeImpl();
-                if (typeof(CharTermAttribute).IsAssignableFrom(attClass))
+                if (typeof(ICharTermAttribute).IsAssignableFrom(attClass))
                     throw new ArgumentException("no");
                 return @delegate.CreateAttributeInstance(attClass);
             }
@@ -129,7 +129,7 @@ public class Test2BTerms : LuceneTestCase
         dir.SetCheckIndexOnClose(false);
         if (true)
         {
-            IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+            IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
             w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
             MergePolicy mp = w.GetConfig().GetMergePolicy();
             if (mp is LogByteSizeMergePolicy)

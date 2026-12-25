@@ -86,7 +86,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
             while (numAdded < numDocs)
             {
                 int batchSize = TestUtil.NextInt(Random(), 1, numDocs - numAdded);
-                DocIdSetBuilder.BulkAdder adder = builder.Grow(batchSize);
+                DocIdSetBuilder.IBulkAdder adder = builder.Grow(batchSize);
                 for (int i = 0; i < batchSize; ++i)
                 {
                     int doc = rangeStart + Random().NextInt(rangeLength);
@@ -201,7 +201,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
             for (j = 0; j < array.Length;)
             {
                 int l = TestUtil.NextInt(Random(), 1, array.Length - j);
-                DocIdSetBuilder.BulkAdder adder = null;
+                DocIdSetBuilder.IBulkAdder adder = null;
                 if (Usually())
                 {
                     for (int k = 0, budget = 0; k < l; ++k)
@@ -267,7 +267,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
         DocIdSetBuilder builder = new DocIdSetBuilder(100, values);
         AssertEquals(1D, builder.numValuesPerDoc, 0D);
         AssertFalse(builder.multivalued);
-        DocIdSetBuilder.BulkAdder adder = builder.Grow(2);
+        DocIdSetBuilder.IBulkAdder adder = builder.Grow(2);
         adder.Add(5);
         adder.Add(7);
         DocIdSet set = builder.Build();
@@ -409,7 +409,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
             this.numPoints = numPoints;
         }
 
-        public override PointValues.PointTree GetPointTree()
+        public override PointValues.IPointTree GetPointTree()
         {
             throw new NotSupportedException();
         }

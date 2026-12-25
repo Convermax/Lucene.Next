@@ -19,7 +19,7 @@ public class TestTopDocsMerge : LuceneTestCase
             this.ctx = ctx;
         }
 
-        public virtual void Search(Weight weight, Collector collector)
+        public virtual void Search(Weight weight, ICollector collector)
         {
             SearchLeaf(ctx, 0, DocIdSetIterator.NO_MORE_DOCS, weight, collector);
         }
@@ -51,8 +51,8 @@ public class TestTopDocsMerge : LuceneTestCase
     {
         TopDocs[] topDocs = new TopDocs[]
         {
-            new TopDocs(new TotalHits(1, TotalHits.Relation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(1, 1.0F, 5) }),
-            new TopDocs(new TotalHits(1, TotalHits.Relation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(1, 1.0F, -1) })
+            new TopDocs(new TotalHits(1, TotalHitsRelation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(1, 1.0F, 5) }),
+            new TopDocs(new TotalHits(1, TotalHitsRelation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(1, 1.0F, -1) })
         };
         if (Random().NextBoolean())
         {
@@ -84,7 +84,7 @@ public class TestTopDocsMerge : LuceneTestCase
                 scoreDocs[j] = new ScoreDoc((100 * i) + j, score, i);
             }
 
-            topDocs.Add(new TopDocs(new TotalHits(numHits, TotalHits.Relation.EQUAL_TO), scoreDocs));
+            topDocs.Add(new TopDocs(new TotalHits(numHits, TotalHitsRelation.EQUAL_TO), scoreDocs));
             shardResultMapping.Put(i, topDocs[i]);
         }
 
@@ -219,16 +219,16 @@ public class TestTopDocsMerge : LuceneTestCase
         }
 
         IList<SortField> sortFields = new List<SortField>();
-        sortFields.Add(new SortField("string", SortField.Type.STRING, true));
-        sortFields.Add(new SortField("string", SortField.Type.STRING, false));
-        sortFields.Add(new SortField("int", SortField.Type.INT, true));
-        sortFields.Add(new SortField("int", SortField.Type.INT, false));
-        sortFields.Add(new SortField("float", SortField.Type.FLOAT, true));
-        sortFields.Add(new SortField("float", SortField.Type.FLOAT, false));
-        sortFields.Add(new SortField(null, SortField.Type.SCORE, true));
-        sortFields.Add(new SortField(null, SortField.Type.SCORE, false));
-        sortFields.Add(new SortField(null, SortField.Type.DOC, true));
-        sortFields.Add(new SortField(null, SortField.Type.DOC, false));
+        sortFields.Add(new SortField("string", SortFieldType.STRING, true));
+        sortFields.Add(new SortField("string", SortFieldType.STRING, false));
+        sortFields.Add(new SortField("int", SortFieldType.INT, true));
+        sortFields.Add(new SortField("int", SortFieldType.INT, false));
+        sortFields.Add(new SortField("float", SortFieldType.FLOAT, true));
+        sortFields.Add(new SortField("float", SortFieldType.FLOAT, false));
+        sortFields.Add(new SortField(null, SortFieldType.SCORE, true));
+        sortFields.Add(new SortField(null, SortFieldType.SCORE, false));
+        sortFields.Add(new SortField(null, SortFieldType.DOC, true));
+        sortFields.Add(new SortField(null, SortFieldType.DOC, false));
         int numIters = AtLeast(300);
         for (int iter = 0; iter < numIters; iter++)
         {
@@ -424,17 +424,17 @@ public class TestTopDocsMerge : LuceneTestCase
 
     public virtual void TestMergeTotalHitsRelation()
     {
-        TopDocs topDocs1 = new TopDocs(new TotalHits(2, TotalHits.Relation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 2F, 0) });
-        TopDocs topDocs2 = new TopDocs(new TotalHits(1, TotalHits.Relation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 2F, 1) });
-        TopDocs topDocs3 = new TopDocs(new TotalHits(1, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 2F, 2) });
-        TopDocs topDocs4 = new TopDocs(new TotalHits(3, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 2F, 3) });
+        TopDocs topDocs1 = new TopDocs(new TotalHits(2, TotalHitsRelation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 2F, 0) });
+        TopDocs topDocs2 = new TopDocs(new TotalHits(1, TotalHitsRelation.EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 2F, 1) });
+        TopDocs topDocs3 = new TopDocs(new TotalHits(1, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 2F, 2) });
+        TopDocs topDocs4 = new TopDocs(new TotalHits(3, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 2F, 3) });
         TopDocs merged1 = TopDocs.Merge(1, new TopDocs[] { topDocs1, topDocs2 });
-        AssertEquals(new TotalHits(3, TotalHits.Relation.EQUAL_TO), merged1.totalHits);
+        AssertEquals(new TotalHits(3, TotalHitsRelation.EQUAL_TO), merged1.totalHits);
         TopDocs merged2 = TopDocs.Merge(1, new TopDocs[] { topDocs1, topDocs3 });
-        AssertEquals(new TotalHits(3, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), merged2.totalHits);
+        AssertEquals(new TotalHits(3, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), merged2.totalHits);
         TopDocs merged3 = TopDocs.Merge(1, new TopDocs[] { topDocs3, topDocs4 });
-        AssertEquals(new TotalHits(4, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), merged3.totalHits);
+        AssertEquals(new TotalHits(4, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), merged3.totalHits);
         TopDocs merged4 = TopDocs.Merge(1, new TopDocs[] { topDocs4, topDocs2 });
-        AssertEquals(new TotalHits(4, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), merged4.totalHits);
+        AssertEquals(new TotalHits(4, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), merged4.totalHits);
     }
 }

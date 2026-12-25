@@ -14,7 +14,7 @@ public abstract class AcceptDocs
     /// </summary>
     /// <returns>Bits instance for random access, or null if all documents are accepted</returns>
     /// <exception cref = "IOException">if an I/O error occurs</exception>
-    public abstract Bits Bits();
+    public abstract IBits Bits();
     /// <summary>
     /// <para>
     /// Create a new iterator of accepted docs. There accepted docs already ignore deleted docs.
@@ -40,13 +40,13 @@ public abstract class AcceptDocs
     /// <returns>approximate cost</returns>
     public abstract int Cost();
     /// <summary>
-    /// Create AcceptDocs from a <see cref="Lucene.Util.Bits"/> instance representing live documents. A <c>null</c>
+    /// Create AcceptDocs from a <see cref="Lucene.Util.IBits"/> instance representing live documents. A <c>null</c>
     /// instance is interpreted as matching all documents, like in <see cref="Lucene.Index.LeafReader.GetLiveDocs()"/>.
     /// </summary>
     /// <param name="bits">the Bits instance for random access</param>
     /// <param name="maxDoc">the number of documents in the reader</param>
     /// <returns>AcceptDocs wrapping the Bits</returns>
-    public static AcceptDocs FromLiveDocs(Bits bits, int maxDoc)
+    public static AcceptDocs FromLiveDocs(IBits bits, int maxDoc)
     {
         return new BitsAcceptDocs(bits, maxDoc);
     }
@@ -59,12 +59,12 @@ public abstract class AcceptDocs
     /// <param name="liveDocs">Bits representing live documents, or <c>null</c> if no deleted docs.</param>
     /// <param name="maxDoc">the number of documents in the reader</param>
     /// <returns>AcceptDocs wrapping the iterator</returns>
-    public static AcceptDocs FromIteratorSupplier(IOSupplier<DocIdSetIterator> iteratorSupplier, Bits liveDocs, int maxDoc)
+    public static AcceptDocs FromIteratorSupplier(IOSupplier<DocIdSetIterator> iteratorSupplier, IBits liveDocs, int maxDoc)
     {
         return new DocIdSetIteratorAcceptDocs(iteratorSupplier, liveDocs, maxDoc);
     }
 
-    private static BitSet CreateBitSet(DocIdSetIterator iterator, Bits liveDocs, int maxDoc)
+    private static BitSet CreateBitSet(DocIdSetIterator iterator, IBits liveDocs, int maxDoc)
     {
         if (liveDocs == null && iterator is BitSetIterator bitSetIterator)
         {
@@ -100,9 +100,9 @@ public abstract class AcceptDocs
     /// </summary>
     private class BitsAcceptDocs : AcceptDocs
     {
-        private readonly Bits bits;
+        private readonly IBits bits;
         private readonly int maxDoc;
-        internal BitsAcceptDocs(Bits bits, int maxDoc)
+        internal BitsAcceptDocs(IBits bits, int maxDoc)
         {
             if (bits != null && bits.Length() != maxDoc)
             {
@@ -120,7 +120,7 @@ public abstract class AcceptDocs
             }
         }
 
-        public override Bits Bits()
+        public override IBits Bits()
         {
             return bits;
         }
@@ -149,11 +149,11 @@ public abstract class AcceptDocs
     private class DocIdSetIteratorAcceptDocs : AcceptDocs
     {
         private readonly IOSupplier<DocIdSetIterator> iteratorSupplier;
-        private readonly Bits liveDocs;
+        private readonly IBits liveDocs;
         private readonly int maxDoc;
         private BitSet acceptBitSet;
         private int cardinality;
-        internal DocIdSetIteratorAcceptDocs(IOSupplier<DocIdSetIterator> iteratorSupplier, Bits liveDocs, int maxDoc)
+        internal DocIdSetIteratorAcceptDocs(IOSupplier<DocIdSetIterator> iteratorSupplier, IBits liveDocs, int maxDoc)
         {
             this.iteratorSupplier = Objects.RequireNonNull(iteratorSupplier);
             this.liveDocs = liveDocs;
@@ -172,7 +172,7 @@ public abstract class AcceptDocs
             }
         }
 
-        public override Bits Bits()
+        public override IBits Bits()
         {
             CreateBitSetAcceptDocsIfNecessary();
             return acceptBitSet;
@@ -196,7 +196,7 @@ public abstract class AcceptDocs
         }
     }
 
-    private static DocIdSetIterator GetFilteredDocIdSetIterator(DocIdSetIterator iterator, Bits liveDocs)
+    private static DocIdSetIterator GetFilteredDocIdSetIterator(DocIdSetIterator iterator, IBits liveDocs)
     {
         if (liveDocs != null)
         {
@@ -213,8 +213,8 @@ public abstract class AcceptDocs
             return liveDocs[doc];
         }
 
-        private readonly Bits liveDocs;
-        public AnonymousFilteredDocIdSetIterator(DocIdSetIterator iterator, Bits liveDocs) : base(iterator)
+        private readonly IBits liveDocs;
+        public AnonymousFilteredDocIdSetIterator(DocIdSetIterator iterator, IBits liveDocs) : base(iterator)
         {
             this.liveDocs = liveDocs;
         }

@@ -4,7 +4,6 @@ using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 

@@ -585,7 +585,7 @@ public sealed class MoreLikeThis
 
             try
             {
-                query.Add(tq, BooleanClause.Occur.SHOULD);
+                query.Add(tq, Occur.SHOULD);
             }
             catch (IndexSearcher.TooManyClauses)
             {
@@ -605,7 +605,7 @@ public sealed class MoreLikeThis
     {
         // have collected all words in doc and their freqs
         int limit = Math.Min(maxQueryTerms, this.GetTermsCount(perFieldTermFrequencies));
-        PriorityQueue<ScoreTerm> queue = PriorityQueue.UsingComparator(limit, FloatComparator.Comparing<ScoreTerm>((st) => st.score));
+        PriorityQueue<ScoreTerm> queue = PriorityQueue.UsingComparator(limit, IFloatComparator.Comparing<ScoreTerm>((st) => st.score));
         foreach (KeyValuePair<string, Dictionary<string, Int>> entry in perFieldTermFrequencies.EntrySet())
         {
             Dictionary<string, Int> perWordTermFrequencies = entry.GetValue();
@@ -731,8 +731,8 @@ public sealed class MoreLikeThis
             if (vector == null)
             {
                 Document d = ir.StoredFields().Document(docNum);
-                IndexableField[] fields = d.GetFields(fieldName);
-                foreach (IndexableField field in fields)
+                IIndexableField[] fields = d.GetFields(fieldName);
+                foreach (IIndexableField field in fields)
                 {
                     string stringValue = field.StringValue();
                     if (stringValue != null)
@@ -828,8 +828,8 @@ public sealed class MoreLikeThis
         {
             int tokenCount = 0;
             // for every token
-            CharTermAttribute termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            TermFrequencyAttribute tfAtt = ts.AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
+            ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            ITermFrequencyAttribute tfAtt = ts.AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
             ts.Reset();
             while (ts.IncrementToken())
             {

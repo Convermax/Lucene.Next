@@ -13,9 +13,9 @@ public class TestScorerUtil : LuceneTestCase
     public virtual void TestLikelyFixedBits()
     {
         AssertNull(ScorerUtil.LikelyLiveDocs(null));
-        Bits bits1 = new SparseFixedBitSet(10);
+        IBits bits1 = new SparseFixedBitSet(10);
         AssertNotSame(bits1, ScorerUtil.LikelyLiveDocs(bits1));
-        Bits bits2 = new Bits.MatchAllBits(10);
+        IBits bits2 = new IBits.MatchAllBits(10);
         AssertNotSame(bits2, ScorerUtil.LikelyLiveDocs(bits2));
         AssertEquals(ScorerUtil.LikelyLiveDocs(bits1).GetType(), ScorerUtil.LikelyLiveDocs(bits2).GetType());
         using (Directory dir = new ByteBuffersDirectory())
@@ -31,7 +31,7 @@ public class TestScorerUtil : LuceneTestCase
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
                 LeafReader leafReader = reader.Leaves()[0].Reader();
-                Bits acceptDocs = leafReader.GetLiveDocs();
+                IBits acceptDocs = leafReader.GetLiveDocs();
                 AssertNotNull(acceptDocs);
                 AssertSame(acceptDocs, ScorerUtil.LikelyLiveDocs(acceptDocs));
             }

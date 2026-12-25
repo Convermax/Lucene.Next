@@ -191,7 +191,7 @@ public class FSTTermsReader : FieldsProducer
 
         public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
-            if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
+            if (compiled.type != CompiledAutomaton.AutomatonType.NORMAL)
             {
                 throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
             }
@@ -388,7 +388,7 @@ public class FSTTermsReader : FieldsProducer
             internal readonly FST.BytesReader fstReader;
             internal readonly Outputs<FSTTermOutputs.TermData> fstOutputs;
             /* query automaton to intersect with */
-            internal readonly ByteRunnable fsa;
+            internal readonly IByteRunnable fsa;
             internal sealed class Frame
             {
                 /* fst stats */

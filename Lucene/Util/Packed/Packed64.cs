@@ -85,7 +85,7 @@ internal class Packed64 : PackedInts.MutableImpl
         if (Asserts.Enabled && !(off + len <= arr.Length))
             throw new InvalidOperationException("off+len<=arr.length");
         int originalIndex = index;
-        PackedInts.Decoder decoder = BulkOperation.Of(PackedInts.Format.PACKED, bitsPerValue);
+        PackedInts.IDecoder decoder = BulkOperation.Of(PackedInts.Format.PACKED, bitsPerValue);
         // go to the next block where the value does not span across two blocks
         int offsetInBlocks = index % decoder.LongValueCount();
         if (offsetInBlocks != 0)
@@ -160,7 +160,7 @@ internal class Packed64 : PackedInts.MutableImpl
         if (Asserts.Enabled && !(off + len <= arr.Length))
             throw new InvalidOperationException("off+len<=arr.length");
         int originalIndex = index;
-        PackedInts.Encoder encoder = BulkOperation.Of(PackedInts.Format.PACKED, bitsPerValue);
+        PackedInts.IEncoder encoder = BulkOperation.Of(PackedInts.Format.PACKED, bitsPerValue);
         // go to the next block where the value does not span across two blocks
         int offsetInBlocks = index % encoder.LongValueCount();
         if (offsetInBlocks != 0)

@@ -13,7 +13,7 @@ namespace Lucene.Tests.Index;
 
 public class RandomPostingsTester : JUnitAssert
 {
-    private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
+    private static readonly IIndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
     private static readonly IntToLongFunction DOC_TO_NORM = (doc) => 1 + (doc & 0x0f);
     /// <summary>
     /// Which features to test.
@@ -1655,7 +1655,7 @@ public class RandomPostingsTester : JUnitAssert
                 Automaton a = AutomatonTestUtil.RandomAutomaton(random);
                 a = Operations.Determinize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
                 CompiledAutomaton ca = new CompiledAutomaton(a, false, true, false);
-                if (ca.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
+                if (ca.type != CompiledAutomaton.AutomatonType.NORMAL)
                 {
                     // Keep retrying until we get an A that will really "use" the PF's intersect code:
                     continue;
@@ -1714,7 +1714,7 @@ public class RandomPostingsTester : JUnitAssert
                         }
                         else
                         {
-                            expected = ((ByteRunnable)ca.runAutomaton).Run(term2.bytes, term2.offset, term2.length);
+                            expected = ((IByteRunnable)ca.runAutomaton).Run(term2.bytes, term2.offset, term2.length);
                         }
 
                         AssertEquals("term=" + term2, expected, intersectedTerms.Contains(term2));

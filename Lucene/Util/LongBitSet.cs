@@ -6,7 +6,7 @@ namespace Lucene.Util;
 /// <see cref="FixedBitSet"/>.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public sealed class LongBitSet : Accountable
+public sealed class LongBitSet : IAccountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(LongBitSet));
     // Array of longs holding the bits

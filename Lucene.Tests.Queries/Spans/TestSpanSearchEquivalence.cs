@@ -2,7 +2,6 @@ using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Search;
 using static Lucene.Queries.Spans.SpanTestUtil;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queries.Spans;
 

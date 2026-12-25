@@ -1,5 +1,5 @@
 namespace Lucene.Support;
 
-public interface BeforeEachCallback
+public interface IBeforeEachCallback
 {
 }

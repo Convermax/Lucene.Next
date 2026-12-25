@@ -21,12 +21,12 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     // We use this to communicate the score (boost) of the current matched term we are on back to
     // MultiTermQuery.TopTermsBlendedFreqScoringRewrite that is collecting the best (default 50)
     // matched terms:
-    private readonly BoostAttribute boostAtt;
+    private readonly IBoostAttribute boostAtt;
     // MultiTermQuery.TopTermsBlendedFreqScoringRewrite tells us the worst boost still in its queue
     // using this att,
     // which we use to know when we can reduce the automaton from ed=2 to ed=1, or ed=0 if only single
     // top term is collected:
-    private readonly MaxNonCompetitiveBoostAttribute maxBoostAtt;
+    private readonly IMaxNonCompetitiveBoostAttribute maxBoostAtt;
     private readonly CompiledAutomaton[] automata;
     private readonly Terms terms;
     private readonly int termLength;
@@ -86,10 +86,10 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         this.terms = terms;
         this.atts = atts;
         this.term = term;
-        this.maxBoostAtt = atts.AddAttribute<MaxNonCompetitiveBoostAttribute>(typeof(MaxNonCompetitiveBoostAttribute));
-        this.boostAtt = atts.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
-        atts.AddAttributeImpl(new AutomatonAttributeImpl());
-        AutomatonAttribute aa = atts.AddAttribute<AutomatonAttribute>(typeof(AutomatonAttribute));
+        this.maxBoostAtt = atts.AddAttribute<IMaxNonCompetitiveBoostAttribute>(typeof(IMaxNonCompetitiveBoostAttribute));
+        this.boostAtt = atts.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+        atts.AddAttributeImpl(new AutomatonAttribute());
+        IAutomatonAttribute aa = atts.AddAttribute<IAutomatonAttribute>(typeof(IAutomatonAttribute));
         aa.Init(automatonBuilder);
         this.automata = aa.GetAutomata();
         this.termLength = aa.GetTermLength();
@@ -238,7 +238,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// </summary>
     private bool Matches(BytesRef termIn, int k)
     {
-        return k == 0 ? termIn.Equals(term.Bytes()) : ((ByteRunnable)automata[k].runAutomaton).Run(termIn.bytes, termIn.offset, termIn.length);
+        return k == 0 ? termIn.Equals(term.Bytes()) : ((IByteRunnable)automata[k].runAutomaton).Run(termIn.bytes, termIn.offset, termIn.length);
     }
 
     // proxy all other enum calls to the actual enum
@@ -330,14 +330,14 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// once for its first segment and then share them for subsequent segment calls.
     /// </para>
     /// </summary>
-    private interface AutomatonAttribute : Lucene.Util.Attribute
+    private interface IAutomatonAttribute : Lucene.Util.IAttribute
     {
         CompiledAutomaton[] GetAutomata();
         int GetTermLength();
         void Init(Func<FuzzyAutomatonBuilder> builder);
     }
 
-    private class AutomatonAttributeImpl : AttributeImpl, AutomatonAttribute
+    private class AutomatonAttribute : AttributeImpl, IAutomatonAttribute
     {
         private CompiledAutomaton[] automata;
         private int termLength;

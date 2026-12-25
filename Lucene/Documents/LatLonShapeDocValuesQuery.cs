@@ -13,7 +13,7 @@ internal sealed class LatLonShapeDocValuesQuery : BaseShapeDocValuesQuery
     {
     }
 
-    protected override Component2D CreateComponent2D(params Geometry[] geometries)
+    protected override IComponent2D CreateComponent2D(params Geometry[] geometries)
     {
         return LatLonGeometry.Create((LatLonGeometry[])geometries);
     }

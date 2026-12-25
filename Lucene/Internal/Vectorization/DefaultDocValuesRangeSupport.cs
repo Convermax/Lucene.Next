@@ -3,9 +3,9 @@ using Lucene.Util;
 namespace Lucene.Internal.Vectorization;
 
 /// <summary>
-/// Scalar (non-SIMD) implementation of <see cref="DocValuesRangeSupport"/>.
+/// Scalar (non-SIMD) implementation of <see cref="IDocValuesRangeSupport"/>.
 /// </summary>
-internal sealed class DefaultDocValuesRangeSupport : DocValuesRangeSupport
+internal sealed class DefaultDocValuesRangeSupport : IDocValuesRangeSupport
 {
     internal static readonly DefaultDocValuesRangeSupport INSTANCE = new DefaultDocValuesRangeSupport();
     private DefaultDocValuesRangeSupport()

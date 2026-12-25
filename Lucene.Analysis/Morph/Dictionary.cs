@@ -3,8 +3,8 @@ namespace Lucene.Analysis.Morph;
 /// <summary>
 /// High-level dictionary interface for morphological analyzers.
 /// </summary>
-public interface Dictionary<T>
-    where T : MorphData
+public interface IDictionary<T>
+    where T : IMorphData
 {
     /// <summary>
     /// Get left id of specified word

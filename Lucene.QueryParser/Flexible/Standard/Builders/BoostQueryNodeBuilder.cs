@@ -21,16 +21,16 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// using <c>QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID</c> and applies the boost value defined in
 /// the <see cref="BoostQueryNode"/>.
 /// </summary>
-public class BoostQueryNodeBuilder : StandardQueryBuilder
+public class BoostQueryNodeBuilder : IStandardQueryBuilder
 {
     public BoostQueryNodeBuilder()
     {
     }
 
-    public virtual Query Build(QueryNode queryNode)
+    public virtual Query Build(IQueryNode queryNode)
     {
         BoostQueryNode boostNode = (BoostQueryNode)(queryNode);
-        QueryNode child = boostNode.GetChild();
+        IQueryNode child = boostNode.GetChild();
         if (child == null)
         {
             return null;
@@ -40,7 +40,7 @@ public class BoostQueryNodeBuilder : StandardQueryBuilder
         return new BoostQuery(query, boostNode.GetValue());
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

@@ -36,8 +36,8 @@ namespace Lucene.Analysis.Miscellaneous;
 [IgnoreRandomChains(reason: "TODO: doesn't handle graph inputs (or even look at positionIncrement)")]
 public sealed class HyphenatedWordsFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAttribute;
-    private readonly OffsetAttribute offsetAttribute;
+    private readonly ICharTermAttribute termAttribute;
+    private readonly IOffsetAttribute offsetAttribute;
     private readonly StringBuilder hyphenated = new StringBuilder();
     private State savedState;
     private bool exhausted = false;
@@ -48,8 +48,8 @@ public sealed class HyphenatedWordsFilter : TokenFilter
     /// <param name = "in">TokenStream that will be filtered</param>
     public HyphenatedWordsFilter(TokenStream @in) : base(@in)
     {
-        termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
     }
 
     public override bool IncrementToken()

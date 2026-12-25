@@ -3,23 +3,23 @@ using Lucene.Search;
 
 namespace Lucene.Tests.Search;
 
-public class AssertingMatches : Matches
+public class AssertingMatches : IMatches
 {
-    private readonly Matches @in;
-    public AssertingMatches(Matches matches)
+    private readonly IMatches @in;
+    public AssertingMatches(IMatches matches)
     {
         this.@in = matches;
     }
 
-    public virtual MatchesIterator GetMatches(string field)
+    public virtual IMatchesIterator GetMatches(string field)
     {
-        MatchesIterator mi = @in.GetMatches(field);
+        IMatchesIterator mi = @in.GetMatches(field);
         if (mi == null)
             return null;
         return new AssertingMatchesIterator(mi);
     }
 
-    public virtual ICollection<Matches> GetSubMatches()
+    public virtual ICollection<IMatches> GetSubMatches()
     {
         return Collections.Singleton(@in);
     }
@@ -29,7 +29,7 @@ public class AssertingMatches : Matches
         return @in.GetEnumerator();
     }
 
-    public static Matches UnWrap(Matches m)
+    public static IMatches UnWrap(IMatches m)
     {
         while (m is AssertingMatches)
         {

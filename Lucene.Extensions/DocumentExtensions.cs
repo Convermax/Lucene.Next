@@ -35,7 +35,7 @@ namespace Lucene.Documents.Extensions
         /// <param name="name">Field name</param>
         /// <exception cref="InvalidCastException">If the field type cannot be cast to <typeparamref name="T"/>.</exception>
         /// <exception cref="ArgumentNullException">This <paramref name="document"/> is <c>null</c>.</exception>
-        public static T GetField<T>(this Document document, string name) where T : IndexableField
+        public static T GetField<T>(this Document document, string name) where T : IIndexableField
         {
             if (document is null)
                 throw new ArgumentNullException(nameof(document));
@@ -53,7 +53,7 @@ namespace Lucene.Documents.Extensions
         /// <returns> a <see cref="T:IndexableField[]"/> array </returns>
         /// <exception cref="InvalidCastException">If the field type cannot be cast to <typeparam name="T"/>.</exception>
         /// <exception cref="ArgumentNullException">This <paramref name="document"/> is <c>null</c>.</exception>
-        public static T[] GetFields<T>(this Document document, string name) where T : IndexableField
+        public static T[] GetFields<T>(this Document document, string name) where T : IIndexableField
         {
             if (document is null)
                 throw new ArgumentNullException(nameof(document));

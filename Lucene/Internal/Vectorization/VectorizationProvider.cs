@@ -79,33 +79,33 @@ public abstract class VectorizationProvider
     }
 
     /// <summary>
-    /// Returns a singleton (stateless) <see cref="VectorUtilSupport"/> to support SIMD usage in <see cref="Lucene.Util.VectorUtil"/>.
+    /// Returns a singleton (stateless) <see cref="IVectorUtilSupport"/> to support SIMD usage in <see cref="Lucene.Util.VectorUtil"/>.
     /// </summary>
-    public abstract VectorUtilSupport GetVectorUtilSupport();
+    public abstract IVectorUtilSupport GetVectorUtilSupport();
     /// <summary>
     /// Returns a FlatVectorsScorer that supports the Lucene99 format.
     /// </summary>
-    public abstract FlatVectorsScorer GetLucene99FlatVectorsScorer();
+    public abstract IFlatVectorsScorer GetLucene99FlatVectorsScorer();
     /// <summary>
     /// Returns a FlatVectorsScorer that supports the Lucene99 format.
     /// </summary>
-    public abstract FlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer();
+    public abstract IFlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer();
     /// <summary>
     /// Create a new <see cref="PostingDecodingUtil"/> for the given <see cref="IndexInput"/>.
     /// </summary>
     public abstract PostingDecodingUtil NewPostingDecodingUtil(IndexInput input);
     /// <summary>
-    /// Returns a <see cref="DocValuesRangeSupport"/> instance for bulk numeric range evaluation. The
+    /// Returns a <see cref="IDocValuesRangeSupport"/> instance for bulk numeric range evaluation. The
     /// returned instance uses SIMD when available (Panama Vector API), falling back to a scalar loop
     /// otherwise.
     /// </summary>
-    public abstract DocValuesRangeSupport GetDocValuesRangeSupport();
+    public abstract IDocValuesRangeSupport GetDocValuesRangeSupport();
     /// <summary>
-    /// Returns a <see cref="DocValuesBulkDecodeSupport"/> instance for bulk numeric value decode. The
+    /// Returns a <see cref="IDocValuesBulkDecodeSupport"/> instance for bulk numeric value decode. The
     /// returned instance uses SIMD when available (Panama Vector API), falling back to a scalar loop
     /// otherwise.
     /// </summary>
-    public abstract DocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport();
+    public abstract IDocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport();
     private static readonly Logger LOG = Logger.GetLogger(typeof(VectorizationProvider).GetName());
     // visible for tests
     internal static VectorizationProvider Lookup(bool testMode)

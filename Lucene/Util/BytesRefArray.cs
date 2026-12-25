@@ -13,7 +13,7 @@ namespace Lucene.Util;
 /// <para>This API is for internal purposes only and might change in incompatible ways in the next release.</para>
 /// <para>This API is experimental and might change in incompatible ways in the next release.</para>
 /// </remarks>
-public sealed class BytesRefArray : SortableBytesRefArray
+public sealed class BytesRefArray : ISortableBytesRefArray
 {
     private readonly ByteBlockPool pool;
     private int[] offsets = new int[1];
@@ -204,14 +204,14 @@ public sealed class BytesRefArray : SortableBytesRefArray
     /// <summary>
     /// sugar for <see cref="GetEnumerator()"/> with a <c>null</c> comparator
     /// </summary>
-    public BytesRefIterator GetEnumerator()
+    public IBytesRefIterator GetEnumerator()
     {
         return GetEnumerator((SortState)null);
     }
 
     /// <summary>
     /// <para>
-    /// Returns a <see cref="BytesRefIterator"/> with point in time semantics. The iterator provides access
+    /// Returns a <see cref="IBytesRefIterator"/> with point in time semantics. The iterator provides access
     /// to all so far appended <see cref="BytesRef"/> instances.
     /// </para>
     /// <para>
@@ -223,18 +223,18 @@ public sealed class BytesRefArray : SortableBytesRefArray
     /// This is a non-destructive operation.
     /// </para>
     /// </summary>
-    public BytesRefIterator GetEnumerator(IComparer<BytesRef> comp)
+    public IBytesRefIterator GetEnumerator(IComparer<BytesRef> comp)
     {
         return GetEnumerator(Sort(comp, false));
     }
 
     /// <summary>
-    /// Returns an <see cref="IndexedBytesRefIterator"/> with point in time semantics. The iterator provides
+    /// Returns an <see cref="IIndexedBytesRefIterator"/> with point in time semantics. The iterator provides
     /// access to all so far appended <see cref="BytesRef"/> instances. If a non-null sortState is specified
     /// then the iterator will iterate the byte values in the order of the sortState; otherwise, the
     /// order is the same as the values were appended.
     /// </summary>
-    public IndexedBytesRefIterator GetEnumerator(SortState sortState)
+    public IIndexedBytesRefIterator GetEnumerator(SortState sortState)
     {
         int size = Size();
         int[] indices = sortState == null ? null : sortState.indices;
@@ -245,7 +245,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
         return new AnonymousIndexedBytesRefIterator(size, indices, spare, result, this);
     }
 
-    private sealed class AnonymousIndexedBytesRefIterator : IndexedBytesRefIterator
+    private sealed class AnonymousIndexedBytesRefIterator : IIndexedBytesRefIterator
     {
         internal int pos = -1;
         internal int ord = 0;
@@ -286,7 +286,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
     /// <summary>
     /// Used to iterate the elements of an array in a given order.
     /// </summary>
-    public sealed class SortState : Accountable
+    public sealed class SortState : IAccountable
     {
         internal readonly int[] indices;
         internal SortState(int[] indices)
@@ -301,10 +301,10 @@ public sealed class BytesRefArray : SortableBytesRefArray
     }
 
     /// <summary>
-    /// An extension of <see cref="BytesRefIterator"/> that allows retrieving the index of the current
+    /// An extension of <see cref="IBytesRefIterator"/> that allows retrieving the index of the current
     /// element
     /// </summary>
-    public interface IndexedBytesRefIterator : BytesRefIterator
+    public interface IIndexedBytesRefIterator : IBytesRefIterator
     {
         /// <summary>
         /// Returns the ordinal position of the element that was returned in the latest call of <c>Next()</c>. Do not call this method if <c>Next()</c> is not called yet or the last call

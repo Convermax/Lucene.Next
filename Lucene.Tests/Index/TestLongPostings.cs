@@ -27,7 +27,7 @@ public class TestLongPostings : LuceneTestCase
 
             using (TokenStream ts = a.TokenStream("foo", s))
             {
-                TermToBytesRefAttribute termAtt = ts.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+                ITermToBytesRefAttribute termAtt = ts.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
                 ts.Reset();
                 int count = 0;
                 bool changed = false;
@@ -82,7 +82,7 @@ public class TestLongPostings : LuceneTestCase
         }
 
         IndexReader r;
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
         iwc.SetRAMBufferSizeMB(16.0 + 16.0 * Random().NextDouble());
         iwc.SetMaxBufferedDocs(-1);
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
@@ -304,7 +304,7 @@ public class TestLongPostings : LuceneTestCase
         IndexReader r;
         if (true)
         {
-            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
             iwc.SetRAMBufferSizeMB(16.0 + 16.0 * Random().NextDouble());
             iwc.SetMaxBufferedDocs(-1);
             RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);

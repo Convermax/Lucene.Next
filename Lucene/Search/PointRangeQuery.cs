@@ -106,7 +106,7 @@ public abstract class PointRangeQuery : Query
 
     private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
-        internal DocIdSetBuilder.BulkAdder adder;
+        internal DocIdSetBuilder.IBulkAdder adder;
         public override void Grow(int count)
         {
             adder = result.Grow(count);
@@ -464,7 +464,7 @@ public abstract class PointRangeQuery : Query
         /// <param name="leafComparator">comparator to be used for checking whether the leaf node is inside
         ///     the range</param>
         /// <returns>count of points that match the range</returns>
-        private long PointCount(PointValues.PointTree pointTree, Func<byte[], byte[], PointValues.Relation> nodeComparator, Predicate<byte[]> leafComparator)
+        private long PointCount(PointValues.IPointTree pointTree, Func<byte[], byte[], PointValues.Relation> nodeComparator, Predicate<byte[]> leafComparator)
         {
             long[] matchingNodeCount = new[]
             {
@@ -476,7 +476,7 @@ public abstract class PointRangeQuery : Query
             return matchingNodeCount[0];
         }
 
-        private void PointCount(PointValues.IntersectVisitor visitor, PointValues.PointTree pointTree, long[] matchingNodeCount)
+        private void PointCount(PointValues.IntersectVisitor visitor, PointValues.IPointTree pointTree, long[] matchingNodeCount)
         {
             PointValues.Relation r = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
             switch (r)

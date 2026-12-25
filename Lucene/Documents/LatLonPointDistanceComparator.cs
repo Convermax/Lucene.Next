@@ -16,7 +16,7 @@ namespace Lucene.Documents;
 /// quickly reject hits based on bounding box alone without computing distance for every element.
 /// </para>
 /// </summary>
-internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFieldComparator
+internal class LatLonPointDistanceComparator : FieldComparator<double>, ILeafFieldComparator
 {
     internal readonly string field;
     internal readonly double latitude;
@@ -163,7 +163,7 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
         values[slot] = SortKey(doc);
     }
 
-    public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+    public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
         LeafReader reader = context.Reader();
         FieldInfo info = reader.GetFieldInfos().FieldInfo(field);

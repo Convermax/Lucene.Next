@@ -283,7 +283,7 @@ public class SimpleTextSegmentInfoFormat : SegmentInfoFormat
             for (int i = 0; i < numSortFields; ++i)
             {
                 SortField sortField = indexSort.GetSort()[i];
-                IndexSorter sorter = sortField.GetIndexSorter();
+                IIndexSorter sorter = sortField.GetIndexSorter();
                 if (sorter == null)
                 {
                     throw new InvalidOperationException("Cannot serialize sort " + sortField);

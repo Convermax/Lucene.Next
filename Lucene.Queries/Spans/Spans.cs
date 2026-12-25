@@ -45,7 +45,7 @@ public abstract class Spans : DocIdSetIterator
     /// </summary>
     /// <param name="collector">a SpanCollector</param>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public abstract void Collect(SpanCollector collector);
+    public abstract void Collect(ISpanCollector collector);
     /// <summary>
     /// Return an estimation of the cost of using the positions of this <see cref="Spans"/> for any single
     /// document, but only after <see cref="AsTwoPhaseIterator"/> returned <c>null</c>. Otherwise this

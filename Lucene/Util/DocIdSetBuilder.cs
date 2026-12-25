@@ -11,7 +11,7 @@ namespace Lucene.Util;
 /// </para>
 /// <para>
 /// To add documents, you first need to call <c>Grow</c> in order to reserve space, and then
-/// call <c>BulkAdder.Add(int)</c> on the returned <see cref="Lucene.Util.DocIdSetBuilder.BulkAdder"/>.
+/// call <c>BulkAdder.Add(int)</c> on the returned <see cref="Lucene.Util.DocIdSetBuilder.IBulkAdder"/>.
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
@@ -21,7 +21,7 @@ public sealed class DocIdSetBuilder
     /// Utility class to efficiently add many docs in one go.
     /// </summary>
     /// <seealso cref="Lucene.Util.DocIdSetBuilder.Grow"/>
-    public interface BulkAdder
+    public interface IBulkAdder
     {
         void Add(int doc);
         void Add(IntsRef docs);
@@ -29,7 +29,7 @@ public sealed class DocIdSetBuilder
         void Add(IntsRef docs, int docLowerBoundInclusive);
     }
 
-    private record FixedBitSetAdder(FixedBitSet bitSet) : BulkAdder
+    private record FixedBitSetAdder(FixedBitSet bitSet) : IBulkAdder
     {
         public virtual void Add(int doc)
         {
@@ -80,7 +80,7 @@ public sealed class DocIdSetBuilder
         }
     }
 
-    private record BufferAdder(Buffer buffer) : BulkAdder
+    private record BufferAdder(Buffer buffer) : IBulkAdder
     {
         public virtual void Add(int doc)
         {
@@ -128,7 +128,7 @@ public sealed class DocIdSetBuilder
     private int totalAllocated;
     private FixedBitSet bitSet;
     private long counter = -1;
-    private BulkAdder adder;
+    private IBulkAdder adder;
     /// <summary>
     /// Create a builder that can contain doc IDs between <c>0</c> and <c>maxDoc</c>.
     /// </summary>
@@ -185,7 +185,7 @@ public sealed class DocIdSetBuilder
     public void Add(DocIdSetIterator iter)
     {
         int cost = (int)Math.Min(int.MaxValue, iter.Cost());
-        BulkAdder adder = Grow(cost);
+        IBulkAdder adder = Grow(cost);
         if (bitSet != null)
         {
             bitSet.Or(iter);
@@ -210,9 +210,9 @@ public sealed class DocIdSetBuilder
     }
 
     /// <summary>
-    /// Reserve space and return a <see cref="BulkAdder"/> object that can be used to add up to <c>numDocs</c> documents.
+    /// Reserve space and return a <see cref="IBulkAdder"/> object that can be used to add up to <c>numDocs</c> documents.
     /// </summary>
-    public BulkAdder Grow(int numDocs)
+    public IBulkAdder Grow(int numDocs)
     {
         if (bitSet == null)
         {

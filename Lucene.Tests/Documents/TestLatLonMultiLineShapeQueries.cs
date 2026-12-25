@@ -55,7 +55,7 @@ public class TestLatLonMultiLineShapeQueries : BaseLatLonShapeTestCase
             return this;
         }
 
-        public override bool TestComponentQuery(Component2D query, object shape)
+        public override bool TestComponentQuery(IComponent2D query, object shape)
         {
             Line[] lines = (Line[])shape;
             foreach (Line l in lines)

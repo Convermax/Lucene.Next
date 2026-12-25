@@ -158,7 +158,7 @@ public class Extensions
     /// <para>"&gt;the pairs first element</para>
     /// <para>"&gt;the pairs last element of the pair.</para>
     /// </remarks>
-    public record Pair<Cur, Cud>(Cur cur, Cud cud)
+    public record Pair<TCur, TCud>(TCur cur, TCud cud)
     {
     }
 }

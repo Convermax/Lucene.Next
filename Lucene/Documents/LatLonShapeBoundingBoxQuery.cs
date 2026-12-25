@@ -25,7 +25,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         this.rectangle = rectangle;
     }
 
-    protected override Component2D CreateComponent2D(params Geometry[] geometries)
+    protected override IComponent2D CreateComponent2D(params Geometry[] geometries)
     {
         // todo: this isn't actually used by the query so maybe we can just return null?
         return LatLonGeometry.Create((Rectangle)geometries[0]);
@@ -127,7 +127,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
             };
         }
 
-        internal override Func<byte[], Component2D.WithinRelation> Contains()
+        internal override Func<byte[], IComponent2D.WithinRelation> Contains()
         {
             if (encodedRectangle.CrossesDateline())
             {
@@ -143,7 +143,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                 {
                     case DecodedTriangle.TYPE.POINT:
                         {
-                            return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY) ? Component2D.WithinRelation.NOTWITHIN : Component2D.WithinRelation.DISJOINT;
+                            return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY) ? IComponent2D.WithinRelation.NOTWITHIN : IComponent2D.WithinRelation.DISJOINT;
                         }
 
                     case DecodedTriangle.TYPE.LINE:

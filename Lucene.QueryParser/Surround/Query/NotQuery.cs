@@ -15,8 +15,8 @@ public class NotQuery : ComposedQuery
     {
         IList<Lucene.Search.Query> luceneSubQueries = MakeLuceneSubQueriesField(fieldName, qf);
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(luceneSubQueries[0], BooleanClause.Occur.MUST);
-        SrndBooleanQuery.AddQueriesToBoolean(bq, luceneSubQueries.SubList(1, luceneSubQueries.Count), BooleanClause.Occur.MUST_NOT);
+        bq.Add(luceneSubQueries[0], Occur.MUST);
+        SrndBooleanQuery.AddQueriesToBoolean(bq, luceneSubQueries.SubList(1, luceneSubQueries.Count), Occur.MUST_NOT);
         return bq.Build();
     }
 }

@@ -24,7 +24,7 @@ public class RemoveDeletedQueryNodesProcessor : QueryNodeProcessorImpl
     {
     }
 
-    public override QueryNode Process(QueryNode queryTree)
+    public override IQueryNode Process(IQueryNode queryTree)
     {
         queryTree = base.Process(queryTree);
         if (queryTree is DeletedQueryNode && !(queryTree is MatchNoDocsQueryNode))
@@ -35,11 +35,11 @@ public class RemoveDeletedQueryNodesProcessor : QueryNodeProcessorImpl
         return queryTree;
     }
 
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         if (!node.IsLeaf())
         {
-            IList<QueryNode> children = node.GetChildren();
+            IList<IQueryNode> children = node.GetChildren();
             bool removeBoolean = false;
             if (children == null || children.Count == 0)
             {
@@ -48,7 +48,7 @@ public class RemoveDeletedQueryNodesProcessor : QueryNodeProcessorImpl
             else
             {
                 removeBoolean = true;
-                for (IEnumerator<QueryNode> it = children.GetEnumerator(); it.HasNext();)
+                for (IEnumerator<IQueryNode> it = children.GetEnumerator(); it.HasNext();)
                 {
                     if (!(it.Next() is DeletedQueryNode))
                     {
@@ -67,7 +67,7 @@ public class RemoveDeletedQueryNodesProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         for (int i = 0; i < children.Count; i++)
         {
@@ -80,7 +80,7 @@ public class RemoveDeletedQueryNodesProcessor : QueryNodeProcessorImpl
         return children;
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         return node;
     }

@@ -18,7 +18,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         char[] chars = Character.ToChars(code);
         byte[] b = new byte[UnicodeUtil.MaxUTF8Length(chars.Length)];
         int len = UnicodeUtil.UTF16toUTF8(chars, 0, chars.Length, b);
-        return ((ByteRunnable)a).Run(b, 0, len);
+        return ((IByteRunnable)a).Run(b, 0, len);
     }
 
     private void TestOne(Random r, ByteRunAutomaton a, int startCode, int endCode, int iters)
@@ -169,7 +169,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         AssertTrue(cra.Run(new char[0], 0, 0));
         // make sure byte dfa accepts empty string
         AssertTrue(bra.IsAccept(0));
-        AssertTrue(((ByteRunnable)bra).Run(new byte[0], 0, 0));
+        AssertTrue(((IByteRunnable)bra).Run(new byte[0], 0, 0));
     }
 
     public virtual void TestSpecialCase2()
@@ -183,7 +183,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         AssertTrue(cra.Run(input));
         byte[] bytes = input.GetBytes(Encoding.UTF8);
         // this one fails!
-        AssertTrue(((ByteRunnable)bra).Run(bytes, 0, bytes.Length));
+        AssertTrue(((IByteRunnable)bra).Run(bytes, 0, bytes.Length));
     }
 
     public virtual void TestSpecialCase3()
@@ -196,7 +196,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
         ByteRunAutomaton bra = new ByteRunAutomaton(automaton);
         AssertTrue(cra.Run(input));
         byte[] bytes = input.GetBytes(Encoding.UTF8);
-        AssertTrue(((ByteRunnable)bra).Run(bytes, 0, bytes.Length));
+        AssertTrue(((IByteRunnable)bra).Run(bytes, 0, bytes.Length));
     }
 
     public virtual void TestRandomRegexes()
@@ -261,7 +261,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
             }
 
             byte[] bytes = @string.GetBytes(Encoding.UTF8);
-            AssertEquals(cra.Run(@string), ((ByteRunnable)bra).Run(bytes, 0, bytes.Length));
+            AssertEquals(cra.Run(@string), ((IByteRunnable)bra).Run(bytes, 0, bytes.Length));
         }
     }
 }

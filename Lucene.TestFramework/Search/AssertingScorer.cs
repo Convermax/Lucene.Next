@@ -372,7 +372,7 @@ public class AssertingScorer : Scorer
         }
     }
 
-    public override void NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
+    public override void NextDocsAndScores(int upTo, IBits liveDocs, DocAndFloatFeatureBuffer buffer)
     {
         if (Asserts.Enabled && !(doc != -1))
             throw new InvalidOperationException("doc!=-1");

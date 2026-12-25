@@ -48,7 +48,7 @@ public abstract class StoredFields
     /// <para>
     /// <b>NOTE:</b> for performance reasons, this method does not check if the requested document
     /// is deleted, and therefore asking for a deleted document may yield unspecified results. Usually
-    /// this is not required, however you can test if the doc is deleted by checking the <see cref="Lucene.Util.Bits"/>
+    /// this is not required, however you can test if the doc is deleted by checking the <see cref="Lucene.Util.IBits"/>
     /// returned from <see cref="MultiBits.GetLiveDocs"/>.
     /// </para>
     /// <para>

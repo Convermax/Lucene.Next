@@ -9,7 +9,7 @@ namespace Lucene.Analysis.Compound.Hyphenation;
 /// They have been slightly modified.
 /// </para>
 /// </summary>
-public interface PatternConsumer
+public interface IPatternConsumer
 {
     /// <summary>
     /// Add a character class. A character class defines characters that are considered equivalent for

@@ -9,37 +9,37 @@ namespace Lucene.Search;
 /// </para>
 /// <para>
 /// Individual subqueries may be wrapped using <c>WrapQuery(string, Query)</c>, and the matching
-/// queries for a particular document can then be pulled from the parent Query's <see cref="Matches"/>
+/// queries for a particular document can then be pulled from the parent Query's <see cref="IMatches"/>
 /// object by calling <c>FindNamedMatches(Matches)</c>
 /// </para>
 /// </summary>
-public class NamedMatches : Matches
+public class NamedMatches : IMatches
 {
-    private readonly Matches @in;
+    private readonly IMatches @in;
     private readonly string name;
     /// <summary>
-    /// Wraps a <see cref="Matches"/> object and associates a name with it
+    /// Wraps a <see cref="IMatches"/> object and associates a name with it
     /// </summary>
-    public NamedMatches(string name, Matches @in)
+    public NamedMatches(string name, IMatches @in)
     {
         this.@in = Objects.RequireNonNull(@in);
         this.name = name;
     }
 
     /// <summary>
-    /// Returns the name of this <see cref="Matches"/>
+    /// Returns the name of this <see cref="IMatches"/>
     /// </summary>
     public virtual string GetName()
     {
         return name;
     }
 
-    public virtual MatchesIterator GetMatches(string field)
+    public virtual IMatchesIterator GetMatches(string field)
     {
         return @in.GetMatches(field);
     }
 
-    public virtual ICollection<Matches> GetSubMatches()
+    public virtual ICollection<IMatches> GetSubMatches()
     {
         return Collections.Singleton(@in);
     }
@@ -50,7 +50,7 @@ public class NamedMatches : Matches
     }
 
     /// <summary>
-    /// Wrap a Query so that it associates a name with its <see cref="Matches"/>
+    /// Wrap a Query so that it associates a name with its <see cref="IMatches"/>
     /// </summary>
     public static Query WrapQuery(string name, Query @in)
     {
@@ -58,12 +58,12 @@ public class NamedMatches : Matches
     }
 
     /// <summary>
-    /// Finds all <see cref="NamedMatches"/> in a <see cref="Matches"/> tree
+    /// Finds all <see cref="NamedMatches"/> in a <see cref="IMatches"/> tree
     /// </summary>
-    public static IList<NamedMatches> FindNamedMatches(Matches matches)
+    public static IList<NamedMatches> FindNamedMatches(IMatches matches)
     {
         IList<NamedMatches> nm = new List<NamedMatches>();
-        ArrayDeque<Matches> toProcess = new ArrayDeque<Matches>();
+        ArrayDeque<IMatches> toProcess = new ArrayDeque<IMatches>();
         toProcess.Add(matches);
         while (toProcess.Count > 0)
         {
@@ -97,9 +97,9 @@ public class NamedMatches : Matches
 
         private sealed class AnonymousFilterWeight : FilterWeight
         {
-            public override Matches Matches(LeafReaderContext context, int doc)
+            public override IMatches Matches(LeafReaderContext context, int doc)
             {
-                Matches m = @in.Matches(context, doc);
+                IMatches m = @in.Matches(context, doc);
                 if (m == null)
                 {
                     return null;
@@ -133,7 +133,7 @@ public class NamedMatches : Matches
 
         public override void Visit(QueryVisitor visitor)
         {
-            QueryVisitor sub = visitor.GetSubVisitor(BooleanClause.Occur.MUST, this);
+            QueryVisitor sub = visitor.GetSubVisitor(Occur.MUST, this);
             @in.Visit(sub);
         }
 

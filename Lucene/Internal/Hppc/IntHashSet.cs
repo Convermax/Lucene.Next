@@ -17,7 +17,7 @@ namespace Lucene.Internal.Hppc;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
+public class IntHashSet : IEnumerable<IntCursor>, IAccountable, ICloneable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(IntHashSet));
     /// <summary>
@@ -493,7 +493,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
 
     // Create a set from a variable number of arguments or an array of <code>int</code>. The elements
     // are copied from the argument to the internal buffer.
-     /*  */
+    /*  */
     /// <summary>
     /// Create a set from a variable number of arguments or an array of <c>int</c>. The elements
     /// are copied from the argument to the internal buffer.

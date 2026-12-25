@@ -38,10 +38,10 @@ public class IndexRearranger
     protected readonly IndexWriterConfig config;
     // Each of these selectors will produce a segment in the rearranged index.
     // The segments will appear in the index in the order of the selectors that produced them.
-    protected readonly IList<DocumentSelector> segmentSelectors;
+    protected readonly IList<IDocumentSelector> segmentSelectors;
     // Documents selected here will be marked for deletion in the rearranged index, but not merged
     // away.
-    protected readonly DocumentSelector deletedDocsSelector;
+    protected readonly IDocumentSelector deletedDocsSelector;
     /// <summary>
     /// All args constructor
     /// </summary>
@@ -52,7 +52,7 @@ public class IndexRearranger
     ///     each selector corresponds to one segment</param>
     /// <param name = "deletedDocsSelector">specify which documents are to be marked for deletion in the
     ///     rearranged index; this selector should be thread-safe</param>
-    public IndexRearranger(Directory input, Directory output, IndexWriterConfig config, IList<DocumentSelector> segmentSelectors, DocumentSelector deletedDocsSelector)
+    public IndexRearranger(Directory input, Directory output, IndexWriterConfig config, IList<IDocumentSelector> segmentSelectors, IDocumentSelector deletedDocsSelector)
     {
         this.input = input;
         this.output = output;
@@ -64,7 +64,7 @@ public class IndexRearranger
     /// <summary>
     /// Constructor with no deletes to apply
     /// </summary>
-    public IndexRearranger(Directory input, Directory output, IndexWriterConfig config, IList<DocumentSelector> segmentSelectors) : this(input, output, config, segmentSelectors, null)
+    public IndexRearranger(Directory input, Directory output, IndexWriterConfig config, IList<IDocumentSelector> segmentSelectors) : this(input, output, config, segmentSelectors, null)
     {
     }
 
@@ -96,12 +96,12 @@ public class IndexRearranger
     /// Place segments in the order of their respective selectors and ensure the rearrange was
     /// performed correctly.
     /// </summary>
-    private static void FinalizeRearrange(Directory output, IList<DocumentSelector> segmentSelectors)
+    private static void FinalizeRearrange(Directory output, IList<IDocumentSelector> segmentSelectors)
     {
         IList<SegmentCommitInfo> ordered = new List<SegmentCommitInfo>();
         using (IndexReader reader = DirectoryReader.Open(output))
         {
-            foreach (DocumentSelector ds in segmentSelectors)
+            foreach (IDocumentSelector ds in segmentSelectors)
             {
                 int foundLeaf = -1;
                 foreach (LeafReaderContext context in reader.Leaves())
@@ -136,10 +136,10 @@ public class IndexRearranger
     /// Create the rearranged index as described by the segment selectors. Assume all documents in the
     /// original index are live.
     /// </summary>
-    private static void CreateRearrangedIndex(IndexWriter writer, IndexReader reader, IList<DocumentSelector> selectors, ExecutorService executor)
+    private static void CreateRearrangedIndex(IndexWriter writer, IndexReader reader, IList<IDocumentSelector> selectors, ExecutorService executor)
     {
-        List<Future<JavaVoid>> futures = new List<Future<JavaVoid>>();
-        foreach (DocumentSelector selector in selectors)
+        List<IFuture<JavaVoid>> futures = new List<IFuture<JavaVoid>>();
+        foreach (IDocumentSelector selector in selectors)
         {
             Action addSegment = () =>
             {
@@ -148,13 +148,13 @@ public class IndexRearranger
             futures.Add(executor.Submit(addSegment));
         }
 
-        foreach (Future<JavaVoid> future in futures)
+        foreach (IFuture<JavaVoid> future in futures)
         {
             future.Get();
         }
     }
 
-    private static void AddOneSegment(IndexWriter writer, IndexReader reader, DocumentSelector selector)
+    private static void AddOneSegment(IndexWriter writer, IndexReader reader, IDocumentSelector selector)
     {
         CodecReader[] readers = new CodecReader[reader.Leaves().Count];
         foreach (LeafReaderContext context in reader.Leaves())
@@ -165,7 +165,7 @@ public class IndexRearranger
         writer.AddIndexes(readers);
     }
 
-    private static void ApplyDeletes(IndexWriter writer, IndexReader reader, DocumentSelector selector, ExecutorService executor)
+    private static void ApplyDeletes(IndexWriter writer, IndexReader reader, IDocumentSelector selector, ExecutorService executor)
     {
         if (selector == null)
         {
@@ -173,7 +173,7 @@ public class IndexRearranger
             return;
         }
 
-        List<Future<JavaVoid>> futures = new List<Future<JavaVoid>>();
+        List<IFuture<JavaVoid>> futures = new List<IFuture<JavaVoid>>();
         foreach (LeafReaderContext context in reader.Leaves())
         {
             Action applyDeletesToSegment = () =>
@@ -183,15 +183,15 @@ public class IndexRearranger
             futures.Add(executor.Submit(applyDeletesToSegment));
         }
 
-        foreach (Future<JavaVoid> future in futures)
+        foreach (IFuture<JavaVoid> future in futures)
         {
             future.Get();
         }
     }
 
-    private static void ApplyDeletesToOneSegment(IndexWriter writer, CodecReader segmentReader, DocumentSelector selector)
+    private static void ApplyDeletesToOneSegment(IndexWriter writer, CodecReader segmentReader, IDocumentSelector selector)
     {
-        Bits deletedDocs = selector.GetFilteredDocs(segmentReader);
+        IBits deletedDocs = selector.GetFilteredDocs(segmentReader);
         for (int docid = 0; docid < segmentReader.MaxDoc(); ++docid)
         {
             if (deletedDocs[docid])
@@ -208,7 +208,7 @@ public class IndexRearranger
     {
         internal BitSet filteredLiveDocs;
         internal int numDocs;
-        public DocSelectorFilteredCodecReader(CodecReader @in, DocumentSelector selector) : base(@in)
+        public DocSelectorFilteredCodecReader(CodecReader @in, IDocumentSelector selector) : base(@in)
         {
             filteredLiveDocs = selector.GetFilteredDocs(@in);
             numDocs = filteredLiveDocs.Cardinality();
@@ -219,17 +219,17 @@ public class IndexRearranger
             return numDocs;
         }
 
-        public override Bits GetLiveDocs()
+        public override IBits GetLiveDocs()
         {
             return filteredLiveDocs;
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return @in.GetCoreCacheHelper();
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }
@@ -238,7 +238,7 @@ public class IndexRearranger
     /// <summary>
     /// Select document within a CodecReader
     /// </summary>
-    public interface DocumentSelector
+    public interface IDocumentSelector
     {
         BitSet GetFilteredDocs(CodecReader reader);
     }

@@ -113,7 +113,7 @@ public abstract class Scorer : Scorable
     /// </para>
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public virtual void NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
+    public virtual void NextDocsAndScores(int upTo, IBits liveDocs, DocAndFloatFeatureBuffer buffer)
     {
         // arbitrary
         int batchSize = 64;

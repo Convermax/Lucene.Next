@@ -33,8 +33,8 @@ public sealed class NGramTokenFilter : TokenFilter
     private int curPos;
     private int curPosIncr;
     private State state;
-    private readonly CharTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncrAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IPositionIncrementAttribute posIncrAtt;
     /// <summary>
     /// <para>
     /// Creates an NGramTokenFilter that, for a given input term, produces all contained n-grams with
@@ -53,8 +53,8 @@ public sealed class NGramTokenFilter : TokenFilter
     ///     minGram or longer than maxGram</param>
     public NGramTokenFilter(TokenStream input, int minGram, int maxGram, bool preserveOriginal) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         if (minGram < 1)
         {
             throw new ArgumentException("minGram must be greater than zero");

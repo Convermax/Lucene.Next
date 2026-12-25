@@ -23,7 +23,7 @@ namespace Lucene.QueryParsers.Xml;
 /// <summary>
 /// Assembles a QueryBuilder which uses only core Lucene Query objects
 /// </summary>
-public class CoreParser : SpanQueryBuilder
+public class CoreParser : ISpanQueryBuilder
 {
     protected string defaultField;
     protected Analyzer analyzer;
@@ -112,17 +112,17 @@ public class CoreParser : SpanQueryBuilder
         return GetSpanQuery(ParseXML(xmlStream).GetDocumentElement());
     }
 
-    public virtual void AddQueryBuilder(string nodeName, QueryBuilder builder)
+    public virtual void AddQueryBuilder(string nodeName, IQueryBuilder builder)
     {
         queryFactory.AddBuilder(nodeName, builder);
     }
 
-    public virtual void AddSpanBuilder(string nodeName, SpanQueryBuilder builder)
+    public virtual void AddSpanBuilder(string nodeName, ISpanQueryBuilder builder)
     {
         spanFactory.AddBuilder(nodeName, builder);
     }
 
-    public virtual void AddSpanQueryBuilder(string nodeName, SpanQueryBuilder builder)
+    public virtual void AddSpanQueryBuilder(string nodeName, ISpanQueryBuilder builder)
     {
         queryFactory.AddBuilder(nodeName, builder);
         spanFactory.AddBuilder(nodeName, builder);

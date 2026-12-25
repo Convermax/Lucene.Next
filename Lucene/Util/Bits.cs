@@ -6,7 +6,7 @@ namespace Lucene.Util;
 /// Interface for Bitset-like structures.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface Bits
+public interface IBits
 {
     /// <summary>
     /// Returns the value of the bit with the specified <c>index</c>.
@@ -28,7 +28,7 @@ public interface Bits
     /// <c>offset</c> must be non-negative. For each index <c>i</c> into <c>bitSet</c>, if <c>bitSet.get(i)</c> is set then <c>offset + i</c> must be less than <c>Length()</c>: bits of
     /// <c>bitSet</c> whose corresponding index into this instance is out of range are not covered.
     /// Implementations that can detect such a bit cheaply -- <see cref="FixedBitSet.ApplyMask"/> and the
-    /// <see cref="LiveDocs"/> implementations do -- throw <see cref="ArgumentException"/>; the default
+    /// <see cref="ILiveDocs"/> implementations do -- throw <see cref="ArgumentException"/>; the default
     /// implementation below reads <c>Get(int)</c> out of bounds instead, which is undefined per
     /// <c>Get</c>.
     /// </para>
@@ -57,11 +57,11 @@ public interface Bits
         }
     }
 
-    internal static Bits[] EMPTY_ARRAY = new Bits[0];
+    internal static IBits[] EMPTY_ARRAY = new IBits[0];
     /// <summary>
     /// Bits impl of the specified length with all bits set.
     /// </summary>
-    internal class MatchAllBits : Bits
+    internal class MatchAllBits : IBits
     {
         internal readonly int len;
         public MatchAllBits(int len)
@@ -83,7 +83,7 @@ public interface Bits
     /// <summary>
     /// Bits impl of the specified length with no bits set.
     /// </summary>
-    public class MatchNoBits : Bits
+    public class MatchNoBits : IBits
     {
         internal readonly int len;
         public MatchNoBits(int len)

@@ -21,7 +21,7 @@ namespace Lucene.Search;
 /// <para>This API is experimental and might change in incompatible ways in the next release.</para>
 /// <para>See <c>Weight.Matches(LeafReaderContext, int)</c></para>
 /// </remarks>
-public interface MatchesIterator
+public interface IMatchesIterator
 {
     /// <summary>
     /// Advance the iterator to the next match position
@@ -77,13 +77,13 @@ public interface MatchesIterator
     /// Should only be called after <c>Next()</c> has returned <c>true</c>
     /// </para>
     /// </summary>
-    MatchesIterator GetSubMatches();
+    IMatchesIterator GetSubMatches();
     /// <summary>
     /// <para>
     /// Returns the Query causing the current match
     /// </para>
     /// <para>
-    /// If this <see cref="MatchesIterator"/> has been returned from a <c>GetSubMatches()</c> call, then
+    /// If this <see cref="IMatchesIterator"/> has been returned from a <c>GetSubMatches()</c> call, then
     /// returns a <see cref="TermQuery"/> equivalent to the current match
     /// </para>
     /// <para>

@@ -8,7 +8,7 @@ public class TestCircle2D : LuceneTestCase
 {
     public virtual void TestTriangleDisjoint()
     {
-        Component2D circle2D;
+        IComponent2D circle2D;
         if (Random().NextBoolean())
         {
             Circle circle = new Circle(0, 0, 100);
@@ -30,12 +30,12 @@ public class TestCircle2D : LuceneTestCase
         AssertFalse(circle2D.IntersectsLine(ax, ay, bx, by));
         AssertFalse(circle2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
         AssertFalse(circle2D.ContainsLine(ax, ay, bx, by));
-        AssertEquals(Component2D.WithinRelation.DISJOINT, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
+        AssertEquals(IComponent2D.WithinRelation.DISJOINT, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
     }
 
     public virtual void TestTriangleIntersects()
     {
-        Component2D circle2D;
+        IComponent2D circle2D;
         if (Random().NextBoolean())
         {
             Circle circle = new Circle(0, 0, 1000000);
@@ -57,12 +57,12 @@ public class TestCircle2D : LuceneTestCase
         AssertTrue(circle2D.IntersectsLine(ax, ay, bx, by));
         AssertFalse(circle2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
         AssertFalse(circle2D.ContainsLine(ax, ay, bx, by));
-        AssertEquals(Component2D.WithinRelation.NOTWITHIN, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
+        AssertEquals(IComponent2D.WithinRelation.NOTWITHIN, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
     }
 
     public virtual void TestTriangleDateLineIntersects()
     {
-        Component2D circle2D = LatLonGeometry.Create(new Circle(0, 179, 222400));
+        IComponent2D circle2D = LatLonGeometry.Create(new Circle(0, 179, 222400));
         double ax = -179;
         double ay = 1;
         double bx = -179;
@@ -74,12 +74,12 @@ public class TestCircle2D : LuceneTestCase
         AssertTrue(circle2D.IntersectsLine(ax, ay, bx, by));
         AssertFalse(circle2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
         AssertFalse(circle2D.ContainsLine(ax, ay, bx, by));
-        AssertEquals(Component2D.WithinRelation.NOTWITHIN, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
+        AssertEquals(IComponent2D.WithinRelation.NOTWITHIN, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
     }
 
     public virtual void TestTriangleContains()
     {
-        Component2D circle2D;
+        IComponent2D circle2D;
         if (Random().NextBoolean())
         {
             Circle circle = new Circle(0, 0, 1000000);
@@ -101,12 +101,12 @@ public class TestCircle2D : LuceneTestCase
         AssertTrue(circle2D.IntersectsLine(ax, ay, bx, by));
         AssertTrue(circle2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
         AssertTrue(circle2D.ContainsLine(ax, ay, bx, by));
-        AssertEquals(Component2D.WithinRelation.NOTWITHIN, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
+        AssertEquals(IComponent2D.WithinRelation.NOTWITHIN, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
     }
 
     public virtual void TestTriangleWithin()
     {
-        Component2D circle2D;
+        IComponent2D circle2D;
         if (Random().NextBoolean())
         {
             Circle circle = new Circle(0, 0, 1000);
@@ -128,12 +128,12 @@ public class TestCircle2D : LuceneTestCase
         AssertFalse(circle2D.IntersectsLine(bx, by, cx, cy));
         AssertFalse(circle2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
         AssertFalse(circle2D.ContainsLine(bx, by, cx, cy));
-        AssertEquals(Component2D.WithinRelation.CANDIDATE, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
+        AssertEquals(IComponent2D.WithinRelation.CANDIDATE, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
     }
 
     public virtual void TestRandomTriangles()
     {
-        Component2D circle2D;
+        IComponent2D circle2D;
         if (Random().NextBoolean())
         {
             Circle circle = GeoTestUtil.NextCircle();
@@ -164,7 +164,7 @@ public class TestCircle2D : LuceneTestCase
                 AssertFalse(circle2D.IntersectsLine(ax, ay, bx, by));
                 AssertFalse(circle2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
                 AssertFalse(circle2D.ContainsLine(ax, ay, bx, by));
-                AssertEquals(Component2D.WithinRelation.DISJOINT, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
+                AssertEquals(IComponent2D.WithinRelation.DISJOINT, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
             }
             else if (r == PointValues.Relation.CELL_INSIDE_QUERY)
             {
@@ -172,14 +172,14 @@ public class TestCircle2D : LuceneTestCase
                 AssertTrue(circle2D.IntersectsLine(ax, ay, bx, by));
                 AssertTrue(circle2D.ContainsTriangle(ax, ay, bx, by, cx, cy));
                 AssertTrue(circle2D.ContainsLine(ax, ay, bx, by));
-                AssertNotEquals(Component2D.WithinRelation.CANDIDATE, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
+                AssertNotEquals(IComponent2D.WithinRelation.CANDIDATE, circle2D.WithinTriangle(ax, ay, true, bx, by, true, cx, cy, true));
             }
         }
     }
 
     public virtual void TestLineIntersects()
     {
-        Component2D circle2D;
+        IComponent2D circle2D;
         if (Random().NextBoolean())
         {
             Circle circle = new Circle(0, 0, 35000);

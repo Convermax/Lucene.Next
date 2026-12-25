@@ -15,22 +15,22 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
         return GetShapeType().NextShape();
     }
 
-    protected override Component2D ToLine2D(params object[] lines)
+    protected override IComponent2D ToLine2D(params object[] lines)
     {
         return LatLonGeometry.Create(Arrays.Stream(lines.Cast<LatLonGeometry>()).ToArray());
     }
 
-    protected override Component2D ToPolygon2D(params object[] polygons)
+    protected override IComponent2D ToPolygon2D(params object[] polygons)
     {
         return LatLonGeometry.Create(Arrays.Stream(polygons.Cast<LatLonGeometry>()).ToArray());
     }
 
-    protected override Component2D ToRectangle2D(double minX, double maxX, double minY, double maxY)
+    protected override IComponent2D ToRectangle2D(double minX, double maxX, double minY, double maxY)
     {
         return LatLonGeometry.Create(new Rectangle(minY, maxY, minX, maxX));
     }
 
-    protected override Component2D ToPoint2D(params object[] points)
+    protected override IComponent2D ToPoint2D(params object[] points)
     {
         double[][] p = Arrays.Stream(points.Cast<double[]>()).ToArray();
         Point[] pointArray = new Point[points.Length];
@@ -42,7 +42,7 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
         return LatLonGeometry.Create(pointArray);
     }
 
-    protected override Component2D ToCircle2D(object circle)
+    protected override IComponent2D ToCircle2D(object circle)
     {
         return LatLonGeometry.Create((Circle)circle);
     }

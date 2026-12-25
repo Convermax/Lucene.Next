@@ -15,7 +15,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
     /// Whether a segment has been reordered.
     /// </summary>
     internal static readonly string REORDERED = "bp.reordered";
-    private readonly IndexReorderer reorderer;
+    private readonly IIndexReorderer reorderer;
     private int minNaturalMergeNumDocs = 1;
     private float minNaturalMergeRatioFromBiggestSegment = 0F;
     /// <summary>
@@ -33,7 +33,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
     /// </summary>
     /// <param name="in">the merge policy to use to compute merges</param>
     /// <param name="reorderer">the <see cref="BPIndexReorderer"/> to use to renumber doc IDs</param>
-    public BPReorderingMergePolicy(MergePolicy @in, IndexReorderer reorderer) : base(@in)
+    public BPReorderingMergePolicy(MergePolicy @in, IIndexReorderer reorderer) : base(@in)
     {
         this.reorderer = reorderer;
     }
@@ -152,22 +152,22 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
         private readonly int minNumDocs;
     }
 
-    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         return MaybeReorder(base.FindMerges(mergeTrigger, segmentInfos, mergeContext), false, segmentInfos);
     }
 
-    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, IMergeContext mergeContext)
     {
         return MaybeReorder(base.FindForcedMerges(segmentInfos, maxSegmentCount, segmentsToMerge, mergeContext), true, segmentInfos);
     }
 
-    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         return MaybeReorder(base.FindForcedDeletesMerges(segmentInfos, mergeContext), true, segmentInfos);
     }
 
-    public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         return MaybeReorder(base.FindFullFlushMerges(mergeTrigger, segmentInfos, mergeContext), false, segmentInfos);
     }

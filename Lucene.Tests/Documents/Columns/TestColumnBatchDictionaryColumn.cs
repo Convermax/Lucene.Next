@@ -338,7 +338,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // Override storedType() to return INTEGER — rejected by validateDictionaryColumn
-        ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", storedSorted, COLORS, new int[] { 0 }, new int[] { 0 }, StoredValue.Type.INTEGER);
+        ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", storedSorted, COLORS, new int[] { 0 }, new int[] { 0 }, StoredValueType.INTEGER);
         ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, col)));
         w.Dispose();
         dir.Dispose();
@@ -434,7 +434,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         invertedStoredType.SetStored(true);
         invertedStoredType.Freeze();
         // ords 0,1,2 → "blue","green","red"; storedType overridden to STRING
-        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", invertedStoredType, COLORS, new int[] { 0, 1, 2 }, new int[] { 0, 1, 2 }, StoredValue.Type.STRING)));
+        w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", invertedStoredType, COLORS, new int[] { 0, 1, 2 }, new int[] { 0, 1, 2 }, StoredValueType.STRING)));
         DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(1, searcher.Count(new TermQuery(new Term("color", "blue"))));
@@ -476,7 +476,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter w = new IndexWriter(dir, config);
         IList<BytesRef> phrases = ListUtils.Of(new BytesRef("hello world"), new BytesRef("goodbye world"));
-        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("text", TextField.TYPE_STORED, phrases, new int[] { 0, 1 }, new int[] { 0, 1 }, StoredValue.Type.STRING)));
+        w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("text", TextField.TYPE_STORED, phrases, new int[] { 0, 1 }, new int[] { 0, 1 }, StoredValueType.STRING)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher searcher = new IndexSearcher(r);

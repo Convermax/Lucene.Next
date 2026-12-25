@@ -21,9 +21,9 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// This processor is used to expand terms so the query looks for the same term in different fields.
 /// It also boosts a query based on its field. <br/>
 /// <br/>
-/// This processor looks for every <see cref="FieldableNode"/> contained in the query node tree. If a
-/// <see cref="FieldableNode"/> is found, it checks if there is a <c>ConfigurationKeys.MULTI_FIELDS</c>
-/// defined in the <see cref="QueryConfigHandler"/>. If there is, the <see cref="FieldableNode"/> is cloned N
+/// This processor looks for every <see cref="IFieldableNode"/> contained in the query node tree. If a
+/// <see cref="IFieldableNode"/> is found, it checks if there is a <c>ConfigurationKeys.MULTI_FIELDS</c>
+/// defined in the <see cref="QueryConfigHandler"/>. If there is, the <see cref="IFieldableNode"/> is cloned N
 /// times and the clones are added to a <see cref="BooleanQueryNode"/> together with the original node. N
 /// is defined by the number of fields that it will be expanded to. The <see cref="BooleanQueryNode"/> is
 /// returned.
@@ -36,12 +36,12 @@ public class MultiFieldQueryNodeProcessor : QueryNodeProcessorImpl
     {
     }
 
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override void ProcessChildren(QueryNode queryTree)
+    protected override void ProcessChildren(IQueryNode queryTree)
     {
         if (this.processChildren)
         {
@@ -53,12 +53,12 @@ public class MultiFieldQueryNodeProcessor : QueryNodeProcessorImpl
         }
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
-        if (node is FieldableNode)
+        if (node is IFieldableNode)
         {
             this.processChildren = false;
-            FieldableNode fieldNode = (FieldableNode)(node);
+            IFieldableNode fieldNode = (IFieldableNode)(node);
             if (fieldNode.GetField() == null)
             {
                 ICharSequence[] fields = GetQueryConfigHandler()[ConfigurationKeys.MULTI_FIELDS];
@@ -76,13 +76,13 @@ public class MultiFieldQueryNodeProcessor : QueryNodeProcessorImpl
                     }
                     else
                     {
-                        IList<QueryNode> children = new List(fields.Length);
+                        IList<IQueryNode> children = new List(fields.Length);
                         children.Add(fieldNode);
                         for (int i = 1; i < fields.Length; i++)
                         {
                             try
                             {
-                                fieldNode = (FieldableNode)(fieldNode.CloneTree());
+                                fieldNode = (IFieldableNode)(fieldNode.CloneTree());
                                 fieldNode.SetField(fields[i]);
                                 children.Add(fieldNode);
                             }
@@ -101,7 +101,7 @@ public class MultiFieldQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

@@ -23,14 +23,14 @@ public class LMDirichletSimilarity : LMSimilarity
     /// <summary>
     /// Instantiates the similarity with the provided μ parameter.
     /// </summary>
-    public LMDirichletSimilarity(CollectionModel collectionModel, float mu) : this(collectionModel, true, mu)
+    public LMDirichletSimilarity(ICollectionModel collectionModel, float mu) : this(collectionModel, true, mu)
     {
     }
 
     /// <summary>
     /// Instantiates the similarity with the provided parameters.
     /// </summary>
-    public LMDirichletSimilarity(CollectionModel collectionModel, bool discountOverlaps, float mu) : base(collectionModel, discountOverlaps)
+    public LMDirichletSimilarity(ICollectionModel collectionModel, bool discountOverlaps, float mu) : base(collectionModel, discountOverlaps)
     {
         if (float.IsFinite(mu) == false || mu < 0)
         {
@@ -56,7 +56,7 @@ public class LMDirichletSimilarity : LMSimilarity
     /// <summary>
     /// Instantiates the similarity with the default μ value of 2000.
     /// </summary>
-    public LMDirichletSimilarity(CollectionModel collectionModel) : this(collectionModel, 2000)
+    public LMDirichletSimilarity(ICollectionModel collectionModel) : this(collectionModel, 2000)
     {
     }
 

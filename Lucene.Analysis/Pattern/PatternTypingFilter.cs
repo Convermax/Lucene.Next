@@ -16,14 +16,14 @@ namespace Lucene.Analysis.Pattern;
 public class PatternTypingFilter : TokenFilter
 {
     private readonly PatternTypingRule[] replacementAndFlagByPattern;
-    private readonly CharTermAttribute termAtt;
-    private readonly Lucene.Analysis.TokenAttributes.FlagsAttribute flagAtt;
-    private readonly TypeAttribute typeAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly Lucene.Analysis.TokenAttributes.IFlagsAttribute flagAtt;
+    private readonly ITypeAttribute typeAtt;
     public PatternTypingFilter(TokenStream input, params PatternTypingRule[] replacementAndFlagByPattern) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        flagAtt = AddAttribute<TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        flagAtt = AddAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         if (replacementAndFlagByPattern == null || Stream<PatternTypingRule>.Of(replacementAndFlagByPattern).AnyMatch(Objects.IsNull))
         {
             throw new NullReferenceException("replacementAndFlagByPattern");

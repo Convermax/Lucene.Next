@@ -55,7 +55,7 @@ public class TestMatchesIterator : MatchesTestBase
     {
         Query w1 = NamedMatches.WrapQuery("w1", new TermQuery(new Term(FIELD_WITH_OFFSETS, "w1")));
         Query w3 = NamedMatches.WrapQuery("w3", new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")));
-        Query q = new BooleanQuery.Builder().Add(w1, BooleanClause.Occur.SHOULD).Add(w3, BooleanClause.Occur.SHOULD).Build();
+        Query q = new BooleanQuery.Builder().Add(w1, Occur.SHOULD).Add(w3, Occur.SHOULD).Build();
         CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 1, 0, 0, 0, 2, 1, 1, 3, 5, 3, 3, 9, 11 }, new[] { 2, 0, 0, 0, 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8, 5, 5, 15, 17 }, new[] { 4 } });
         CheckLabelCount(q, FIELD_WITH_OFFSETS, new int[] { 2, 2, 1, 2, 0, 0 });
         AssertIsLeafMatch(q, FIELD_WITH_OFFSETS);
@@ -72,14 +72,14 @@ public class TestMatchesIterator : MatchesTestBase
 
         )
         {
-            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w1")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.SHOULD).Build();
+            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w1")), Occur.SHOULD).Add(new TermQuery(new Term(field, "w3")), Occur.SHOULD).Build();
             CheckNoPositionsMatches(q, field, new bool[] { true, true, true, true, false });
         }
     }
 
     public virtual void TestReqOpt()
     {
-        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w1")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")), BooleanClause.Occur.MUST).Build();
+        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w1")), Occur.SHOULD).Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")), Occur.MUST).Build();
         CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 1, 0, 0, 0, 2, 1, 1, 3, 5, 3, 3, 9, 11 }, new[] { 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8, 5, 5, 15, 17 }, new[] { 4 } });
         CheckLabelCount(q, FIELD_WITH_OFFSETS, new int[] { 2, 2, 0, 2, 0, 0 });
     }
@@ -94,7 +94,7 @@ public class TestMatchesIterator : MatchesTestBase
 
         )
         {
-            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w1")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.MUST).Build();
+            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w1")), Occur.SHOULD).Add(new TermQuery(new Term(field, "w3")), Occur.MUST).Build();
             CheckNoPositionsMatches(q, field, new bool[] { true, true, false, true, false });
         }
     }
@@ -105,7 +105,7 @@ public class TestMatchesIterator : MatchesTestBase
         Query w3 = NamedMatches.WrapQuery("w3", new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")));
         Query w4 = new TermQuery(new Term(FIELD_WITH_OFFSETS, "w4"));
         Query xx = NamedMatches.WrapQuery("xx", new TermQuery(new Term(FIELD_WITH_OFFSETS, "xx")));
-        Query q = new BooleanQuery.Builder().Add(w3, BooleanClause.Occur.SHOULD).Add(new BooleanQuery.Builder().Add(w1, BooleanClause.Occur.SHOULD).Add(w4, BooleanClause.Occur.SHOULD).Add(xx, BooleanClause.Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), BooleanClause.Occur.SHOULD).Build();
+        Query q = new BooleanQuery.Builder().Add(w3, Occur.SHOULD).Add(new BooleanQuery.Builder().Add(w1, Occur.SHOULD).Add(w4, Occur.SHOULD).Add(xx, Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), Occur.SHOULD).Build();
         CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2, 2, 2, 6, 8, 3, 3, 9, 11 }, new[] { 1, 1, 1, 3, 5, 3, 3, 9, 11 }, new[] { 2, 0, 0, 0, 2, 1, 1, 3, 5, 4, 4, 12, 14 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8, 3, 3, 9, 11, 5, 5, 15, 17 }, new[] { 4 } });
         CheckLabelCount(q, FIELD_WITH_OFFSETS, new int[] { 3, 1, 3, 3, 0, 0 });
         AssertIsLeafMatch(q, FIELD_WITH_OFFSETS);
@@ -122,14 +122,14 @@ public class TestMatchesIterator : MatchesTestBase
 
         )
         {
-            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.SHOULD).Add(new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w1")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term(field, "w4")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term(field, "xx")), BooleanClause.Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), BooleanClause.Occur.SHOULD).Build();
+            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w3")), Occur.SHOULD).Add(new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w1")), Occur.SHOULD).Add(new TermQuery(new Term(field, "w4")), Occur.SHOULD).Add(new TermQuery(new Term(field, "xx")), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build(), Occur.SHOULD).Build();
             CheckNoPositionsMatches(q, field, new bool[] { true, true, true, true, false });
         }
     }
 
     public virtual void TestExclusion()
     {
-        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "zz")), BooleanClause.Occur.MUST_NOT).Build();
+        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")), Occur.SHOULD).Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "zz")), Occur.MUST_NOT).Build();
         CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 2, 2, 6, 8 }, new[] { 1 }, new[] { 2 }, new[] { 3, 5, 5, 15, 17 }, new[] { 4 } });
     }
 
@@ -143,14 +143,14 @@ public class TestMatchesIterator : MatchesTestBase
 
         )
         {
-            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term(field, "zz")), BooleanClause.Occur.MUST_NOT).Build();
+            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w3")), Occur.SHOULD).Add(new TermQuery(new Term(field, "zz")), Occur.MUST_NOT).Build();
             CheckNoPositionsMatches(q, field, new bool[] { true, false, false, true, false });
         }
     }
 
     public virtual void TestConjunction()
     {
-        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")), BooleanClause.Occur.MUST).Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w4")), BooleanClause.Occur.MUST).Build();
+        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")), Occur.MUST).Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w4")), Occur.MUST).Build();
         CheckMatches(q, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 2, 2, 6, 8, 3, 3, 9, 11 }, new[] { 1 }, new[] { 2 }, new[] { 3, 3, 3, 9, 11, 5, 5, 15, 17 }, new[] { 4 } });
     }
 
@@ -164,7 +164,7 @@ public class TestMatchesIterator : MatchesTestBase
 
         )
         {
-            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.MUST).Add(new TermQuery(new Term(field, "w4")), BooleanClause.Occur.MUST).Build();
+            Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "w3")), Occur.MUST).Add(new TermQuery(new Term(field, "w4")), Occur.MUST).Build();
             CheckNoPositionsMatches(q, field, new bool[] { true, false, false, true, false });
         }
     }
@@ -182,7 +182,7 @@ public class TestMatchesIterator : MatchesTestBase
     public virtual void TestNoMatchWildcards()
     {
         Query nomatch = new PrefixQuery(new Term(FIELD_WITH_OFFSETS, "wibble"));
-        Matches matches = searcher.CreateWeight(searcher.Rewrite(nomatch), ScoreMode.COMPLETE_NO_SCORES, 1).Matches(searcher.leafContexts[0], 0);
+        IMatches matches = searcher.CreateWeight(searcher.Rewrite(nomatch), ScoreMode.COMPLETE_NO_SCORES, 1).Matches(searcher.leafContexts[0], 0);
         AssertNull(matches);
     }
 
@@ -225,10 +225,10 @@ public class TestMatchesIterator : MatchesTestBase
 
     public virtual void TestMultipleFields()
     {
-        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term("id", "1")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")), BooleanClause.Occur.MUST).Build();
+        Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term("id", "1")), Occur.SHOULD).Add(new TermQuery(new Term(FIELD_WITH_OFFSETS, "w3")), Occur.MUST).Build();
         Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.COMPLETE, 1);
         LeafReaderContext ctx = searcher.leafContexts[ReaderUtil.SubIndex(1, searcher.leafContexts)];
-        Matches m = w.Matches(ctx, 1 - ctx.docBase);
+        IMatches m = w.Matches(ctx, 1 - ctx.docBase);
         AssertNotNull(m);
         CheckFieldMatches(m.GetMatches("id"), new int[] { -1, 0, 0, -1, -1 });
         CheckFieldMatches(m.GetMatches(FIELD_WITH_OFFSETS), new int[] { -1, 1, 1, 3, 5, 3, 3, 9, 11 });
@@ -294,13 +294,13 @@ public class TestMatchesIterator : MatchesTestBase
     {
         IndexOrDocValuesQuery pointQuery = new IndexOrDocValuesQuery(IntPoint.NewExactQuery(FIELD_POINT, 10), NumericDocValuesField.NewSlowExactQuery(FIELD_POINT, 10));
         Term t = new Term(FIELD_WITH_OFFSETS, "w1");
-        Query query = new BooleanQuery.Builder().Add(new TermQuery(t), BooleanClause.Occur.MUST).Add(pointQuery, BooleanClause.Occur.MUST).Build();
+        Query query = new BooleanQuery.Builder().Add(new TermQuery(t), Occur.MUST).Add(pointQuery, Occur.MUST).Build();
         CheckMatches(pointQuery, FIELD_WITH_OFFSETS, new int[][] { });
         CheckMatches(query, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2 }, new[] { 1, 0, 0, 0, 2 }, new[] { 2, 0, 0, 0, 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 4 } });
         pointQuery = new IndexOrDocValuesQuery(IntPoint.NewExactQuery(FIELD_POINT, 11), NumericDocValuesField.NewSlowExactQuery(FIELD_POINT, 11));
-        query = new BooleanQuery.Builder().Add(new TermQuery(t), BooleanClause.Occur.MUST).Add(pointQuery, BooleanClause.Occur.MUST).Build();
+        query = new BooleanQuery.Builder().Add(new TermQuery(t), Occur.MUST).Add(pointQuery, Occur.MUST).Build();
         CheckMatches(query, FIELD_WITH_OFFSETS, new int[][] { });
-        query = new BooleanQuery.Builder().Add(new TermQuery(t), BooleanClause.Occur.MUST).Add(pointQuery, BooleanClause.Occur.SHOULD).Build();
+        query = new BooleanQuery.Builder().Add(new TermQuery(t), Occur.MUST).Add(pointQuery, Occur.SHOULD).Build();
         CheckMatches(query, FIELD_WITH_OFFSETS, new int[][] { new[] { 0, 0, 0, 0, 2 }, new[] { 1, 0, 0, 0, 2 }, new[] { 2, 0, 0, 0, 2 }, new[] { 3, 0, 0, 0, 2, 2, 2, 6, 8 }, new[] { 4 } });
     }
 
@@ -411,9 +411,9 @@ public class TestMatchesIterator : MatchesTestBase
         };
         foreach (int[] counts in checks)
         {
-            IList<MatchesIterator> its = IntStream.Of(counts).MapToObj(v => (MatchesIterator)new CountIterator(v)).Collect(Collectors.ToList<MatchesIterator>());
+            IList<IMatchesIterator> its = IntStream.Of(counts).MapToObj(v => (IMatchesIterator)new CountIterator(v)).Collect(Collectors.ToList<IMatchesIterator>());
             int expectedCount = IntStream.Of(counts).Sum();
-            MatchesIterator merged = DisjunctionMatchesIterator.FromSubIterators(its);
+            IMatchesIterator merged = DisjunctionMatchesIterator.FromSubIterators(its);
             int actualCount = 0;
             while (merged.Next())
             {
@@ -424,7 +424,7 @@ public class TestMatchesIterator : MatchesTestBase
         }
     }
 
-    internal class CountIterator : MatchesIterator
+    internal class CountIterator : IMatchesIterator
     {
         private int count;
         private int max;
@@ -467,7 +467,7 @@ public class TestMatchesIterator : MatchesTestBase
             throw new InvalidOperationException();
         }
 
-        public virtual MatchesIterator GetSubMatches()
+        public virtual IMatchesIterator GetSubMatches()
         {
             throw new InvalidOperationException();
         }
@@ -525,12 +525,12 @@ public class TestMatchesIterator : MatchesTestBase
             }
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return null;
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }

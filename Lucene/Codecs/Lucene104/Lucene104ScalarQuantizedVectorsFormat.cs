@@ -5,7 +5,6 @@ using Lucene.Search;
 using Lucene.Store;
 using Lucene.Util.Quantization;
 using static Lucene.Util.Quantization.OptimizedScalarQuantizer;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene104;
 

@@ -174,7 +174,7 @@ public sealed class SynonymQuery : Query
             return;
         }
 
-        QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.SHOULD, this);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
         Term[] ts = Arrays.Stream(terms).Map((t) => new Term(field, t.term)).ToArray();
         v.ConsumeTerms(this, ts);
     }
@@ -191,7 +191,7 @@ public sealed class SynonymQuery : Query
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
             foreach (TermAndBoost term in terms)
             {
-                bq.Add(new TermQuery(new Term(field, term.term)), BooleanClause.Occur.SHOULD);
+                bq.Add(new TermQuery(new Term(field, term.term)), Occur.SHOULD);
             }
 
             return searcher.Rewrite(bq.Build()).CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, boost);
@@ -240,7 +240,7 @@ public sealed class SynonymQuery : Query
             }
         }
 
-        public override Matches Matches(LeafReaderContext context, int doc)
+        public override IMatches Matches(LeafReaderContext context, int doc)
         {
             Terms indexTerms = context.Reader().Terms(this.pclass.field);
             if (indexTerms == null)
@@ -408,7 +408,7 @@ public sealed class SynonymQuery : Query
                         boosts[i] = termBoosts[i];
                     }
 
-                    ImpactsSource impactsSource = MergeImpacts(impacts.ToArray(), boosts);
+                    IImpactsSource impactsSource = MergeImpacts(impacts.ToArray(), boosts);
                     MaxScoreCache maxScoreCache = new MaxScoreCache(impactsSource, this.pclass.simWeight);
                     ImpactsDISI impactsDisi = new ImpactsDISI(iterator, maxScoreCache);
                     if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
@@ -452,7 +452,7 @@ public sealed class SynonymQuery : Query
     /// <summary>
     /// Merge impacts for multiple synonyms.
     /// </summary>
-    internal static ImpactsSource MergeImpacts(ImpactsEnum[] impactsEnums, float[] boosts)
+    internal static IImpactsSource MergeImpacts(ImpactsEnum[] impactsEnums, float[] boosts)
     {
         if (Asserts.Enabled && !(impactsEnums.Length == boosts.Length))
             throw new InvalidOperationException("impactsEnums.length==boosts.length");
@@ -628,7 +628,7 @@ public sealed class SynonymQuery : Query
         }
     }
 
-    private sealed class AnonymousImpactsSource : ImpactsSource
+    private sealed class AnonymousImpactsSource : IImpactsSource
     {
         internal class SubIterator
         {

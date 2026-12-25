@@ -29,7 +29,7 @@ public class SrndTermQuery : SimpleTerm
         return GetTermText();
     }
 
-    public override void VisitMatchingTerms(IndexReader reader, string fieldName, MatchingTermVisitor mtv)
+    public override void VisitMatchingTerms(IndexReader reader, string fieldName, IMatchingTermVisitor mtv)
     {
         /* check term presence in index here for symmetry with other SimpleTerm's */
         Terms terms = MultiTerms.GetTerms(reader, fieldName);

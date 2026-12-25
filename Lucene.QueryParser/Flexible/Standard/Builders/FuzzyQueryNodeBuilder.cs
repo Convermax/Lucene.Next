@@ -19,13 +19,13 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// <summary>
 /// Builds a <see cref="FuzzyQuery"/> object from a <see cref="FuzzyQueryNode"/> object.
 /// </summary>
-public class FuzzyQueryNodeBuilder : StandardQueryBuilder
+public class FuzzyQueryNodeBuilder : IStandardQueryBuilder
 {
     public FuzzyQueryNodeBuilder()
     {
     }
 
-    public virtual FuzzyQuery Build(QueryNode queryNode)
+    public virtual FuzzyQuery Build(IQueryNode queryNode)
     {
         FuzzyQueryNode fuzzyNode = (FuzzyQueryNode)(queryNode);
         string text = fuzzyNode.GetTextAsString();
@@ -33,12 +33,12 @@ public class FuzzyQueryNodeBuilder : StandardQueryBuilder
         return new FuzzyQuery(new Term(fuzzyNode.GetFieldAsString(), fuzzyNode.GetTextAsString()), numEdits, fuzzyNode.GetPrefixLength());
     }
 
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

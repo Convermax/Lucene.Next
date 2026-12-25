@@ -15,7 +15,7 @@ public class TestMergeDocValuesCarryOverRace : LuceneTestCase
         CountDownLatch packetApplied = new CountDownLatch(1);
         CountDownLatch releasePacket = new CountDownLatch(1);
         AtomicReference<ThreadWrapper> pauseThread = new AtomicReference<ThreadWrapper>();
-        MergeScheduler.MergeSource[] source = new MergeScheduler.MergeSource[1];
+        MergeScheduler.IMergeSource[] source = new MergeScheduler.IMergeSource[1];
         IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()) /* With overlays enabled, updates resolved during a merge are carried over from the */  /* on-disk columns, the path this test exercises. */ .SetMaxDocValuesOverlays(16).SetMergeScheduler(new AnonymousMergeScheduler(source)).SetMergedSegmentWarmer(_ =>
         {
             mergeWarming.CountDown();
@@ -61,9 +61,9 @@ public class TestMergeDocValuesCarryOverRace : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousMergeScheduler(MergeScheduler.MergeSource[] source) : MergeScheduler
+    private sealed class AnonymousMergeScheduler(MergeScheduler.IMergeSource[] source) : MergeScheduler
     {
-        public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+        public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
         {
             source[0] = mergeSource;
         }

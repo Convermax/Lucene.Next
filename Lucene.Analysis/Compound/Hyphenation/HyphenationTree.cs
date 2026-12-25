@@ -13,7 +13,7 @@ namespace Lucene.Analysis.Compound.Hyphenation;
 /// They have been slightly modified.
 /// </para>
 /// </summary>
-public class HyphenationTree : TernaryTree, PatternConsumer
+public class HyphenationTree : TernaryTree, IPatternConsumer
 {
     /// <summary>
     /// value space: stores the interletter values

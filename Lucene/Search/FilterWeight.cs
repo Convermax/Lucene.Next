@@ -36,7 +36,7 @@ public abstract class FilterWeight : Weight
         return @in.Explain(context, doc);
     }
 
-    public override Matches Matches(LeafReaderContext context, int doc)
+    public override IMatches Matches(LeafReaderContext context, int doc)
     {
         return @in.Matches(context, doc);
     }

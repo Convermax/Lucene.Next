@@ -138,7 +138,7 @@ internal sealed class LatLonPointDistanceQuery : Query
 
     private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
-        internal DocIdSetBuilder.BulkAdder adder;
+        internal DocIdSetBuilder.IBulkAdder adder;
         private AnonymousConstantScoreWeight pclass;
         public override void Grow(int count)
         {

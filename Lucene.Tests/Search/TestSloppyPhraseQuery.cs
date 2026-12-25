@@ -172,7 +172,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         internal int totalHits;
     }
 
-    internal class MaxFreqCollectorManager : CollectorManager<MaxFreqCollector, Result>
+    internal class MaxFreqCollectorManager : ICollectorManager<MaxFreqCollector, Result>
     {
         public virtual MaxFreqCollector NewCollector()
         {
@@ -249,7 +249,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, JavaVoid>
+    private sealed class AnonymousCollectorManager : ICollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {

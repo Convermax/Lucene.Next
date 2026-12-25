@@ -24,7 +24,7 @@ namespace Lucene.Codecs.UniformSplit;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class BlockLine : Accountable
+public class BlockLine : IAccountable
 {
     private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(BlockLine));
     protected TermBytes termBytes;
@@ -86,7 +86,7 @@ public class BlockLine : Accountable
     /// Reads/writes block lines with terms encoded incrementally inside a block. This class keeps a
     /// state of the previous term read to decode the next term.
     /// </summary>
-    public class Serializer : Accountable
+    public class Serializer : IAccountable
     {
         private static readonly long BASE_RAM_USAGE = RamUsageEstimator.ShallowSizeOfInstance(typeof(Serializer));
         protected readonly BytesRef currentTerm;

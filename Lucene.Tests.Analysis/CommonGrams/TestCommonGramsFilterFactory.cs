@@ -7,7 +7,7 @@ public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestInform()
     {
-        ResourceLoader loader = new ClasspathResourceLoader(GetType());
+        IResourceLoader loader = new ClasspathResourceLoader(GetType());
         AssertTrue("loader is null and it shouldn't be", loader != null);
         CommonGramsFilterFactory factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.LATEST, loader, "words", "common-1.txt", "ignoreCase", "true");
         CharArraySet words = factory.GetCommonWords();
@@ -52,7 +52,7 @@ public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestIgnoreCase()
     {
-        ResourceLoader loader = new ClasspathResourceLoader(GetType());
+        IResourceLoader loader = new ClasspathResourceLoader(GetType());
         CommonGramsFilterFactory factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.LATEST, loader, "ignoreCase", "true");
         CharArraySet words = factory.GetCommonWords();
         AssertTrue("words is null and it shouldn't be", words != null);

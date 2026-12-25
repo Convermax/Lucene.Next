@@ -147,7 +147,7 @@ public class TestIndexedDISI : LuceneTestCase
             {
                 IndexInput blockData = IndexedDISI.CreateBlockSlice(fullInput, "blocks", 0, fullInput.Length(), jumpTableEntryCount);
                 blockData.Seek(Random().NextInt((int)blockData.Length()));
-                RandomAccessInput jumpTable = IndexedDISI.CreateJumpTable(fullInput, 0, fullInput.Length(), jumpTableEntryCount);
+                IRandomAccessInput jumpTable = IndexedDISI.CreateJumpTable(fullInput, 0, fullInput.Length(), jumpTableEntryCount);
                 IndexedDISI disi = new IndexedDISI(blockData, jumpTable, jumpTableEntryCount, denseRankPower, cardinality);
                 // This failed at some point during LUCENE-8585 development as it did not reset the slice
                 // position

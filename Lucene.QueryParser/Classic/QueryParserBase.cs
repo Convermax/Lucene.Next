@@ -9,7 +9,6 @@ using Lucene.Search;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 using static Lucene.QueryParsers.Classic.QueryParser;
-using static Lucene.Search.BooleanClause;
 using static Lucene.Search.IndexSearcher;
 
 namespace Lucene.QueryParsers.Classic;
@@ -18,7 +17,7 @@ namespace Lucene.QueryParsers.Classic;
 /// This class is overridden by QueryParser in QueryParser.jj and acts to separate the majority of
 /// the Java code from the .jj grammar file.
 /// </summary>
-public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfiguration
+public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfiguration
 {
     internal static readonly int CONJ_NONE = 0;
     internal static readonly int CONJ_AND = 1;
@@ -40,7 +39,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// The actual operator that parser uses to combine query terms
     /// </summary>
     internal Operator @operator = OR_OPERATOR;
-    internal MultiTermQuery.RewriteMethod multiTermRewriteMethod = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
+    internal RewriteMethod multiTermRewriteMethod = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
     internal bool allowLeadingWildcard = false;
     protected string field;
     internal int phraseSlop = 0;
@@ -71,7 +70,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     }
 
     // the generated parser will create these in QueryParser
-    public abstract void ReInit(CharStream stream);
+    public abstract void ReInit(ICharStream stream);
     public abstract Query TopLevelQuery(string field);
     /// <summary>
     /// Parses a query string, returning a <c>Lucene.Search.Query</c>.
@@ -229,13 +228,13 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         return @operator;
     }
 
-    public virtual void SetMultiTermRewriteMethod(MultiTermQuery.RewriteMethod method)
+    public virtual void SetMultiTermRewriteMethod(RewriteMethod method)
     {
         multiTermRewriteMethod = method;
     }
 
     /// <seealso cref="SetMultiTermRewriteMethod"/>
-    public virtual MultiTermQuery.RewriteMethod GetMultiTermRewriteMethod()
+    public virtual RewriteMethod GetMultiTermRewriteMethod()
     {
         return multiTermRewriteMethod;
     }
@@ -371,11 +370,11 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         }
 
         if (required && !prohibited)
-            clauses.Add(NewBooleanClause(q, BooleanClause.Occur.MUST));
+            clauses.Add(NewBooleanClause(q, Occur.MUST));
         else if (!required && !prohibited)
-            clauses.Add(NewBooleanClause(q, BooleanClause.Occur.SHOULD));
+            clauses.Add(NewBooleanClause(q, Occur.SHOULD));
         else if (!required && prohibited)
-            clauses.Add(NewBooleanClause(q, BooleanClause.Occur.MUST_NOT));
+            clauses.Add(NewBooleanClause(q, Occur.MUST_NOT));
         else
             throw new Exception("Clause cannot be both required and prohibited");
     }
@@ -391,7 +390,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     ///     disallow</exception>
     protected virtual Query NewFieldQuery(Analyzer analyzer, string field, string queryText, bool quoted)
     {
-        BooleanClause.Occur occur = @operator == Operator.AND ? BooleanClause.Occur.MUST : BooleanClause.Occur.SHOULD;
+        Occur occur = @operator == Operator.AND ? Occur.MUST : Occur.SHOULD;
         return CreateFieldQuery(analyzer, occur, field, queryText, quoted || autoGeneratePhraseQueries, phraseSlop);
     }
 
@@ -481,7 +480,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// <param name = "q">sub query</param>
     /// <param name = "occur">how this clause should occur when matching documents</param>
     /// <returns>new BooleanClause instance</returns>
-    protected virtual BooleanClause NewBooleanClause(Query q, BooleanClause.Occur occur)
+    protected virtual BooleanClause NewBooleanClause(Query q, Occur occur)
     {
         return new BooleanClause(q, occur);
     }

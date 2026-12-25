@@ -17,7 +17,7 @@ namespace Lucene.Util.Hnsw;
 /// the beginning (like when doing merge)
 /// </para>
 /// </summary>
-public class HnswGraphBuilder : HnswBuilder
+public class HnswGraphBuilder : IHnswBuilder
 {
     /// <summary>
     /// Default number of maximum connections per node
@@ -48,7 +48,7 @@ public class HnswGraphBuilder : HnswBuilder
     // for bulk scoring
     private readonly float[] bulkScores;
     private readonly SplittableRandom random;
-    protected internal readonly UpdateableRandomVectorScorer scorer;
+    protected internal readonly IUpdateableRandomVectorScorer scorer;
     protected readonly HnswGraphSearcher graphSearcher;
     // for upper levels of graph search
     private readonly GraphBuilderKnnCollector entryCandidates;
@@ -86,12 +86,12 @@ public class HnswGraphBuilder : HnswBuilder
         this.cumulativeWorkTimeNs = cumulativeWorkTimeNs;
     }
 
-    public static HnswGraphBuilder Create(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed)
+    public static HnswGraphBuilder Create(IRandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed)
     {
         return new HnswGraphBuilder(scorerSupplier, M, beamWidth, seed, -1);
     }
 
-    public static HnswGraphBuilder Create(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, int graphSize)
+    public static HnswGraphBuilder Create(IRandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, int graphSize)
     {
         return new HnswGraphBuilder(scorerSupplier, M, beamWidth, seed, graphSize);
     }
@@ -107,11 +107,11 @@ public class HnswGraphBuilder : HnswBuilder
     /// <param name = "seed">the seed for a random number generator used during graph construction. Provide this
     ///     to ensure repeatable construction.</param>
     /// <param name = "graphSize">size of graph, if unknown, pass in -1</param>
-    protected internal HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, int graphSize) : this(scorerSupplier, beamWidth, seed, new OnHeapHnswGraph(M, graphSize))
+    protected internal HnswGraphBuilder(IRandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, int graphSize) : this(scorerSupplier, beamWidth, seed, new OnHeapHnswGraph(M, graphSize))
     {
     }
 
-    protected internal HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw) : this(scorerSupplier, beamWidth, seed, hnsw, null, new HnswGraphSearcher(new NeighborQueue(beamWidth, true), new FixedBitSet(hnsw.Size())))
+    protected internal HnswGraphBuilder(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw) : this(scorerSupplier, beamWidth, seed, hnsw, null, new HnswGraphSearcher(new NeighborQueue(beamWidth, true), new FixedBitSet(hnsw.Size())))
     {
     }
 
@@ -124,7 +124,7 @@ public class HnswGraphBuilder : HnswBuilder
     /// <param name = "seed">the seed for a random number generator used during graph construction. Provide this
     ///     to ensure repeatable construction.</param>
     /// <param name = "hnsw">the graph to build, can be previously initialized</param>
-    internal HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, HnswGraphSearcher graphSearcher)
+    internal HnswGraphBuilder(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, HnswGraphSearcher graphSearcher)
     {
         if (hnsw.MaxConn() <= 0)
         {
@@ -268,7 +268,7 @@ public class HnswGraphBuilder : HnswBuilder
     /// </summary>
     /// <param name="eps0">If specified, we will use it as the entry points of search on level 0, is useful
     ///     when you have some prior knowledge, e.g. in <see cref="MergingHnswGraphBuilder"/></param>
-    private void AddGraphNodeInternal(int node, UpdateableRandomVectorScorer scorer, IntHashSet eps0)
+    private void AddGraphNodeInternal(int node, IUpdateableRandomVectorScorer scorer, IntHashSet eps0)
     {
         if (frozen)
         {
@@ -395,7 +395,7 @@ public class HnswGraphBuilder : HnswBuilder
         infoStream.Message(HNSW_COMPONENT, String.Format(Locale.ROOT, "built {0} in {1:F2} ms", node, elapsedMs));
     }
 
-    internal virtual void AddDiverseNeighbors(int level, int node, NeighborArray candidates, UpdateableRandomVectorScorer scorer, bool isLinkRepair)
+    internal virtual void AddDiverseNeighbors(int level, int node, NeighborArray candidates, IUpdateableRandomVectorScorer scorer, bool isLinkRepair)
     {
         /* For each of the beamWidth nearest candidates (going from best to worst), select it only if it
          * is closer to target than it is to any of the already-selected neighbors (ie selected in this method,
@@ -455,7 +455,7 @@ public class HnswGraphBuilder : HnswBuilder
         }
     }
 
-    private void UpdateNeighbor(NeighborArray nbrsOfNbr, int node, float score, int nbr, UpdateableRandomVectorScorer scorer, bool isLinkRepair)
+    private void UpdateNeighbor(NeighborArray nbrsOfNbr, int node, float score, int nbr, IUpdateableRandomVectorScorer scorer, bool isLinkRepair)
     {
         // Only check for duplicates during link repair to avoid performance overhead during normal
         // construction
@@ -475,7 +475,7 @@ public class HnswGraphBuilder : HnswBuilder
     /// This method will select neighbors to add and return a mask telling the caller which candidates
     /// are selected
     /// </summary>
-    private bool[] SelectAndLinkDiverse(int node, NeighborArray neighbors, NeighborArray candidates, int maxConnOnLevel, UpdateableRandomVectorScorer scorer, bool isLinkRepair)
+    private bool[] SelectAndLinkDiverse(int node, NeighborArray neighbors, NeighborArray candidates, int maxConnOnLevel, IUpdateableRandomVectorScorer scorer, bool isLinkRepair)
     {
         bool[] mask = new bool[candidates.Size()];
         // Select the best maxConnOnLevel neighbors of the new node, applying the diversity heuristic
@@ -550,7 +550,7 @@ public class HnswGraphBuilder : HnswBuilder
     ///     candidate and n's neighbors</param>
     /// <param name = "neighbors">the neighbors selected so far</param>
     /// <returns>whether the candidate is diverse given the existing neighbors</returns>
-    private bool DiversityCheck(float score, NeighborArray neighbors, RandomVectorScorer scorer)
+    private bool DiversityCheck(float score, NeighborArray neighbors, IRandomVectorScorer scorer)
     {
         int bulkScoreChunk = Math.Min((neighbors.Size() + 1) / 2, bulkScoreNodes.Length);
         for (int scored = 0; scored < neighbors.Size(); scored += bulkScoreChunk)
@@ -752,7 +752,7 @@ public class HnswGraphBuilder : HnswBuilder
     /// <param name="level">the level at which to repair connections</param>
     /// <param name="scorer">vector similarity scorer for distance calculations</param>
     /// <exception cref="IOException">if an I/O error occurs during search operations</exception>
-    internal virtual void FixDisconnectedNodes(IntsRef disconnectedNodes, int level, UpdateableRandomVectorScorer scorer)
+    internal virtual void FixDisconnectedNodes(IntsRef disconnectedNodes, int level, IUpdateableRandomVectorScorer scorer)
     {
         int beamWidth = beamCandidates.K();
         GraphBuilderKnnCollector candidates = new GraphBuilderKnnCollector(beamWidth);
@@ -826,7 +826,7 @@ public class HnswGraphBuilder : HnswBuilder
     /// <param name="targetLevel">the level to add connections at</param>
     /// <param name="scorer">vector similarity scorer for distance calculations</param>
     /// <exception cref="IOException">if an I/O error occurs during search or neighbor addition</exception>
-    internal virtual void AddConnections(int node, int targetLevel, UpdateableRandomVectorScorer scorer)
+    internal virtual void AddConnections(int node, int targetLevel, IUpdateableRandomVectorScorer scorer)
     {
         int beamWidth = beamCandidates.K();
         GraphBuilderKnnCollector candidates = new GraphBuilderKnnCollector(beamWidth);
@@ -858,7 +858,7 @@ public class HnswGraphBuilder : HnswBuilder
     /// Does not support TopDocs
     /// </para>
     /// </summary>
-    public sealed class GraphBuilderKnnCollector : KnnCollector
+    public sealed class GraphBuilderKnnCollector : IKnnCollector
     {
         private readonly NeighborQueue queue;
         private readonly int k;

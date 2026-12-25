@@ -9,24 +9,24 @@ namespace Lucene.Util.Quantization;
 /// A version of <see cref="ByteVectorValues"/> for Scalar quantization scores.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public abstract class BaseQuantizedByteVectorValues : ByteVectorValues, HasIndexSlice
+public abstract class BaseQuantizedByteVectorValues : ByteVectorValues, IHasIndexSlice
 {
     /// <summary>
-    /// Return a <see cref="VectorScorer"/> for the given query vector.
+    /// Return a <see cref="IVectorScorer"/> for the given query vector.
     /// </summary>
     /// <param name="query">the query vector</param>
-    /// <returns>a <see cref="VectorScorer"/> instance or null</returns>
-    public virtual VectorScorer Scorer(float[] query)
+    /// <returns>a <see cref="IVectorScorer"/> instance or null</returns>
+    public virtual IVectorScorer Scorer(float[] query)
     {
         throw new NotSupportedException();
     }
 
     /// <summary>
-    /// Return a <see cref="VectorScorer"/> for the given fp16 query vector.
+    /// Return a <see cref="IVectorScorer"/> for the given fp16 query vector.
     /// </summary>
     /// <param name="query">the query vector</param>
-    /// <returns>a <see cref="VectorScorer"/> instance or null</returns>
-    public virtual VectorScorer Scorer(short[] query)
+    /// <returns>a <see cref="IVectorScorer"/> instance or null</returns>
+    public virtual IVectorScorer Scorer(short[] query)
     {
         throw new NotSupportedException();
     }

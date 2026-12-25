@@ -217,11 +217,11 @@ public class TestShardSearching : ShardSearchingTestBase
                             }
                             else if (what == 2)
                             {
-                                sort = new Sort(new SortField[] { new SortField("docid_intDV", SortField.Type.INT, Random().NextBoolean()) });
+                                sort = new Sort(new SortField[] { new SortField("docid_intDV", SortFieldType.INT, Random().NextBoolean()) });
                             }
                             else
                             {
-                                sort = new Sort(new SortField[] { new SortField("titleDV", SortField.Type.STRING, Random().NextBoolean()) });
+                                sort = new Sort(new SortField[] { new SortField("titleDV", SortFieldType.STRING, Random().NextBoolean()) });
                             }
                         }
                     }

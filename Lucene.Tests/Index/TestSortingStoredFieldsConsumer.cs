@@ -122,7 +122,7 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
         IList<IOContext> tempIndexOpens = new List<IOContext>();
         using (Directory dir = new AnonymousFilterDirectory1(tempIndexOpens))
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG)));
+            IndexWriterConfig iwc = new IndexWriterConfig().SetIndexSort(new Sort(new SortField("sort", SortFieldType.LONG)));
             using (IndexWriter writer = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < 10; i++)

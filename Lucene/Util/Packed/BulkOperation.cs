@@ -3,7 +3,7 @@ namespace Lucene.Util.Packed;
 /// <summary>
 /// Efficient sequential read/write of packed integers.
 /// </summary>
-internal abstract class BulkOperation : PackedInts.Decoder, PackedInts.Encoder
+internal abstract class BulkOperation : PackedInts.IDecoder, PackedInts.IEncoder
 {
     private static readonly BulkOperation[] packedBulkOps = new BulkOperation[]
     {

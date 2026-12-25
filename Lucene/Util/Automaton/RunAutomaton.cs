@@ -6,7 +6,7 @@ namespace Lucene.Util.Automaton;
 /// Finite-state automaton with fast run operation. The initial state is always 0.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public abstract class RunAutomaton : Accountable
+public abstract class RunAutomaton : IAccountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(RunAutomaton));
     internal readonly Automaton automaton;

@@ -7,14 +7,14 @@ namespace Lucene.Analysis.Miscellaneous;
 /// </summary>
 public sealed class TrimFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     /// <summary>
     /// Create a new <see cref="Lucene.Analysis.Miscellaneous.TrimFilter"/>.
     /// </summary>
     /// <param name="in">the stream to consume</param>
     public TrimFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

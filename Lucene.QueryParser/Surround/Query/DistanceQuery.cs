@@ -7,7 +7,7 @@ namespace Lucene.QueryParsers.Surround.Query;
 /// <summary>
 /// Factory for NEAR queries
 /// </summary>
-public class DistanceQuery : ComposedQuery, DistanceSubQuery
+public class DistanceQuery : ComposedQuery, IDistanceSubQuery
 {
     public DistanceQuery(IList<SrndQuery> queries, bool infix, int opDistance, string opName, bool ordered) : base(queries, infix, opName)
     {
@@ -34,7 +34,7 @@ public class DistanceQuery : ComposedQuery, DistanceSubQuery
         while (sqi.MoveNext())
         {
             object leq = sqi.Current;
-            if (leq is DistanceSubQuery dsq)
+            if (leq is IDistanceSubQuery dsq)
             {
                 string m = dsq.DistanceSubQueryNotAllowed();
                 if (m != null)
@@ -65,14 +65,14 @@ public class DistanceQuery : ComposedQuery, DistanceSubQuery
         while (sqi.MoveNext())
         {
             SpanNearClauseFactory sncf = new SpanNearClauseFactory(reader, fieldName, qf);
-            ((DistanceSubQuery)sqi.Current).AddSpanQueries(sncf);
+            ((IDistanceSubQuery)sqi.Current).AddSpanQueries(sncf);
             if (sncf.Size() == 0)
             {
                 /* distance operator requires all sub queries */
                 while (sqi.MoveNext())
                 {
                     /* produce evt. error messages but ignore results */
-                    ((DistanceSubQuery)sqi.Current).AddSpanQueries(sncf);
+                    ((IDistanceSubQuery)sqi.Current).AddSpanQueries(sncf);
                     sncf.Clear();
                 }
 

@@ -6,7 +6,7 @@ namespace Lucene.Analysis;
 
 /// <summary>
 /// Consumes a TokenStream and creates an <see cref="Automaton"/> where the transition labels are UTF8
-/// bytes (or Unicode code points if unicodeArcs is true) from the <see cref="TermToBytesRefAttribute"/>.
+/// bytes (or Unicode code points if unicodeArcs is true) from the <see cref="ITermToBytesRefAttribute"/>.
 /// Between tokens we insert POS_SEP and for holes we insert HOLE.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
@@ -48,7 +48,7 @@ public class TokenStreamToAutomaton
         this.unicodeArcs = unicodeArcs;
     }
 
-    private class Position : RollingBuffer.Resettable
+    private class Position : RollingBuffer.IResettable
     {
         // Any tokens that ended at our position arrive to this state:
         internal int arriving = -1;
@@ -86,17 +86,17 @@ public class TokenStreamToAutomaton
     /// </summary>
     public static readonly int HOLE = 0x001e;
     /// <summary>
-    /// Pulls the graph (including <see cref="PositionLengthAttribute"/>) from the provided <see cref="TokenStream"/>, and creates the corresponding automaton where arcs are bytes (or Unicode code
+    /// Pulls the graph (including <see cref="IPositionLengthAttribute"/>) from the provided <see cref="TokenStream"/>, and creates the corresponding automaton where arcs are bytes (or Unicode code
     /// points if unicodeArcs = true) from each term.
     /// </summary>
     public virtual Automaton ToAutomaton(TokenStream @in)
     {
         Automaton.Builder builder = new Automaton.Builder();
         builder.CreateState();
-        TermToBytesRefAttribute termBytesAtt = @in.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
-        PositionIncrementAttribute posIncAtt = @in.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        PositionLengthAttribute posLengthAtt = @in.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        OffsetAttribute offsetAtt = @in.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        ITermToBytesRefAttribute termBytesAtt = @in.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+        IPositionIncrementAttribute posIncAtt = @in.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        IPositionLengthAttribute posLengthAtt = @in.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        IOffsetAttribute offsetAtt = @in.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         @in.Reset();
         RollingBuffer<Position> positions = new Positions();
         int pos = -1;

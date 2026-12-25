@@ -210,7 +210,7 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         for (int i = 0; i < numSortFields; ++i)
         {
             SortField sortField = indexSort.GetSort()[i];
-            IndexSorter sorter = sortField.GetIndexSorter();
+            IIndexSorter sorter = sortField.GetIndexSorter();
             if (sorter == null)
             {
                 throw new ArgumentException("cannot serialize SortField " + sortField);

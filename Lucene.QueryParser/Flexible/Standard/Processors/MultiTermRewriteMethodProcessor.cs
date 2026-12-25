@@ -23,13 +23,13 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 public class MultiTermRewriteMethodProcessor : QueryNodeProcessorImpl
 {
     public static readonly string TAG_ID = "MultiTermRewriteMethodConfiguration";
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         // set setMultiTermRewriteMethod for WildcardQueryNode and
         // PrefixWildcardQueryNode
         if (node is WildcardQueryNode || node is AbstractRangeQueryNode || node is RegexpQueryNode)
         {
-            MultiTermQuery.RewriteMethod rewriteMethod = GetQueryConfigHandler()[ConfigurationKeys.MULTI_TERM_REWRITE_METHOD];
+            RewriteMethod rewriteMethod = GetQueryConfigHandler()[ConfigurationKeys.MULTI_TERM_REWRITE_METHOD];
             if (rewriteMethod == null)
             {
                 // This should not happen, this configuration is set in the
@@ -44,12 +44,12 @@ public class MultiTermRewriteMethodProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

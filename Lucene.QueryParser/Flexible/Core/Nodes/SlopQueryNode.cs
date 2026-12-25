@@ -28,14 +28,14 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 /// well as ones that contain "cutting doug".
 /// </para>
 /// </summary>
-public class SlopQueryNode : QueryNodeImpl, FieldableNode
+public class SlopQueryNode : QueryNodeImpl, IFieldableNode
 {
     private int value;
     /// <summary>
     /// </summary>
     /// <param name = "query">- QueryNode Tree with the phrase</param>
     /// <param name = "value">- slop value</param>
-    public SlopQueryNode(QueryNode query, int value)
+    public SlopQueryNode(IQueryNode query, int value)
     {
         if (query == null)
         {
@@ -48,7 +48,7 @@ public class SlopQueryNode : QueryNodeImpl, FieldableNode
         Add(query);
     }
 
-    public virtual QueryNode GetChild()
+    public virtual IQueryNode GetChild()
     {
         return GetChildren()[0];
     }
@@ -72,14 +72,14 @@ public class SlopQueryNode : QueryNodeImpl, FieldableNode
         return "<slop value='" + GetValueString() + "'>" + "\n" + GetChild().ToString() + "\n</slop>";
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChild() == null)
             return "";
         return GetChild().ToQueryString(escapeSyntaxParser) + "~" + GetValueString();
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         SlopQueryNode clone = (SlopQueryNode)(base.CloneTree());
         clone.value = this.value;
@@ -88,8 +88,8 @@ public class SlopQueryNode : QueryNodeImpl, FieldableNode
 
     public virtual ICharSequence GetField()
     {
-        QueryNode child = GetChild();
-        if (child is FieldableNode fieldableNode)
+        IQueryNode child = GetChild();
+        if (child is IFieldableNode fieldableNode)
         {
             return fieldableNode.GetField();
         }
@@ -99,8 +99,8 @@ public class SlopQueryNode : QueryNodeImpl, FieldableNode
 
     public virtual void SetField(ICharSequence fieldName)
     {
-        QueryNode child = GetChild();
-        if (child is FieldableNode fieldableNode)
+        IQueryNode child = GetChild();
+        if (child is IFieldableNode fieldableNode)
         {
             fieldableNode.SetField(fieldName);
         }

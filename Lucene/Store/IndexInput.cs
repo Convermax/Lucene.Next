@@ -23,9 +23,9 @@ namespace Lucene.Store;
 /// is in an undetermined state and it is recommended to close it.
 /// </para>
 /// <para>
-/// <b>Warning:</b> Casting an <c>IndexInput</c> directly to <see cref="RandomAccessInput"/> is not
+/// <b>Warning:</b> Casting an <c>IndexInput</c> directly to <see cref="IRandomAccessInput"/> is not
 /// supported, although implementations may implement that interface. The only supported way to
-/// obtain <see cref="RandomAccessInput"/> is by calling <c>RandomAccessSlice(long, long)</c>, which
+/// obtain <see cref="IRandomAccessInput"/> is by calling <c>RandomAccessSlice(long, long)</c>, which
 /// always returns a <b>new</b> slice, independent from the original <c>IndexInput</c>. Casting the
 /// original input may modify the state of the <c>IndexInput</c> when doing random accesses and
 /// needs to be avoided.
@@ -158,17 +158,17 @@ public abstract class IndexInput : DataInput, IDisposable
     /// <summary>
     /// <para>
     /// Creates a new random-access slice of this index input, independent from the original input with
-    /// the given offset and length. This is the only supported way to obtain a <see cref="RandomAccessInput"/> from an <c>IndexInput</c>; casting an <c>IndexInput</c> directly to <see cref="RandomAccessInput"/> is not supported.
+    /// the given offset and length. This is the only supported way to obtain a <see cref="IRandomAccessInput"/> from an <c>IndexInput</c>; casting an <c>IndexInput</c> directly to <see cref="IRandomAccessInput"/> is not supported.
     /// </para>
     /// <para>
     /// The default implementation calls <see cref="Slice(string, long, long)"/>, and if it doesn't support random access, it
     /// implements absolute reads as seek+read.
     /// </para>
     /// </summary>
-    public virtual RandomAccessInput RandomAccessSlice(long offset, long length)
+    public virtual IRandomAccessInput RandomAccessSlice(long offset, long length)
     {
         IndexInput slice = Slice("randomaccess", offset, length);
-        if (slice is RandomAccessInput rai)
+        if (slice is IRandomAccessInput rai)
         {
             // slice() already supports random access
             return rai;
@@ -180,7 +180,7 @@ public abstract class IndexInput : DataInput, IDisposable
         }
     }
 
-    private sealed class AnonymousRandomAccessInput : RandomAccessInput
+    private sealed class AnonymousRandomAccessInput : IRandomAccessInput
     {
         public long Length()
         {

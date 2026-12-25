@@ -83,8 +83,8 @@ public sealed class BKDRadixSelector
         }
 
         OfflinePointWriter offlinePointWriter = (OfflinePointWriter)points.writer;
-        using (PointWriter left = GetPointWriter(partitionPoint - from, "left" + dim))
-        using (PointWriter right = GetPointWriter(to - partitionPoint, "right" + dim))
+        using (IPointWriter left = GetPointWriter(partitionPoint - from, "left" + dim))
+        using (IPointWriter right = GetPointWriter(to - partitionPoint, "right" + dim))
         {
             partitionSlices[0] = new PathSlice(left, 0, partitionPoint - from);
             partitionSlices[1] = new PathSlice(right, 0, to - partitionPoint);
@@ -115,7 +115,7 @@ public sealed class BKDRadixSelector
             if (Asserts.Enabled && !(commonPrefixPosition > dimCommonPrefix))
                 throw new InvalidOperationException("commonPrefixPosition>dimCommonPrefix");
             reader.Next();
-            PointValue pointValue = reader.PointValue();
+            IPointValue pointValue = reader.PointValue();
             BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes();
             // copy dimension
             Array.Copy(packedValueDocID.bytes, packedValueDocID.offset + offset, scratch, 0, config.bytesPerDim);
@@ -186,7 +186,7 @@ public sealed class BKDRadixSelector
         return commonPrefixPosition;
     }
 
-    private int GetBucket(int offset, int commonPrefixPosition, PointValue pointValue)
+    private int GetBucket(int offset, int commonPrefixPosition, IPointValue pointValue)
     {
         int bucket;
         if (commonPrefixPosition < config.bytesPerDim)
@@ -203,7 +203,7 @@ public sealed class BKDRadixSelector
         return bucket;
     }
 
-    private byte[] BuildHistogramAndPartition(OfflinePointWriter points, PointWriter left, PointWriter right, long from, long to, long partitionPoint, int iteration, int baseCommonPrefix, int dim)
+    private byte[] BuildHistogramAndPartition(OfflinePointWriter points, IPointWriter left, IPointWriter right, long from, long to, long partitionPoint, int iteration, int baseCommonPrefix, int dim)
     {
         // Find common prefix from baseCommonPrefix and build histogram
         int commonPrefix = FindCommonPrefixAndHistogram(points, from, to, dim, baseCommonPrefix);
@@ -247,8 +247,8 @@ public sealed class BKDRadixSelector
         }
 
         // Create the delta points writer
-        PointWriter deltaPoints;
-        using (PointWriter tempDeltaPoints = GetDeltaPointWriter(left, right, delta, iteration))
+        IPointWriter deltaPoints;
+        using (IPointWriter tempDeltaPoints = GetDeltaPointWriter(left, right, delta, iteration))
         {
             // Divide the points. This actually destroys the current writer
             OfflinePartition(points, left, right, tempDeltaPoints, from, to, dim, commonPrefix, 0);
@@ -266,7 +266,7 @@ public sealed class BKDRadixSelector
         }
     }
 
-    private void OfflinePartition(OfflinePointWriter points, PointWriter left, PointWriter right, PointWriter deltaPoints, long from, long to, int dim, int bytePosition, long numDocsTiebreak)
+    private void OfflinePartition(OfflinePointWriter points, IPointWriter left, IPointWriter right, IPointWriter deltaPoints, long from, long to, int dim, int bytePosition, long numDocsTiebreak)
     {
         if (Asserts.Enabled && !(bytePosition == bytesSorted - 1 || deltaPoints != null))
             throw new InvalidOperationException("bytePosition==bytesSorted-1||deltaPoints!=null");
@@ -276,7 +276,7 @@ public sealed class BKDRadixSelector
         {
             while (reader.Next())
             {
-                PointValue pointValue = reader.PointValue();
+                IPointValue pointValue = reader.PointValue();
                 int bucket = GetBucket(offset, bytePosition, pointValue);
                 if (bucket < this.partitionBucket[bytePosition])
                 {
@@ -325,12 +325,12 @@ public sealed class BKDRadixSelector
         return partition;
     }
 
-    private byte[] HeapPartition(HeapPointWriter points, PointWriter left, PointWriter right, int dim, int from, int to, int partitionPoint, int commonPrefix)
+    private byte[] HeapPartition(HeapPointWriter points, IPointWriter left, IPointWriter right, int dim, int from, int to, int partitionPoint, int commonPrefix)
     {
         byte[] partition = HeapRadixSelect(points, dim, from, to, partitionPoint, commonPrefix);
         for (int i = from; i < to; i++)
         {
-            PointValue value = points.GetPackedValueSlice(i);
+            IPointValue value = points.GetPackedValueSlice(i);
             if (i < partitionPoint)
             {
                 left.Append(value);
@@ -351,7 +351,7 @@ public sealed class BKDRadixSelector
         int dataOffset = config.PackedIndexBytesLength() - dimCmpBytes;
         new AnonymousRadixSelector(bytesSorted - commonPrefixLength, this, points, dimCmpBytes, dimOffset, dataOffset, commonPrefixLength, dim).Select(from, to, partitionPoint);
         byte[] partition = new byte[config.bytesPerDim];
-        PointValue pointValue = points.GetPackedValueSlice(partitionPoint);
+        IPointValue pointValue = points.GetPackedValueSlice(partitionPoint);
         BytesRef packedValue = pointValue.PackedValue();
         Array.Copy(packedValue.bytes, packedValue.offset + dim * config.bytesPerDim, partition, 0, config.bytesPerDim);
         return partition;
@@ -568,7 +568,7 @@ public sealed class BKDRadixSelector
         }
     }
 
-    private PointWriter GetDeltaPointWriter(PointWriter left, PointWriter right, long delta, int iteration)
+    private IPointWriter GetDeltaPointWriter(IPointWriter left, IPointWriter right, long delta, int iteration)
     {
         if (delta <= GetMaxPointsSortInHeap(left, right))
         {
@@ -580,7 +580,7 @@ public sealed class BKDRadixSelector
         }
     }
 
-    private int GetMaxPointsSortInHeap(PointWriter left, PointWriter right)
+    private int GetMaxPointsSortInHeap(IPointWriter left, IPointWriter right)
     {
         int pointsUsed = 0;
         if (left is HeapPointWriter hpw)
@@ -598,7 +598,7 @@ public sealed class BKDRadixSelector
         return maxPointsSortInHeap - pointsUsed;
     }
 
-    internal PointWriter GetPointWriter(long count, string desc)
+    internal IPointWriter GetPointWriter(long count, string desc)
     {
         // As we recurse, we hold two on-heap point writers at any point. Therefore the
         // max size for these objects is half of the total points we can have on-heap.
@@ -616,7 +616,7 @@ public sealed class BKDRadixSelector
     /// <summary>
     /// Sliced reference to points in an PointWriter.
     /// </summary>
-    public record PathSlice(PointWriter writer, long start, long count)
+    public record PathSlice(IPointWriter writer, long start, long count)
     {
     }
 }

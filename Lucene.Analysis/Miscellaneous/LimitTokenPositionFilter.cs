@@ -21,7 +21,7 @@ public sealed class LimitTokenPositionFilter : TokenFilter
     private readonly bool consumeAllTokens;
     private int tokenPosition = 0;
     private bool exhausted = false;
-    private readonly PositionIncrementAttribute posIncAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
     /// <summary>
     /// Build a filter that only accepts tokens up to and including the given maximum position. This
     /// filter will not consume any tokens with position greater than the maxTokenPosition limit.
@@ -42,7 +42,7 @@ public sealed class LimitTokenPositionFilter : TokenFilter
     ///     if maxTokenPosition is exceeded.</param>
     public LimitTokenPositionFilter(TokenStream @in, int maxTokenPosition, bool consumeAllTokens) : base(@in)
     {
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         if (maxTokenPosition < 1)
         {
             throw new ArgumentException("maxTokenPosition must be greater than zero");

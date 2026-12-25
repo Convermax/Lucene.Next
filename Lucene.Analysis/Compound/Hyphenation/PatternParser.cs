@@ -16,7 +16,7 @@ namespace Lucene.Analysis.Compound.Hyphenation;
 public class PatternParser
 {
     internal int currElement;
-    internal PatternConsumer consumer;
+    internal IPatternConsumer consumer;
     internal StringBuilder token;
     internal List<object> exception;
     internal char hyphenChar;
@@ -32,12 +32,12 @@ public class PatternParser
         hyphenChar = '-';
     }
 
-    public PatternParser(PatternConsumer consumer) : this()
+    public PatternParser(IPatternConsumer consumer) : this()
     {
         this.consumer = consumer;
     }
 
-    public virtual void SetConsumer(PatternConsumer consumer)
+    public virtual void SetConsumer(IPatternConsumer consumer)
     {
         this.consumer = consumer;
     }

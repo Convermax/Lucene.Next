@@ -146,7 +146,7 @@ public sealed class LongField : Field
     /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector)
     {
-        return new SortedNumericSortField(field, SortField.Type.LONG, reverse, selector, null);
+        return new SortedNumericSortField(field, SortFieldType.LONG, reverse, selector, null);
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ public sealed class LongField : Field
     /// <param name="missingValue">a sort value to use for documents with no value in the field</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector, long missingValue)
     {
-        return new SortedNumericSortField(field, SortField.Type.LONG, reverse, selector, missingValue);
+        return new SortedNumericSortField(field, SortFieldType.LONG, reverse, selector, missingValue);
     }
 
     /// <summary>
@@ -167,7 +167,7 @@ public sealed class LongField : Field
     /// equal to <c>weight/2</c> when the document's value is distant of <c>pivotDistance</c> from
     /// <c>origin</c>. In case of multi-valued fields, only the closest point to <c>origin</c> will
     /// be considered. This query is typically useful to boost results based on recency by adding this
-    /// query to a <see cref="Lucene.Search.BooleanClause.Occur.SHOULD"/> clause of a <see cref="BooleanQuery"/>.
+    /// query to a <see cref="Lucene.Search.Occur.SHOULD"/> clause of a <see cref="BooleanQuery"/>.
     /// </summary>
     public static Query NewDistanceFeatureQuery(string field, float weight, long origin, long pivotDistance)
     {

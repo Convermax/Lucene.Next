@@ -18,7 +18,7 @@ internal class FixedFieldIntervalsSource : IntervalsSource
         return source.Intervals(this.field, ctx);
     }
 
-    public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
+    public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
         return source.Matches(this.field, ctx, doc);
     }

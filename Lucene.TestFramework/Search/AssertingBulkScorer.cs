@@ -36,7 +36,7 @@ public sealed class AssertingBulkScorer : BulkScorer
         return @in.Cost();
     }
 
-    public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+    public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         if (Asserts.Enabled && !(min >= this.max))
             throw new InvalidOperationException("Scoring backward: min=" + min + " while previous max was max=" + this.max);

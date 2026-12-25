@@ -21,7 +21,7 @@ public sealed class NoMergeScheduler : MergeScheduler
     {
     }
 
-    public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+    public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
     {
     }
 

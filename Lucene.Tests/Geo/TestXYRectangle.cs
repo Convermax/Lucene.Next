@@ -134,7 +134,7 @@ public class TestXYRectangle : LuceneTestCase
             }
 
             XYRectangle bbox = XYRectangle.FromPointDistance(centerX, centerY, radius);
-            Component2D component2D = bbox.ToComponent2D();
+            IComponent2D component2D = bbox.ToComponent2D();
             int numPointsToTry = 1000;
             for (int i = 0; i < numPointsToTry; i++)
             {

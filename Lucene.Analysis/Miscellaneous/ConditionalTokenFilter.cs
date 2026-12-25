@@ -24,13 +24,13 @@ public abstract class ConditionalTokenFilter : TokenFilter
 
     private sealed class OneTimeWrapper : TokenStream
     {
-        private readonly OffsetAttribute offsetAtt;
-        private readonly PositionIncrementAttribute posIncAtt;
+        private readonly IOffsetAttribute offsetAtt;
+        private readonly IPositionIncrementAttribute posIncAtt;
         public OneTimeWrapper(AttributeSource attributeSource, ConditionalTokenFilter pclass) : base(attributeSource)
         {
             this.pclass = pclass;
-            this.offsetAtt = attributeSource.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-            this.posIncAtt = attributeSource.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            this.offsetAtt = attributeSource.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            this.posIncAtt = attributeSource.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         public override bool IncrementToken()
@@ -100,7 +100,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
     private bool adjustPosition;
     private State endState = null;
     private int endOffset;
-    private readonly PositionIncrementAttribute posIncAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
     /// <summary>
     /// Create a new ConditionalTokenFilter
     /// </summary>
@@ -108,7 +108,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
     /// <param name = "inputFactory">a factory function to create the wrapped filter(s)</param>
     protected ConditionalTokenFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory) : base(input)
     {
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         this.@delegate = inputFactory.Apply(new OneTimeWrapper(this.input, this));
     }
 
@@ -141,7 +141,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
             RestoreState(endState);
         }
 
-        endOffset = GetAttribute<OffsetAttribute>(typeof(OffsetAttribute)).EndOffset();
+        endOffset = GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)).EndOffset();
         if (lastTokenFiltered)
         {
             this.@delegate.End();

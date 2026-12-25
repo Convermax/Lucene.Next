@@ -26,12 +26,12 @@ public class TestXYPolygonShapeQueries : BaseXYShapeTestCase
         {
         }
 
-        public override bool TestComponentQuery(Component2D query, object o)
+        public override bool TestComponentQuery(IComponent2D query, object o)
         {
             XYPolygon polygon = (XYPolygon)o;
             if (queryRelation == QueryRelation.CONTAINS)
             {
-                return TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", polygon)) == Component2D.WithinRelation.CANDIDATE;
+                return TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", polygon)) == IComponent2D.WithinRelation.CANDIDATE;
             }
 
             return TestComponentQuery(query, XYShape.CreateIndexableFields("dummy", polygon));

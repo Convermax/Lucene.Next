@@ -3,22 +3,22 @@ using Lucene.Util;
 namespace Lucene.Analysis.TokenAttributes;
 
 /// <summary>
-/// Default implementation of <see cref="PayloadAttribute"/>.
+/// Default implementation of <see cref="IPayloadAttribute"/>.
 /// </summary>
-public class PayloadAttributeImpl : AttributeImpl, PayloadAttribute
+public class PayloadAttribute : AttributeImpl, IPayloadAttribute
 {
     private BytesRef payload;
     /// <summary>
     /// Initialize this attribute with no payload.
     /// </summary>
-    public PayloadAttributeImpl()
+    public PayloadAttribute()
     {
     }
 
     /// <summary>
     /// Initialize this attribute with the given payload.
     /// </summary>
-    public PayloadAttributeImpl(BytesRef payload)
+    public PayloadAttribute(BytesRef payload)
     {
         this.payload = payload;
     }
@@ -38,9 +38,9 @@ public class PayloadAttributeImpl : AttributeImpl, PayloadAttribute
         payload = null;
     }
 
-    public override PayloadAttributeImpl Clone()
+    public override PayloadAttribute Clone()
     {
-        PayloadAttributeImpl clone = (PayloadAttributeImpl)base.Clone();
+        PayloadAttribute clone = (PayloadAttribute)base.Clone();
         if (payload != null)
         {
             clone.payload = BytesRef.DeepCopyOf(payload);
@@ -56,7 +56,7 @@ public class PayloadAttributeImpl : AttributeImpl, PayloadAttribute
             return true;
         }
 
-        if (other is PayloadAttributeImpl o)
+        if (other is PayloadAttribute o)
         {
             if (o.payload == null || payload == null)
             {
@@ -76,12 +76,12 @@ public class PayloadAttributeImpl : AttributeImpl, PayloadAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        PayloadAttribute t = (PayloadAttribute)target;
+        IPayloadAttribute t = (IPayloadAttribute)target;
         t.SetPayload((payload == null) ? null : BytesRef.DeepCopyOf(payload));
     }
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector(typeof(PayloadAttribute), "payload", payload);
+        reflector(typeof(IPayloadAttribute), "payload", payload);
     }
 }

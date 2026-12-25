@@ -3,7 +3,7 @@ namespace Lucene.Util;
 /// <summary>
 /// A specialization of <see cref="IComparer{T}"/> that compares <c>float</c> values
 /// </summary>
-public interface FloatComparator
+public interface IFloatComparator
 {
     /// <summary>
     /// Represents a function that returns a <c>float</c> result

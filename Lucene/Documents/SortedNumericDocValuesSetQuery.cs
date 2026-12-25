@@ -7,7 +7,7 @@ namespace Lucene.Documents;
 /// <summary>
 /// Similar to SortedNumericDocValuesRangeQuery but for a set
 /// </summary>
-internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
+internal sealed class SortedNumericDocValuesSetQuery : Query, IAccountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(SortedNumericDocValuesSetQuery));
     private readonly string field;

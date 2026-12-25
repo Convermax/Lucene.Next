@@ -111,16 +111,16 @@ public class BooleanQueryTestFacade
         c.CheckNrHits();
     }
 
-    private sealed class AnonymousCollectorManager(BooleanQueryTestFacade outer, SetOnce<TestCollector> collector) : CollectorManager<Collector, JavaVoid>
+    private sealed class AnonymousCollectorManager(BooleanQueryTestFacade outer, SetOnce<TestCollector> collector) : ICollectorManager<ICollector, JavaVoid>
     {
-        public Collector NewCollector()
+        public ICollector NewCollector()
         {
             TestCollector c = new TestCollector(outer);
             collector.Set(c);
             return c;
         }
 
-        public JavaVoid Reduce(ICollection<Collector> collectors)
+        public JavaVoid Reduce(ICollection<ICollector> collectors)
         {
             return null;
         }

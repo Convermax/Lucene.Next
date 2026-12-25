@@ -205,8 +205,8 @@ public class LatLonShape
         if (queryRelation == QueryRelation.CONTAINS && minLongitude > maxLongitude)
         {
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
-            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, minLongitude, GeoUtils.MAX_LON_INCL), BooleanClause.Occur.MUST);
-            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, GeoUtils.MIN_LON_INCL, maxLongitude), BooleanClause.Occur.MUST);
+            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, minLongitude, GeoUtils.MAX_LON_INCL), Occur.MUST);
+            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, GeoUtils.MIN_LON_INCL, maxLongitude), Occur.MUST);
             return builder.Build();
         }
 
@@ -222,8 +222,8 @@ public class LatLonShape
         if (queryRelation == QueryRelation.CONTAINS && minLongitude > maxLongitude)
         {
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
-            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, minLongitude, GeoUtils.MAX_LON_INCL), BooleanClause.Occur.MUST);
-            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, GeoUtils.MIN_LON_INCL, maxLongitude), BooleanClause.Occur.MUST);
+            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, minLongitude, GeoUtils.MAX_LON_INCL), Occur.MUST);
+            builder.Add(NewBoxQuery(field, queryRelation, minLatitude, maxLatitude, GeoUtils.MIN_LON_INCL, maxLongitude), Occur.MUST);
             return builder.Build();
         }
 
@@ -320,11 +320,11 @@ public class LatLonShape
             if (geometry is Rectangle rect)
             {
                 // this handles rectangles across the dateline
-                builder.Add(NewBoxQuery(field, QueryRelation.CONTAINS, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon), BooleanClause.Occur.MUST);
+                builder.Add(NewBoxQuery(field, QueryRelation.CONTAINS, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon), Occur.MUST);
             }
             else
             {
-                builder.Add(new LatLonShapeQuery(field, QueryRelation.CONTAINS, geometry), BooleanClause.Occur.MUST);
+                builder.Add(new LatLonShapeQuery(field, QueryRelation.CONTAINS, geometry), Occur.MUST);
             }
         }
 

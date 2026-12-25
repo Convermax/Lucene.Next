@@ -6,10 +6,10 @@ namespace Lucene.Tests.Index;
 
 public sealed class OwnCacheKeyMultiReader : MultiReader
 {
-    private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
+    private static readonly IIndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
     private readonly CopyOnWriteArraySet<IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<ClosedListener>();
-    private readonly CacheHelper cacheHelper;
-    private sealed class AnonymousCacheHelper : CacheHelper
+    private readonly ICacheHelper cacheHelper;
+    private sealed class AnonymousCacheHelper : ICacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = INDEX_PACKAGE_ACCESS.NewCacheKey();
         public IndexReader.CacheKey GetKey()
@@ -38,7 +38,7 @@ public sealed class OwnCacheKeyMultiReader : MultiReader
         cacheHelper = new AnonymousCacheHelper(this);
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         return cacheHelper;
     }

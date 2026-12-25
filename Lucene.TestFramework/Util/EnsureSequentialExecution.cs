@@ -1,6 +1,6 @@
 namespace Lucene.Tests.Util;
 
-public class EnsureSequentialExecution : BeforeAllCallback
+public class EnsureSequentialExecution : IBeforeAllCallback
 {
     public virtual void BeforeAll(ExtensionContext context)
     {

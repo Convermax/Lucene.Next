@@ -44,7 +44,7 @@ public abstract class LeafReader : IndexReader
 
     /// <summary>
     /// <para>
-    /// Optional method: Return a <see cref="Lucene.Index.IndexReader.CacheHelper"/> that can be used to cache based on
+    /// Optional method: Return a <see cref="Lucene.Index.IndexReader.ICacheHelper"/> that can be used to cache based on
     /// the content of this leaf regardless of deletions. Two readers that have the same data but
     /// different sets of deleted documents or doc values updates may be considered equal. Consider
     /// using <c>GetReaderCacheHelper</c> if you need deletions or dv updates to be taken into
@@ -57,7 +57,7 @@ public abstract class LeafReader : IndexReader
     /// </para>
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public abstract CacheHelper GetCoreCacheHelper();
+    public abstract ICacheHelper GetCoreCacheHelper();
     public override int DocFreq(Term term)
     {
         Terms terms = Index.Terms.GetTerms(this, term.Field());
@@ -287,7 +287,7 @@ public abstract class LeafReader : IndexReader
             return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
         }
 
-        KnnCollector collector = new TopKnnCollector(k, visitedLimit);
+        IKnnCollector collector = new TopKnnCollector(k, visitedLimit);
         SearchNearestVectors(field, target, collector, acceptDocs);
         return collector.TopDocs();
     }
@@ -337,7 +337,7 @@ public abstract class LeafReader : IndexReader
             return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
         }
 
-        KnnCollector collector = new TopKnnCollector(k, visitedLimit);
+        IKnnCollector collector = new TopKnnCollector(k, visitedLimit);
         SearchNearestVectors(field, target, collector, acceptDocs);
         return collector.TopDocs();
     }
@@ -387,7 +387,7 @@ public abstract class LeafReader : IndexReader
             return TopDocsCollector<ScoreDoc>.EMPTY_TOPDOCS;
         }
 
-        KnnCollector collector = new TopKnnCollector(k, visitedLimit);
+        IKnnCollector collector = new TopKnnCollector(k, visitedLimit);
         SearchNearestVectors(field, target, collector, acceptDocs);
         return collector.TopDocs();
     }
@@ -419,7 +419,7 @@ public abstract class LeafReader : IndexReader
     /// <param name="knnCollector">collector with settings for gathering the vector results.</param>
     /// <param name="acceptDocs"><see cref="AcceptDocs"/> that represents the allowed documents to match</param>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public abstract void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs);
+    public abstract void SearchNearestVectors(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs);
 
     /// <summary>
     /// <para>
@@ -448,7 +448,7 @@ public abstract class LeafReader : IndexReader
     /// <param name="knnCollector">collector with settings for gathering the vector results.</param>
     /// <param name="acceptDocs"><see cref="AcceptDocs"/> that represents the allowed documents to match</param>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public abstract void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs);
+    public abstract void SearchNearestVectors(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs);
 
     /// <summary>
     /// <para>
@@ -477,7 +477,7 @@ public abstract class LeafReader : IndexReader
     /// <param name="knnCollector">collector with settings for gathering the vector results.</param>
     /// <param name="acceptDocs"><see cref="AcceptDocs"/> that represents the allowed documents to match</param>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public abstract void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs);
+    public abstract void SearchNearestVectors(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs);
     /// <summary>
     /// <para>
     /// Get the <see cref="FieldInfos"/> describing all fields in this reader.
@@ -491,7 +491,7 @@ public abstract class LeafReader : IndexReader
     public abstract FieldInfos GetFieldInfos();
     /// <summary>
     /// <para>
-    /// Returns the <see cref="Bits"/> representing live (not deleted) docs. A set bit indicates the doc ID
+    /// Returns the <see cref="IBits"/> representing live (not deleted) docs. A set bit indicates the doc ID
     /// has not been deleted. If this method returns null it means there are no deleted documents (all
     /// documents are live).
     /// </para>
@@ -500,10 +500,10 @@ public abstract class LeafReader : IndexReader
     /// additional synchronization.
     /// </para>
     /// </summary>
-    public abstract Bits GetLiveDocs();
+    public abstract IBits GetLiveDocs();
     /// <summary>
     /// <para>
-    /// Returns a <see cref="LiveDocs"/> view with efficient iteration support, or null if not available.
+    /// Returns a <see cref="ILiveDocs"/> view with efficient iteration support, or null if not available.
     /// When non-null, provides O(deletedDocs) iteration via <c>LiveDocs.DeletedDocsIterator()</c>
     /// instead of O(maxDoc) scanning. Callers should fall back to <see cref="GetLiveDocs()"/> when null.
     /// </para>
@@ -512,15 +512,15 @@ public abstract class LeafReader : IndexReader
     /// underlying implementation supports it (e.g., SparseLiveDocs or DenseLiveDocs).
     /// </para>
     /// <para>
-    /// Default implementation returns the <see cref="LiveDocs"/> instance if <see cref="GetLiveDocs()"/>
+    /// Default implementation returns the <see cref="ILiveDocs"/> instance if <see cref="GetLiveDocs()"/>
     /// implements that interface.
     /// </para>
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual LiveDocs GetLiveDocsWithDeletedIterator()
+    public virtual ILiveDocs GetLiveDocsWithDeletedIterator()
     {
-        Bits bits = GetLiveDocs();
-        return bits is LiveDocs ? (LiveDocs)bits : null;
+        IBits bits = GetLiveDocs();
+        return bits is ILiveDocs ? (ILiveDocs)bits : null;
     }
 
     /// <summary>

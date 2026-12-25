@@ -16,7 +16,7 @@ namespace Lucene.Internal.Hppc;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
+public class CharHashSet : IEnumerable<CharCursor>, IAccountable, ICloneable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(CharHashSet));
     private static readonly char EMPTY_KEY = (char)0;
@@ -471,7 +471,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
 
     // Create a set from a variable number of arguments or an array of <code>char</code>. The elements
     // are copied from the argument to the internal buffer.
-     /*  */
+    /*  */
     /// <summary>
     /// Create a set from a variable number of arguments or an array of <c>char</c>. The elements
     /// are copied from the argument to the internal buffer.

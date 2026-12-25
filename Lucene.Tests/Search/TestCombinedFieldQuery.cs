@@ -78,7 +78,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         CombinedFieldQuery query = new CombinedFieldQuery.Builder("a").AddField("f", 1F).AddField("g", 1F).Build();
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(Math.Min(reader.NumDocs(), int.MaxValue), int.MaxValue);
         TopDocs topDocs = searcher.Search(query, collectorManager);
-        AssertEquals(new TotalHits(11, TotalHits.Relation.EQUAL_TO), topDocs.totalHits);
+        AssertEquals(new TotalHits(11, TotalHitsRelation.EQUAL_TO), topDocs.totalHits);
         // All docs must have the same score
         for (int i = 0; i < topDocs.scoreDocs.Length; ++i)
         {
@@ -154,7 +154,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         searcher.SetSimilarity(similarity);
         CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)boost1).AddField("b", (float)boost2).Build();
-        CollectorManager<TopScoreDocCollector, TopDocs> completeManager = new TopScoreDocCollectorManager(numHits, int.MaxValue);
+        ICollectorManager<TopScoreDocCollector, TopDocs> completeManager = new TopScoreDocCollectorManager(numHits, int.MaxValue);
         searcher.Search(query, completeManager);
         reader.Dispose();
         w.Dispose();
@@ -185,7 +185,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(10, 10);
         CombinedFieldQuery query = new CombinedFieldQuery.Builder("value").AddField("a", 1.0F).AddField("b", 1.0F).Build();
         TopDocs topDocs = searcher.Search(query, collectorManager);
-        AssertEquals(new TotalHits(2, TotalHits.Relation.EQUAL_TO), topDocs.totalHits);
+        AssertEquals(new TotalHits(2, TotalHitsRelation.EQUAL_TO), topDocs.totalHits);
         CombinedFieldQuery invalidQuery = new CombinedFieldQuery.Builder("value").AddField("b", 1.0F).AddField("c", 1.0F).Build();
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => searcher.Search(invalidQuery, collectorManager));
         AssertTrue(e.GetMessage().Contains("requires norms to be consistent across fields"));
@@ -582,7 +582,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)boost1).AddField("b", (float)boost2).Build();
         Weight weight = searcher.CreateWeight(query, ScoreMode.TOP_SCORES, 1F);
         LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
-        Bits liveDocs = context.Reader().GetLiveDocs();
+        IBits liveDocs = context.Reader().GetLiveDocs();
         Scorer scorer1 = weight.Scorer(context);
         Scorer scorer2 = weight.Scorer(context);
         scorer1.GetEnumerator().NextDoc();
@@ -615,7 +615,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
 
         Scorer scorer3 = weight.Scorer(context);
         scorer3.GetEnumerator().NextDoc();
-        scorer3.NextDocsAndScores(DocIdSetIterator.NO_MORE_DOCS, new Bits.MatchNoBits(context.Reader().MaxDoc()), buffer);
+        scorer3.NextDocsAndScores(DocIdSetIterator.NO_MORE_DOCS, new IBits.MatchNoBits(context.Reader().MaxDoc()), buffer);
         AssertEquals(0, buffer.size);
         reader.Dispose();
         w.Dispose();

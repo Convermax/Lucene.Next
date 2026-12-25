@@ -98,7 +98,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     /// <summary>
     /// Test failures from any tests or rules before.
     /// </summary>
-    private readonly SuiteFailureState failureMarker;
+    private readonly ISuiteFailureState failureMarker;
     public delegate void LimitPredicate(long before, long after);
 
     /// <summary>
@@ -242,7 +242,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         }
     }
 
-    public TestRuleLimitSysouts(SuiteFailureState failureMarker)
+    public TestRuleLimitSysouts(ISuiteFailureState failureMarker)
     {
         this.failureMarker = failureMarker;
     }

@@ -29,14 +29,14 @@ public class BooleanSingleChildOptimizationQueryNodeProcessor : QueryNodeProcess
     {
     }
 
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         if (node is BooleanQueryNode)
         {
-            IList<QueryNode> children = node.GetChildren();
+            IList<IQueryNode> children = node.GetChildren();
             if (children != null && children.Count == 1)
             {
-                QueryNode child = children[0];
+                IQueryNode child = children[0];
                 if (child is ModifierQueryNode modNode)
                 {
                     if (modNode is BooleanModifierNode || modNode.GetModifier() == Modifier.MOD_NONE)
@@ -54,12 +54,12 @@ public class BooleanSingleChildOptimizationQueryNodeProcessor : QueryNodeProcess
         return node;
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

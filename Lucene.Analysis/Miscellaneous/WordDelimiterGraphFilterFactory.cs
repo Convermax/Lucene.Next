@@ -25,7 +25,7 @@ namespace Lucene.Analysis.Miscellaneous;
 /// <para>Since: 6.5.0</para>
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
-public class WordDelimiterGraphFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class WordDelimiterGraphFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -114,7 +114,7 @@ public class WordDelimiterGraphFilterFactory : TokenFilterFactory, ResourceLoade
         throw DefaultCtorException();
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         if (wordFiles != null)
         {

@@ -11,7 +11,7 @@ namespace Lucene.Analysis;
 /// </para>
 /// </summary>
 /// <seealso cref="TokenStream"/>
-public abstract class TokenFilter : TokenStream, Unwrappable<TokenStream>
+public abstract class TokenFilter : TokenStream, IUnwrappable<TokenStream>
 {
     /// <summary>
     /// The source of tokens for this filter.

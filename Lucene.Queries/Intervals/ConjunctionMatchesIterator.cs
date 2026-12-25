@@ -2,12 +2,12 @@ using Lucene.Search;
 
 namespace Lucene.Queries.Intervals;
 
-internal class ConjunctionMatchesIterator : IntervalMatchesIterator
+internal class ConjunctionMatchesIterator : IIntervalMatchesIterator
 {
     internal readonly IntervalIterator iterator;
-    internal readonly IReadOnlyCollection<IntervalMatchesIterator> subs;
+    internal readonly IReadOnlyCollection<IIntervalMatchesIterator> subs;
     internal bool cached = true;
-    internal ConjunctionMatchesIterator(IntervalIterator iterator, IReadOnlyCollection<IntervalMatchesIterator> subs)
+    internal ConjunctionMatchesIterator(IntervalIterator iterator, IReadOnlyCollection<IIntervalMatchesIterator> subs)
     {
         this.iterator = iterator;
         this.subs = subs;
@@ -37,7 +37,7 @@ internal class ConjunctionMatchesIterator : IntervalMatchesIterator
     public virtual int StartOffset()
     {
         int start = int.MaxValue;
-        foreach (MatchesIterator s in subs)
+        foreach (IMatchesIterator s in subs)
         {
             int v = s.StartOffset();
             if (v == -1)
@@ -54,7 +54,7 @@ internal class ConjunctionMatchesIterator : IntervalMatchesIterator
     public virtual int EndOffset()
     {
         int end = -1;
-        foreach (MatchesIterator s in subs)
+        foreach (IMatchesIterator s in subs)
         {
             int v = s.EndOffset();
             if (v == -1)
@@ -68,12 +68,12 @@ internal class ConjunctionMatchesIterator : IntervalMatchesIterator
         return end;
     }
 
-    public virtual MatchesIterator GetSubMatches()
+    public virtual IMatchesIterator GetSubMatches()
     {
-        IList<MatchesIterator> subMatches = new List<MatchesIterator>();
-        foreach (MatchesIterator mi in subs)
+        IList<IMatchesIterator> subMatches = new List<IMatchesIterator>();
+        foreach (IMatchesIterator mi in subs)
         {
-            MatchesIterator sub = mi.GetSubMatches();
+            IMatchesIterator sub = mi.GetSubMatches();
             if (sub == null)
             {
                 sub = new SingletonMatchesIterator(mi);
@@ -103,7 +103,7 @@ internal class ConjunctionMatchesIterator : IntervalMatchesIterator
     internal class SingletonMatchesIterator : FilterMatchesIterator
     {
         internal bool exhausted = false;
-        internal SingletonMatchesIterator(MatchesIterator @in) : base(@in)
+        internal SingletonMatchesIterator(IMatchesIterator @in) : base(@in)
         {
         }
 

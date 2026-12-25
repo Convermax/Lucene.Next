@@ -1,5 +1,4 @@
-using static Lucene.Util.Quantization.QuantizedByteVectorValues;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
+using static Lucene.Util.Quantization.ScalarEncoding;
 
 namespace Lucene.Util.Quantization;
 
@@ -9,123 +8,6 @@ namespace Lucene.Util.Quantization;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class QuantizedByteVectorValues : BaseQuantizedByteVectorValues
 {
-    /// <summary>
-    /// <para>
-    /// Allowed encodings for scalar quantization.
-    /// </para>
-    /// <para>
-    /// This specifies how many bits are used per dimension and also dictates packing of dimensions
-    /// into a byte stream.
-    /// </para>
-    /// </summary>
-    public enum ScalarEncoding
-    {
-        // /**
-        //  * Each dimension is quantized to 8 bits and treated as an unsigned value.
-        //  */
-        /// <summary>
-        /// Each dimension is quantized to 8 bits and treated as an unsigned value.
-        /// </summary>
-        UNSIGNED_BYTE,
-        // /**
-        //  * Each dimension is quantized to 4 bits two values are packed into each output byte.
-        //  */
-        /// <summary>
-        /// Each dimension is quantized to 4 bits two values are packed into each output byte.
-        /// </summary>
-        PACKED_NIBBLE,
-        // /**
-        //  * Each dimension is quantized to 7 bits and treated as a signed value.
-        //  *
-        //  * <p>This is intended for backwards compatibility with older iterations of scalar quantization.
-        //  * This setting will produce an index the same size as {@link #UNSIGNED_BYTE} but will produce
-        //  * less accurate vector comparisons.
-        //  */
-        /// <summary>
-        /// <para>
-        /// Each dimension is quantized to 7 bits and treated as a signed value.
-        /// </para>
-        /// <para>
-        /// This is intended for backwards compatibility with older iterations of scalar quantization.
-        /// This setting will produce an index the same size as <see cref="UNSIGNED_BYTE"/> but will produce
-        /// less accurate vector comparisons.
-        /// </para>
-        /// </summary>
-        SEVEN_BIT,
-        // /**
-        //  * Each dimension is quantized to a single bit and packed into bytes. During query time, the
-        //  * query vector is quantized to 4 bits per dimension.
-        //  *
-        //  * <p>This is the most space efficient encoding, and will produce an index 8x smaller than
-        //  * {@link #UNSIGNED_BYTE}. However, this comes at the cost of accuracy.
-        //  */
-        /// <summary>
-        /// <para>
-        /// Each dimension is quantized to a single bit and packed into bytes. During query time, the
-        /// query vector is quantized to 4 bits per dimension.
-        /// </para>
-        /// <para>
-        /// This is the most space efficient encoding, and will produce an index 8x smaller than
-        /// <see cref="UNSIGNED_BYTE"/>. However, this comes at the cost of accuracy.
-        /// </para>
-        /// </summary>
-        SINGLE_BIT_QUERY_NIBBLE,
-        // /**
-        //  * Each dimension is quantized to 2 bits (dibit) and packed into bytes. During query time, the
-        //  * query vector is quantized to 4 bits per dimension.
-        //  *
-        //  * <p>This encoding produces an index 4x smaller than {@link #UNSIGNED_BYTE}, offering a balance
-        //  * between the compression of {@link #SINGLE_BIT_QUERY_NIBBLE} and the accuracy of {@link
-        //  * #PACKED_NIBBLE}.
-        //  */
-        /// <summary>
-        /// <para>
-        /// Each dimension is quantized to 2 bits (dibit) and packed into bytes. During query time, the
-        /// query vector is quantized to 4 bits per dimension.
-        /// </para>
-        /// <para>
-        /// This encoding produces an index 4x smaller than <see cref="UNSIGNED_BYTE"/>, offering a balance
-        /// between the compression of <see cref="SINGLE_BIT_QUERY_NIBBLE"/> and the accuracy of <see cref="PACKED_NIBBLE"/>.
-        /// </para>
-        /// </summary>
-        DIBIT_QUERY_NIBBLE
-        // --------------------
-        // TODO enum body members
-        // public static ScalarEncoding fromNumBits(int bits) {
-        //     for (ScalarEncoding encoding : values()) {
-        //         if (encoding.bits == bits) {
-        //             return encoding;
-        //         }
-        //     }
-        //     throw new IllegalArgumentException("No encoding for " + bits + " bits");
-        // }
-        // /**
-        //  * The number used to identify this encoding on the wire, rather than relying on ordinal.
-        //  */
-        // }
-        // /**
-        //  * Return the number of dimensions that can be packed into a single byte.
-        //  */
-        // public int getDocBitsPerDim() {
-        //     return this.bitsPerDim;
-        // }
-        // public int getQueryBitsPerDim() {
-        //     return this.queryBitsPerDim;
-        // }
-        // /**
-        //  * Returns the encoding for the given wire number, or empty if unknown.
-        //  */
-        // public static Optional<ScalarEncoding> fromWireNumber(int wireNumber) {
-        //     for (ScalarEncoding encoding : values()) {
-        //         if (encoding.wireNumber == wireNumber) {
-        //             return Optional.of(encoding);
-        //         }
-        //     }
-        //     return Optional.empty();
-        // }
-        // --------------------
-    }
-
     /// <summary>
     /// Retrieve the corrective terms for the given vector ordinal. For the dot-product family of
     /// distances, the corrective terms are, in order
@@ -287,4 +169,121 @@ public static class ScalarEncodingUtils
         }
         return Optional<ScalarEncoding>.Empty();
     }
+}
+
+/// <summary>
+/// <para>
+/// Allowed encodings for scalar quantization.
+/// </para>
+/// <para>
+/// This specifies how many bits are used per dimension and also dictates packing of dimensions
+/// into a byte stream.
+/// </para>
+/// </summary>
+public enum ScalarEncoding
+{
+    // /**
+    //  * Each dimension is quantized to 8 bits and treated as an unsigned value.
+    //  */
+    /// <summary>
+    /// Each dimension is quantized to 8 bits and treated as an unsigned value.
+    /// </summary>
+    UNSIGNED_BYTE,
+    // /**
+    //  * Each dimension is quantized to 4 bits two values are packed into each output byte.
+    //  */
+    /// <summary>
+    /// Each dimension is quantized to 4 bits two values are packed into each output byte.
+    /// </summary>
+    PACKED_NIBBLE,
+    // /**
+    //  * Each dimension is quantized to 7 bits and treated as a signed value.
+    //  *
+    //  * <p>This is intended for backwards compatibility with older iterations of scalar quantization.
+    //  * This setting will produce an index the same size as {@link #UNSIGNED_BYTE} but will produce
+    //  * less accurate vector comparisons.
+    //  */
+    /// <summary>
+    /// <para>
+    /// Each dimension is quantized to 7 bits and treated as a signed value.
+    /// </para>
+    /// <para>
+    /// This is intended for backwards compatibility with older iterations of scalar quantization.
+    /// This setting will produce an index the same size as <see cref="UNSIGNED_BYTE"/> but will produce
+    /// less accurate vector comparisons.
+    /// </para>
+    /// </summary>
+    SEVEN_BIT,
+    // /**
+    //  * Each dimension is quantized to a single bit and packed into bytes. During query time, the
+    //  * query vector is quantized to 4 bits per dimension.
+    //  *
+    //  * <p>This is the most space efficient encoding, and will produce an index 8x smaller than
+    //  * {@link #UNSIGNED_BYTE}. However, this comes at the cost of accuracy.
+    //  */
+    /// <summary>
+    /// <para>
+    /// Each dimension is quantized to a single bit and packed into bytes. During query time, the
+    /// query vector is quantized to 4 bits per dimension.
+    /// </para>
+    /// <para>
+    /// This is the most space efficient encoding, and will produce an index 8x smaller than
+    /// <see cref="UNSIGNED_BYTE"/>. However, this comes at the cost of accuracy.
+    /// </para>
+    /// </summary>
+    SINGLE_BIT_QUERY_NIBBLE,
+    // /**
+    //  * Each dimension is quantized to 2 bits (dibit) and packed into bytes. During query time, the
+    //  * query vector is quantized to 4 bits per dimension.
+    //  *
+    //  * <p>This encoding produces an index 4x smaller than {@link #UNSIGNED_BYTE}, offering a balance
+    //  * between the compression of {@link #SINGLE_BIT_QUERY_NIBBLE} and the accuracy of {@link
+    //  * #PACKED_NIBBLE}.
+    //  */
+    /// <summary>
+    /// <para>
+    /// Each dimension is quantized to 2 bits (dibit) and packed into bytes. During query time, the
+    /// query vector is quantized to 4 bits per dimension.
+    /// </para>
+    /// <para>
+    /// This encoding produces an index 4x smaller than <see cref="UNSIGNED_BYTE"/>, offering a balance
+    /// between the compression of <see cref="SINGLE_BIT_QUERY_NIBBLE"/> and the accuracy of <see cref="PACKED_NIBBLE"/>.
+    /// </para>
+    /// </summary>
+    DIBIT_QUERY_NIBBLE
+    // --------------------
+    // TODO enum body members
+    // public static ScalarEncoding fromNumBits(int bits) {
+    //     for (ScalarEncoding encoding : values()) {
+    //         if (encoding.bits == bits) {
+    //             return encoding;
+    //         }
+    //     }
+    //     throw new IllegalArgumentException("No encoding for " + bits + " bits");
+    // }
+    // /**
+    //  * The number used to identify this encoding on the wire, rather than relying on ordinal.
+    //  */
+    // }
+    // /**
+    //  * Return the number of dimensions that can be packed into a single byte.
+    //  */
+    // public int getDocBitsPerDim() {
+    //     return this.bitsPerDim;
+    // }
+    // public int getQueryBitsPerDim() {
+    //     return this.queryBitsPerDim;
+    // }
+    // /**
+    //  * Returns the encoding for the given wire number, or empty if unknown.
+    //  */
+    // public static Optional<ScalarEncoding> fromWireNumber(int wireNumber) {
+    //     for (ScalarEncoding encoding : values()) {
+    //         if (encoding.wireNumber == wireNumber) {
+    //             return Optional.of(encoding);
+    //         }
+    //     }
+    //     return Optional.empty();
+    // }
+    // --------------------
 }

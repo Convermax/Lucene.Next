@@ -48,7 +48,7 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
 
         if (vectorSimilarityFunction == null)
         {
-            VectorScorer scorer = FullPrecisionRescorer(vectorValues);
+            IVectorScorer scorer = FullPrecisionRescorer(vectorValues);
             if (scorer == null)
             {
                 return DoubleValues.EMPTY;
@@ -62,7 +62,7 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
         return new AnonymousDoubleValues1(this, vectorValues, iterator, prefetchIterator, prefetchValues);
     }
 
-    private sealed class AnonymousDoubleValues(VectorScorer scorer, DocIdSetIterator iterator, KnnVectorValues.DocIndexIterator prefetchIterator, KnnVectorValues prefetchValues) : DoubleValues
+    private sealed class AnonymousDoubleValues(IVectorScorer scorer, DocIdSetIterator iterator, KnnVectorValues.DocIndexIterator prefetchIterator, KnnVectorValues prefetchValues) : DoubleValues
     {
         public override double DoubleValue()
         {
@@ -120,10 +120,10 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
     protected abstract int QueryDimension();
 
     /// <summary>
-    /// Returns a <see cref="VectorScorer"/> that scores the query vector against the full precision vectors,
+    /// Returns a <see cref="IVectorScorer"/> that scores the query vector against the full precision vectors,
     /// or <c>null</c> if no scorer is available.
     /// </summary>
-    protected abstract VectorScorer FullPrecisionRescorer(KnnVectorValues vectorValues);
+    protected abstract IVectorScorer FullPrecisionRescorer(KnnVectorValues vectorValues);
 
     /// <summary>
     /// Compares the query vector against the field vector at the given ordinal.

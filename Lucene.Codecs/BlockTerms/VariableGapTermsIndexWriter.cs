@@ -187,9 +187,9 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
             this.pclass = pclass;
             this.fieldInfo = fieldInfo;
             fstOutputs = PositiveIntOutputs.GetSingleton();
-            fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, fstOutputs).Build();
+            fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, fstOutputs).Build();
             // System.out.println("VGW: field=" + fieldInfo.name);
-             // Always put empty string in
+            // Always put empty string in
             fstCompiler.Add(new IntsRef(), termsFilePointer);
             startTermsFilePointer = termsFilePointer;
         }

@@ -246,7 +246,7 @@ public class XYShape
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
             for (int i = 0; i < xyGeometries.Length; i++)
             {
-                builder.Add(NewGeometryQuery(field, queryRelation, xyGeometries[i]), BooleanClause.Occur.MUST);
+                builder.Add(NewGeometryQuery(field, queryRelation, xyGeometries[i]), Occur.MUST);
             }
 
             return new ConstantScoreQuery(builder.Build());

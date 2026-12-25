@@ -102,7 +102,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         wsTokenizer.SetEnableChecks(false);
         wsTokenizer.SetReader(new StringReader("Rindfleischüberwachungsgesetz"));
         DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(wsTokenizer, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false);
-        CharTermAttribute termAtt = tf.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        ICharTermAttribute termAtt = tf.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         tf.Reset();
         AssertTrue(tf.IncrementToken());
         AssertEquals("Rindfleischüberwachungsgesetz", termAtt.ToString());
@@ -123,7 +123,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         tokenizer.SetReader(new StringReader("abcdefg"));
         TokenStream stream = new MockRetainAttributeFilter(tokenizer);
         stream = new DictionaryCompoundWordTokenFilter(stream, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false);
-        MockRetainAttribute retAtt = stream.AddAttribute<MockRetainAttribute>(typeof(MockRetainAttribute));
+        IMockRetainAttribute retAtt = stream.AddAttribute<IMockRetainAttribute>(typeof(IMockRetainAttribute));
         stream.Reset();
         while (stream.IncrementToken())
         {
@@ -196,13 +196,13 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         AssertTokenStreamContents(tf8, new string[] { "fußball" });
     }
 
-    public interface MockRetainAttribute : Lucene.Util.Attribute
+    public interface IMockRetainAttribute : Lucene.Util.IAttribute
     {
         void SetRetain(bool attr);
         bool GetRetain();
     }
 
-    public sealed class MockRetainAttributeImpl : AttributeImpl, MockRetainAttribute
+    public sealed class MockRetainAttribute : AttributeImpl, IMockRetainAttribute
     {
         private bool retain = false;
         public override void Clear()
@@ -222,22 +222,22 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
 
         public override void CopyTo(AttributeImpl target)
         {
-            MockRetainAttribute t = (MockRetainAttribute)target;
+            IMockRetainAttribute t = (IMockRetainAttribute)target;
             t.SetRetain(retain);
         }
 
         public override void ReflectWith(AttributeReflector reflector)
         {
-            reflector(typeof(MockRetainAttribute), "retain", retain);
+            reflector(typeof(IMockRetainAttribute), "retain", retain);
         }
     }
 
     private class MockRetainAttributeFilter : TokenFilter
     {
-        internal MockRetainAttribute retainAtt;
+        internal IMockRetainAttribute retainAtt;
         internal MockRetainAttributeFilter(TokenStream input) : base(input)
         {
-            retainAtt = AddAttribute<MockRetainAttribute>(typeof(MockRetainAttribute));
+            retainAtt = AddAttribute<IMockRetainAttribute>(typeof(IMockRetainAttribute));
         }
 
         public override bool IncrementToken()

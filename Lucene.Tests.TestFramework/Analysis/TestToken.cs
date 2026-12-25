@@ -58,11 +58,11 @@ public class TestToken : LuceneTestCase
         AssertNotSame(pl, copy.GetPayload());
     }
 
-    public interface SenselessAttribute : Lucene.Util.Attribute
+    public interface ISenselessAttribute : Lucene.Util.IAttribute
     {
     }
 
-    public sealed class SenselessAttributeImpl : AttributeImpl, SenselessAttribute
+    public sealed class SenselessAttribute : AttributeImpl, ISenselessAttribute
     {
         public override void CopyTo(AttributeImpl target)
         {
@@ -74,7 +74,7 @@ public class TestToken : LuceneTestCase
 
         public override bool Equals(object o)
         {
-            return (o is SenselessAttributeImpl);
+            return (o is SenselessAttribute);
         }
 
         public override int GetHashCode()
@@ -91,13 +91,13 @@ public class TestToken : LuceneTestCase
     {
         TokenStream ts = new MockTokenizer(Token.TOKEN_ATTRIBUTE_FACTORY, MockTokenizer.WHITESPACE, false, MockTokenizer.DEFAULT_MAX_TOKEN_LENGTH);
         ((Tokenizer)ts).SetReader(new StringReader("foo bar"));
-        AssertTrue("SenselessAttribute is not implemented by SenselessAttributeImpl", ts.AddAttribute<SenselessAttribute>(typeof(SenselessAttribute)) is SenselessAttributeImpl);
-        AssertTrue("CharTermAttribute is not implemented by Token", ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute)) is Token);
-        AssertTrue("OffsetAttribute is not implemented by Token", ts.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute)) is Token);
-        AssertTrue("FlagsAttribute is not implemented by Token", ts.AddAttribute<Lucene.Analysis.TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute)) is Token);
-        AssertTrue("PayloadAttribute is not implemented by Token", ts.AddAttribute<PayloadAttribute>(typeof(PayloadAttribute)) is Token);
-        AssertTrue("PositionIncrementAttribute is not implemented by Token", ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute)) is Token);
-        AssertTrue("TypeAttribute is not implemented by Token", ts.AddAttribute<TypeAttribute>(typeof(TypeAttribute)) is Token);
+        AssertTrue("SenselessAttribute is not implemented by SenselessAttributeImpl", ts.AddAttribute<ISenselessAttribute>(typeof(ISenselessAttribute)) is SenselessAttribute);
+        AssertTrue("CharTermAttribute is not implemented by Token", ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute)) is Token);
+        AssertTrue("OffsetAttribute is not implemented by Token", ts.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)) is Token);
+        AssertTrue("FlagsAttribute is not implemented by Token", ts.AddAttribute<Lucene.Analysis.TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute)) is Token);
+        AssertTrue("PayloadAttribute is not implemented by Token", ts.AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute)) is Token);
+        AssertTrue("PositionIncrementAttribute is not implemented by Token", ts.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute)) is Token);
+        AssertTrue("TypeAttribute is not implemented by Token", ts.AddAttribute<ITypeAttribute>(typeof(ITypeAttribute)) is Token);
     }
 
     public virtual void TestAttributeReflection()
@@ -114,16 +114,16 @@ public class TestToken : LuceneTestCase
     {
         public AnonymousDictionary()
         {
-            this.Put(typeof(CharTermAttribute).GetName() + "#term", "foobar");
-            this.Put(typeof(TermToBytesRefAttribute).GetName() + "#bytes", new BytesRef("foobar"));
-            this.Put(typeof(OffsetAttribute).GetName() + "#startOffset", 6);
-            this.Put(typeof(OffsetAttribute).GetName() + "#endOffset", 22);
-            this.Put(typeof(PositionIncrementAttribute).GetName() + "#positionIncrement", 3);
-            this.Put(typeof(PositionLengthAttribute).GetName() + "#positionLength", 11);
-            this.Put(typeof(PayloadAttribute).GetName() + "#payload", null);
-            this.Put(typeof(TypeAttribute).GetName() + "#type", TypeAttribute.DEFAULT_TYPE);
-            this.Put(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute).GetName() + "#flags", 8);
-            this.Put(typeof(TermFrequencyAttribute).GetName() + "#termFrequency", 42);
+            this.Put(typeof(ICharTermAttribute).GetName() + "#term", "foobar");
+            this.Put(typeof(ITermToBytesRefAttribute).GetName() + "#bytes", new BytesRef("foobar"));
+            this.Put(typeof(IOffsetAttribute).GetName() + "#startOffset", 6);
+            this.Put(typeof(IOffsetAttribute).GetName() + "#endOffset", 22);
+            this.Put(typeof(IPositionIncrementAttribute).GetName() + "#positionIncrement", 3);
+            this.Put(typeof(IPositionLengthAttribute).GetName() + "#positionLength", 11);
+            this.Put(typeof(IPayloadAttribute).GetName() + "#payload", null);
+            this.Put(typeof(ITypeAttribute).GetName() + "#type", ITypeAttribute.DEFAULT_TYPE);
+            this.Put(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute).GetName() + "#flags", 8);
+            this.Put(typeof(ITermFrequencyAttribute).GetName() + "#termFrequency", 42);
         }
     }
 

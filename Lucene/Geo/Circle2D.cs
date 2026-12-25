@@ -1,6 +1,6 @@
 using Lucene.Index;
 using Lucene.Util;
-using static Lucene.Geo.Component2D;
+using static Lucene.Geo.IComponent2D;
 using static Lucene.Index.PointValues;
 
 namespace Lucene.Geo;
@@ -8,10 +8,10 @@ namespace Lucene.Geo;
 /// <summary>
 /// 2D circle implementation containing spatial logic.
 /// </summary>
-internal class Circle2D : Component2D
+internal class Circle2D : IComponent2D
 {
-    private readonly DistanceCalculator calculator;
-    private Circle2D(DistanceCalculator calculator)
+    private readonly IDistanceCalculator calculator;
+    private Circle2D(IDistanceCalculator calculator)
     {
         this.calculator = calculator;
     }
@@ -73,7 +73,7 @@ internal class Circle2D : Component2D
             return false;
         }
 
-        return Contains(aX, aY) || Contains(bX, bY) || Contains(cX, cY) || Component2D.PointInTriangle(minX, maxX, minY, maxY, calculator.GetX(), calculator.GetY(), aX, aY, bX, bY, cX, cY) || calculator.IntersectsLine(aX, aY, bX, bY) || calculator.IntersectsLine(bX, bY, cX, cY) || calculator.IntersectsLine(cX, cY, aX, aY);
+        return Contains(aX, aY) || Contains(bX, bY) || Contains(cX, cY) || IComponent2D.PointInTriangle(minX, maxX, minY, maxY, calculator.GetX(), calculator.GetY(), aX, aY, bX, bY, cX, cY) || calculator.IntersectsLine(aX, aY, bX, bY) || calculator.IntersectsLine(bX, bY, cX, cY) || calculator.IntersectsLine(cX, cY, aX, aY);
     }
 
     public virtual bool ContainsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
@@ -155,7 +155,7 @@ internal class Circle2D : Component2D
         // check if center is within the triangle. This is the only check that returns this circle as a
         // candidate but that is ol
         // is fine as the center must be inside to be one of the triangles.
-        if (Component2D.PointInTriangle(minX, maxX, minY, maxY, calculator.GetX(), calculator.GetY(), aX, aY, bX, bY, cX, cY) == true)
+        if (IComponent2D.PointInTriangle(minX, maxX, minY, maxY, calculator.GetX(), calculator.GetY(), aX, aY, bX, bY, cX, cY) == true)
         {
             return WithinRelation.CANDIDATE;
         }
@@ -163,7 +163,7 @@ internal class Circle2D : Component2D
         return WithinRelation.DISJOINT;
     }
 
-    private static bool IntersectsLine(double centerX, double centerY, double aX, double aY, double bX, double bY, DistanceCalculator calculator)
+    private static bool IntersectsLine(double centerX, double centerY, double aX, double aY, double bX, double bY, IDistanceCalculator calculator)
     {
         // Algorithm based on this thread :
         // https://stackoverflow.com/questions/3120357/get-closest-point-to-a-line
@@ -193,7 +193,7 @@ internal class Circle2D : Component2D
         return false;
     }
 
-    private interface DistanceCalculator
+    private interface IDistanceCalculator
     {
         /// <summary>
         /// check if the point is within a distance
@@ -241,7 +241,7 @@ internal class Circle2D : Component2D
         double GetY();
     }
 
-    private class CartesianDistance : DistanceCalculator
+    private class CartesianDistance : IDistanceCalculator
     {
         private readonly double centerX;
         private readonly double centerY;
@@ -258,7 +258,7 @@ internal class Circle2D : Component2D
 
         public virtual PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
         {
-            if (Component2D.ContainsPoint(centerX, centerY, minX, maxX, minY, maxY))
+            if (IComponent2D.ContainsPoint(centerX, centerY, minX, maxX, minY, maxY))
             {
                 if (Contains(minX, minY) && Contains(maxX, minY) && Contains(maxX, maxY) && Contains(minX, maxY))
                 {
@@ -304,7 +304,7 @@ internal class Circle2D : Component2D
 
         public virtual bool Contains(double x, double y)
         {
-            if (Component2D.ContainsPoint(x, y, rectangle.minX, rectangle.maxX, rectangle.minY, rectangle.maxY))
+            if (IComponent2D.ContainsPoint(x, y, rectangle.minX, rectangle.maxX, rectangle.minY, rectangle.maxY))
             {
                 double diffX = x - this.centerX;
                 double diffY = y - this.centerY;
@@ -321,12 +321,12 @@ internal class Circle2D : Component2D
 
         public virtual bool Disjoint(double minX, double maxX, double minY, double maxY)
         {
-            return Component2D.Disjoint(rectangle.minX, rectangle.maxX, rectangle.minY, rectangle.maxY, minX, maxX, minY, maxY);
+            return IComponent2D.Disjoint(rectangle.minX, rectangle.maxX, rectangle.minY, rectangle.maxY, minX, maxX, minY, maxY);
         }
 
         public virtual bool Within(double minX, double maxX, double minY, double maxY)
         {
-            return Component2D.Within(rectangle.minX, rectangle.maxX, rectangle.minY, rectangle.maxY, minX, maxX, minY, maxY);
+            return IComponent2D.Within(rectangle.minX, rectangle.maxX, rectangle.minY, rectangle.maxY, minX, maxX, minY, maxY);
         }
 
         public virtual double GetMinX()
@@ -360,7 +360,7 @@ internal class Circle2D : Component2D
         }
     }
 
-    private class HaversinDistance : DistanceCalculator
+    private class HaversinDistance : IDistanceCalculator
     {
         internal readonly double centerLat;
         internal readonly double centerLon;
@@ -387,14 +387,14 @@ internal class Circle2D : Component2D
         {
             if (crossesDateline)
             {
-                if (Component2D.ContainsPoint(x, y, rectangle.minLon, GeoUtils.MAX_LON_INCL, rectangle.minLat, rectangle.maxLat) || Component2D.ContainsPoint(x, y, GeoUtils.MIN_LON_INCL, rectangle.maxLon, rectangle.minLat, rectangle.maxLat))
+                if (IComponent2D.ContainsPoint(x, y, rectangle.minLon, GeoUtils.MAX_LON_INCL, rectangle.minLat, rectangle.maxLat) || IComponent2D.ContainsPoint(x, y, GeoUtils.MIN_LON_INCL, rectangle.maxLon, rectangle.minLat, rectangle.maxLat))
                 {
                     return SloppyMath.HaversinSortKey(y, x, this.centerLat, this.centerLon) <= sortKey;
                 }
             }
             else
             {
-                if (Component2D.ContainsPoint(x, y, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat))
+                if (IComponent2D.ContainsPoint(x, y, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat))
                 {
                     return SloppyMath.HaversinSortKey(y, x, this.centerLat, this.centerLon) <= sortKey;
                 }
@@ -423,11 +423,11 @@ internal class Circle2D : Component2D
         {
             if (crossesDateline)
             {
-                return Component2D.Disjoint(rectangle.minLon, GeoUtils.MAX_LON_INCL, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY) && Component2D.Disjoint(GeoUtils.MIN_LON_INCL, rectangle.maxLon, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY);
+                return IComponent2D.Disjoint(rectangle.minLon, GeoUtils.MAX_LON_INCL, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY) && IComponent2D.Disjoint(GeoUtils.MIN_LON_INCL, rectangle.maxLon, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY);
             }
             else
             {
-                return Component2D.Disjoint(rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY);
+                return IComponent2D.Disjoint(rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY);
             }
         }
 
@@ -435,11 +435,11 @@ internal class Circle2D : Component2D
         {
             if (crossesDateline)
             {
-                return Component2D.Within(rectangle.minLon, GeoUtils.MAX_LON_INCL, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY) || Component2D.Within(GeoUtils.MIN_LON_INCL, rectangle.maxLon, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY);
+                return IComponent2D.Within(rectangle.minLon, GeoUtils.MAX_LON_INCL, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY) || IComponent2D.Within(GeoUtils.MIN_LON_INCL, rectangle.maxLon, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY);
             }
             else
             {
-                return Component2D.Within(rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY);
+                return IComponent2D.Within(rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat, minX, maxX, minY, maxY);
             }
         }
 
@@ -490,32 +490,32 @@ internal class Circle2D : Component2D
     /// Builds a XYCircle2D from XYCircle. Distance calculations are performed using cartesian
     /// distance.
     /// </summary>
-    internal static Component2D Create(XYCircle circle)
+    internal static IComponent2D Create(XYCircle circle)
     {
-        DistanceCalculator calculator = new CartesianDistance(circle.GetX(), circle.GetY(), circle.GetRadius());
+        IDistanceCalculator calculator = new CartesianDistance(circle.GetX(), circle.GetY(), circle.GetRadius());
         return new Circle2D(calculator);
     }
 
     /// <summary>
     /// Builds a Circle2D from Circle. Distance calculations are performed using haversin distance.
     /// </summary>
-    internal static Component2D Create(Circle circle)
+    internal static IComponent2D Create(Circle circle)
     {
-        DistanceCalculator calculator = new HaversinDistance(circle.GetLon(), circle.GetLat(), circle.GetRadius());
+        IDistanceCalculator calculator = new HaversinDistance(circle.GetLon(), circle.GetLat(), circle.GetRadius());
         return new Circle2D(calculator);
     }
 
-    Component2D.WithinRelation Component2D.WithinPoint(double x, double y)
+    IComponent2D.WithinRelation IComponent2D.WithinPoint(double x, double y)
     {
         return WithinPoint(x, y);
     }
 
-    Component2D.WithinRelation Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
+    IComponent2D.WithinRelation IComponent2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         return WithinLine(minX, maxX, minY, maxY, aX, aY, ab, bX, bY);
     }
 
-    Component2D.WithinRelation Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
+    IComponent2D.WithinRelation IComponent2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         return WithinTriangle(minX, maxX, minY, maxY, aX, aY, ab, bX, bY, bc, cX, cY, ca);
     }

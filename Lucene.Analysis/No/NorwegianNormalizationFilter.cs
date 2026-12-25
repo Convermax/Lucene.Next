@@ -20,11 +20,11 @@ public sealed class NorwegianNormalizationFilter : TokenFilter
     private readonly ScandinavianNormalizer normalizer;
     public NorwegianNormalizationFilter(TokenStream input) : base(input)
     {
-        charTermAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        charTermAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         this.normalizer = new ScandinavianNormalizer(EnumSet<Foldings>.Of(Foldings.AE, Foldings.OE, Foldings.AA));
     }
 
-    private readonly CharTermAttribute charTermAttribute;
+    private readonly ICharTermAttribute charTermAttribute;
     public override bool IncrementToken()
     {
         if (!input.IncrementToken())

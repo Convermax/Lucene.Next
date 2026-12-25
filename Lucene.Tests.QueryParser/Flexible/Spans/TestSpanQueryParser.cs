@@ -28,7 +28,7 @@ public class TestSpanQueryParser : LuceneTestCase
     private QueryNodeProcessorPipeline spanProcessorPipeline;
     private SpansQueryConfigHandler spanQueryConfigHandler;
     private SpansQueryTreeBuilder spansQueryTreeBuilder;
-    private SyntaxParser queryParser = new StandardSyntaxParser();
+    private ISyntaxParser queryParser = new StandardSyntaxParser();
     public TestSpanQueryParser()
     {
     }
@@ -54,7 +54,7 @@ public class TestSpanQueryParser : LuceneTestCase
     public virtual SpanQuery GetSpanQuery(string uniqueField, CharSequence query)
     {
         this.spanQueryConfigHandler[SpansQueryConfigHandler.UNIQUE_FIELD] = uniqueField;
-        QueryNode queryTree = this.queryParser.Parse(query, "defaultField");
+        IQueryNode queryTree = this.queryParser.Parse(query, "defaultField");
         queryTree = this.spanProcessorPipeline.Process(queryTree);
         return this.spansQueryTreeBuilder.Build(queryTree);
     }

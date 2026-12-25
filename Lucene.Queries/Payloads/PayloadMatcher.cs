@@ -5,7 +5,7 @@ namespace Lucene.Queries.Payloads;
 /// <summary>
 /// Defines an interface for testing if two payloads should be consider to match
 /// </summary>
-public interface PayloadMatcher
+public interface IPayloadMatcher
 {
     /// <summary>
     /// This method tests if two BytesRef match.

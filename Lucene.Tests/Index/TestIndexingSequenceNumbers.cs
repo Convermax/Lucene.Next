@@ -703,7 +703,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                     foreach (LeafReaderContext ctx in r.Leaves())
                     {
                         JavaSystem.Out.Println("  sub=" + ctx.Reader());
-                        Bits liveDocs = ctx.Reader().GetLiveDocs();
+                        IBits liveDocs = ctx.Reader().GetLiveDocs();
                         storedFields = ctx.Reader().StoredFields();
                         for (int docID = 0; docID < ctx.Reader().MaxDoc(); docID++)
                         {

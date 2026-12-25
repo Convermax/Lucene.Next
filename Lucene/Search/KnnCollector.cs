@@ -7,7 +7,7 @@ namespace Lucene.Search;
 /// gathered neighbors
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface KnnCollector
+public interface IKnnCollector
 {
     /// <summary>
     /// <para>
@@ -74,10 +74,10 @@ public interface KnnCollector
     /// the object with new behaviors.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public abstract class Decorator : KnnCollector
+    public abstract class Decorator : IKnnCollector
     {
-        protected readonly KnnCollector collector;
-        public Decorator(KnnCollector collector)
+        protected readonly IKnnCollector collector;
+        public Decorator(IKnnCollector collector)
         {
             this.collector = collector;
         }

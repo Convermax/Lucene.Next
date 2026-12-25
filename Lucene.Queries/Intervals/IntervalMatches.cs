@@ -5,7 +5,7 @@ namespace Lucene.Queries.Intervals;
 
 internal sealed class IntervalMatches
 {
-    internal static IntervalMatchesIterator AsMatches(IntervalIterator iterator, IntervalMatchesIterator source, int doc)
+    internal static IIntervalMatchesIterator AsMatches(IntervalIterator iterator, IIntervalMatchesIterator source, int doc)
     {
         if (source == null)
         {
@@ -25,7 +25,7 @@ internal sealed class IntervalMatches
         return new AnonymousIntervalMatchesIterator(iterator, source);
     }
 
-    private sealed class AnonymousIntervalMatchesIterator : IntervalMatchesIterator
+    private sealed class AnonymousIntervalMatchesIterator : IIntervalMatchesIterator
     {
         internal bool cached = true;
         public bool Next()
@@ -69,7 +69,7 @@ internal sealed class IntervalMatches
             return iterator.Width();
         }
 
-        public MatchesIterator GetSubMatches()
+        public IMatchesIterator GetSubMatches()
         {
             return source.GetSubMatches();
         }
@@ -80,8 +80,8 @@ internal sealed class IntervalMatches
         }
 
         private readonly IntervalIterator iterator;
-        private readonly IntervalMatchesIterator source;
-        public AnonymousIntervalMatchesIterator(IntervalIterator iterator, IntervalMatchesIterator source)
+        private readonly IIntervalMatchesIterator source;
+        public AnonymousIntervalMatchesIterator(IntervalIterator iterator, IIntervalMatchesIterator source)
         {
             this.iterator = iterator;
             this.source = source;
@@ -96,7 +96,7 @@ internal sealed class IntervalMatches
         EXHAUSTED
     }
 
-    internal static IntervalIterator WrapMatches(IntervalMatchesIterator mi, int doc)
+    internal static IntervalIterator WrapMatches(IIntervalMatchesIterator mi, int doc)
     {
         return new AnonymousIntervalIterator(mi, doc);
     }
@@ -211,9 +211,9 @@ internal sealed class IntervalMatches
             return 1;
         }
 
-        private readonly IntervalMatchesIterator mi;
+        private readonly IIntervalMatchesIterator mi;
         private readonly int doc;
-        public AnonymousIntervalIterator(IntervalMatchesIterator mi, int doc)
+        public AnonymousIntervalIterator(IIntervalMatchesIterator mi, int doc)
         {
             this.mi = mi;
             this.doc = doc;

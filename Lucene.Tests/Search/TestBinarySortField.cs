@@ -395,7 +395,7 @@ public class TestBinarySortField : LuceneTestCase
             using (Directory dir = NewDirectory())
             {
                 SortField binary = new BinarySortField("bin", false);
-                SortField numeric = new SortField("num", SortField.Type.LONG, false);
+                SortField numeric = new SortField("num", SortFieldType.LONG, false);
                 Sort sort = binaryFirst ? new Sort(binary, numeric) : new Sort(numeric, binary);
                 IndexWriterConfig iwc = NewIndexWriterConfig();
                 iwc.SetIndexSort(sort);
@@ -533,7 +533,7 @@ public class TestBinarySortField : LuceneTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            Sort sort = new Sort(new FirstValueSortField("a", false), new BinarySortField("b", false), new SortField("n", SortField.Type.LONG, false)); // numeric
+            Sort sort = new Sort(new FirstValueSortField("a", false), new BinarySortField("b", false), new SortField("n", SortFieldType.LONG, false)); // numeric
             IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(sort);
             iwc.SetMaxBufferedDocs(25);
@@ -668,7 +668,7 @@ public class TestBinarySortField : LuceneTestCase
         }
 
         int[] binaryOrder = IndexAndReadStoredOrder(values, new BinarySortField("dv", reverse), true);
-        int[] sortedOrder = IndexAndReadStoredOrder(values, new SortField("dv", SortField.Type.STRING, reverse), false);
+        int[] sortedOrder = IndexAndReadStoredOrder(values, new SortField("dv", SortFieldType.STRING, reverse), false);
         // Ties between equal byte[] values may be broken differently; compare the sequence of values
         // rather than the original ords.
         for (int i = 0; i < numDocs; i++)
@@ -922,7 +922,7 @@ public class TestBinarySortField : LuceneTestCase
     {
         // order by length first, then by unsigned bytes
         IComparer<BytesRef> cmp = Comparator.ComparingInt((BytesRef b) => b.length).ThenComparing(Comparator.NaturalOrder<BytesRef>());
-        IndexSorter.BinarySorter sorter = new IndexSorter.BinarySorter("test", false, cmp, (r) => DocValues.GetBinary(r, "dv"));
+        IIndexSorter.BinarySorter sorter = new IIndexSorter.BinarySorter("test", false, cmp, (r) => DocValues.GetBinary(r, "dv"));
         using (Directory dir = NewDirectory())
         {
             int numDocs = AtLeast(100);
@@ -949,7 +949,7 @@ public class TestBinarySortField : LuceneTestCase
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
                     LeafReader leaf = ctx.Reader();
-                    IndexSorter.DocComparator dc = sorter.GetDocComparator(leaf, leaf.MaxDoc());
+                    IIndexSorter.DocComparator dc = sorter.GetDocComparator(leaf, leaf.MaxDoc());
                     IList<BytesRef> docValues = ReadAll(leaf, "dv");
                     for (int iter = 0; iter < 200; iter++)
                     {
@@ -969,7 +969,7 @@ public class TestBinarySortField : LuceneTestCase
                         leaves.Add(ctx.Reader());
                     }
 
-                    IndexSorter.ComparableValues cv = sorter.GetComparableValues(leaves);
+                    IIndexSorter.IComparableValues cv = sorter.GetComparableValues(leaves);
                     IList<IList<BytesRef>> values = new List<IList<BytesRef>>();
                     foreach (LeafReader leaf in leaves)
                     {

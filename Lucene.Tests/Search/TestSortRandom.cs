@@ -11,10 +11,10 @@ public class TestSortRandom : LuceneTestCase
 {
     public virtual void TestRandomStringSort()
     {
-        TestRandomStringSort(SortField.Type.STRING);
+        TestRandomStringSort(SortFieldType.STRING);
     }
 
-    private void TestRandomStringSort(SortField.Type type)
+    private void TestRandomStringSort(SortFieldType type)
     {
         Random random = new Random(Random().NextInt());
         int NUM_DOCS = AtLeast(100);

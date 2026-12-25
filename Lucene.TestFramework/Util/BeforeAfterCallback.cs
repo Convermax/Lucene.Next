@@ -1,6 +1,6 @@
 namespace Lucene.Tests.Util;
 
-public interface BeforeAfterCallback
+public interface IBeforeAfterCallback
 {
     void Before()
     {

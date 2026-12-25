@@ -25,12 +25,12 @@ internal sealed class XYShapeQuery : SpatialQuery
     {
     }
 
-    protected override Component2D CreateComponent2D(params Geometry[] geometries)
+    protected override IComponent2D CreateComponent2D(params Geometry[] geometries)
     {
         return XYGeometry.Create((XYGeometry[])geometries);
     }
 
-    internal static SpatialVisitor GetSpatialVisitor(Component2D component2D)
+    internal static SpatialVisitor GetSpatialVisitor(IComponent2D component2D)
     {
         return new AnonymousSpatialVisitor(component2D);
     }
@@ -129,7 +129,7 @@ internal sealed class XYShapeQuery : SpatialQuery
             };
         }
 
-        internal override Func<byte[], Component2D.WithinRelation> Contains()
+        internal override Func<byte[], IComponent2D.WithinRelation> Contains()
         {
             ShapeField.DecodedTriangle scratchTriangle = new ShapeField.DecodedTriangle();
             return (triangle) =>
@@ -170,8 +170,8 @@ internal sealed class XYShapeQuery : SpatialQuery
             };
         }
 
-        private readonly Component2D component2D;
-        public AnonymousSpatialVisitor(Component2D component2D)
+        private readonly IComponent2D component2D;
+        public AnonymousSpatialVisitor(IComponent2D component2D)
         {
             this.component2D = component2D;
         }

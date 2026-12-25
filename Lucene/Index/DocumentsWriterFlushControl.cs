@@ -13,7 +13,7 @@ namespace Lucene.Index;
 /// <see cref="IndexWriterConfig.GetRAMPerThreadHardLimitMB()"/> to prevent address space exhaustion.
 /// </para>
 /// </summary>
-internal sealed class DocumentsWriterFlushControl : Accountable, IDisposable
+internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
 {
     /// <summary>
     /// Hard limit on bytes of buffered deletes/updates held by the global delete queue. The underlying

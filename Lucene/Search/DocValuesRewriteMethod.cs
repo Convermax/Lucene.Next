@@ -11,7 +11,7 @@ namespace Lucene.Search;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
+public sealed class DocValuesRewriteMethod : RewriteMethod
 {
     public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
     {
@@ -58,7 +58,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             if (visitor.AcceptField(query.GetField()))
             {
                 // Ahead of Java: #13140, which asks for the visitor and does not send it anywhere
-                query.Visit(visitor.GetSubVisitor(BooleanClause.Occur.FILTER, this));
+                query.Visit(visitor.GetSubVisitor(Occur.FILTER, this));
             }
         }
 
@@ -161,7 +161,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
 
         private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
         {
-            public override Matches Matches(LeafReaderContext context, int doc)
+            public override IMatches Matches(LeafReaderContext context, int doc)
             {
                 SortedSetDocValues values = DocValues.GetSortedSet(context.Reader(), this.pclass.query.field);
                 return MatchesUtils.ForField(this.pclass.query.field, () => DisjunctionMatchesIterator.FromTermsEnum(context, doc, this.pclass.query, this.pclass.query.field, GetTermsEnum(values)));

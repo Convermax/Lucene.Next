@@ -31,15 +31,15 @@ internal abstract class DifferenceIntervalsSource : IntervalsSource
         return Combine(minIt, subIt);
     }
 
-    public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
+    public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        IntervalMatchesIterator minIt = minuend.Matches(field, ctx, doc);
+        IIntervalMatchesIterator minIt = minuend.Matches(field, ctx, doc);
         if (minIt == null)
         {
             return null;
         }
 
-        IntervalMatchesIterator subIt = subtrahend.Matches(field, ctx, doc);
+        IIntervalMatchesIterator subIt = subtrahend.Matches(field, ctx, doc);
         if (subIt == null)
         {
             return minIt;
@@ -52,8 +52,8 @@ internal abstract class DifferenceIntervalsSource : IntervalsSource
     public override void Visit(string field, QueryVisitor visitor)
     {
         IntervalQuery q = new IntervalQuery(field, this);
-        minuend.Visit(field, visitor.GetSubVisitor(BooleanClause.Occur.MUST, q));
-        subtrahend.Visit(field, visitor.GetSubVisitor(BooleanClause.Occur.MUST_NOT, q));
+        minuend.Visit(field, visitor.GetSubVisitor(Occur.MUST, q));
+        subtrahend.Visit(field, visitor.GetSubVisitor(Occur.MUST_NOT, q));
     }
 
     public override int MinExtent()

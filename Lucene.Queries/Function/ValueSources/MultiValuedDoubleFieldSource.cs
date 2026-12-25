@@ -25,7 +25,7 @@ public class MultiValuedDoubleFieldSource : DoubleFieldSource
 
     public override SortField GetSortField(bool reverse)
     {
-        return new SortedNumericSortField(field, SortField.Type.DOUBLE, reverse, selector, missingValue);
+        return new SortedNumericSortField(field, SortFieldType.DOUBLE, reverse, selector, missingValue);
     }
 
     public override string Description()
@@ -36,7 +36,7 @@ public class MultiValuedDoubleFieldSource : DoubleFieldSource
     protected override NumericDocValues GetNumericDocValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         SortedNumericDocValues sortedDv = Index.DocValues.GetSortedNumeric(readerContext.Reader(), field);
-        return SortedNumericSelector.Wrap(sortedDv, selector, SortField.Type.DOUBLE);
+        return SortedNumericSelector.Wrap(sortedDv, selector, SortFieldType.DOUBLE);
     }
 
     public override bool Equals(object o)

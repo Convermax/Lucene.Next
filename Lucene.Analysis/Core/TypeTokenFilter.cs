@@ -8,7 +8,7 @@ namespace Lucene.Analysis.Core;
 public sealed class TypeTokenFilter : FilteringTokenFilter
 {
     private readonly ISet<string> stopTypes;
-    private readonly TypeAttribute typeAttribute;
+    private readonly ITypeAttribute typeAttribute;
     private readonly bool useWhiteList;
     /// <summary>
     /// Create a new <see cref="Lucene.Analysis.Core.TypeTokenFilter"/>.
@@ -19,7 +19,7 @@ public sealed class TypeTokenFilter : FilteringTokenFilter
     ///     they will be filtered out</param>
     public TypeTokenFilter(TokenStream input, ISet<string> stopTypes, bool useWhiteList) : base(input)
     {
-        typeAttribute = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        typeAttribute = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         this.stopTypes = Objects.RequireNonNull(stopTypes, "stopTypes");
         this.useWhiteList = useWhiteList;
     }

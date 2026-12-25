@@ -1,6 +1,6 @@
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Parser;
-using static Lucene.QueryParsers.Flexible.Core.Parser.EscapeQuerySyntax;
+using static Lucene.QueryParsers.Flexible.Core.Parser.IEscapeQuerySyntax;
 using Lucene.QueryParsers.Flexible.Standard.Config;
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 /// This query node represents a field query that holds a point value. It is similar to <see cref="FieldQueryNode"/>, however the <c>GetValue()</c> returns a <see cref="Number"/>.
 /// </summary>
 /// <seealso cref="PointsConfig"/>
-public class PointQueryNode : QueryNodeImpl, FieldValuePairQueryNode<Number>
+public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
 {
     private NumberFormat numberFormat;
     private ICharSequence field;
@@ -56,12 +56,12 @@ public class PointQueryNode : QueryNodeImpl, FieldValuePairQueryNode<Number>
         this.field = fieldName;
     }
 
-    public virtual CharSequence GetTermEscaped(EscapeQuerySyntax escaper)
+    public virtual CharSequence GetTermEscaped(IEscapeQuerySyntax escaper)
     {
         return escaper.Escape(numberFormat.Format(this.value), Locale.ROOT, Type.NORMAL);
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (IsDefaultField(this.field))
         {

@@ -21,7 +21,7 @@ public class FloatFieldSource : FieldCacheSource
 
     public override SortField GetSortField(bool reverse)
     {
-        return new SortField(field, SortField.Type.FLOAT, reverse);
+        return new SortField(field, SortFieldType.FLOAT, reverse);
     }
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)

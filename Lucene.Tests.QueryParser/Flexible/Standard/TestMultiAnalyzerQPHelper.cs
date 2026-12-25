@@ -91,10 +91,10 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
         private string prevType;
         private int prevStartOffset;
         private int prevEndOffset;
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
-        private readonly OffsetAttribute offsetAtt = AddAttribute(typeof(OffsetAttribute));
-        private readonly TypeAttribute typeAtt = AddAttribute(typeof(TypeAttribute));
+        private readonly ICharTermAttribute termAtt = AddAttribute(typeof(ICharTermAttribute));
+        private readonly IPositionIncrementAttribute posIncrAtt = AddAttribute(typeof(IPositionIncrementAttribute));
+        private readonly IOffsetAttribute offsetAtt = AddAttribute(typeof(IOffsetAttribute));
+        private readonly ITypeAttribute typeAtt = AddAttribute(typeof(ITypeAttribute));
         public TestFilter(TokenStream @in) : base(@in)
         {
         }
@@ -165,8 +165,8 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
 
     private class TestPosIncrementFilter : TokenFilter
     {
-        private readonly CharTermAttribute termAtt = AddAttribute(typeof(CharTermAttribute));
-        private readonly PositionIncrementAttribute posIncrAtt = AddAttribute(typeof(PositionIncrementAttribute));
+        private readonly ICharTermAttribute termAtt = AddAttribute(typeof(ICharTermAttribute));
+        private readonly IPositionIncrementAttribute posIncrAtt = AddAttribute(typeof(IPositionIncrementAttribute));
         public TestPosIncrementFilter(TokenStream @in) : base(@in)
         {
         }

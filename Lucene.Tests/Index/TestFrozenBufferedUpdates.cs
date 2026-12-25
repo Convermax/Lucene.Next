@@ -43,12 +43,12 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
             }
         }
 
-        public override IndexReader.CacheHelper GetCoreCacheHelper()
+        public override IndexReader.ICacheHelper GetCoreCacheHelper()
         {
             return this.@in.GetCoreCacheHelper();
         }
 
-        public override IndexReader.CacheHelper GetReaderCacheHelper()
+        public override IndexReader.ICacheHelper GetReaderCacheHelper()
         {
             return this.@in.GetReaderCacheHelper();
         }
@@ -107,7 +107,7 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
                 {
                     bool sorted = Random().NextBoolean();
                     bool preferSeekExact = Random().NextBoolean();
-                    BytesRefIterator values = sorted ? array.GetEnumerator(Comparator.NaturalOrder<BytesRef>()) : array.GetEnumerator();
+                    IBytesRefIterator values = sorted ? array.GetEnumerator(Comparator.NaturalOrder<BytesRef>()) : array.GetEnumerator();
                     AssertEquals(1, reader.Leaves().Count);
                     LeafReader leafReader = reader.Leaves()[0].Reader();
                     if (preferSeekExact)

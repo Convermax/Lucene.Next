@@ -10,7 +10,7 @@ namespace Lucene.Analysis.TokenAttributes;
 /// NOTE: this is optional, and most analyzers don't change the default value (1).
 /// </para>
 /// </summary>
-public interface PositionLengthAttribute : Lucene.Util.Attribute
+public interface IPositionLengthAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
     /// <para>

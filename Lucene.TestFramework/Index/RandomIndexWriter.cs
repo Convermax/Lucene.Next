@@ -12,7 +12,7 @@ namespace Lucene.Tests.Index;
 
 public class RandomIndexWriter : IDisposable
 {
-    private static readonly IndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
+    private static readonly IIndexWriterAccess INDEX_WRITER_ACCESS = TestSecrets.GetIndexWriterAccess();
     public readonly IndexWriter w;
     private readonly Random r;
     internal int docCount;
@@ -56,7 +56,7 @@ public class RandomIndexWriter : IDisposable
     {
         conf.SetInfoStream(new TestPointInfoStream(conf.GetInfoStream(), testPoint));
         DirectoryReader reader = null;
-        if (r.NextBoolean() && DirectoryReader.IndexExists(dir) && conf.GetOpenMode() != IndexWriterConfig.OpenMode.CREATE)
+        if (r.NextBoolean() && DirectoryReader.IndexExists(dir) && conf.GetOpenMode() != OpenMode.CREATE)
         {
             if (LuceneTestCase.VERBOSE)
             {
@@ -173,7 +173,7 @@ public class RandomIndexWriter : IDisposable
     /// </summary>
     /// <remarks>@seeIndexWriter#addDocument(Iterable)</remarks>
     public virtual long AddDocument<T>(IEnumerable<T> doc)
-        where T : IndexableField
+        where T : IIndexableField
     {
         LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
         long seqNo;
@@ -183,11 +183,11 @@ public class RandomIndexWriter : IDisposable
             // (but we need to clone them), and only when
             // getReader, commit, etc. are called, we do an
             // addDocuments?  Would be better testing.
-            seqNo = w.AddDocuments(new AnonymousIEnumerable<T>(doc).Cast<IEnumerable<IndexableField>>());
+            seqNo = w.AddDocuments(new AnonymousIEnumerable<T>(doc).Cast<IEnumerable<IIndexableField>>());
         }
         else
         {
-            seqNo = w.AddDocument((IEnumerable<IndexableField>)doc);
+            seqNo = w.AddDocument((IEnumerable<IIndexableField>)doc);
         }
 
         MaybeFlushOrCommit();
@@ -227,7 +227,7 @@ public class RandomIndexWriter : IDisposable
     }
 
     private sealed class AnonymousIEnumerable<T> : IEnumerable<IEnumerable<T>>
-        where T : IndexableField
+        where T : IIndexableField
     {
         private IEnumerable<T> doc;
 
@@ -303,7 +303,7 @@ public class RandomIndexWriter : IDisposable
         }
     }
 
-    public virtual long AddDocuments(IEnumerable<IEnumerable<IndexableField>> docs)
+    public virtual long AddDocuments(IEnumerable<IEnumerable<IIndexableField>> docs)
     {
         LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
         long seqNo = w.AddDocuments(docs);
@@ -311,7 +311,7 @@ public class RandomIndexWriter : IDisposable
         return seqNo;
     }
 
-    public virtual long UpdateDocuments(Term delTerm, IEnumerable<IEnumerable<IndexableField>> docs)
+    public virtual long UpdateDocuments(Term delTerm, IEnumerable<IEnumerable<IIndexableField>> docs)
     {
         LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
         long seqNo;
@@ -346,7 +346,7 @@ public class RandomIndexWriter : IDisposable
     /// </summary>
     /// <remarks>@seeIndexWriter#updateDocument(Term, Iterable)</remarks>
     public virtual long UpdateDocument<T>(Term t, IEnumerable<T> doc)
-        where T : IndexableField
+        where T : IIndexableField
     {
         LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
         long seqNo;
@@ -354,22 +354,22 @@ public class RandomIndexWriter : IDisposable
         {
             if (r.NextInt(5) == 3)
             {
-                seqNo = w.SoftUpdateDocuments(t, (IEnumerable<IEnumerable<IndexableField>>)Arrays.AsList(doc), new NumericDocValuesField(config.GetSoftDeletesField(), 1));
+                seqNo = w.SoftUpdateDocuments(t, (IEnumerable<IEnumerable<IIndexableField>>)Arrays.AsList(doc), new NumericDocValuesField(config.GetSoftDeletesField(), 1));
             }
             else
             {
-                seqNo = w.SoftUpdateDocument(t, (IEnumerable<IndexableField>)doc, new NumericDocValuesField(config.GetSoftDeletesField(), 1));
+                seqNo = w.SoftUpdateDocument(t, (IEnumerable<IIndexableField>)doc, new NumericDocValuesField(config.GetSoftDeletesField(), 1));
             }
         }
         else
         {
             if (r.NextInt(5) == 3)
             {
-                seqNo = w.UpdateDocuments(t, (IEnumerable<IEnumerable<IndexableField>>)Arrays.AsList(doc));
+                seqNo = w.UpdateDocuments(t, (IEnumerable<IEnumerable<IIndexableField>>)Arrays.AsList(doc));
             }
             else
             {
-                seqNo = w.UpdateDocument(t, (IEnumerable<IndexableField>)doc);
+                seqNo = w.UpdateDocument(t, (IEnumerable<IIndexableField>)doc);
             }
         }
 

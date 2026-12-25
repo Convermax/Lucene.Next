@@ -23,11 +23,11 @@ public class TestMaxClauseLimit : LuceneTestCase
         BooleanQuery.Builder builder1024 = new BooleanQuery.Builder();
         for (int i = 0; i < 1024; i++)
         {
-            builder1024.Add(new TermQuery(new Term("foo", "bar-" + i)), BooleanClause.Occur.SHOULD);
+            builder1024.Add(new TermQuery(new Term("foo", "bar-" + i)), Occur.SHOULD);
         }
 
         Query inner = builder1024.Build();
-        Query query = new BooleanQuery.Builder().Add(inner, BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), BooleanClause.Occur.SHOULD).Build();
+        Query query = new BooleanQuery.Builder().Add(inner, Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Build();
         Exception e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
             searcher.Rewrite(query);
@@ -42,15 +42,15 @@ public class TestMaxClauseLimit : LuceneTestCase
         nestedBuilder.SetMinimumNumberShouldMatch(5);
         for (int i = 0; i < 600; i++)
         {
-            nestedBuilder.Add(new TermQuery(new Term("foo", "bar-" + i)), BooleanClause.Occur.SHOULD);
+            nestedBuilder.Add(new TermQuery(new Term("foo", "bar-" + i)), Occur.SHOULD);
         }
 
         Query inner = nestedBuilder.Build();
-        BooleanQuery.Builder builderMixed = new BooleanQuery.Builder().Add(inner, BooleanClause.Occur.SHOULD);
+        BooleanQuery.Builder builderMixed = new BooleanQuery.Builder().Add(inner, Occur.SHOULD);
         builderMixed.SetMinimumNumberShouldMatch(5);
         for (int i = 0; i < 600; i++)
         {
-            builderMixed.Add(new TermQuery(new Term("foo", "bar")), BooleanClause.Occur.SHOULD);
+            builderMixed.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
         }
 
         Query query = builderMixed.Build();
@@ -68,7 +68,7 @@ public class TestMaxClauseLimit : LuceneTestCase
         nestedBuilder.SetMinimumNumberShouldMatch(5);
         for (int i = 0; i < 600; i++)
         {
-            nestedBuilder.Add(new TermQuery(new Term("foo", "bar-" + i)), BooleanClause.Occur.SHOULD);
+            nestedBuilder.Add(new TermQuery(new Term("foo", "bar-" + i)), Occur.SHOULD);
         }
 
         Query inner = nestedBuilder.Build();
@@ -76,10 +76,10 @@ public class TestMaxClauseLimit : LuceneTestCase
         builderMixed.SetMinimumNumberShouldMatch(5);
         for (int i = 0; i < 600; i++)
         {
-            builderMixed.Add(new TermQuery(new Term("foo", "bar")), BooleanClause.Occur.SHOULD);
+            builderMixed.Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD);
         }
 
-        builderMixed.Add(inner, BooleanClause.Occur.SHOULD);
+        builderMixed.Add(inner, Occur.SHOULD);
         Query query = builderMixed.Build();
         // Can't be flattened, but high clause count should still be cause during nested walk...
         ExpectThrows<IndexSearcher.TooManyNestedClauses>(typeof(IndexSearcher.TooManyNestedClauses), () =>

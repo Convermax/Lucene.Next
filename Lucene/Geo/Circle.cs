@@ -88,7 +88,7 @@ public sealed class Circle : LatLonGeometry
         return radiusMeters;
     }
 
-    protected internal override Component2D ToComponent2D()
+    protected internal override IComponent2D ToComponent2D()
     {
         return Circle2D.Create(this);
     }

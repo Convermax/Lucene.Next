@@ -104,18 +104,18 @@ public sealed class ClassicTokenizer : Tokenizer
     private void Init()
     {
         this.scanner = new ClassicTokenizerImpl(input);
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
     }
 
     // this tokenizer generates three attributes:
     // term offset, positionIncrement and type
-    private CharTermAttribute termAtt;
-    private OffsetAttribute offsetAtt;
-    private PositionIncrementAttribute posIncrAtt;
-    private TypeAttribute typeAtt;
+    private ICharTermAttribute termAtt;
+    private IOffsetAttribute offsetAtt;
+    private IPositionIncrementAttribute posIncrAtt;
+    private ITypeAttribute typeAtt;
     /*
      * (non-Javadoc)
      *

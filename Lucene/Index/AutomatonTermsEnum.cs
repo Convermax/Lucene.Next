@@ -25,13 +25,13 @@ namespace Lucene.Index;
 public class AutomatonTermsEnum : FilteredTermsEnum
 {
     // a tableized array-based form of the DFA
-    private readonly ByteRunnable byteRunnable;
+    private readonly IByteRunnable byteRunnable;
     // common suffix of the automaton
     private readonly BytesRef commonSuffixRef;
     // true if the automaton accepts a finite language
     private readonly bool finite;
     // array of sorted transitions for each state, indexed by state number
-    private readonly TransitionAccessor transitionAccessor;
+    private readonly ITransitionAccessor transitionAccessor;
     // Used for visited state tracking: each short records gen when we last
     // visited the state; we use gens to avoid having to clear
     private short[] visited;
@@ -54,7 +54,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public AutomatonTermsEnum(TermsEnum tenum, CompiledAutomaton compiled) : base(tenum)
     {
-        if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
+        if (compiled.type != CompiledAutomaton.AutomatonType.NORMAL)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }

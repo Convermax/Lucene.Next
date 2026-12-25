@@ -8,7 +8,7 @@ public class TestStopFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestInform()
     {
-        ResourceLoader loader = new ClasspathResourceLoader(GetType());
+        IResourceLoader loader = new ClasspathResourceLoader(GetType());
         AssertTrue("loader is null and it shouldn't be", loader != null);
         StopFilterFactory factory = (StopFilterFactory)TokenFilterFactory("Stop", "words", "stop-1.txt", "ignoreCase", "true");
         CharArraySet words = factory.GetStopWords();

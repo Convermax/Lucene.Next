@@ -37,7 +37,7 @@ public class TestCachingCollector : LuceneTestCase
         )
         {
             CachingCollector cc = CachingCollector.Create(new NoOpCollector(), cacheScores, 1.0);
-            LeafCollector acc = cc.GetLeafCollector(null);
+            ILeafCollector acc = cc.GetLeafCollector(null);
             acc.SetScorer(new MockScorable());
             // collect 1000 docs
             for (int i = 0; i < 1000; i++)
@@ -69,7 +69,7 @@ public class TestCachingCollector : LuceneTestCase
     public virtual void TestIllegalStateOnReplay()
     {
         CachingCollector cc = CachingCollector.Create(new NoOpCollector(), true, 50 * ONE_BYTE);
-        LeafCollector acc = cc.GetLeafCollector(null);
+        ILeafCollector acc = cc.GetLeafCollector(null);
         acc.SetScorer(new MockScorable());
         // collect 130 docs, this should be enough for triggering cache abort.
         for (int i = 0; i < 130; i++)
@@ -100,7 +100,7 @@ public class TestCachingCollector : LuceneTestCase
         {
             int bytesPerDoc = cacheScores ? 8 : 4;
             CachingCollector cc = CachingCollector.Create(new NoOpCollector(), cacheScores, bytesPerDoc * ONE_BYTE * numDocs);
-            LeafCollector acc = cc.GetLeafCollector(null);
+            ILeafCollector acc = cc.GetLeafCollector(null);
             acc.SetScorer(new MockScorable());
             for (int i = 0; i < numDocs; i++)
                 acc.Collect(i);
@@ -123,7 +123,7 @@ public class TestCachingCollector : LuceneTestCase
         {
             // create w/ null wrapped collector, and test that the methods work
             CachingCollector cc = CachingCollector.Create(cacheScores, 50 * ONE_BYTE);
-            LeafCollector acc = cc.GetLeafCollector(null);
+            ILeafCollector acc = cc.GetLeafCollector(null);
             acc.SetScorer(new MockScorable());
             acc.Collect(0);
             AssertTrue(cc.IsCached());

@@ -16,7 +16,7 @@ public class SerialMergeScheduler : MergeScheduler
     /// Just do the merges in sequence. We do this "synchronized" so that even if the application is
     /// using multiple threads, only one merge may run at a time.
     /// </summary>
-    public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+    public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
     {
         lock (this)
         {

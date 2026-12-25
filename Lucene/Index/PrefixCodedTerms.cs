@@ -8,7 +8,7 @@ namespace Lucene.Index;
 /// FST and might also be more compact if there are no common suffixes.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public class PrefixCodedTerms : Accountable
+public class PrefixCodedTerms : IAccountable
 {
     private readonly IList<ByteBuffer> content;
     private readonly long size;

@@ -52,14 +52,14 @@ public abstract class LongColumn : Column
     /// <summary>
     /// Creates a LongColumn with <c>NumericKind.LONG</c>.
     /// </summary>
-    protected LongColumn(string name, IndexableFieldType fieldType, DensityEnum density) : this(name, fieldType, density, NumericKindEnum.LONG)
+    protected LongColumn(string name, IIndexableFieldType fieldType, DensityEnum density) : this(name, fieldType, density, NumericKindEnum.LONG)
     {
     }
 
     /// <summary>
     /// Creates a LongColumn with the given numeric interpretation.
     /// </summary>
-    protected LongColumn(string name, IndexableFieldType fieldType, DensityEnum density, NumericKindEnum numericKind) : base(name, fieldType, density)
+    protected LongColumn(string name, IIndexableFieldType fieldType, DensityEnum density, NumericKindEnum numericKind) : base(name, fieldType, density)
     {
         this.numericKind = Objects.RequireNonNull(numericKind, "numericKind must not be null");
     }
@@ -92,14 +92,14 @@ public abstract class LongColumn : Column
     /// this method. Only numeric <c>Lucene.document.StoredValue.Type</c> values are
     /// permitted; non-numeric stored data should use a <see cref="BinaryColumn"/>.
     /// </summary>
-    public StoredValue.Type StoredType()
+    public StoredValueType StoredType()
     {
         return numericKind switch
         {
-            INT => StoredValue.Type.INTEGER,
-            LONG => StoredValue.Type.LONG,
-            FLOAT => StoredValue.Type.FLOAT,
-            DOUBLE => StoredValue.Type.DOUBLE
+            INT => StoredValueType.INTEGER,
+            LONG => StoredValueType.LONG,
+            FLOAT => StoredValueType.FLOAT,
+            DOUBLE => StoredValueType.DOUBLE
         };
     }
 }

@@ -669,7 +669,7 @@ public static class ChildSaveStrategyUtils
         }
     }
 
-    internal static int Lookup(this ChildSaveStrategy strat, int targetLabel, RandomAccessInput @in, long offset, int strategyBytes, int minLabel)
+    internal static int Lookup(this ChildSaveStrategy strat, int targetLabel, IRandomAccessInput @in, long offset, int strategyBytes, int minLabel)
     {
         switch (strat)
         {

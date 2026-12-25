@@ -38,12 +38,12 @@ public class OpaqueQueryNode : QueryNodeImpl
         return "<opaque schema='" + this.schema + "' value='" + this.value + "'/>";
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         return "@" + this.schema + ":'" + this.value + "'";
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         OpaqueQueryNode clone = (OpaqueQueryNode)(base.CloneTree());
         clone.schema = this.schema;

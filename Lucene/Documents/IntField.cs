@@ -151,7 +151,7 @@ public sealed class IntField : Field
     /// <param name="selector">custom selector type for choosing the sort value from the set.</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector)
     {
-        return new SortedNumericSortField(field, SortField.Type.INT, reverse, selector, null);
+        return new SortedNumericSortField(field, SortFieldType.INT, reverse, selector, null);
     }
 
     /// <summary>
@@ -163,6 +163,6 @@ public sealed class IntField : Field
     /// <param name="missingValue">a sort value to use for documents with no value in the field</param>
     public static SortField NewSortField(string field, bool reverse, SortedNumericSelector.Type selector, int missingValue)
     {
-        return new SortedNumericSortField(field, SortField.Type.INT, reverse, selector, missingValue);
+        return new SortedNumericSortField(field, SortFieldType.INT, reverse, selector, missingValue);
     }
 }

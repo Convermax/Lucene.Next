@@ -187,7 +187,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
         return true;
     }
 
-    internal sealed class FieldIndexData : Accountable
+    internal sealed class FieldIndexData : IAccountable
     {
         // where this field's terms begin in the packed byte[]
         // data
@@ -224,9 +224,9 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             return ((termOffsets != null) ? termOffsets.RamBytesUsed() : 0) + ((termsDictOffsets != null) ? termsDictOffsets.RamBytesUsed() : 0);
         }
 
-        public ICollection<Accountable> GetChildResources()
+        public ICollection<IAccountable> GetChildResources()
         {
-            List<Accountable> resources = new List<Accountable>();
+            List<IAccountable> resources = new List<IAccountable>();
             if (termOffsets != null)
             {
                 resources.Add(Accountables.NamedAccountable("term lengths", termOffsets));
@@ -237,7 +237,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                 resources.Add(Accountables.NamedAccountable("offsets", termsDictOffsets));
             }
 
-            return Collections.UnmodifiableList<Accountable>(resources);
+            return Collections.UnmodifiableList<IAccountable>(resources);
         }
 
         public override string ToString()

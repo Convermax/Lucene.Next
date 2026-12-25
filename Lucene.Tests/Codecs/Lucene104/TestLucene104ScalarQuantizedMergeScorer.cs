@@ -9,7 +9,6 @@ using Lucene.Util;
 using Lucene.Util.Hnsw;
 using Lucene.Util.Quantization;
 using static Lucene.Codecs.Hnsw.FlatVectorsWriter;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Codecs.Lucene104;
 
@@ -181,7 +180,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             {
                 AssertEquals(vectors.Length, reader.NumDocs());
                 KnnVectorsReader vectorsReader = ((CodecReader)GetOnlyLeafReader(reader)).GetVectorReader().UnwrapReaderForField("v");
-                HnswGraph graph = ((HnswGraphProvider)vectorsReader).GetGraph("v");
+                HnswGraph graph = ((IHnswGraphProvider)vectorsReader).GetGraph("v");
                 AssertNotNull("the merged segment has no graph", graph);
                 AssertEquals(vectors.Length, graph.Size());
             }
@@ -195,10 +194,10 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     public virtual void TestHandOffIsSingleUse()
     {
         ScalarEncoding encoding = RandomAsymmetricEncoding();
-        IList<MergeScorerData> handles = new List<MergeScorerData>();
+        IList<IMergeScorerData> handles = new List<IMergeScorerData>();
         RunMerge(new HnswOverFlatFormat(new CapturingFlatFormat(encoding, handles), ALWAYS_GRAPH), VectorSimilarityFunction.EUCLIDEAN, true, true);
         AssertEquals("the merge prepared no hand-off to test", 1, handles.Count);
-        MergeScorerData handle = handles[0];
+        IMergeScorerData handle = handles[0];
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => handle.ScorerSupplier(null));
         handle.Dispose();
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => handle.ScorerSupplier(null));
@@ -448,12 +447,12 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             return fieldInfos;
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return null;
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }
@@ -549,7 +548,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
                     using (DirectoryReader reader = DirectoryReader.Open(writer))
                     {
                         KnnVectorsReader vectorsReader = ((CodecReader)GetOnlyLeafReader(reader)).GetVectorReader().UnwrapReaderForField("v");
-                        HnswGraph graph = ((HnswGraphProvider)vectorsReader).GetGraph("v");
+                        HnswGraph graph = ((IHnswGraphProvider)vectorsReader).GetGraph("v");
                         AssertEquals("graph presence", expectGraph, graph != null && graph.Size() > 0);
                     }
                 }
@@ -726,7 +725,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
 
         private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter(NoPrepareFlatFormat pclass, SegmentWriteState state) : Lucene104ScalarQuantizedVectorsWriter(state, pclass.encoding, RAW_FORMAT.FieldsWriter(state), QUANTIZED_SCORER)
         {
-            public override MergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
+            public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
             {
                 MergeOneFlatVectorField(fieldInfo, mergeState);
                 return null;
@@ -740,9 +739,9 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     private sealed class CapturingFlatFormat : Lucene104ScalarQuantizedVectorsFormat
     {
         private readonly ScalarEncoding encoding;
-        private readonly IList<MergeScorerData> handles;
+        private readonly IList<IMergeScorerData> handles;
 
-        internal CapturingFlatFormat(ScalarEncoding encoding, IList<MergeScorerData> handles) : base(encoding)
+        internal CapturingFlatFormat(ScalarEncoding encoding, IList<IMergeScorerData> handles) : base(encoding)
         {
             this.encoding = encoding;
             this.handles = handles;
@@ -755,9 +754,9 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
 
         private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter1(CapturingFlatFormat pclass, SegmentWriteState state) : Lucene104ScalarQuantizedVectorsWriter(state, pclass.encoding, RAW_FORMAT.FieldsWriter(state), QUANTIZED_SCORER)
         {
-            public override MergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
+            public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
             {
-                MergeScorerData handle = base.MergeOneFlatVectorFieldForMergeScorer(fieldInfo, mergeState, needsMergeScorer);
+                IMergeScorerData handle = base.MergeOneFlatVectorFieldForMergeScorer(fieldInfo, mergeState, needsMergeScorer);
                 if (handle != null)
                 {
                     pclass.handles.Add(handle);
@@ -813,22 +812,22 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             return @delegate.UnwrapReaderForField(field);
         }
 
-        public override FlatVectorsScorer GetFlatVectorScorer(string field)
+        public override IFlatVectorsScorer GetFlatVectorScorer(string field)
         {
             return @delegate.GetFlatVectorScorer(field);
         }
 
-        public override RandomVectorScorer GetRandomVectorScorer(string field, float[] target)
+        public override IRandomVectorScorer GetRandomVectorScorer(string field, float[] target)
         {
             return @delegate.GetRandomVectorScorer(field, target);
         }
 
-        public override RandomVectorScorer GetRandomVectorScorer(string field, byte[] target)
+        public override IRandomVectorScorer GetRandomVectorScorer(string field, byte[] target)
         {
             return @delegate.GetRandomVectorScorer(field, target);
         }
 
-        public override RandomVectorScorer GetRandomVectorScorer(string field, short[] target)
+        public override IRandomVectorScorer GetRandomVectorScorer(string field, short[] target)
         {
             return @delegate.GetRandomVectorScorer(field, target);
         }

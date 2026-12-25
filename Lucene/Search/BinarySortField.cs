@@ -10,7 +10,7 @@ namespace Lucene.Search;
 /// SortField for <see cref="BinaryDocValues"/>, usable as an <b>index sort</b>.
 /// </para>
 /// <para>
-/// Unlike a <see cref="Lucene.Search.SortField.Type.STRING"/> sort (backed by SortedDocValues), values are compared directly rather
+/// Unlike a <see cref="Lucene.Search.SortFieldType.STRING"/> sort (backed by SortedDocValues), values are compared directly rather
 /// than through a term dictionary, making this a good fit for high-cardinality fields where a
 /// dictionary would be pure overhead. Documents are ordered by the unsigned byte order of their sort
 /// key (<c>BytesRef.CompareTo</c>), optionally reversed, with missing values sorted first or last
@@ -65,7 +65,7 @@ public class BinarySortField : SortField
     /// <param name="reverse">True if natural order should be reversed.</param>
     /// <param name="missingValue"><see cref="Lucene.Search.SortField.STRING_FIRST"/>, <see cref="Lucene.Search.SortField.STRING_LAST"/>, or <c>null</c>.</param>
     /// <param name="providerName">the SPI name of the companion <see cref="SortFieldProvider"/>.</param>
-    protected BinarySortField(string field, bool reverse, object missingValue, string providerName) : base(field, SortField.Type.CUSTOM, reverse, missingValue)
+    protected BinarySortField(string field, bool reverse, object missingValue, string providerName) : base(field, SortFieldType.CUSTOM, reverse, missingValue)
     {
         if (missingValue != null && missingValue != STRING_FIRST && missingValue != STRING_LAST)
         {
@@ -178,9 +178,9 @@ public class BinarySortField : SortField
         });
     }
 
-    public override IndexSorter GetIndexSorter()
+    public override IIndexSorter GetIndexSorter()
     {
-        return new IndexSorter.BinarySorter(providerName, reverse, Comparator(), (v) => this.GetSortKeyDocValues(v));
+        return new IIndexSorter.BinarySorter(providerName, reverse, Comparator(), (v) => this.GetSortKeyDocValues(v));
     }
 
     public override FieldComparator GetComparator(int numHits, Pruning pruning)

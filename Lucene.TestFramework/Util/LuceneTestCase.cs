@@ -272,7 +272,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     private static TestRuleMarkFailure suiteFailureMarker;
     private static readonly FieldToType fieldToType;
 
-    private sealed class AnonymousTestFrameworkInfra : TestFrameworkInfra
+    private sealed class AnonymousTestFrameworkInfra : ITestFrameworkInfra
     {
         public Random ThreadRandom()
         {
@@ -289,7 +289,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
             return tempFilesSupplier;
         }
 
-        public SuiteFailureState GetSuiteFailureState()
+        public ISuiteFailureState GetSuiteFailureState()
         {
             return suiteFailureMarker;
         }
@@ -308,7 +308,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
 
     private sealed class AnonymousTestRuleAdapter : TestRuleAdapter
     {
-        private static TestFrameworkInfra testFrameworkInfra;
+        private static ITestFrameworkInfra testFrameworkInfra;
         protected override void Before()
         {
             int maxCalls = int.Parse(JavaSystem.GetProperty(SYSPROP_RANDOM_MAXCALLS, "0"));
@@ -353,7 +353,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
         }
     }
 
-    private sealed class AnonymousBeforeAfterCallback : BeforeAfterCallback
+    private sealed class AnonymousBeforeAfterCallback : IBeforeAfterCallback
     {
         public void Before()
         {

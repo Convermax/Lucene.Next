@@ -14,7 +14,7 @@ internal class NearestNeighbor
 {
     record Cell : IComparable<Cell>
     {
-        public PointValues.PointTree index;
+        public PointValues.IPointTree index;
         public int readerIndex;
         public byte[] minPacked;
         public byte[] maxPacked;
@@ -23,7 +23,7 @@ internal class NearestNeighbor
         ///     computed as a sort key through <c>SloppyMath.HaversinSortKey</c>. Note that this is an
         ///     approximation to the closest distance, and there could be a point in the cell that is
         ///     closer.</param>
-        public Cell(PointValues.PointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey)
+        public Cell(PointValues.IPointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey)
         {
             this.index = index;
             this.readerIndex = readerIndex;
@@ -69,7 +69,7 @@ internal class NearestNeighbor
     private class NearestVisitor : PointValues.IntersectVisitor
     {
         public int curDocBase;
-        public Bits curLiveDocs;
+        public IBits curLiveDocs;
         internal readonly int topN;
         internal readonly NearestHitQueue hitQueue;
         internal readonly double pointLat;
@@ -203,7 +203,7 @@ internal class NearestNeighbor
         }
     }
 
-    public static NearestHit[] Nearest(double pointLat, double pointLon, IList<PointValues> readers, IList<Bits> liveDocs, IntArrayList docBases, int n)
+    public static NearestHit[] Nearest(double pointLat, double pointLon, IList<PointValues> readers, IList<IBits> liveDocs, IntArrayList docBases, int n)
     {
         // System.out.println("NEAREST: readers=" + readers + " liveDocs=" + liveDocs + " pointLat=" +
         // pointLat + " pointLon=" + pointLon);
@@ -218,7 +218,7 @@ internal class NearestNeighbor
             PointValues reader = readers[i];
             byte[] minPackedValue = reader.GetMinPackedValue();
             byte[] maxPackedValue = reader.GetMaxPackedValue();
-            PointValues.PointTree indexTree = reader.GetPointTree();
+            PointValues.IPointTree indexTree = reader.GetPointTree();
             cellQueue.Offer(new Cell(indexTree, i, reader.GetMinPackedValue(), reader.GetMaxPackedValue(), ApproxBestDistance(minPackedValue, maxPackedValue, pointLat, pointLon)));
         }
 
@@ -244,7 +244,7 @@ internal class NearestNeighbor
                 // System.out.println("    non-leaf");
                 // Non-leaf block: split into two cells and put them back into the queue:
                 // we must clone the index so that we can recurse left and right "concurrently":
-                PointValues.PointTree newIndex = cell.index.Clone();
+                PointValues.IPointTree newIndex = cell.index.Clone();
                 cellQueue.Offer(new Cell(newIndex, cell.readerIndex, newIndex.GetMinPackedValue(), newIndex.GetMaxPackedValue(), ApproxBestDistance(newIndex.GetMinPackedValue(), newIndex.GetMaxPackedValue(), pointLat, pointLon)));
                 // TODO: we are assuming a binary tree
                 if (cell.index.MoveToSibling())

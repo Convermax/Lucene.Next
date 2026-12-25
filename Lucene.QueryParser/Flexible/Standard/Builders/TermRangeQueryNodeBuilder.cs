@@ -21,13 +21,13 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// <summary>
 /// Builds a <see cref="TermRangeQuery"/> object from a <see cref="TermRangeQueryNode"/> object.
 /// </summary>
-public class TermRangeQueryNodeBuilder : StandardQueryBuilder
+public class TermRangeQueryNodeBuilder : IStandardQueryBuilder
 {
     public TermRangeQueryNodeBuilder()
     {
     }
 
-    public virtual TermRangeQuery Build(QueryNode queryNode)
+    public virtual TermRangeQuery Build(IQueryNode queryNode)
     {
         TermRangeQueryNode rangeNode = (TermRangeQueryNode)(queryNode);
         FieldQueryNode upper = rangeNode.GetUpperBound();
@@ -45,7 +45,7 @@ public class TermRangeQueryNodeBuilder : StandardQueryBuilder
             upperText = null;
         }
 
-        MultiTermQuery.RewriteMethod method = (MultiTermQuery.RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TAG_ID));
+        RewriteMethod method = (RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TAG_ID));
         if (method == null)
         {
             method = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
@@ -54,12 +54,12 @@ public class TermRangeQueryNodeBuilder : StandardQueryBuilder
         return TermRangeQuery.NewStringRange(field, lowerText, upperText, rangeNode.IsLowerInclusive(), rangeNode.IsUpperInclusive(), method);
     }
 
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

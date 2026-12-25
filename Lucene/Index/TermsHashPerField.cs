@@ -362,7 +362,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     /// Start adding a new field instance; first is true if this is the first time this field name was
     /// seen in the document.
     /// </summary>
-    internal virtual bool Start(IndexableField field, bool first)
+    internal virtual bool Start(IIndexableField field, bool first)
     {
         if (nextPerField != null)
         {

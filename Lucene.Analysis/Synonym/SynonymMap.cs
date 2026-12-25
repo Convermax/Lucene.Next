@@ -253,7 +253,7 @@ public class SynonymMap
         {
             ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
             // TODO: are we using the best sharing options?
-            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.INPUT_TYPE.BYTE4, outputs).Build();
+            FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.BYTE4, outputs).Build();
             BytesRefBuilder scratch = new BytesRefBuilder();
             ByteArrayDataOutput scratchOutput = new ByteArrayDataOutput();
             IntHashSet dedupSet;
@@ -350,8 +350,8 @@ public class SynonymMap
             TokenStream ts = analyzer.TokenStream("", text);
             try
             {
-                CharTermAttribute termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-                PositionIncrementAttribute posIncAtt = ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+                ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+                IPositionIncrementAttribute posIncAtt = ts.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
                 ts.Reset();
                 reuse.Clear();
                 while (ts.IncrementToken())

@@ -142,7 +142,7 @@ public class DirectIODirectory : FilterDirectory
     ///     requested from delegate directory.</returns>
     protected virtual bool UseDirectIO(string name, Lucene.Store.IOContext context, OptionalLong fileLength)
     {
-        return context.context == Context.MERGE && (context.MergeInfo() == null || context.mergeInfo.estimatedMergeBytes >= minBytesDirect) && fileLength.OrElse(minBytesDirect) >= minBytesDirect;
+        return context.context == UsageContext.MERGE && (context.MergeInfo() == null || context.mergeInfo.estimatedMergeBytes >= minBytesDirect) && fileLength.OrElse(minBytesDirect) >= minBytesDirect;
     }
 
     public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)

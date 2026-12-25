@@ -43,7 +43,7 @@ namespace Lucene.Search;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface LeafCollector
+public interface ILeafCollector
 {
     /// <summary>
     /// Called before successive calls to <c>Collect(int)</c>. Implementations that need the score of

@@ -2,7 +2,7 @@ using Xunit.Sdk;
 
 namespace Lucene.Tests.Util;
 
-public sealed class TestRuleMarkFailure : TestRule, BeforeAfterCallback, SuiteFailureState
+public sealed class TestRuleMarkFailure : TestRule, IBeforeAfterCallback, ISuiteFailureState
 {
     private readonly TestRuleMarkFailure[] chained;
     private volatile bool failures;

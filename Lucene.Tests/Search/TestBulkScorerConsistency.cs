@@ -115,7 +115,7 @@ public class TestBulkScorerConsistency : LuceneTestCase
                 // cannot prove whole-block matches and docIDRunEnd() must stay conservative.
                 Query setQuery = SortedDocValuesField.NewSlowSetQuery("dv", ListUtils.Of(new BytesRef("aaa"), new BytesRef("ccc")));
                 Query rangeQuery = SortedDocValuesField.NewSlowRangeQuery("dv", new BytesRef("aaa"), new BytesRef("ccc"), true, true);
-                Query q = new BooleanQuery.Builder().Add(setQuery, BooleanClause.Occur.FILTER).Add(rangeQuery, BooleanClause.Occur.FILTER).Build();
+                Query q = new BooleanQuery.Builder().Add(setQuery, Occur.FILTER).Add(rangeQuery, Occur.FILTER).Build();
 
                 FixedBitSet fastBits = fast.Search(q, FixedBitSetCollector.CreateManager(maxDoc));
                 FixedBitSet slowBits = slow.Search(q, FixedBitSetCollector.CreateManager(maxDoc));
@@ -155,9 +155,9 @@ public class TestBulkScorerConsistency : LuceneTestCase
         {
         }
 
-        protected override void SearchLeaf(LeafReaderContext ctx, int minDocId, int maxDocId, Weight weight, Collector collector)
+        protected override void SearchLeaf(LeafReaderContext ctx, int minDocId, int maxDocId, Weight weight, ICollector collector)
         {
-            LeafCollector leafCollector;
+            ILeafCollector leafCollector;
             try
             {
                 leafCollector = collector.GetLeafCollector(ctx);
@@ -204,7 +204,7 @@ public class TestBulkScorerConsistency : LuceneTestCase
             this.@in = @in;
         }
 
-        public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+        public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
         {
             collector.SetScorer(new AnonymousScorable());
             for (int doc = min; doc < max; doc++)

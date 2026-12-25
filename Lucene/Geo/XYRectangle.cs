@@ -45,7 +45,7 @@ public sealed class XYRectangle : XYGeometry
         this.maxY = CheckVal(maxY);
     }
 
-    protected internal override Component2D ToComponent2D()
+    protected internal override IComponent2D ToComponent2D()
     {
         return Rectangle2D.Create(this);
     }

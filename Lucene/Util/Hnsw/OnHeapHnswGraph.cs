@@ -7,7 +7,7 @@ namespace Lucene.Util.Hnsw;
 /// An <see cref="HnswGraph"/> where all nodes and connections are held in memory. This class is used to
 /// construct the HNSW graph before it's written to the index.
 /// </summary>
-public sealed class OnHeapHnswGraph : HnswGraph, Accountable
+public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
 {
     // shallow estimate of the statically used on-heap memory.
     private static readonly long RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(OnHeapHnswGraph));

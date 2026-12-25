@@ -252,7 +252,7 @@ public abstract class FilterLeafReader : LeafReader
     /// <summary>
     /// Base class for filtering <see cref="PostingsEnum"/> implementations.
     /// </summary>
-    public abstract class FilterPostingsEnum : PostingsEnum, Unwrappable<PostingsEnum>
+    public abstract class FilterPostingsEnum : PostingsEnum, IUnwrappable<PostingsEnum>
     {
         /// <summary>
         /// The underlying PostingsEnum instance.
@@ -346,7 +346,7 @@ public abstract class FilterLeafReader : LeafReader
         this.@in = @in;
     }
 
-    public override Bits GetLiveDocs()
+    public override IBits GetLiveDocs()
     {
         EnsureOpen();
         return @in.GetLiveDocs();
@@ -377,17 +377,17 @@ public abstract class FilterLeafReader : LeafReader
         return @in.GetByteVectorValues(field);
     }
 
-    public override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
 
-    public override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
 
-    public override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public override void SearchNearestVectors(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }

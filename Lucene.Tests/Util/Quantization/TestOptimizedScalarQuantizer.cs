@@ -318,7 +318,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
     public virtual void TestUnpackBinary()
     {
         int dim = RandomIntBetween(1, 4096);
-        QuantizedByteVectorValues.ScalarEncoding encoding = QuantizedByteVectorValues.ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE;
+        ScalarEncoding encoding = ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE;
         byte[] scratch = new byte[encoding.GetDiscreteDimensions(dim)];
         for (int i = 0; i < scratch.Length; i++)
         {
@@ -335,7 +335,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
     public virtual void TestPackTransposeDibit()
     {
         int dim = RandomIntBetween(1, 4096);
-        QuantizedByteVectorValues.ScalarEncoding encoding = QuantizedByteVectorValues.ScalarEncoding.DIBIT_QUERY_NIBBLE;
+        ScalarEncoding encoding = ScalarEncoding.DIBIT_QUERY_NIBBLE;
         byte[] scratch = new byte[encoding.GetDiscreteDimensions(dim)];
         for (int i = 0; i < scratch.Length; i++)
         {

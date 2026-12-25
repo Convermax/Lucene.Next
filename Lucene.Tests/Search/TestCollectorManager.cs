@@ -51,14 +51,14 @@ public class TestCollectorManager : LuceneTestCase
         return reader;
     }
 
-    private static object CollectAll<C>(LeafReaderContext ctx, ICollection<int> values, CollectorManager<C, object> collectorManager)
-        where C : Collector
+    private static object CollectAll<C>(LeafReaderContext ctx, ICollection<int> values, ICollectorManager<C, object> collectorManager)
+        where C : ICollector
     {
         var rnd = NonAssertingRandom(Random());
         IList<C> collectors = new List<C>();
         C collector = collectorManager.NewCollector();
         collectors.Add(collector);
-        LeafCollector leafCollector = collector.GetLeafCollector(ctx);
+        ILeafCollector leafCollector = collector.GetLeafCollector(ctx);
         foreach (int v in values)
         {
             if (rnd.NextInt(10) == 1)
@@ -91,19 +91,19 @@ public class TestCollectorManager : LuceneTestCase
         return generated;
     }
 
-    private record CompositeCollectorManager(IList<Predicate<int>> predicates) : CollectorManager<Collector, IList<int>>
+    private record CompositeCollectorManager(IList<Predicate<int>> predicates) : ICollectorManager<ICollector, IList<int>>
     {
-        public virtual Collector NewCollector()
+        public virtual ICollector NewCollector()
         {
             return MultiCollector.Wrap(predicates.Stream().Map(v => new SimpleListCollector(v)).ToArray());
         }
 
-        public virtual IList<int> Reduce(ICollection<Collector> collectors)
+        public virtual IList<int> Reduce(ICollection<ICollector> collectors)
         {
             IList<int> all = new List<int>();
-            foreach (Collector m in collectors)
+            foreach (ICollector m in collectors)
             {
-                foreach (Collector c in ((MultiCollector)m).GetCollectors())
+                foreach (ICollector c in ((MultiCollector)m).GetCollectors())
                 {
                     all.AddAll(((SimpleListCollector)c).collected);
                 }
@@ -113,7 +113,7 @@ public class TestCollectorManager : LuceneTestCase
         }
     }
 
-    private sealed class SimpleListCollector : Collector
+    private sealed class SimpleListCollector : ICollector
     {
         internal readonly Predicate<int> predicate;
         internal readonly IList<int> collected = new List<int>();
@@ -122,12 +122,12 @@ public class TestCollectorManager : LuceneTestCase
             this.predicate = predicate;
         }
 
-        public LeafCollector GetLeafCollector(LeafReaderContext context)
+        public ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             return new AnonymousLeafCollector(this);
         }
 
-        private sealed class AnonymousLeafCollector : LeafCollector
+        private sealed class AnonymousLeafCollector : ILeafCollector
         {
             public void SetScorer(Scorable scorer)
             {

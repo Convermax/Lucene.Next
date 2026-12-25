@@ -43,7 +43,7 @@ public class DoubleComparator : NumericComparator<double>
         return NumericUtils.SortableBytesToLong(bytes, 0);
     }
 
-    public override LeafFieldComparator GetLeafComparator(LeafReaderContext context)
+    public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
         return new DoubleLeafComparator(context, this, false);
     }

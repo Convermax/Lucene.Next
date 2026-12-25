@@ -95,7 +95,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
                 LeafReaderContext leafContext = reader.Leaves()[0];
                 int maxDoc = leafContext.Reader().MaxDoc();
                 TermOrdValComparator comparator = new TermOrdValComparator(1, SORT_FIELD_SKIP, false, false, Pruning.GREATER_THAN);
-                LeafFieldComparator leafComp = comparator.GetLeafComparator(leafContext);
+                ILeafFieldComparator leafComp = comparator.GetLeafComparator(leafContext);
                 AssertTrue(leafComp is TermOrdValComparator.TermOrdValLeafComparator);
                 var typedLeafComp = (TermOrdValComparator.TermOrdValLeafComparator)leafComp;
                 leafComp.Copy(0, 0);
@@ -136,7 +136,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
                 LeafReaderContext leafContext = reader.Leaves()[0];
                 int maxDoc = leafContext.Reader().MaxDoc();
                 TermOrdValComparator comparator = new TermOrdValComparator(1, SORT_FIELD_SKIP, false, false, Pruning.GREATER_THAN);
-                LeafFieldComparator leafComp = comparator.GetLeafComparator(leafContext);
+                ILeafFieldComparator leafComp = comparator.GetLeafComparator(leafContext);
                 AssertTrue(leafComp is TermOrdValComparator.TermOrdValLeafComparator);
                 var typedLeafComp = (TermOrdValComparator.TermOrdValLeafComparator)leafComp;
                 leafComp.Copy(0, 0);
@@ -201,7 +201,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
     private TopFieldDocs SearchSort(IndexSearcher searcher, string field)
     {
         Query query = new TermQuery(new Term(QUERY_FIELD, QUERY_VALUE));
-        SortField sortField = new SortField(field, SortField.Type.STRING);
+        SortField sortField = new SortField(field, SortFieldType.STRING);
         Sort sort = new Sort(sortField, SortField.FIELD_SCORE);
         TopFieldCollectorManager manager = new TopFieldCollectorManager(sort, NUM_HITS, null, TOTAL_HITS_THRESHOLD);
         return searcher.Search(query, manager);

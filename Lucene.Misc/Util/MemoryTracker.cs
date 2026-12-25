@@ -3,7 +3,7 @@ namespace Lucene.Misc.Util;
 /// <summary>
 /// Tracks dynamic allocations/deallocations of memory for transient objects
 /// </summary>
-public interface MemoryTracker
+public interface IMemoryTracker
 {
     void UpdateBytes(long bytes);
     long GetBytes();

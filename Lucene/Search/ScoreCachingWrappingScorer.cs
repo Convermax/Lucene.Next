@@ -14,10 +14,10 @@ public sealed class ScoreCachingWrappingScorer : Scorable
     private float curScore;
     private readonly Scorable @in;
     /// <summary>
-    /// Wrap the provided <see cref="LeafCollector"/> so that scores are computed lazily and cached if
+    /// Wrap the provided <see cref="ILeafCollector"/> so that scores are computed lazily and cached if
     /// accessed multiple times.
     /// </summary>
-    public static LeafCollector Wrap(LeafCollector collector)
+    public static ILeafCollector Wrap(ILeafCollector collector)
     {
         if (collector is ScoreCachingWrappingLeafCollector)
         {
@@ -29,7 +29,7 @@ public sealed class ScoreCachingWrappingScorer : Scorable
 
     private class ScoreCachingWrappingLeafCollector : FilterLeafCollector
     {
-        internal ScoreCachingWrappingLeafCollector(LeafCollector @in) : base(@in)
+        internal ScoreCachingWrappingLeafCollector(ILeafCollector @in) : base(@in)
         {
         }
 

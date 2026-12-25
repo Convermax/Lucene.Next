@@ -103,7 +103,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         }
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         private IndexSearcher searcher;
 
@@ -128,7 +128,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         }
     }
 
-    private sealed class AnonymousCollector : Collector
+    private sealed class AnonymousCollector : ICollector
     {
         private IndexSearcher searcher;
 
@@ -137,7 +137,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             this.searcher = searcher;
         }
 
-        public LeafCollector GetLeafCollector(LeafReaderContext context)
+        public ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             return new AnonymousLeafCollector(searcher);
         }
@@ -148,7 +148,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<Collector, JavaVoid>
+    private sealed class AnonymousCollectorManager : ICollectorManager<ICollector, JavaVoid>
     {
         private IndexSearcher searcher;
 
@@ -157,12 +157,12 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             this.searcher = searcher;
         }
 
-        public Collector NewCollector()
+        public ICollector NewCollector()
         {
             return new AnonymousCollector(searcher);
         }
 
-        public JavaVoid Reduce(ICollection<Collector> collectors)
+        public JavaVoid Reduce(ICollection<ICollector> collectors)
         {
             return null;
         }
@@ -209,7 +209,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         }
     }
 
-    private sealed class AnonymousLeafCollector1 : LeafCollector
+    private sealed class AnonymousLeafCollector1 : ILeafCollector
     {
         private DirectoryReader reader;
         private Executor executor;
@@ -235,7 +235,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         }
     }
 
-    private sealed class AnonymousCollector1 : Collector
+    private sealed class AnonymousCollector1 : ICollector
     {
         private DirectoryReader reader;
         private Executor executor;
@@ -246,7 +246,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             this.executor = executor;
         }
 
-        public LeafCollector GetLeafCollector(LeafReaderContext context)
+        public ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             return new AnonymousLeafCollector1(reader, executor);
         }
@@ -257,7 +257,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         }
     }
 
-    private sealed class AnonymousCollectorManager1 : CollectorManager<Collector, JavaVoid>
+    private sealed class AnonymousCollectorManager1 : ICollectorManager<ICollector, JavaVoid>
     {
         private DirectoryReader reader;
         private Executor executor;
@@ -268,12 +268,12 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             this.executor = executor;
         }
 
-        public Collector NewCollector()
+        public ICollector NewCollector()
         {
             return new AnonymousCollector1(reader, executor);
         }
 
-        public JavaVoid Reduce(ICollection<Collector> collectors)
+        public JavaVoid Reduce(ICollection<ICollector> collectors)
         {
             return null;
         }

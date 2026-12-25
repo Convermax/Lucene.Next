@@ -13,7 +13,7 @@ namespace Lucene.Index;
 /// Buffers up pending byte[]s per doc, deref and sorting via int ord, then flushes when segment
 /// flushes.
 /// </summary>
-internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
+internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
 {
     internal readonly BytesRefHash hash;
     // stream of all termIDs

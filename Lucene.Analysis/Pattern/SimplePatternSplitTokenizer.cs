@@ -14,8 +14,8 @@ namespace Lucene.Analysis.Pattern;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SimplePatternSplitTokenizer : Tokenizer
 {
-    private readonly CharTermAttribute termAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IOffsetAttribute offsetAtt;
     private readonly CharacterRunAutomaton runDFA;
     private readonly NFARunAutomaton runNFA;
     private char[] pendingChars = new char[8];
@@ -48,8 +48,8 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
     /// </summary>
     public SimplePatternSplitTokenizer(AttributeFactory factory, Automaton automaton) : base(factory)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         if (automaton.IsDeterministic())
         {
             runDFA = new CharacterRunAutomaton(automaton);

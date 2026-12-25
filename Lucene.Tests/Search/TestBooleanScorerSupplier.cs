@@ -1,7 +1,6 @@
 using Lucene.Index;
 using Lucene.Tests.Util;
 using Xunit.Sdk;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
@@ -120,8 +119,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestConjunctionCost()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -136,8 +135,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestDisjunctionCost()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -158,8 +157,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestDisjunctionWithMinShouldMatchCost()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -193,8 +192,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         int iters = AtLeast(1000);
         for (int iter = 0; iter < iters; ++iter)
         {
-            Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-            foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+            Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+            foreach (Occur occur in Enum.GetValues<Occur>())
             {
                 subs.Put(occur, new List<ScorerSupplier>());
             }
@@ -204,7 +203,7 @@ public class TestBooleanScorerSupplier : LuceneTestCase
             int numRequired = 0;
             for (int j = 0; j < numClauses; ++j)
             {
-                BooleanClause.Occur occur = RandomPicks.RandomFrom(Random(), Enum.GetValues<Occur>());
+                Occur occur = RandomPicks.RandomFrom(Random(), Enum.GetValues<Occur>());
                 subs[occur].Add(new FakeScorerSupplier(Random().NextInt(100)));
                 if (occur == Occur.SHOULD)
                 {
@@ -250,8 +249,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestConjunctionLeadCost()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -261,8 +260,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[RandomPicks.RandomFrom(Random(), Arrays.AsList(Occur.FILTER, Occur.MUST))].Add(new FakeScorerSupplier(12, 12));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100)[long.MaxValue]; // triggers assertions as a side-effect
         new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).BulkScorer(); // triggers assertions as a side-effect
-        subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -275,8 +274,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestDisjunctionLeadCost()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -293,8 +292,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestDisjunctionWithMinShouldMatchLeadCost()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -306,8 +305,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[Occur.SHOULD].Add(new FakeScorerSupplier(30, 42));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 2, 100)[100]; // triggers assertions as a side-effect
         new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 2, 100).BulkScorer(); // triggers assertions as a side-effect
-        subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -317,8 +316,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[Occur.SHOULD].Add(new FakeScorerSupplier(12, 20));
         subs[Occur.SHOULD].Add(new FakeScorerSupplier(30, 20));
         Scorer anotherDummy = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 2, 100)[20]; // triggers assertions as a side-effect
-        subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -329,8 +328,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[Occur.SHOULD].Add(new FakeScorerSupplier(20, 62));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 2, 100)[100]; // triggers assertions as a side-effect
         new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 2, 100).BulkScorer(); // triggers assertions as a side-effect
-        subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -345,8 +344,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestProhibitedLeadCost()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -361,9 +360,9 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[Occur.MUST].Add(new FakeScorerSupplier(42, 42));
         subs[Occur.MUST_NOT].Add(new FakeScorerSupplier(80, 42));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100)[100]; // triggers assertions as a side-effect
-        subs.GetValueOrDefault(BooleanClause.Occur.MUST_NOT).Clear();
+        subs.GetValueOrDefault(Occur.MUST_NOT).Clear();
         // MUST_NOT clauses must use an unbounded lead cost for bulk scoring.
-        subs.GetValueOrDefault(BooleanClause.Occur.MUST_NOT).Add(new FakeScorerSupplier(80, long.MaxValue));
+        subs.GetValueOrDefault(Occur.MUST_NOT).Add(new FakeScorerSupplier(80, long.MaxValue));
         new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).BulkScorer(); // triggers assertions as a side-effect
         subs[Occur.MUST].Clear();
         subs[Occur.MUST_NOT].Clear();
@@ -374,8 +373,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestMixedLeadCost()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -400,8 +399,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestDisjunctionTopLevelScoringClause()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -417,8 +416,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestConjunctionTopLevelScoringClause()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -434,8 +433,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestFilterTopLevelScoringClause()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -451,8 +450,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestSingleMustScoringClause()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -468,8 +467,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestSingleShouldScoringClause()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -485,8 +484,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
     public virtual void TestMaxScoreNonTopLevelScoringClause()
     {
-        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<Occur, ICollection<ScorerSupplier>> subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }
@@ -497,8 +496,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[Occur.MUST].Add(clause2);
         Scorer scorer = new BooleanScorerSupplier(new FakeWeight(), subs, ScoreMode.TOP_SCORES, 0, 100)[10];
         AssertEquals(2, scorer.GetMaxScore(DocIdSetIterator.NO_MORE_DOCS), 0.0);
-        subs = new EnumMap<BooleanClause.Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
-        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
+        foreach (Occur occur in Enum.GetValues<Occur>())
         {
             subs.Put(occur, new List<ScorerSupplier>());
         }

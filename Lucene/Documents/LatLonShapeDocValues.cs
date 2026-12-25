@@ -43,22 +43,22 @@ public sealed class LatLonShapeDocValues : ShapeDocValues
 
     protected override Point ComputeCentroid()
     {
-        Encoder encoder = GetEncoder();
+        IEncoder encoder = GetEncoder();
         return new Point(encoder.DecodeY(GetEncodedCentroidY()), encoder.DecodeX(GetEncodedCentroidX()));
     }
 
     protected override Rectangle ComputeBoundingBox()
     {
-        Encoder encoder = GetEncoder();
+        IEncoder encoder = GetEncoder();
         return new Rectangle(encoder.DecodeY(GetEncodedMinY()), encoder.DecodeY(GetEncodedMaxY()), encoder.DecodeX(GetEncodedMinX()), encoder.DecodeX(GetEncodedMaxX()));
     }
 
-    protected override Encoder GetEncoder()
+    protected override IEncoder GetEncoder()
     {
         return new AnonymousEncoder();
     }
 
-    private sealed class AnonymousEncoder : Encoder
+    private sealed class AnonymousEncoder : IEncoder
     {
         public int EncodeX(double x)
         {

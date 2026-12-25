@@ -6,12 +6,12 @@ namespace Lucene.Analysis.TokenAttributes;
 /// one TokenFilter to another one.
 /// </para>
 /// <para>
-/// This is completely distinct from <see cref="TypeAttribute"/>, although they do share similar
+/// This is completely distinct from <see cref="ITypeAttribute"/>, although they do share similar
 /// purposes. The flags can be used to encode information about the token for use by other <c>Lucene.Analysis.TokenFilter</c>s.
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface FlagsAttribute : Lucene.Util.Attribute
+public interface IFlagsAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
     /// Get the bitset for any bits that have been set.

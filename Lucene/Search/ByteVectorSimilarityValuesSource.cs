@@ -14,7 +14,7 @@ internal class ByteVectorSimilarityValuesSource : VectorSimilarityValuesSource
         this.queryVector = vector;
     }
 
-    protected override VectorScorer GetScorer(LeafReaderContext ctx)
+    protected override IVectorScorer GetScorer(LeafReaderContext ctx)
     {
         ByteVectorValues vectorValues = ctx.Reader().GetByteVectorValues(fieldName);
         if (vectorValues == null)

@@ -27,7 +27,7 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
 {
     private readonly bool closeSubReaders;
     private readonly HashSet<IndexReader> completeReaderSet = Collections.NewSetFromMap<IndexReader, bool>(new IdentityHashMap<IndexReader, bool>());
-    private readonly CacheHelper cacheHelper;
+    private readonly ICacheHelper cacheHelper;
     /// <summary>
     /// Create a ParallelCompositeReader based on the provided readers; auto-closes the given readers
     /// on <c>Dispose()</c>.
@@ -165,7 +165,7 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
         }
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         return cacheHelper;
     }

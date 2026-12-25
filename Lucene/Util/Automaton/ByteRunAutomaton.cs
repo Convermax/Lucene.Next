@@ -3,7 +3,7 @@ namespace Lucene.Util.Automaton;
 /// <summary>
 /// Automaton representation for matching UTF-8 byte[].
 /// </summary>
-public class ByteRunAutomaton : RunAutomaton, ByteRunnable
+public class ByteRunAutomaton : RunAutomaton, IByteRunnable
 {
     /// <summary>
     /// Converts incoming automaton to byte-based (UTF32ToUTF8) first

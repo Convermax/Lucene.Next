@@ -8,7 +8,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
 {
     public virtual void TestResize()
     {
-        CharTermAttributeImpl t = new CharTermAttributeImpl();
+        CharTermAttribute t = new CharTermAttribute();
         char[] content = "hello".ToCharArray();
         t.CopyBuffer(content, 0, content.Length);
         for (int i = 0; i < 2000; i++)
@@ -21,7 +21,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
 
     public virtual void TestSetLength()
     {
-        CharTermAttributeImpl t = new CharTermAttributeImpl();
+        CharTermAttribute t = new CharTermAttribute();
         char[] content = "hello".ToCharArray();
         t.CopyBuffer(content, 0, content.Length);
         ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
@@ -32,7 +32,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
 
     public virtual void TestGrow()
     {
-        CharTermAttributeImpl t = new CharTermAttributeImpl();
+        CharTermAttribute t = new CharTermAttribute();
         StringBuilder buf = new StringBuilder("ab");
         for (int i = 0; i < 20; i++)
         {
@@ -45,7 +45,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
 
         AssertEquals(1048576, t.Length());
         // now as a StringBuilder, first variant
-        t = new CharTermAttributeImpl();
+        t = new CharTermAttribute();
         buf = new StringBuilder("ab");
         for (int i = 0; i < 20; i++)
         {
@@ -57,7 +57,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
 
         AssertEquals(1048576, t.Length());
         // Test for slow growth to a long term
-        t = new CharTermAttributeImpl();
+        t = new CharTermAttribute();
         buf = new StringBuilder("a");
         for (int i = 0; i < 20000; i++)
         {
@@ -80,7 +80,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
             'h',
             'a'
         };
-        CharTermAttributeImpl t = new CharTermAttributeImpl();
+        CharTermAttribute t = new CharTermAttribute();
         t.CopyBuffer(b, 0, 5);
         AssertEquals("aloha", t.ToString());
         t.SetEmpty().Append("hi there");
@@ -89,24 +89,24 @@ public class TestCharTermAttributeImpl : LuceneTestCase
 
     public virtual void TestClone()
     {
-        CharTermAttributeImpl t = new CharTermAttributeImpl();
+        CharTermAttribute t = new CharTermAttribute();
         char[] content = "hello".ToCharArray();
         t.CopyBuffer(content, 0, 5);
         char[] buf = t.Buffer;
-        CharTermAttributeImpl copy = AssertCloneIsEqual(t);
+        CharTermAttribute copy = AssertCloneIsEqual(t);
         AssertEquals(t.ToString(), copy.ToString());
         AssertNotSame(buf, copy.Buffer);
     }
 
     public virtual void TestEquals()
     {
-        CharTermAttributeImpl t1a = new CharTermAttributeImpl();
+        CharTermAttribute t1a = new CharTermAttribute();
         char[] content1a = "hello".ToCharArray();
         t1a.CopyBuffer(content1a, 0, 5);
-        CharTermAttributeImpl t1b = new CharTermAttributeImpl();
+        CharTermAttribute t1b = new CharTermAttribute();
         char[] content1b = "hello".ToCharArray();
         t1b.CopyBuffer(content1b, 0, 5);
-        CharTermAttributeImpl t2 = new CharTermAttributeImpl();
+        CharTermAttribute t2 = new CharTermAttribute();
         char[] content2 = "hello2".ToCharArray();
         t2.CopyBuffer(content2, 0, 6);
         AssertTrue(t1a.Equals(t1b));
@@ -116,11 +116,11 @@ public class TestCharTermAttributeImpl : LuceneTestCase
 
     public virtual void TestCopyTo()
     {
-        CharTermAttributeImpl t = new CharTermAttributeImpl();
-        CharTermAttributeImpl copy = AssertCopyIsEqual(t);
+        CharTermAttribute t = new CharTermAttribute();
+        CharTermAttribute copy = AssertCopyIsEqual(t);
         AssertEquals("", t.ToString());
         AssertEquals("", copy.ToString());
-        t = new CharTermAttributeImpl();
+        t = new CharTermAttribute();
         char[] content = "hello".ToCharArray();
         t.CopyBuffer(content, 0, 5);
         char[] buf = t.Buffer;
@@ -131,7 +131,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
 
     public virtual void TestAttributeReflection()
     {
-        CharTermAttributeImpl t = new CharTermAttributeImpl();
+        CharTermAttribute t = new CharTermAttribute();
         t.Append("foobar");
         TestUtil.AssertAttributeReflection(t, new AnonymousDictionary());
     }
@@ -140,15 +140,15 @@ public class TestCharTermAttributeImpl : LuceneTestCase
     {
         internal AnonymousDictionary()
         {
-            this.Put(typeof(CharTermAttribute).GetName() + "#term", "foobar");
-            this.Put(typeof(TermToBytesRefAttribute).GetName() + "#bytes", new BytesRef("foobar"));
+            this.Put(typeof(ICharTermAttribute).GetName() + "#term", "foobar");
+            this.Put(typeof(ITermToBytesRefAttribute).GetName() + "#bytes", new BytesRef("foobar"));
         }
     }
 
     public virtual void TestCharSequenceInterface()
     {
         string s = "0123456789";
-        CharTermAttributeImpl t = new CharTermAttributeImpl();
+        CharTermAttribute t = new CharTermAttribute();
         t.Append(s);
         AssertEquals(s.Length, t.Length());
         AssertEquals("12", t.SubSequence(1, 3).ToString());
@@ -164,7 +164,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
 
     public virtual void TestAppendableInterface()
     {
-        CharTermAttributeImpl t = new CharTermAttributeImpl();
+        CharTermAttribute t = new CharTermAttribute();
         //Formatter formatter = new Formatter(t, Locale.ROOT);
         //formatter.Format("%d", 1234);
         //AssertEquals("1234", t.ToString());
@@ -190,7 +190,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         AssertEquals("34567", buf.ToString());
         t.SetEmpty().Append(CharBuffer.Wrap(buf), 1, 2);
         AssertEquals("4", t.ToString());
-        CharTermAttribute t2 = new CharTermAttributeImpl();
+        ICharTermAttribute t2 = new CharTermAttribute();
         t2.Append("test");
         t.Append(CharBuffer.Wrap(t2));
         AssertEquals("4test", t.ToString());
@@ -210,7 +210,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
 
     public virtual void TestAppendableInterfaceWithLongSequences()
     {
-        CharTermAttributeImpl t = new CharTermAttributeImpl();
+        CharTermAttribute t = new CharTermAttribute();
         t.Append(CharBuffer.Wrap("01234567890123456789012345678901234567890123456789"));
         t.Append(CharBuffer.Wrap(CharBuffer.Wrap("01234567890123456789012345678901234567890123456789".ToCharArray())), 3, 50);
         AssertEquals("0123456789012345678901234567890123456789012345678934567890123456789012345678901234567890123456789", t.ToString());
@@ -270,25 +270,25 @@ public class TestCharTermAttributeImpl : LuceneTestCase
 
     public virtual void TestNonCharSequenceAppend()
     {
-        CharTermAttributeImpl t = new CharTermAttributeImpl();
+        CharTermAttribute t = new CharTermAttribute();
         t.Append("0123456789");
         t.Append("0123456789");
         AssertEquals("01234567890123456789", t.ToString());
         t.Append(new StringBuilder("0123456789"));
         AssertEquals("012345678901234567890123456789", t.ToString());
-        CharTermAttribute t2 = new CharTermAttributeImpl();
+        ICharTermAttribute t2 = new CharTermAttribute();
         t2.Append("test");
         t.Append(t2);
         AssertEquals("012345678901234567890123456789test", t.ToString());
         t.Append((string)null);
         t.Append((StringBuilder)null);
-        t.Append((CharTermAttribute)null);
+        t.Append((ICharTermAttribute)null);
         AssertEquals("012345678901234567890123456789testnullnullnull", t.ToString());
     }
 
     public virtual void TestExceptions()
     {
-        CharTermAttributeImpl t = new CharTermAttributeImpl();
+        CharTermAttribute t = new CharTermAttribute();
         t.Append("test");
         AssertEquals("test", t.ToString());
         ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>

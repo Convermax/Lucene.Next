@@ -15,7 +15,7 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
         PerFieldAnalyzerWrapper analyzer = new PerFieldAnalyzerWrapper(defaultAnalyzer, analyzerPerField.ToDictionary());
         using (TokenStream tokenStream = analyzer.TokenStream("field", text))
         {
-            CharTermAttribute termAtt = tokenStream.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            ICharTermAttribute termAtt = tokenStream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
             tokenStream.Reset();
             AssertTrue(tokenStream.IncrementToken());
             AssertEquals("WhitespaceAnalyzer does not lowercase", "Qwerty", termAtt.ToString());
@@ -25,7 +25,7 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
 
         using (TokenStream tokenStream = analyzer.TokenStream("special", text))
         {
-            CharTermAttribute termAtt = tokenStream.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            ICharTermAttribute termAtt = tokenStream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
             tokenStream.Reset();
             AssertTrue(tokenStream.IncrementToken());
             AssertEquals("SimpleAnalyzer lowercases", "qwerty", termAtt.ToString());
@@ -92,7 +92,7 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
         private readonly PerFieldAnalyzerWrapper wrapper1;
         private readonly Analyzer specialAnalyzer;
         private readonly string text;
-        public AnonymousAnalyzerWrapper(Analyzer.ReuseStrategy reuseStrategy, PerFieldAnalyzerWrapper wrapper1, Analyzer specialAnalyzer, string text) : base(reuseStrategy)
+        public AnonymousAnalyzerWrapper(ReuseStrategy reuseStrategy, PerFieldAnalyzerWrapper wrapper1, Analyzer specialAnalyzer, string text) : base(reuseStrategy)
         {
             this.wrapper1 = wrapper1;
             this.specialAnalyzer = specialAnalyzer;

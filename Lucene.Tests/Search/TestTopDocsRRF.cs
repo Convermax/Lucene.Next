@@ -6,10 +6,10 @@ public class TestTopDocsRRF : LuceneTestCase
 {
     public virtual void TestBasics()
     {
-        TopDocs td1 = new TopDocs(new TotalHits(100, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 10F), new ScoreDoc(10, 5F), new ScoreDoc(20, 3F) });
-        TopDocs td2 = new TopDocs(new TotalHits(80, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(10, 10F), new ScoreDoc(20, 5F) });
+        TopDocs td1 = new TopDocs(new TotalHits(100, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 10F), new ScoreDoc(10, 5F), new ScoreDoc(20, 3F) });
+        TopDocs td2 = new TopDocs(new TotalHits(80, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(10, 10F), new ScoreDoc(20, 5F) });
         TopDocs rrfTd = TopDocs.Rrf(3, 20, new TopDocs[] { td1, td2 });
-        AssertEquals(new TotalHits(100, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), rrfTd.totalHits);
+        AssertEquals(new TotalHits(100, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), rrfTd.totalHits);
         ScoreDoc[] rrfScoreDocs = rrfTd.scoreDocs;
         AssertEquals(3, rrfScoreDocs.Length);
         AssertEquals(10, rrfScoreDocs[0].doc);
@@ -25,10 +25,10 @@ public class TestTopDocsRRF : LuceneTestCase
 
     public virtual void TestShardIndex()
     {
-        TopDocs td1 = new TopDocs(new TotalHits(100, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 10F, 0), new ScoreDoc(10, 5F, 1), new ScoreDoc(20, 3F, 0) });
-        TopDocs td2 = new TopDocs(new TotalHits(80, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(10, 10F, 1), new ScoreDoc(20, 5F, 1) });
+        TopDocs td1 = new TopDocs(new TotalHits(100, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 10F, 0), new ScoreDoc(10, 5F, 1), new ScoreDoc(20, 3F, 0) });
+        TopDocs td2 = new TopDocs(new TotalHits(80, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(10, 10F, 1), new ScoreDoc(20, 5F, 1) });
         TopDocs rrfTd = TopDocs.Rrf(3, 20, new TopDocs[] { td1, td2 });
-        AssertEquals(new TotalHits(100, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), rrfTd.totalHits);
+        AssertEquals(new TotalHits(100, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), rrfTd.totalHits);
         ScoreDoc[] rrfScoreDocs = rrfTd.scoreDocs;
         AssertEquals(3, rrfScoreDocs.Length);
         AssertEquals(10, rrfScoreDocs[0].doc);
@@ -44,24 +44,24 @@ public class TestTopDocsRRF : LuceneTestCase
 
     public virtual void TestInconsistentShardIndex()
     {
-        TopDocs td1 = new TopDocs(new TotalHits(100, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 10F, 0), new ScoreDoc(10, 5F, 1), new ScoreDoc(20, 3F, 0) });
-        TopDocs td2 = new TopDocs(new TotalHits(80, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(10, 10F, -1), new ScoreDoc(20, 5F, -1) });
+        TopDocs td1 = new TopDocs(new TotalHits(100, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(42, 10F, 0), new ScoreDoc(10, 5F, 1), new ScoreDoc(20, 3F, 0) });
+        TopDocs td2 = new TopDocs(new TotalHits(80, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[] { new ScoreDoc(10, 10F, -1), new ScoreDoc(20, 5F, -1) });
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => TopDocs.Rrf(3, 20, new TopDocs[] { td1, td2 }));
         AssertTrue(e.GetMessage().Contains("shardIndex"));
     }
 
     public virtual void TestInvalidTopN()
     {
-        TopDocs td1 = new TopDocs(new TotalHits(100, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[0]);
-        TopDocs td2 = new TopDocs(new TotalHits(80, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[0]);
+        TopDocs td1 = new TopDocs(new TotalHits(100, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[0]);
+        TopDocs td2 = new TopDocs(new TotalHits(80, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[0]);
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => TopDocs.Rrf(0, 20, new TopDocs[] { td1, td2 }));
         AssertTrue(e.GetMessage().Contains("topN"));
     }
 
     public virtual void TestInvalidK()
     {
-        TopDocs td1 = new TopDocs(new TotalHits(100, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[0]);
-        TopDocs td2 = new TopDocs(new TotalHits(80, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[0]);
+        TopDocs td1 = new TopDocs(new TotalHits(100, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[0]);
+        TopDocs td2 = new TopDocs(new TotalHits(80, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), new ScoreDoc[0]);
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => TopDocs.Rrf(3, 0, new TopDocs[] { td1, td2 }));
         AssertTrue(e.GetMessage().Contains("k"));
     }

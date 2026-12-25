@@ -444,7 +444,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
             // StringField stores as STRING — use the matching storedType so stored-value round-trip is
             // comparable between the two paths.
-            batchW.AddBatch(SimpleBatch(totalDocs, new ArrayBinaryColumn("field", storedIndexed, docIds, refs, StoredValue.Type.STRING)));
+            batchW.AddBatch(SimpleBatch(totalDocs, new ArrayBinaryColumn("field", storedIndexed, docIds, refs, StoredValueType.STRING)));
         }
 
         Directory singleDir = NewDirectory();
@@ -480,8 +480,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
             StoredFields singleStored = singleLeaf.StoredFields();
             for (int d = 0; d < totalDocs; d++)
             {
-                IndexableField bf = batchStored.Document(d).GetField("field");
-                IndexableField sf = singleStored.Document(d).GetField("field");
+                IIndexableField bf = batchStored.Document(d).GetField("field");
+                IIndexableField sf = singleStored.Document(d).GetField("field");
                 if (sf == null)
                 {
                     AssertNull("doc " + d + " should have no stored field", bf);
@@ -1022,7 +1022,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(6, leaf.MaxDoc());
         AssertEquals(2, leaf.NumDocs());
-        Bits liveDocs = leaf.GetLiveDocs();
+        IBits liveDocs = leaf.GetLiveDocs();
         FloatVectorValues vv = leaf.GetFloatVectorValues("v");
         KnnVectorValues.DocIndexIterator it = vv.GetEnumerator();
         int live = 0;
@@ -1277,7 +1277,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig();
-        config.SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG)));
+        config.SetIndexSort(new Sort(new SortField("sort", SortFieldType.LONG)));
         IndexWriter w = new IndexWriter(dir, config);
         // Out-of-order: input is 30, 10, 20 — segment should reorder to 10, 20, 30.
         long[] values = new long[]
@@ -1631,12 +1631,12 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     private delegate T DocFn<T>(ParityDoc d);
 
-    private static void AddLongTupleColumn(IList<Column> cols, string name, IndexableFieldType type, ParityDoc[] docs, int from, int toExcl, DocFn<long?> getter)
+    private static void AddLongTupleColumn(IList<Column> cols, string name, IIndexableFieldType type, ParityDoc[] docs, int from, int toExcl, DocFn<long?> getter)
     {
         AddLongTupleColumn(cols, name, type, LongColumn.NumericKindEnum.LONG, docs, from, toExcl, getter);
     }
 
-    private static void AddLongTupleColumn(IList<Column> cols, string name, IndexableFieldType type, LongColumn.NumericKindEnum kind, ParityDoc[] docs, int from, int toExcl, DocFn<long?> getter)
+    private static void AddLongTupleColumn(IList<Column> cols, string name, IIndexableFieldType type, LongColumn.NumericKindEnum kind, ParityDoc[] docs, int from, int toExcl, DocFn<long?> getter)
     {
         int n = 0;
         for (int i = from; i < toExcl; i++)
@@ -1661,7 +1661,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         cols.Add(new ArrayLongColumn(name, type, kind, docIds, values));
     }
 
-    private static void AddLongMultiColumn(IList<Column> cols, string name, IndexableFieldType type, ParityDoc[] docs, int from, int toExcl, DocFn<long[]> getter)
+    private static void AddLongMultiColumn(IList<Column> cols, string name, IIndexableFieldType type, ParityDoc[] docs, int from, int toExcl, DocFn<long[]> getter)
     {
         int n = 0;
         for (int i = from; i < toExcl; i++)
@@ -1693,7 +1693,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         cols.Add(new ArrayLongColumn(name, type, docIds, values));
     }
 
-    private static void AddBinaryTupleColumn(IList<Column> cols, string name, IndexableFieldType type, ParityDoc[] docs, int from, int toExcl, DocFn<BytesRef> getter)
+    private static void AddBinaryTupleColumn(IList<Column> cols, string name, IIndexableFieldType type, ParityDoc[] docs, int from, int toExcl, DocFn<BytesRef> getter)
     {
         int n = 0;
         for (int i = from; i < toExcl; i++)
@@ -1718,7 +1718,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         cols.Add(new ArrayBinaryColumn(name, type, docIds, values));
     }
 
-    private static void AddBinaryMultiColumn(IList<Column> cols, string name, IndexableFieldType type, ParityDoc[] docs, int from, int toExcl, DocFn<BytesRef[]> getter)
+    private static void AddBinaryMultiColumn(IList<Column> cols, string name, IIndexableFieldType type, ParityDoc[] docs, int from, int toExcl, DocFn<BytesRef[]> getter)
     {
         int n = 0;
         for (int i = from; i < toExcl; i++)
@@ -1750,7 +1750,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         cols.Add(new ArrayBinaryColumn(name, type, docIds, values));
     }
 
-    private static void AddFloatVectorColumn(IList<Column> cols, string name, IndexableFieldType type, ParityDoc[] docs, int from, int toExcl)
+    private static void AddFloatVectorColumn(IList<Column> cols, string name, IIndexableFieldType type, ParityDoc[] docs, int from, int toExcl)
     {
         int n = 0;
         for (int i = from; i < toExcl; i++)
@@ -1834,8 +1834,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
             for (int i = 0; i < numDocs; i++)
             {
                 BytesRef expected = docs[i].binStored;
-                IndexableField dF = dSF.Document(i).GetField("bin_stored");
-                IndexableField bF = bSF.Document(i).GetField("bin_stored");
+                IIndexableField dF = dSF.Document(i).GetField("bin_stored");
+                IIndexableField bF = bSF.Document(i).GetField("bin_stored");
                 if (expected == null)
                 {
                     AssertNull("doc " + i + " bin_stored doc-path", dF);

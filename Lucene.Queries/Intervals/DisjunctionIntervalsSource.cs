@@ -63,12 +63,12 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         return new DisjunctionIntervalIterator(subIterators);
     }
 
-    public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
+    public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        IList<IntervalMatchesIterator> subMatches = new List<IntervalMatchesIterator>();
+        IList<IIntervalMatchesIterator> subMatches = new List<IIntervalMatchesIterator>();
         foreach (IntervalsSource subSource in subSources)
         {
-            IntervalMatchesIterator mi = subSource.Matches(field, ctx, doc);
+            IIntervalMatchesIterator mi = subSource.Matches(field, ctx, doc);
             if (mi != null)
             {
                 subMatches.Add(mi);
@@ -112,7 +112,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
     public override void Visit(string field, QueryVisitor visitor)
     {
         Query parent = new IntervalQuery(field, this);
-        QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.SHOULD, parent);
+        QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, parent);
         foreach (IntervalsSource source in subSources)
         {
             source.Visit(field, v);
@@ -393,7 +393,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         }
     }
 
-    private record DisjunctionMatchesIterator(DisjunctionIntervalIterator it, IList<IntervalMatchesIterator> subs) : IntervalMatchesIterator
+    private record DisjunctionMatchesIterator(DisjunctionIntervalIterator it, IList<IIntervalMatchesIterator> subs) : IIntervalMatchesIterator
     {
         public virtual bool Next()
         {
@@ -422,7 +422,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
             return subs[ord].EndOffset();
         }
 
-        public virtual MatchesIterator GetSubMatches()
+        public virtual IMatchesIterator GetSubMatches()
         {
             int ord = it.CurrentOrd();
             return subs[ord].GetSubMatches();

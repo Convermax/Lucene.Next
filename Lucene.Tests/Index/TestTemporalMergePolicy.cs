@@ -225,7 +225,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
         return new TemporalMergePolicy.SegmentDateRange(0, maxMillis);
     }
 
-    private record StubMergeContext(IDictionary<SegmentCommitInfo, int> deleteCounts, ISet<SegmentCommitInfo> mergingSegments) : MergePolicy.MergeContext
+    private record StubMergeContext(IDictionary<SegmentCommitInfo, int> deleteCounts, ISet<SegmentCommitInfo> mergingSegments) : MergePolicy.IMergeContext
     {
         internal StubMergeContext() : this(Collections.EmptyMap<SegmentCommitInfo, int>(), Collections.EmptySet<SegmentCommitInfo>())
         {

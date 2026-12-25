@@ -12,12 +12,12 @@ namespace Lucene.Search;
 /// twice, once for each collector, rather than using this wrapper on a single search.
 /// </para>
 /// </summary>
-public class MultiCollector : Collector
+public class MultiCollector : ICollector
 {
     /// <summary>
-    /// See <see cref="Wrap(Collector[])"/>.
+    /// See <see cref="Wrap(ICollector[])"/>.
     /// </summary>
-    public static Collector Wrap(params Collector[] collectors)
+    public static ICollector Wrap(params ICollector[] collectors)
     {
         return Wrap(Arrays.AsList(collectors));
     }
@@ -33,13 +33,13 @@ public class MultiCollector : Collector
     /// </summary>
     /// <exception cref="ArgumentException">if either 0 collectors were input, or all collectors are
     ///     <c>null</c>.</exception>
-    public static Collector Wrap(IEnumerable<Collector> collectors)
+    public static ICollector Wrap(IEnumerable<ICollector> collectors)
     {
         // For the user's convenience, we allow null collectors to be passed.
         // However, to improve performance, these null collectors are found
         // and dropped from the array we save for actual collection time.
         int n = 0;
-        foreach (Collector c in collectors)
+        foreach (ICollector c in collectors)
         {
             if (c != null)
             {
@@ -54,8 +54,8 @@ public class MultiCollector : Collector
         else if (n == 1)
         {
             // only 1 Collector - return it.
-            Collector col = null;
-            foreach (Collector c in collectors)
+            ICollector col = null;
+            foreach (ICollector c in collectors)
             {
                 if (c != null)
                 {
@@ -68,9 +68,9 @@ public class MultiCollector : Collector
         }
         else
         {
-            Collector[] colls = new Collector[n];
+            ICollector[] colls = new ICollector[n];
             n = 0;
-            foreach (Collector c in collectors)
+            foreach (ICollector c in collectors)
             {
                 if (c != null)
                 {
@@ -83,12 +83,12 @@ public class MultiCollector : Collector
     }
 
     private readonly bool cacheScores;
-    private readonly Collector[] collectors;
-    private MultiCollector(params Collector[] collectors)
+    private readonly ICollector[] collectors;
+    private MultiCollector(params ICollector[] collectors)
     {
         this.collectors = collectors;
         int numNeedsScores = 0;
-        foreach (Collector collector in collectors)
+        foreach (ICollector collector in collectors)
         {
             if (collector.ScoreMode().NeedsScores())
             {
@@ -102,7 +102,7 @@ public class MultiCollector : Collector
     public virtual ScoreMode ScoreMode()
     {
         ScoreMode? scoreMode = null;
-        foreach (Collector collector in collectors)
+        foreach (ICollector collector in collectors)
         {
             if (scoreMode == null)
             {
@@ -126,13 +126,13 @@ public class MultiCollector : Collector
         return scoreMode.Value;
     }
 
-    public virtual LeafCollector GetLeafCollector(LeafReaderContext context)
+    public virtual ILeafCollector GetLeafCollector(LeafReaderContext context)
     {
-        IList<LeafCollector> leafCollectors = new List<LeafCollector>(collectors.Length);
+        IList<ILeafCollector> leafCollectors = new List<ILeafCollector>(collectors.Length);
         ScoreMode? leafScoreMode = null;
-        foreach (Collector collector in collectors)
+        foreach (ICollector collector in collectors)
         {
-            LeafCollector leafCollector;
+            ILeafCollector leafCollector;
             try
             {
                 leafCollector = collector.GetLeafCollector(context);
@@ -168,7 +168,7 @@ public class MultiCollector : Collector
                 return leafCollectors[0];
             }
 
-            LeafCollector collector = new MultiLeafCollector(leafCollectors, ScoreMode() == Search.ScoreMode.TOP_SCORES);
+            ILeafCollector collector = new MultiLeafCollector(leafCollectors, ScoreMode() == Search.ScoreMode.TOP_SCORES);
             if (cacheScores)
             {
                 collector = ScoreCachingWrappingScorer.Wrap(collector);
@@ -180,7 +180,7 @@ public class MultiCollector : Collector
 
     public virtual void SetWeight(Weight weight)
     {
-        foreach (Collector collector in collectors)
+        foreach (ICollector collector in collectors)
         {
             collector.SetWeight(weight);
         }
@@ -189,17 +189,17 @@ public class MultiCollector : Collector
     /// <summary>
     /// Provides access to the wrapped <c>Collector</c>s for advanced use-cases
     /// </summary>
-    public virtual Collector[] GetCollectors()
+    public virtual ICollector[] GetCollectors()
     {
         return collectors;
     }
 
-    private class MultiLeafCollector : LeafCollector
+    private class MultiLeafCollector : ILeafCollector
     {
-        private readonly LeafCollector[] collectors;
+        private readonly ILeafCollector[] collectors;
         private readonly float[] minScores;
         private readonly bool skipNonCompetitiveScores;
-        internal MultiLeafCollector(IList<LeafCollector> collectors, bool skipNonCompetitive)
+        internal MultiLeafCollector(IList<ILeafCollector> collectors, bool skipNonCompetitive)
         {
             this.collectors = collectors.ToArray();
             this.skipNonCompetitiveScores = skipNonCompetitive;
@@ -212,7 +212,7 @@ public class MultiCollector : Collector
             {
                 for (int i = 0; i < collectors.Length; ++i)
                 {
-                    LeafCollector c = collectors[i];
+                    ILeafCollector c = collectors[i];
                     if (c != null)
                     {
                         c.SetScorer(new MinCompetitiveScoreAwareScorable(scorer, i, minScores));
@@ -224,7 +224,7 @@ public class MultiCollector : Collector
                 scorer = new AnonymousFilterScorable(scorer);
                 for (int i = 0; i < collectors.Length; ++i)
                 {
-                    LeafCollector c = collectors[i];
+                    ILeafCollector c = collectors[i];
                     if (c != null)
                     {
                         c.SetScorer(scorer);
@@ -305,7 +305,7 @@ public class MultiCollector : Collector
         {
             for (int i = 0; i < collectors.Length; i++)
             {
-                LeafCollector collector = collectors[i];
+                ILeafCollector collector = collectors[i];
                 if (collector != null)
                 {
                     try
@@ -329,7 +329,7 @@ public class MultiCollector : Collector
         {
             for (int i = 0; i < collectors.Length; i++)
             {
-                LeafCollector collector = collectors[i];
+                ILeafCollector collector = collectors[i];
                 if (collector != null)
                 {
                     try
@@ -351,7 +351,7 @@ public class MultiCollector : Collector
 
         public virtual void Finish()
         {
-            foreach (LeafCollector collector in collectors)
+            foreach (ILeafCollector collector in collectors)
             {
                 if (collector != null)
                 {

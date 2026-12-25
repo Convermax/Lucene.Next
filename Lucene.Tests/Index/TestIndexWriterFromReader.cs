@@ -318,7 +318,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         AssertEquals(1, r.MaxDoc());
         w.Dispose();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        iwc.SetOpenMode(OpenMode.CREATE);
         iwc.SetIndexCommit(r.GetIndexCommit());
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {

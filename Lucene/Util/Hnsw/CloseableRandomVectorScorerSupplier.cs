@@ -2,29 +2,29 @@ namespace Lucene.Util.Hnsw;
 
 /// <summary>
 /// <para>
-/// A supplier that creates <see cref="UpdateableRandomVectorScorer"/> from an ordinal. Caller should be
+/// A supplier that creates <see cref="IUpdateableRandomVectorScorer"/> from an ordinal. Caller should be
 /// sure to close after use
 /// </para>
 /// <para>
-/// NOTE: the <c>Copy()</c> returned <see cref="RandomVectorScorerSupplier"/> is not necessarily
+/// NOTE: the <c>Copy()</c> returned <see cref="IRandomVectorScorerSupplier"/> is not necessarily
 /// closeable
 /// </para>
 /// </summary>
-public interface CloseableRandomVectorScorerSupplier : IDisposable, RandomVectorScorerSupplier
+public interface ICloseableRandomVectorScorerSupplier : IDisposable, IRandomVectorScorerSupplier
 {
     int TotalVectorCount();
-    static CloseableRandomVectorScorerSupplier Create(RandomVectorScorerSupplier supplier, int totalVectorCount, IDisposable onClose)
+    static ICloseableRandomVectorScorerSupplier Create(IRandomVectorScorerSupplier supplier, int totalVectorCount, IDisposable onClose)
     {
         return new AnonymousCloseableRandomVectorScorerSupplier(supplier, totalVectorCount, onClose);
     }
 
-    class AnonymousCloseableRandomVectorScorerSupplier : CloseableRandomVectorScorerSupplier
+    class AnonymousCloseableRandomVectorScorerSupplier : ICloseableRandomVectorScorerSupplier
     {
-        private RandomVectorScorerSupplier supplier;
+        private IRandomVectorScorerSupplier supplier;
         private int totalVectorCount;
         private IDisposable onClose;
 
-        public AnonymousCloseableRandomVectorScorerSupplier(RandomVectorScorerSupplier supplier, int totalVectorCount, IDisposable onClose)
+        public AnonymousCloseableRandomVectorScorerSupplier(IRandomVectorScorerSupplier supplier, int totalVectorCount, IDisposable onClose)
         {
             this.supplier = supplier;
             this.totalVectorCount = totalVectorCount;
@@ -41,12 +41,12 @@ public interface CloseableRandomVectorScorerSupplier : IDisposable, RandomVector
             onClose.Dispose();
         }
 
-        public UpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer Scorer()
         {
             return supplier.Scorer();
         }
 
-        public RandomVectorScorerSupplier Copy()
+        public IRandomVectorScorerSupplier Copy()
         {
             return supplier.Copy();
         }

@@ -9,7 +9,7 @@ public class TestWord2VecSynonymFilterFactory : BaseTokenStreamFactoryTestCase
     private static readonly string WORD2VEC_MODEL_FILE = "word2vec-model.zip";
     public virtual void TestInform()
     {
-        ResourceLoader loader = new ClasspathResourceLoader(GetType());
+        IResourceLoader loader = new ClasspathResourceLoader(GetType());
         AssertTrue("loader is null and it shouldn't be", loader != null);
         Word2VecSynonymFilterFactory factory = (Word2VecSynonymFilterFactory)TokenFilterFactory(FACTORY_NAME, "model", WORD2VEC_MODEL_FILE, "minAcceptedSimilarity", "0.7");
         Word2VecSynonymProvider synonymProvider = factory.GetSynonymProvider();

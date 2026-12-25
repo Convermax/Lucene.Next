@@ -19,27 +19,27 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         this.@delegate = @delegate;
     }
 
-    public override Bits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
+    public override IBits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
     {
-        Bits raw = @delegate.ReadLiveDocs(dir, info, context);
+        IBits raw = @delegate.ReadLiveDocs(dir, info, context);
         if (Asserts.Enabled && !(raw != null))
             throw new InvalidOperationException("raw!=null");
         Check(raw, info.info.MaxDoc(), info.GetDelCount());
-        if (raw is LiveDocs)
+        if (raw is ILiveDocs)
         {
-            return new AssertingLiveDocs((LiveDocs)raw);
+            return new AssertingLiveDocs((ILiveDocs)raw);
         }
 
         return new AssertingBits(raw);
     }
 
-    public override void WriteLiveDocs(Bits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
+    public override void WriteLiveDocs(IBits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
     {
         Check(bits, info.info.MaxDoc(), info.GetDelCount() + newDelCount);
         @delegate.WriteLiveDocs(bits, dir, info, newDelCount, context);
     }
 
-    private void Check(Bits bits, int expectedLength, int expectedDeleteCount)
+    private void Check(IBits bits, int expectedLength, int expectedDeleteCount)
     {
         if (Asserts.Enabled && !(bits.Length() == expectedLength))
             throw new InvalidOperationException("bits.Length()==expectedLength");
@@ -66,10 +66,10 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         return "AssertingLiveDocsFormat{" + "delegate=" + @delegate + "}";
     }
 
-    internal class AssertingBits : Bits
+    internal class AssertingBits : IBits
     {
-        internal readonly Bits @in;
-        internal AssertingBits(Bits @in)
+        internal readonly IBits @in;
+        internal AssertingBits(IBits @in)
         {
             this.@in = @in;
             if (Asserts.Enabled && !(@in.Length() >= 0))
@@ -103,10 +103,10 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         }
     }
 
-    internal class AssertingLiveDocs : AssertingBits, LiveDocs
+    internal class AssertingLiveDocs : AssertingBits, ILiveDocs
     {
-        private readonly LiveDocs liveDocs;
-        internal AssertingLiveDocs(LiveDocs liveDocs) : base(liveDocs)
+        private readonly ILiveDocs liveDocs;
+        internal AssertingLiveDocs(ILiveDocs liveDocs) : base(liveDocs)
         {
             this.liveDocs = liveDocs;
         }

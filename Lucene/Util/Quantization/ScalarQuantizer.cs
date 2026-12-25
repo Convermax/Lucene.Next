@@ -665,7 +665,7 @@ public class ScalarQuantizer
         {
             corr.Reset();
             ScalarQuantizer quantizer = new ScalarQuantizer(lowerQuantile, upperQuantile, bits);
-            ScalarQuantizedVectorSimilarity scalarQuantizedVectorSimilarity = ScalarQuantizedVectorSimilarity.FromVectorSimilarity(function, quantizer.GetConstantMultiplier(), quantizer.bits);
+            IScalarQuantizedVectorSimilarity scalarQuantizedVectorSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(function, quantizer.GetConstantMultiplier(), quantizer.bits);
             for (int i = 0; i < nearestNeighbors.Count; i++)
             {
                 float queryCorrection = quantizer.Quantize(vectors[i], query, function);

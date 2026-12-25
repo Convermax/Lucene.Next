@@ -28,7 +28,7 @@ namespace Lucene.Analysis.Hunspell;
 /// <para>Since: 3.5.0</para>
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
-public class HunspellStemFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class HunspellStemFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -73,7 +73,7 @@ public class HunspellStemFilterFactory : TokenFilterFactory, ResourceLoaderAware
         throw DefaultCtorException();
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         string[] dicts = dictionaryFiles.SplitJava(",");
         Stream affix = null;

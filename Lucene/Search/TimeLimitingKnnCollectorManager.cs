@@ -4,13 +4,13 @@ using Lucene.Search.Knn;
 namespace Lucene.Search;
 
 /// <summary>
-/// A <see cref="KnnCollectorManager"/> that collects results with a timeout.
+/// A <see cref="IKnnCollectorManager"/> that collects results with a timeout.
 /// </summary>
-public class TimeLimitingKnnCollectorManager : KnnCollectorManager
+public class TimeLimitingKnnCollectorManager : IKnnCollectorManager
 {
-    private readonly KnnCollectorManager @delegate;
+    private readonly IKnnCollectorManager @delegate;
     private readonly QueryTimeout queryTimeout;
-    public TimeLimitingKnnCollectorManager(KnnCollectorManager @delegate, QueryTimeout timeout)
+    public TimeLimitingKnnCollectorManager(IKnnCollectorManager @delegate, QueryTimeout timeout)
     {
         this.@delegate = @delegate;
         this.queryTimeout = timeout;
@@ -24,9 +24,9 @@ public class TimeLimitingKnnCollectorManager : KnnCollectorManager
         return queryTimeout;
     }
 
-    public virtual KnnCollector NewCollector(int visitedLimit, KnnSearchStrategy searchStrategy, LeafReaderContext context)
+    public virtual IKnnCollector NewCollector(int visitedLimit, KnnSearchStrategy searchStrategy, LeafReaderContext context)
     {
-        KnnCollector collector = @delegate.NewCollector(visitedLimit, searchStrategy, context);
+        IKnnCollector collector = @delegate.NewCollector(visitedLimit, searchStrategy, context);
         if (queryTimeout == null)
         {
             return collector;
@@ -35,9 +35,9 @@ public class TimeLimitingKnnCollectorManager : KnnCollectorManager
         return new TimeLimitingKnnCollector(this, collector);
     }
 
-    internal class TimeLimitingKnnCollector : KnnCollector.Decorator
+    internal class TimeLimitingKnnCollector : IKnnCollector.Decorator
     {
-        public TimeLimitingKnnCollector(TimeLimitingKnnCollectorManager pclass, KnnCollector collector) : base(collector)
+        public TimeLimitingKnnCollector(TimeLimitingKnnCollectorManager pclass, IKnnCollector collector) : base(collector)
         {
             this.pclass = pclass;
         }
@@ -51,7 +51,7 @@ public class TimeLimitingKnnCollectorManager : KnnCollectorManager
         {
             TopDocs docs = base.TopDocs();
             // Mark results as partial if timeout is met
-            TotalHits.Relation relation = this.pclass.queryTimeout() ? TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO : docs.totalHits.relation;
+            TotalHitsRelation relation = this.pclass.queryTimeout() ? TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO : docs.totalHits.relation;
             return new TopDocs(new TotalHits(docs.totalHits.value, relation), docs.scoreDocs);
         }
 

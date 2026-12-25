@@ -8,7 +8,7 @@ namespace Lucene.Util;
 /// (append only), using copy, and then retrieve slices (BytesRef) into it using fill.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public sealed class PagedBytes : Accountable
+public sealed class PagedBytes : IAccountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PagedBytes));
     private byte[][] blocks = new byte[16][];
@@ -27,7 +27,7 @@ public sealed class PagedBytes : Accountable
     /// Provides methods to read BytesRefs from a frozen PagedBytes.
     /// </summary>
     /// <seealso cref="Freeze"/>
-    public sealed class Reader : Accountable
+    public sealed class Reader : IAccountable
     {
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Reader));
         private readonly byte[][] blocks;

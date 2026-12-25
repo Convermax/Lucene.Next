@@ -10,22 +10,22 @@ public class TestNonPruningSortField : LuceneTestCase
 {
     public virtual void TestEqualsHashCodeToString()
     {
-        SortField plain = new SortField("f", SortField.Type.LONG, true);
+        SortField plain = new SortField("f", SortFieldType.LONG, true);
         SortField wrapped = SortField.WithoutPruning(plain);
-        AssertEquals(wrapped, SortField.WithoutPruning(new SortField("f", SortField.Type.LONG, true)));
+        AssertEquals(wrapped, SortField.WithoutPruning(new SortField("f", SortFieldType.LONG, true)));
         AssertEquals(wrapped.GetHashCode(), SortField.WithoutPruning(plain).GetHashCode());
         AssertNotEquals(wrapped, plain);
         AssertNotEquals(plain, wrapped);
         AssertSame(wrapped, SortField.WithoutPruning(wrapped));
         AssertTrue(wrapped.ToString().Contains("no pruning"));
         AssertEquals("f", wrapped.GetField());
-        AssertEquals(SortField.Type.LONG, wrapped.GetType());
+        AssertEquals(SortFieldType.LONG, wrapped.GetType());
         AssertTrue(wrapped.GetReverse());
     }
 
     public virtual void TestCannotBeIndexSort()
     {
-        SortField plain = new SortField("f", SortField.Type.LONG);
+        SortField plain = new SortField("f", SortFieldType.LONG);
         SortField wrapped = SortField.WithoutPruning(plain);
         AssertNotNull(plain.GetIndexSorter());
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => wrapped.GetIndexSorter());
@@ -34,7 +34,7 @@ public class TestNonPruningSortField : LuceneTestCase
 
     public virtual void TestRewrite()
     {
-        SortField plain = new SortField("f", SortField.Type.LONG);
+        SortField plain = new SortField("f", SortFieldType.LONG);
         SortField wrapped = SortField.WithoutPruning(plain);
         AssertSame(wrapped, wrapped.Rewrite(null));
     }
@@ -55,7 +55,7 @@ public class TestNonPruningSortField : LuceneTestCase
         using (DirectoryReader reader = DirectoryReader.Open(dir))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
-            SortField plain = new SortField("f", SortField.Type.LONG);
+            SortField plain = new SortField("f", SortFieldType.LONG);
             TopDocs expected = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, new Sort(plain));
             TopDocs actual = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, new Sort(SortField.WithoutPruning(plain)));
             AssertEquals(expected.scoreDocs.Length, actual.scoreDocs.Length);

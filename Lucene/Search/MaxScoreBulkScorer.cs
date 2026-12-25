@@ -75,7 +75,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     // minimum window size based on the average number of candidate matches per outer window, to keep
     // the per-window overhead under control.
     private int minWindowSize = 1;
-    public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+    public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         collector.SetScorer(scorable);
         // This scorer computes outer windows based on impacts that are stored in the index. These outer
@@ -158,7 +158,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         return NextCandidate(max);
     }
 
-    private void ScoreInnerWindow(LeafCollector collector, Bits acceptDocs, int max, DisiWrapper filter)
+    private void ScoreInnerWindow(ILeafCollector collector, IBits acceptDocs, int max, DisiWrapper filter)
     {
         if (filter != null)
         {
@@ -185,7 +185,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         }
     }
 
-    private void ScoreInnerWindowWithFilter(LeafCollector collector, Bits acceptDocs, int max, DisiWrapper filter)
+    private void ScoreInnerWindowWithFilter(ILeafCollector collector, IBits acceptDocs, int max, DisiWrapper filter)
     {
         DisiWrapper top = essentialQueue.Top();
         if (Asserts.Enabled && !(top.doc < max))
@@ -219,7 +219,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         ScoreNonEssentialClauses(collector, docAndScoreAccBuffer, firstEssentialScorer);
     }
 
-    private void FillScoreBufferViaBitSet(DisiWrapper top, Bits acceptDocs, int innerWindowMax)
+    private void FillScoreBufferViaBitSet(DisiWrapper top, IBits acceptDocs, int innerWindowMax)
     {
         filterMatchesBits.bits.Clear();
         int innerWindowMin = top.doc;
@@ -258,7 +258,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         FlushWindowToDocAndScoreAccBuffer(innerWindowMin, innerWindowSize);
     }
 
-    private void FillScoreBufferViaLeapFrog(DisiWrapper top, Bits acceptDocs, int innerWindowMax)
+    private void FillScoreBufferViaLeapFrog(DisiWrapper top, IBits acceptDocs, int innerWindowMax)
     {
         while (top.doc < innerWindowMax)
         {
@@ -311,7 +311,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     /// caller is responsible for populating <c>DocAndScoreAccBuffer</c> from the window afterwards.
     /// </summary>
     /// <param name="acceptDocs">docs to accept, passed to <see cref="Scorer.NextDocsAndScores"/></param>
-    private void CollectEssentialScoresIntoWindow(DisiWrapper top, int innerWindowMax, int innerWindowMin, Bits acceptDocs)
+    private void CollectEssentialScoresIntoWindow(DisiWrapper top, int innerWindowMax, int innerWindowMin, IBits acceptDocs)
     {
         do
         {
@@ -351,7 +351,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         windowMatches.Clear(0, innerWindowSize);
     }
 
-    private void ScoreInnerWindowSingleEssentialClause(LeafCollector collector, Bits acceptDocs, int upTo)
+    private void ScoreInnerWindowSingleEssentialClause(ILeafCollector collector, IBits acceptDocs, int upTo)
     {
         DisiWrapper top = essentialQueue.Top();
         // single essential clause in this window, we can iterate it directly and skip the bitset.
@@ -366,7 +366,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         essentialQueue.UpdateTop();
     }
 
-    private void ScoreInnerWindowMultipleEssentialClauses(LeafCollector collector, Bits acceptDocs, int max)
+    private void ScoreInnerWindowMultipleEssentialClauses(ILeafCollector collector, IBits acceptDocs, int max)
     {
         DisiWrapper top = essentialQueue.Top();
         int innerWindowMin = top.doc;
@@ -381,7 +381,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     /// <summary>
     /// A wrapper around <see cref="FixedBitSet"/> that supports setting an offset.
     /// </summary>
-    private sealed class OffsetBits : Bits
+    private sealed class OffsetBits : IBits
     {
         internal readonly FixedBitSet bits;
         private readonly int maxDoc;
@@ -477,7 +477,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         }
     }
 
-    private void ScoreNonEssentialClauses(LeafCollector collector, DocAndScoreAccBuffer buffer, int numNonEssentialClauses)
+    private void ScoreNonEssentialClauses(ILeafCollector collector, DocAndScoreAccBuffer buffer, int numNonEssentialClauses)
     {
         numCandidates += buffer.size;
         for (int i = numNonEssentialClauses - 1; i >= 0; --i)

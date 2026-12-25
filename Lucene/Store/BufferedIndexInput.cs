@@ -3,7 +3,7 @@ namespace Lucene.Store;
 /// <summary>
 /// Base implementation class for buffered <see cref="IndexInput"/>.
 /// </summary>
-public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
+public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
 {
     private static readonly ByteBuffer EMPTY_BYTEBUFFER = ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
     /// <summary>
@@ -403,10 +403,10 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     {
         switch (context.DoContext())
         {
-            case IOContext.Context.MERGE:
+            case UsageContext.MERGE:
                 return MERGE_BUFFER_SIZE;
-            case IOContext.Context.DEFAULT:
-            case IOContext.Context.FLUSH:
+            case UsageContext.DEFAULT:
+            case UsageContext.FLUSH:
             default:
                 return BUFFER_SIZE;
         }

@@ -18,7 +18,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
     /// Represents the metadata for one term. On an FST, only long[] part is 'shared' and pushed
     /// towards root. byte[] and term stats will be kept on deeper arcs.
     /// </summary>
-    internal class TermData : Accountable
+    internal class TermData : IAccountable
     {
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermData));
         internal byte[] bytes;

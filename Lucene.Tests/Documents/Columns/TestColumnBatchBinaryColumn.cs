@@ -540,7 +540,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             values[i] = NewBytesRef(raw[i]);
         }
 
-        w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("val", type, new int[] { 0, 1, 2 }, values, StoredValue.Type.STRING)));
+        w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("val", type, new int[] { 0, 1, 2 }, values, StoredValueType.STRING)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         StoredFields storedFields = leaf.StoredFields();
@@ -561,7 +561,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         FieldType type = new FieldType();
         type.SetStored(true);
         type.Freeze();
-        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("val", type, new int[] { 0 }, new BytesRef[] { NewBytesRef("x") }, StoredValue.Type.DATA_INPUT))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("val", type, new int[] { 0 }, new BytesRef[] { NewBytesRef("x") }, StoredValueType.DATA_INPUT))));
         w.Dispose();
         dir.Dispose();
     }

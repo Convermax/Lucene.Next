@@ -2,7 +2,7 @@ using Lucene.Index;
 
 namespace Lucene.Tests.Index;
 
-public class MockIndexWriterEventListener : IndexWriterEventListener
+public class MockIndexWriterEventListener : IIndexWriterEventListener
 {
     private bool beginMergeCalled = false;
     private bool endMergeCalled = false;

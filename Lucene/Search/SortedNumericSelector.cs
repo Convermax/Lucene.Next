@@ -33,9 +33,9 @@ public class SortedNumericSelector
     /// Wraps a multi-valued SortedNumericDocValues as a single-valued view, using the specified
     /// selector and numericType.
     /// </summary>
-    public static NumericDocValues Wrap(SortedNumericDocValues sortedNumeric, Type selector, SortField.Type numericType)
+    public static NumericDocValues Wrap(SortedNumericDocValues sortedNumeric, Type selector, SortFieldType numericType)
     {
-        if (numericType != SortField.Type.INT && numericType != SortField.Type.LONG && numericType != SortField.Type.FLOAT && numericType != SortField.Type.DOUBLE)
+        if (numericType != SortFieldType.INT && numericType != SortFieldType.LONG && numericType != SortFieldType.FLOAT && numericType != SortFieldType.DOUBLE)
         {
             throw new ArgumentException("numericType must be a numeric type");
         }
@@ -67,18 +67,18 @@ public class SortedNumericSelector
         // undo the numericutils sortability
         switch (numericType)
         {
-            case SortField.Type.FLOAT:
+            case SortFieldType.FLOAT:
                 return new AnonymousFilterNumericDocValues(view);
-            case SortField.Type.DOUBLE:
+            case SortFieldType.DOUBLE:
                 return new AnonymousFilterNumericDocValues1(view);
-            case SortField.Type.INT:
-            case SortField.Type.LONG:
-            case SortField.Type.CUSTOM:
-            case SortField.Type.DOC:
-            case SortField.Type.REWRITEABLE:
-            case SortField.Type.STRING:
-            case SortField.Type.STRING_VAL:
-            case SortField.Type.SCORE:
+            case SortFieldType.INT:
+            case SortFieldType.LONG:
+            case SortFieldType.CUSTOM:
+            case SortFieldType.DOC:
+            case SortFieldType.REWRITEABLE:
+            case SortFieldType.STRING:
+            case SortFieldType.STRING_VAL:
+            case SortFieldType.SCORE:
             default:
                 return view;
         }

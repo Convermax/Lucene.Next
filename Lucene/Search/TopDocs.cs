@@ -289,7 +289,7 @@ public class TopDocs
         }
 
         long totalHitCount = 0;
-        TotalHits.Relation totalHitsRelation = TotalHits.Relation.EQUAL_TO;
+        TotalHitsRelation totalHitsRelation = TotalHitsRelation.EQUAL_TO;
         int availHitCount = 0;
         for (int shardIDX = 0; shardIDX < shardHits.Length; shardIDX++)
         {
@@ -299,9 +299,9 @@ public class TopDocs
             totalHitCount += shard.totalHits.value;
             // If any hit count is a lower bound then the merged
             // total hit count is a lower bound as well
-            if (shard.totalHits.relation == TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO)
+            if (shard.totalHits.relation == TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO)
             {
-                totalHitsRelation = TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO;
+                totalHitsRelation = TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO;
             }
 
             if (shard.scoreDocs != null && shard.scoreDocs.Length > 0)
@@ -448,7 +448,7 @@ public class TopDocs
             rrfScoreDocs[i] = new ScoreDoc(doc, score, shardIndex);
         }
 
-        TotalHits totalHits = new TotalHits(totalHitCount, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO);
+        TotalHits totalHits = new TotalHits(totalHitCount, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO);
         return new TopDocs(totalHits, rrfScoreDocs);
     }
 }

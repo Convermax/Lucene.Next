@@ -27,7 +27,7 @@ namespace Lucene.Analysis.Miscellaneous;
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
 [Obsolete("Obsolete")]
-public class WordDelimiterFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class WordDelimiterFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     private static readonly int CATENATE_ALL = WordDelimiterFilter.CATENATE_ALL;
     private static readonly int CATENATE_NUMBERS = WordDelimiterFilter.CATENATE_NUMBERS;
@@ -123,7 +123,7 @@ public class WordDelimiterFilterFactory : TokenFilterFactory, ResourceLoaderAwar
         throw DefaultCtorException();
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         if (wordFiles != null)
         {

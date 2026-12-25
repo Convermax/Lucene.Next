@@ -6,18 +6,18 @@ namespace Lucene.Analysis.TokenAttributes;
 /// Default implementation of the common attributes used by Lucene:
 ///
 /// <list type="bullet">
-/// <item><description><see cref="CharTermAttribute"/></description></item>
-/// <item><description><see cref="TypeAttribute"/></description></item>
-/// <item><description><see cref="PositionIncrementAttribute"/></description></item>
-/// <item><description><see cref="PositionLengthAttribute"/></description></item>
-/// <item><description><see cref="OffsetAttribute"/></description></item>
-/// <item><description><see cref="TermFrequencyAttribute"/></description></item>
+/// <item><description><see cref="ICharTermAttribute"/></description></item>
+/// <item><description><see cref="ITypeAttribute"/></description></item>
+/// <item><description><see cref="IPositionIncrementAttribute"/></description></item>
+/// <item><description><see cref="IPositionLengthAttribute"/></description></item>
+/// <item><description><see cref="IOffsetAttribute"/></description></item>
+/// <item><description><see cref="ITermFrequencyAttribute"/></description></item>
 /// </list>
 /// </summary>
-public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, PositionIncrementAttribute, PositionLengthAttribute, OffsetAttribute, TermFrequencyAttribute
+public class PackedTokenAttributeImpl : CharTermAttribute, ITypeAttribute, IPositionIncrementAttribute, IPositionLengthAttribute, IOffsetAttribute, ITermFrequencyAttribute
 {
     private int startOffset, endOffset;
-    private string type = TypeAttribute.DEFAULT_TYPE;
+    private string type = ITypeAttribute.DEFAULT_TYPE;
     private int positionIncrement = 1;
     private int positionLength = 1;
     private int termFrequency = 1;
@@ -31,7 +31,7 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    /// <seealso cref="PositionIncrementAttribute"/>
+    /// <seealso cref="IPositionIncrementAttribute"/>
     public virtual void SetPositionIncrement(int positionIncrement)
     {
         if (positionIncrement < 0)
@@ -45,7 +45,7 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    /// <seealso cref="PositionIncrementAttribute"/>
+    /// <seealso cref="IPositionIncrementAttribute"/>
     public virtual int GetPositionIncrement()
     {
         return positionIncrement;
@@ -54,7 +54,7 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    /// <seealso cref="PositionLengthAttribute"/>
+    /// <seealso cref="IPositionLengthAttribute"/>
     public virtual void SetPositionLength(int positionLength)
     {
         if (positionLength < 1)
@@ -68,7 +68,7 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    /// <seealso cref="PositionLengthAttribute"/>
+    /// <seealso cref="IPositionLengthAttribute"/>
     public virtual int GetPositionLength()
     {
         return positionLength;
@@ -77,7 +77,7 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    /// <seealso cref="OffsetAttribute"/>
+    /// <seealso cref="IOffsetAttribute"/>
     public virtual int StartOffset()
     {
         return startOffset;
@@ -86,7 +86,7 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    /// <seealso cref="OffsetAttribute"/>
+    /// <seealso cref="IOffsetAttribute"/>
     public virtual int EndOffset()
     {
         return endOffset;
@@ -95,7 +95,7 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    /// <seealso cref="OffsetAttribute"/>
+    /// <seealso cref="IOffsetAttribute"/>
     public virtual void SetOffset(int startOffset, int endOffset)
     {
         if (startOffset < 0 || endOffset < startOffset)
@@ -110,7 +110,7 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    /// <seealso cref="TypeAttribute"/>
+    /// <seealso cref="ITypeAttribute"/>
     public virtual string Type()
     {
         return type;
@@ -119,7 +119,7 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
-    /// <seealso cref="TypeAttribute"/>
+    /// <seealso cref="ITypeAttribute"/>
     public virtual void SetType(string type)
     {
         this.type = type;
@@ -149,7 +149,7 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
         positionIncrement = positionLength = 1;
         termFrequency = 1;
         startOffset = endOffset = 0;
-        type = TypeAttribute.DEFAULT_TYPE;
+        type = ITypeAttribute.DEFAULT_TYPE;
     }
 
     /// <summary>
@@ -209,22 +209,22 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
         else
         {
             base.CopyTo(target);
-            ((OffsetAttribute)target).SetOffset(startOffset, endOffset);
-            ((PositionIncrementAttribute)target).SetPositionIncrement(positionIncrement);
-            ((PositionLengthAttribute)target).SetPositionLength(positionLength);
-            ((TypeAttribute)target).SetType(type);
-            ((TermFrequencyAttribute)target).SetTermFrequency(termFrequency);
+            ((IOffsetAttribute)target).SetOffset(startOffset, endOffset);
+            ((IPositionIncrementAttribute)target).SetPositionIncrement(positionIncrement);
+            ((IPositionLengthAttribute)target).SetPositionLength(positionLength);
+            ((ITypeAttribute)target).SetType(type);
+            ((ITermFrequencyAttribute)target).SetTermFrequency(termFrequency);
         }
     }
 
     public override void ReflectWith(AttributeReflector reflector)
     {
         base.ReflectWith(reflector);
-        reflector(typeof(OffsetAttribute), "startOffset", startOffset);
-        reflector(typeof(OffsetAttribute), "endOffset", endOffset);
-        reflector(typeof(PositionIncrementAttribute), "positionIncrement", positionIncrement);
-        reflector(typeof(PositionLengthAttribute), "positionLength", positionLength);
-        reflector(typeof(TypeAttribute), "type", type);
-        reflector(typeof(TermFrequencyAttribute), "termFrequency", termFrequency);
+        reflector(typeof(IOffsetAttribute), "startOffset", startOffset);
+        reflector(typeof(IOffsetAttribute), "endOffset", endOffset);
+        reflector(typeof(IPositionIncrementAttribute), "positionIncrement", positionIncrement);
+        reflector(typeof(IPositionLengthAttribute), "positionLength", positionLength);
+        reflector(typeof(ITypeAttribute), "type", type);
+        reflector(typeof(ITermFrequencyAttribute), "termFrequency", termFrequency);
     }
 }

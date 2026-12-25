@@ -22,7 +22,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 /// <seealso cref="ModifierQueryNode"/>
 public class BooleanModifierNode : ModifierQueryNode
 {
-    public BooleanModifierNode(QueryNode node, Modifier mod) : base(node, mod)
+    public BooleanModifierNode(IQueryNode node, Modifier mod) : base(node, mod)
     {
     }
 }

@@ -97,7 +97,7 @@ public sealed class TaskExecutor
     {
         Exception exc = null;
         IList<T> results = new List<T>(futures.Count);
-        foreach (Future<T> future in futures)
+        foreach (IFuture<T> future in futures)
         {
             try
             {
@@ -142,9 +142,9 @@ public sealed class TaskExecutor
         return true;
     }
 
-    private static void CancelAll<T>(IEnumerable<Future<T>> futures)
+    private static void CancelAll<T>(IEnumerable<IFuture<T>> futures)
     {
-        foreach (Future<T> future in futures)
+        foreach (IFuture<T> future in futures)
         {
             future.Cancel(false);
         }
@@ -153,8 +153,8 @@ public sealed class TaskExecutor
     private class Task<T> : FutureTask<T>
     {
         private readonly AtomicBoolean startedOrCancelled = new AtomicBoolean(false);
-        private readonly IReadOnlyCollection<Future<T>> futures;
-        public Task(Callable<T> callable, IReadOnlyCollection<Future<T>> futures) : base(callable)
+        private readonly IReadOnlyCollection<IFuture<T>> futures;
+        public Task(Callable<T> callable, IReadOnlyCollection<IFuture<T>> futures) : base(callable)
         {
             this.futures = futures;
         }

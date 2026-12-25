@@ -12,9 +12,9 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
     internal readonly bool hasProx;
     internal readonly bool hasOffsets;
     internal readonly bool isTermDoc;
-    internal PayloadAttribute payloadAttribute;
-    internal OffsetAttribute offsetAttribute;
-    internal TermFrequencyAttribute termFreqAtt;
+    internal IPayloadAttribute payloadAttribute;
+    internal IOffsetAttribute offsetAttribute;
+    internal ITermFrequencyAttribute termFreqAtt;
     /// <summary>
     /// Set to true if any token had a payload in the current segment.
     /// </summary>
@@ -38,7 +38,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         }
     }
 
-    internal override bool Start(IndexableField f, bool first)
+    internal override bool Start(IIndexableField f, bool first)
     {
         base.Start(f, first);
         termFreqAtt = fieldState.termFreqAttribute;

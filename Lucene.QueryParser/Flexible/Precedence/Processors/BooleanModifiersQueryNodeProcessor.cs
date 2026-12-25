@@ -36,13 +36,13 @@ namespace Lucene.QueryParsers.Flexible.Precedence.Processors;
 /// </remarks>
 public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
 {
-    private List<QueryNode> childrenBuffer = new List();
+    private List<IQueryNode> childrenBuffer = new List();
     private bool usingAnd = false;
     public BooleanModifiersQueryNodeProcessor()
     {
     }
 
-    public override QueryNode Process(QueryNode queryTree)
+    public override IQueryNode Process(IQueryNode queryTree)
     {
         Operator op = GetQueryConfigHandler()[ConfigurationKeys.DEFAULT_OPERATOR];
         if (op == null)
@@ -54,13 +54,13 @@ public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
         return base.Process(queryTree);
     }
 
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         if (node is AndQueryNode)
         {
             this.childrenBuffer.Clear();
-            IList<QueryNode> children = node.GetChildren();
-            foreach (QueryNode child in children)
+            IList<IQueryNode> children = node.GetChildren();
+            foreach (IQueryNode child in children)
             {
                 this.childrenBuffer.Add(ApplyModifier(child, ModifierQueryNode.Modifier.MOD_REQ));
             }
@@ -70,8 +70,8 @@ public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
         else if (this.usingAnd && node is BooleanQueryNode && !(node is OrQueryNode))
         {
             this.childrenBuffer.Clear();
-            IList<QueryNode> children = node.GetChildren();
-            foreach (QueryNode child in children)
+            IList<IQueryNode> children = node.GetChildren();
+            foreach (IQueryNode child in children)
             {
                 this.childrenBuffer.Add(ApplyModifier(child, ModifierQueryNode.Modifier.MOD_REQ));
             }
@@ -82,7 +82,7 @@ public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    private QueryNode ApplyModifier(QueryNode node, ModifierQueryNode.Modifier mod)
+    private IQueryNode ApplyModifier(IQueryNode node, ModifierQueryNode.Modifier mod)
     {
         // check if modifier is not already defined and is default
         if (!(node is ModifierQueryNode modNode))
@@ -100,12 +100,12 @@ public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

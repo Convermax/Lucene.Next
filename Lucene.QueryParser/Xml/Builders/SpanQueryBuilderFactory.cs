@@ -17,24 +17,24 @@ using System.Diagnostics;
 namespace Lucene.QueryParsers.Xml.Builders;
 
 /// <summary>
-/// Factory for <see cref="SpanQueryBuilder"/>s
+/// Factory for <see cref="ISpanQueryBuilder"/>s
 /// </summary>
-public class SpanQueryBuilderFactory : SpanQueryBuilder
+public class SpanQueryBuilderFactory : ISpanQueryBuilder
 {
-    private readonly Dictionary<string, SpanQueryBuilder> builders = new Dictionary();
+    private readonly Dictionary<string, ISpanQueryBuilder> builders = new Dictionary();
     public virtual Query GetQuery(Element e)
     {
         return GetSpanQuery(e);
     }
 
-    public virtual void AddBuilder(string nodeName, SpanQueryBuilder builder)
+    public virtual void AddBuilder(string nodeName, ISpanQueryBuilder builder)
     {
         builders.Put(nodeName, builder);
     }
 
     public virtual SpanQuery GetSpanQuery(Element e)
     {
-        SpanQueryBuilder builder = builders[e.GetNodeName()];
+        ISpanQueryBuilder builder = builders[e.GetNodeName()];
         if (builder == null)
         {
             throw new ParserException("No SpanQueryObjectBuilder defined for node " + e.GetNodeName());

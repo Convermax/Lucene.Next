@@ -10,7 +10,7 @@ namespace Lucene.Codecs.UniformSplit;
 /// <see cref="Terms"/> based on the Uniform Split technique.
 /// </para>
 /// <para>
-/// The <see cref="IndexDictionary">index dictionary</see> is lazy loaded only when <c>TermsEnum.SeekCeil</c> or <c>TermsEnum.SeekExact</c> are called (it is not loaded for a direct
+/// The <see cref="IIndexDictionary">index dictionary</see> is lazy loaded only when <c>TermsEnum.SeekCeil</c> or <c>TermsEnum.SeekExact</c> are called (it is not loaded for a direct
 /// terms enumeration).
 /// </para>
 /// </summary>
@@ -22,12 +22,12 @@ public class UniformSplitTerms : Terms
     protected readonly FieldMetadata fieldMetadata;
     protected readonly PostingsReaderBase postingsReader;
     protected readonly BlockDecoder blockDecoder;
-    protected readonly IndexDictionary.BrowserSupplier dictionaryBrowserSupplier;
+    protected readonly IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier;
     /// <summary>
     /// </summary>
     /// <param name = "blockDecoder">Optional block decoder, may be null if none. It can be used for
     ///     decompression or decryption.</param>
-    protected internal UniformSplitTerms(IndexInput blockInput, FieldMetadata fieldMetadata, PostingsReaderBase postingsReader, BlockDecoder blockDecoder, IndexDictionary.BrowserSupplier dictionaryBrowserSupplier)
+    protected internal UniformSplitTerms(IndexInput blockInput, FieldMetadata fieldMetadata, PostingsReaderBase postingsReader, BlockDecoder blockDecoder, IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier)
     {
         if (Asserts.Enabled && !(fieldMetadata != null))
             throw new InvalidOperationException("fieldMetadata!=null");
@@ -58,7 +58,7 @@ public class UniformSplitTerms : Terms
     protected virtual void CheckIntersectAutomatonType(CompiledAutomaton automaton)
     {
         // This check is consistent with other impls and precondition stated in javadoc.
-        if (automaton.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
+        if (automaton.type != CompiledAutomaton.AutomatonType.NORMAL)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }

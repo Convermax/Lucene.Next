@@ -27,7 +27,7 @@ public abstract class IntervalsSource : IEquatable<object>
     public abstract IntervalIterator Intervals(string field, LeafReaderContext ctx);
     /// <summary>
     /// <para>
-    /// Return a <see cref="MatchesIterator"/> over the intervals defined by this <see cref="IntervalsSource"/> for
+    /// Return a <see cref="IMatchesIterator"/> over the intervals defined by this <see cref="IntervalsSource"/> for
     /// a given document and field
     /// </para>
     /// <para>
@@ -37,7 +37,7 @@ public abstract class IntervalsSource : IEquatable<object>
     /// <param name="field">the field to read positions from</param>
     /// <param name="ctx">the document's context</param>
     /// <param name="doc">the document to return matches for</param>
-    public abstract IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc);
+    public abstract IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc);
     /// <summary>
     /// Expert: visit the tree of sources
     /// </summary>

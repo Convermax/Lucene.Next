@@ -17,7 +17,7 @@ namespace Lucene.Search;
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 /// <seealso cref="PointValues"/>
-public abstract class PointInSetQuery : Query, Accountable
+public abstract class PointInSetQuery : Query, IAccountable
 {
     protected static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(PointInSetQuery));
     // A little bit overkill for us, since all of our "terms" are always in the same field:
@@ -34,7 +34,7 @@ public abstract class PointInSetQuery : Query, Accountable
     /// <summary>
     /// Iterator of encoded point values.
     /// </summary>
-    public abstract class Stream : BytesRefIterator
+    public abstract class Stream : IBytesRefIterator
     {
         public abstract BytesRef Next();
     }
@@ -301,7 +301,7 @@ public abstract class PointInSetQuery : Query, Accountable
         private readonly PrefixCodedTerms.TermIterator iterator;
         private BytesRef nextQueryPoint;
         private readonly ArrayUtil.ByteArrayComparator comparator;
-        private DocIdSetBuilder.BulkAdder adder;
+        private DocIdSetBuilder.IBulkAdder adder;
         public MergePointVisitor(PrefixCodedTerms.TermIterator iterator, DocIdSetBuilder result, PointInSetQuery pclass)
         {
             this.pclass = pclass;
@@ -414,7 +414,7 @@ public abstract class PointInSetQuery : Query, Accountable
         private readonly ArrayUtil.ByteArrayComparator comparator;
         private readonly DocIdSetBuilder result;
         private readonly byte[] pointBytes;
-        private DocIdSetBuilder.BulkAdder adder;
+        private DocIdSetBuilder.IBulkAdder adder;
         public SinglePointVisitor(PointInSetQuery pclass, DocIdSetBuilder result)
         {
             this.pclass = pclass;

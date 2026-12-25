@@ -17,7 +17,7 @@ namespace Lucene.Util;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public sealed class BytesRefHash : Accountable
+public sealed class BytesRefHash : IAccountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefHash)) + RamUsageEstimator.primitiveSizes[typeof(long)];
     public static readonly int DEFAULT_CAPACITY = 16;

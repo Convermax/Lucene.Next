@@ -10,7 +10,7 @@ namespace Lucene.Store;
 /// For efficiency, this class requires that the segment size is a power of two (<c>chunkSizePower</c>).
 /// </para>
 /// </summary>
-internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAccessInput
+internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAccessInput
 {
     internal static readonly ValueLayout.OfByte LAYOUT_BYTE = ValueLayout.JAVA_BYTE;
     internal static readonly ValueLayout.OfShort LAYOUT_LE_SHORT = ValueLayout.JAVA_SHORT_UNALIGNED.WithOrder(ByteOrder.LittleEndian);
@@ -1127,7 +1127,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     }
 
     public abstract MemorySegment SegmentSliceOrNull(long pos, long len);
-    MemorySegmentAccessInput MemorySegmentAccessInput.Clone()
+    IMemorySegmentAccessInput IMemorySegmentAccessInput.Clone()
     {
         return Clone();
     }

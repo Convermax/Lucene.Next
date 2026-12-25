@@ -48,11 +48,11 @@ public class TestPayloadTermQuery : LuceneTestCase
     {
         private readonly string fieldName;
         private int numSeen = 0;
-        private readonly PayloadAttribute payloadAtt;
+        private readonly IPayloadAttribute payloadAtt;
         public PayloadFilter(TokenStream input, string fieldName) : base(input)
         {
             this.fieldName = fieldName;
-            payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         }
 
         public override bool IncrementToken()
@@ -128,7 +128,7 @@ public class TestPayloadTermQuery : LuceneTestCase
 
     public virtual void Test()
     {
-        SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term("field", "seventy")), new MaxPayloadFunction(), PayloadDecoder.FLOAT_DECODER);
+        SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term("field", "seventy")), new MaxPayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
         TopDocs hits = searcher.Search(query, 100);
         AssertTrue("hits is null and it shouldn't be", hits != null);
         AssertTrue("hits Size: " + hits.totalHits.value + " is not: " + 100, hits.totalHits.value == 100);
@@ -149,17 +149,17 @@ public class TestPayloadTermQuery : LuceneTestCase
 
     public virtual void TestQuery()
     {
-        SpanQuery boostingFuncTermQuery = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.MULTI_FIELD, "seventy")), new MaxPayloadFunction(), PayloadDecoder.FLOAT_DECODER);
+        SpanQuery boostingFuncTermQuery = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.MULTI_FIELD, "seventy")), new MaxPayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
         QueryUtils.Check(boostingFuncTermQuery);
         SpanTermQuery spanTermQuery = new SpanTermQuery(new Term(PayloadHelper.MULTI_FIELD, "seventy"));
         AssertTrue(boostingFuncTermQuery.Equals(spanTermQuery) == spanTermQuery.Equals(boostingFuncTermQuery));
-        SpanQuery boostingFuncTermQuery2 = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.MULTI_FIELD, "seventy")), new AveragePayloadFunction(), PayloadDecoder.FLOAT_DECODER);
+        SpanQuery boostingFuncTermQuery2 = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.MULTI_FIELD, "seventy")), new AveragePayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
         QueryUtils.CheckUnequal(boostingFuncTermQuery, boostingFuncTermQuery2);
     }
 
     public virtual void TestMultipleMatchesPerDoc()
     {
-        SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.MULTI_FIELD, "seventy")), new MaxPayloadFunction(), PayloadDecoder.FLOAT_DECODER);
+        SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.MULTI_FIELD, "seventy")), new MaxPayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
         TopDocs hits = searcher.Search(query, 100);
         AssertTrue("hits is null and it shouldn't be", hits != null);
         AssertTrue("hits Size: " + hits.totalHits.value + " is not: " + 100, hits.totalHits.value == 100);
@@ -203,7 +203,7 @@ public class TestPayloadTermQuery : LuceneTestCase
 
     public virtual void TestNoMatch()
     {
-        SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.FIELD, "junk")), new MaxPayloadFunction(), PayloadDecoder.FLOAT_DECODER);
+        SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.FIELD, "junk")), new MaxPayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
         TopDocs hits = searcher.Search(query, 100);
         AssertTrue("hits is null and it shouldn't be", hits != null);
         AssertTrue("hits Size: " + hits.totalHits.value + " is not: " + 0, hits.totalHits.value == 0);
@@ -211,10 +211,10 @@ public class TestPayloadTermQuery : LuceneTestCase
 
     public virtual void TestNoPayload()
     {
-        SpanQuery q1 = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.NO_PAYLOAD_FIELD, "zero")), new MaxPayloadFunction(), PayloadDecoder.FLOAT_DECODER);
-        SpanQuery q2 = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.NO_PAYLOAD_FIELD, "foo")), new MaxPayloadFunction(), PayloadDecoder.FLOAT_DECODER);
-        BooleanClause c1 = new BooleanClause(q1, BooleanClause.Occur.MUST);
-        BooleanClause c2 = new BooleanClause(q2, BooleanClause.Occur.MUST_NOT);
+        SpanQuery q1 = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.NO_PAYLOAD_FIELD, "zero")), new MaxPayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
+        SpanQuery q2 = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.NO_PAYLOAD_FIELD, "foo")), new MaxPayloadFunction(), IPayloadDecoder.FLOAT_DECODER);
+        BooleanClause c1 = new BooleanClause(q1, Occur.MUST);
+        BooleanClause c2 = new BooleanClause(q2, Occur.MUST_NOT);
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         query.Add(c1);
         query.Add(c2);

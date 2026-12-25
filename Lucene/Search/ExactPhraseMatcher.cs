@@ -32,7 +32,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
     public ExactPhraseMatcher(PhraseQuery.PostingsAndFreq[] postings, ScoreMode scoreMode, Similarity.SimScorer scorer, float matchCost) : base(matchCost)
     {
         DocIdSetIterator approximation = ConjunctionUtils.IntersectIterators(Arrays.Stream(postings).Map((p) => (DocIdSetIterator)p.postings).ToList());
-        ImpactsSource impactsSource = MergeImpacts(Arrays.Stream(postings).Map((p) => p.impacts).ToArray());
+        IImpactsSource impactsSource = MergeImpacts(Arrays.Stream(postings).Map((p) => p.impacts).ToArray());
         this.impactsApproximation = new ImpactsDISI(approximation, new MaxScoreCache(impactsSource, scorer));
         if (scoreMode == ScoreMode.TOP_SCORES)
         {
@@ -204,7 +204,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
     /// <summary>
     /// Merge impacts for multiple terms of an exact phrase.
     /// </summary>
-    internal static ImpactsSource MergeImpacts(ImpactsEnum[] impactsEnums)
+    internal static IImpactsSource MergeImpacts(ImpactsEnum[] impactsEnums)
     {
         // Iteration of block boundaries uses the impacts enum with the lower cost.
         // This is consistent with BlockMaxConjunctionScorer.
@@ -405,7 +405,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         }
     }
 
-    private sealed class AnonymousImpactsSource : ImpactsSource
+    private sealed class AnonymousImpactsSource : IImpactsSource
     {
         public Impacts GetImpacts()
         {

@@ -88,7 +88,7 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
             }
         }
 
-        Bits bits;
+        IBits bits;
         if (fixedBitSet)
         {
             bits = liveDocs;
@@ -104,7 +104,7 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
         SegmentCommitInfo sci = new SegmentCommitInfo(si, 0, 0, 0, -1, -1, StringHelper.RandomId());
         format.WriteLiveDocs(bits, dir, sci, maxDoc - numLiveDocs, IOContext.DEFAULT);
         sci = new SegmentCommitInfo(si, maxDoc - numLiveDocs, 0, 1, -1, -1, StringHelper.RandomId());
-        Bits bits2 = format.ReadLiveDocs(dir, sci, IOContext.READONCE);
+        IBits bits2 = format.ReadLiveDocs(dir, sci, IOContext.READONCE);
         AssertEquals(maxDoc, bits2.Length());
         for (int i = 0; i < maxDoc; ++i)
         {
@@ -114,7 +114,7 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousBits : Bits
+    private sealed class AnonymousBits : IBits
     {
         public bool Get(int index)
         {

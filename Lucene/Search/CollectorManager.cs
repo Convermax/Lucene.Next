@@ -13,7 +13,7 @@ namespace Lucene.Search;
 ///       fully collected.</description></item>
 /// </list>
 /// <para>
-/// <b>Note:</b> Multiple <see cref="LeafCollector"/>s may be requested for the same <see cref="Lucene.Index.LeafReaderContext"/> via <c>Collector.GetLeafCollector(LeafReaderContext)</c> across the different
+/// <b>Note:</b> Multiple <see cref="ILeafCollector"/>s may be requested for the same <see cref="Lucene.Index.LeafReaderContext"/> via <c>Collector.GetLeafCollector(LeafReaderContext)</c> across the different
 /// <c>Collector</c>s returned by <c>NewCollector()</c>. Any computation or logic that needs to
 /// happen once per segment requires specific handling in the collector manager implementation,
 /// because the collection of an entire segment may be split across threads.
@@ -21,7 +21,7 @@ namespace Lucene.Search;
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 /// <seealso cref="IndexSearcher.Search(Query, int)"/>
-public interface CollectorManager<C, out T>
+public interface ICollectorManager<C, out T>
 {
     /// <summary>
     /// Return a new <c>Collector</c>. This must return a different instance on each call.

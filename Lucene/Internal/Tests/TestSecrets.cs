@@ -17,10 +17,10 @@ public sealed class TestSecrets
         RuntimeHelpers.RunClassConstructor(clazz.TypeHandle);
     }
 
-    private static IndexPackageAccess indexPackageAccess;
+    private static IIndexPackageAccess indexPackageAccess;
     private static ConcurrentMergeSchedulerAccess cmsAccess;
-    private static SegmentReaderAccess segmentReaderAccess;
-    private static IndexWriterAccess indexWriterAccess;
+    private static ISegmentReaderAccess segmentReaderAccess;
+    private static IIndexWriterAccess indexWriterAccess;
     private static FilterIndexInputAccess filterIndexInputAccess;
     private TestSecrets()
     {
@@ -29,7 +29,7 @@ public sealed class TestSecrets
     /// <summary>
     /// Return the accessor to internal secrets for an <see cref="IndexReader"/>.
     /// </summary>
-    public static IndexPackageAccess GetIndexPackageAccess()
+    public static IIndexPackageAccess GetIndexPackageAccess()
     {
         EnsureCallerForGetter();
         if (indexWriterAccess == null)
@@ -57,7 +57,7 @@ public sealed class TestSecrets
     /// <summary>
     /// Return the accessor to internal secrets for an <see cref="SegmentReader"/>.
     /// </summary>
-    public static SegmentReaderAccess GetSegmentReaderAccess()
+    public static ISegmentReaderAccess GetSegmentReaderAccess()
     {
         EnsureCallerForGetter();
         if (segmentReaderAccess == null)
@@ -71,7 +71,7 @@ public sealed class TestSecrets
     /// <summary>
     /// Return the accessor to internal secrets for an <see cref="IndexWriter"/>.
     /// </summary>
-    public static IndexWriterAccess GetIndexWriterAccess()
+    public static IIndexWriterAccess GetIndexWriterAccess()
     {
         EnsureCallerForGetter();
         if (indexWriterAccess == null)
@@ -99,7 +99,7 @@ public sealed class TestSecrets
     /// <summary>
     /// For internal initialization only.
     /// </summary>
-    public static void SetIndexWriterAccess(IndexWriterAccess indexWriterAccess)
+    public static void SetIndexWriterAccess(IIndexWriterAccess indexWriterAccess)
     {
         EnsureCallerForSetter(typeof(IndexWriter), () => TestSecrets.indexWriterAccess);
         TestSecrets.indexWriterAccess = indexWriterAccess;
@@ -108,7 +108,7 @@ public sealed class TestSecrets
     /// <summary>
     /// For internal initialization only.
     /// </summary>
-    public static void SetIndexPackageAccess(IndexPackageAccess indexPackageAccess)
+    public static void SetIndexPackageAccess(IIndexPackageAccess indexPackageAccess)
     {
         EnsureCallerForSetter(typeof(IndexWriter), () => TestSecrets.indexPackageAccess);
         TestSecrets.indexPackageAccess = indexPackageAccess;
@@ -126,7 +126,7 @@ public sealed class TestSecrets
     /// <summary>
     /// For internal initialization only.
     /// </summary>
-    public static void SetSegmentReaderAccess(SegmentReaderAccess segmentReaderAccess)
+    public static void SetSegmentReaderAccess(ISegmentReaderAccess segmentReaderAccess)
     {
         EnsureCallerForSetter(typeof(SegmentReader), () => TestSecrets.segmentReaderAccess);
         TestSecrets.segmentReaderAccess = segmentReaderAccess;

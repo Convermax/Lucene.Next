@@ -1,7 +1,6 @@
 using static Lucene.Search.SortField;
 using Lucene.Documents;
 using Lucene.Index;
-using static Lucene.Search.BooleanClause;
 //using Lucene.Search.FieldValueHitQueue;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -159,7 +158,7 @@ public class TestTopFieldCollector : LuceneTestCase
     public virtual void TestTotalHits()
     {
         Directory dir = NewDirectory();
-        Sort sort = new Sort(new SortField("foo", SortField.Type.LONG));
+        Sort sort = new Sort(new SortField("foo", SortFieldType.LONG));
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetIndexSort(sort).SetMaxBufferedDocs(7).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
         Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 3));
@@ -190,20 +189,20 @@ public class TestTopFieldCollector : LuceneTestCase
             {
                 TopFieldCollector collector = new TopFieldCollectorManager(sort, 2, after, totalHitsThreshold).NewCollector();
                 ScoreClass scorer = new ScoreClass();
-                LeafCollector leafCollector1 = collector.GetLeafCollector(reader.Leaves()[0]);
+                ILeafCollector leafCollector1 = collector.GetLeafCollector(reader.Leaves()[0]);
                 leafCollector1.SetScorer(scorer);
                 scorer.score = 3;
                 leafCollector1.Collect(0);
                 scorer.score = 3;
                 leafCollector1.Collect(1);
-                LeafCollector leafCollector2 = collector.GetLeafCollector(reader.Leaves()[1]);
+                ILeafCollector leafCollector2 = collector.GetLeafCollector(reader.Leaves()[1]);
                 leafCollector2.SetScorer(scorer);
                 scorer.score = 3;
                 if (totalHitsThreshold < 3)
                 {
                     ExpectThrows(typeof(CollectionTerminatedException), () => leafCollector2.Collect(0));
                     TopDocs subTopDocs = collector.TopDocs();
-                    AssertEquals(new TotalHits(3, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), subTopDocs.totalHits);
+                    AssertEquals(new TotalHits(3, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), subTopDocs.totalHits);
                     continue;
                 }
                 else
@@ -216,7 +215,7 @@ public class TestTopFieldCollector : LuceneTestCase
                 {
                     ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), () => leafCollector2.Collect(1));
                     TopDocs subtopDocs = collector.TopDocs();
-                    AssertEquals(new TotalHits(4, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), subtopDocs.totalHits);
+                    AssertEquals(new TotalHits(4, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), subtopDocs.totalHits);
                     continue;
                 }
                 else
@@ -225,7 +224,7 @@ public class TestTopFieldCollector : LuceneTestCase
                 }
 
                 TopDocs topDocs = collector.TopDocs();
-                AssertEquals(new TotalHits(4, TotalHits.Relation.EQUAL_TO), topDocs.totalHits);
+                AssertEquals(new TotalHits(4, TotalHitsRelation.EQUAL_TO), topDocs.totalHits);
             }
         }
 
@@ -260,10 +259,10 @@ public class TestTopFieldCollector : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(w);
         AssertEquals(2, reader.Leaves().Count);
         w.Dispose();
-        Sort sort = new Sort(FIELD_SCORE, new SortField("foo", SortField.Type.LONG));
+        Sort sort = new Sort(FIELD_SCORE, new SortField("foo", SortFieldType.LONG));
         TopFieldCollector collector = new TopFieldCollectorManager(sort, 2, 2).NewCollector();
         ScoreClass scorer = new ScoreClass();
-        LeafCollector leafCollector = collector.GetLeafCollector(reader.Leaves()[0]);
+        ILeafCollector leafCollector = collector.GetLeafCollector(reader.Leaves()[0]);
         leafCollector.SetScorer(scorer);
         AssertNull(scorer.minCompetitiveScore);
         scorer.score = 1;
@@ -312,10 +311,10 @@ public class TestTopFieldCollector : LuceneTestCase
         w.Dispose();
         for (int totalHitsThreshold = 0; totalHitsThreshold < 20; ++totalHitsThreshold)
         {
-            Sort sort = new Sort(FIELD_SCORE, new SortField("foo", SortField.Type.LONG));
+            Sort sort = new Sort(FIELD_SCORE, new SortField("foo", SortFieldType.LONG));
             TopFieldCollector collector = new TopFieldCollectorManager(sort, 2, totalHitsThreshold).NewCollector();
             ScoreClass scorer = new ScoreClass();
-            LeafCollector leafCollector = collector.GetLeafCollector(reader.Leaves()[0]);
+            ILeafCollector leafCollector = collector.GetLeafCollector(reader.Leaves()[0]);
             leafCollector.SetScorer(scorer);
             scorer.score = 3;
             leafCollector.Collect(0);
@@ -329,7 +328,7 @@ public class TestTopFieldCollector : LuceneTestCase
             leafCollector.Collect(1);
             TopDocs topDocs = collector.TopDocs();
             AssertEquals(totalHitsThreshold < 4, scorer.minCompetitiveScore != null);
-            AssertEquals(new TotalHits(4, totalHitsThreshold < 4 ? TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO : TotalHits.Relation.EQUAL_TO), topDocs.totalHits);
+            AssertEquals(new TotalHits(4, totalHitsThreshold < 4 ? TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO : TotalHitsRelation.EQUAL_TO), topDocs.totalHits);
         }
 
         reader.Dispose();
@@ -377,7 +376,7 @@ public class TestTopFieldCollector : LuceneTestCase
         foreach (Sort sort in new Sort[]
         {
             new Sort(FIELD_SCORE),
-            new Sort(new SortField("f", SortField.Type.SCORE))
+            new Sort(new SortField("f", SortFieldType.SCORE))
         }
 
         )
@@ -418,7 +417,7 @@ public class TestTopFieldCollector : LuceneTestCase
     {
         internal int currentDoc = -1;
 
-        public AnonymousFilterLeafCollector(LeafCollector @in) : base(@in)
+        public AnonymousFilterLeafCollector(ILeafCollector @in) : base(@in)
         {
         }
 
@@ -435,7 +434,7 @@ public class TestTopFieldCollector : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollector : Collector
+    private sealed class AnonymousCollector : ICollector
     {
         private TopFieldCollector topCollector;
 
@@ -444,9 +443,9 @@ public class TestTopFieldCollector : LuceneTestCase
             this.topCollector = topCollector;
         }
 
-        public LeafCollector GetLeafCollector(LeafReaderContext context)
+        public ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
-            LeafCollector @in = topCollector.GetLeafCollector(context);
+            ILeafCollector @in = topCollector.GetLeafCollector(context);
             return new AnonymousFilterLeafCollector(@in);
         }
 
@@ -456,7 +455,7 @@ public class TestTopFieldCollector : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<Collector, JavaVoid>
+    private sealed class AnonymousCollectorManager : ICollectorManager<ICollector, JavaVoid>
     {
         internal TopFieldCollectorManager topFieldCollectorManager;
 
@@ -465,13 +464,13 @@ public class TestTopFieldCollector : LuceneTestCase
             topFieldCollectorManager = new TopFieldCollectorManager(sort, TestUtil.NextInt(Random(), 1, 2), int.MaxValue);
         }
 
-        public Collector NewCollector()
+        public ICollector NewCollector()
         {
             TopFieldCollector topCollector = topFieldCollectorManager.NewCollector();
             return new AnonymousCollector(topCollector);
         }
 
-        public JavaVoid Reduce(ICollection<Collector> collectors)
+        public JavaVoid Reduce(ICollection<ICollector> collectors)
         {
             return null;
         }
@@ -522,7 +521,7 @@ public class TestTopFieldCollector : LuceneTestCase
             {
                 ScoreDoc[] sortedByDoc = searcher.Search(query, 10).scoreDocs;
                 Arrays.Sort(sortedByDoc, Comparator.ComparingInt<ScoreDoc>((sd) => sd.doc));
-                Sort sort = new Sort(new SortField("sort", SortField.Type.LONG, reverse));
+                Sort sort = new Sort(new SortField("sort", SortFieldType.LONG, reverse));
                 ScoreDoc[] sortedByField = searcher.Search(query, 10, sort).scoreDocs;
                 ScoreDoc[] sortedByFieldClone = (ScoreDoc[])sortedByField.Clone();
                 TopFieldCollector.PopulateScores(sortedByFieldClone, searcher, query);
@@ -554,7 +553,7 @@ public class TestTopFieldCollector : LuceneTestCase
         AssertEquals(3, reader.Leaves().Count);
         w.Dispose();
         Sort sort = new Sort(SortField.FIELD_SCORE, SortField.FIELD_DOC);
-        CollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, 2, 0);
+        ICollectorManager<TopFieldCollector, TopFieldDocs> manager = new TopFieldCollectorManager(sort, 2, 0);
         TopFieldCollector collector = manager.NewCollector();
         TopFieldCollector collector2 = manager.NewCollector();
         AssertThat(collector2.minScoreAcc, SameInstance(collector.minScoreAcc));
@@ -563,9 +562,9 @@ public class TestTopFieldCollector : LuceneTestCase
         minValueChecker.modInterval = 0;
         ScoreClass scorer = new ScoreClass();
         ScoreClass scorer2 = new ScoreClass();
-        LeafCollector leafCollector = collector.GetLeafCollector(reader.Leaves()[0]);
+        ILeafCollector leafCollector = collector.GetLeafCollector(reader.Leaves()[0]);
         leafCollector.SetScorer(scorer);
-        LeafCollector leafCollector2 = collector2.GetLeafCollector(reader.Leaves()[1]);
+        ILeafCollector leafCollector2 = collector2.GetLeafCollector(reader.Leaves()[1]);
         leafCollector2.SetScorer(scorer2);
         scorer.score = 3;
         leafCollector.Collect(0);
@@ -604,7 +603,7 @@ public class TestTopFieldCollector : LuceneTestCase
         AssertEquals(10F, scorer.minCompetitiveScore, 0F);
         AssertEquals(7F, scorer2.minCompetitiveScore, 0F);
         TopFieldCollector collector3 = manager.NewCollector();
-        LeafCollector leafCollector3 = collector3.GetLeafCollector(reader.Leaves()[2]);
+        ILeafCollector leafCollector3 = collector3.GetLeafCollector(reader.Leaves()[2]);
         ScoreClass scorer3 = new ScoreClass();
         leafCollector3.SetScorer(scorer3);
         AssertEquals(10F, scorer3.minCompetitiveScore, 0F);
@@ -626,7 +625,7 @@ public class TestTopFieldCollector : LuceneTestCase
         AssertEquals(11F, scorer3.minCompetitiveScore, 0F);
         TopFieldDocs topDocs = manager.Reduce(Arrays.AsList(collector, collector2, collector3));
         AssertEquals(11, topDocs.totalHits.value);
-        AssertEquals(new TotalHits(11, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), topDocs.totalHits);
+        AssertEquals(new TotalHits(11, TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO), topDocs.totalHits);
         leafCollector.SetScorer(scorer);
         leafCollector2.SetScorer(scorer2);
         leafCollector3.SetScorer(scorer3);
@@ -670,7 +669,7 @@ public class TestTopFieldCollector : LuceneTestCase
             new TermQuery(new Term("f", "A")),
             new TermQuery(new Term("f", "B")),
             new TermQuery(new Term("f", "C")),
-            new BooleanQuery.Builder().Add(new TermQuery(new Term("f", "A")), BooleanClause.Occur.MUST).Add(new TermQuery(new Term("f", "B")), BooleanClause.Occur.SHOULD).Build()
+            new BooleanQuery.Builder().Add(new TermQuery(new Term("f", "A")), Occur.MUST).Add(new TermQuery(new Term("f", "B")), Occur.SHOULD).Build()
         };
         foreach (Query query in queries)
         {
@@ -704,15 +703,15 @@ public class TestTopFieldCollector : LuceneTestCase
                 TopFieldCollectorManager collectorManager = new TopFieldCollectorManager(sort, 2, null, 10);
                 TopDocs topDocs = searcher.Search(new TermQuery(new Term("f", "foo")), collectorManager);
                 AssertEquals(10, topDocs.totalHits.value);
-                AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
+                AssertEquals(TotalHitsRelation.EQUAL_TO, topDocs.totalHits.relation);
                 collectorManager = new TopFieldCollectorManager(sort, 2, null, 2);
                 topDocs = searcher.Search(new TermQuery(new Term("f", "foo")), collectorManager);
                 AssertThat(topDocs.totalHits.value, LessThanOrEqualTo(10L));
-                AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
+                AssertEquals(TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
                 collectorManager = new TopFieldCollectorManager(sort, 10, null, 2);
                 topDocs = searcher.Search(new TermQuery(new Term("f", "foo")), collectorManager);
                 AssertEquals(10, topDocs.totalHits.value);
-                AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
+                AssertEquals(TotalHitsRelation.EQUAL_TO, topDocs.totalHits.relation);
             }
         }
     }

@@ -3,7 +3,7 @@ using static Lucene.Util.VectorUtil;
 
 namespace Lucene.Internal.Vectorization;
 
-internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
+internal sealed class DefaultVectorUtilSupport : IVectorUtilSupport
 {
     internal DefaultVectorUtilSupport()
     {

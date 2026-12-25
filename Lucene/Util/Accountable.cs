@@ -11,7 +11,7 @@ namespace Lucene.Util;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public interface Accountable
+public interface IAccountable
 {
     /// <summary>
     /// Returns an estimate of the JVM heap memory used by this object in bytes. The method name uses
@@ -25,17 +25,17 @@ public interface Accountable
     /// race conditions).
     /// </summary>
     /// <seealso cref="Accountables"/>
-    ICollection<Accountable> GetChildResources()
+    ICollection<IAccountable> GetChildResources()
     {
-        return Collections.EmptyList<Accountable>();
+        return Collections.EmptyList<IAccountable>();
     }
 
     /// <summary>
     /// An accountable that always returns 0
     /// </summary>
-    internal static Accountable NULL_ACCOUNTABLE = new AnonymousAccountable(() => 0);
+    internal static IAccountable NULL_ACCOUNTABLE = new AnonymousAccountable(() => 0);
 
-    private class AnonymousAccountable : Accountable
+    private class AnonymousAccountable : IAccountable
     {
         private Func<int> value;
 

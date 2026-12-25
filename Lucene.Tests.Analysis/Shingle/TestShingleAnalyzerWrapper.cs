@@ -63,8 +63,8 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
         using (TokenStream ts = analyzer.TokenStream("content", "this sentence"))
         {
             int j = -1;
-            PositionIncrementAttribute posIncrAtt = ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-            CharTermAttribute termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            IPositionIncrementAttribute posIncrAtt = ts.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
             ts.Reset();
             while (ts.IncrementToken())
             {
@@ -95,12 +95,12 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
         BooleanQuery.Builder q = new BooleanQuery.Builder();
         using (TokenStream ts = analyzer.TokenStream("content", "test sentence"))
         {
-            CharTermAttribute termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
             ts.Reset();
             while (ts.IncrementToken())
             {
                 string termText = termAtt.ToString();
-                q.Add(new TermQuery(new Term("content", termText)), BooleanClause.Occur.SHOULD);
+                q.Add(new TermQuery(new Term("content", termText)), Occur.SHOULD);
             }
 
             ts.End();

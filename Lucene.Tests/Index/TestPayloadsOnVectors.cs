@@ -33,7 +33,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         Token withPayload = new Token("withPayload", 0, 11);
         withPayload.SetPayload(new BytesRef("test"));
         ts = new CannedTokenStream(withPayload);
-        AssertTrue(ts.HasAttribute(typeof(PayloadAttribute)));
+        AssertTrue(ts.HasAttribute(typeof(IPayloadAttribute)));
         field.SetTokenStream(ts);
         writer.AddDocument(doc);
         ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
@@ -75,7 +75,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         Token withPayload = new Token("withPayload", 0, 11);
         withPayload.SetPayload(new BytesRef("test"));
         ts = new CannedTokenStream(withPayload);
-        AssertTrue(ts.HasAttribute(typeof(PayloadAttribute)));
+        AssertTrue(ts.HasAttribute(typeof(IPayloadAttribute)));
         Field field2 = new Field("field", ts, customType);
         doc.Add(field2);
         ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);

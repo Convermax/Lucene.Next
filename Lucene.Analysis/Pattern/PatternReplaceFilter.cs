@@ -19,8 +19,8 @@ public sealed class PatternReplaceFilter : TokenFilter
     private readonly string replacement;
     private readonly bool all;
     private readonly bool ignoreKeywords;
-    private readonly CharTermAttribute termAtt;
-    private readonly KeywordAttribute keywordAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IKeywordAttribute keywordAtt;
     private readonly Matcher m;
     /// <summary>
     /// Constructs an instance to replace either the first, or all occurrences
@@ -49,8 +49,8 @@ public sealed class PatternReplaceFilter : TokenFilter
     /// <remarks>See <c>Matcher.QuoteReplacement</c></remarks>
     public PatternReplaceFilter(TokenStream @in, Regex p, string replacement, bool all, bool ignoreKeywords) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAtt = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
         this.replacement = (null == replacement) ? "" : replacement;
         this.all = all;
         this.ignoreKeywords = ignoreKeywords;

@@ -40,7 +40,7 @@ namespace Lucene.Index;
 /// the global deletes.
 /// </para>
 /// </summary>
-internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
+internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
 {
     // the current end (latest delete operation) in the delete queue:
     private volatile INode tail;

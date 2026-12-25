@@ -59,7 +59,7 @@ public class TieredMergePolicy : MergePolicy
     {
     }
 
-    private enum MERGE_TYPE
+    private enum MergeType
     {
         NATURAL,
         FORCE_MERGE,
@@ -291,7 +291,7 @@ public class TieredMergePolicy : MergePolicy
         internal abstract string GetExplanation();
     }
 
-    private IList<SegmentSizeAndDocs> GetSortedBySegmentSize(SegmentInfos infos, MergeContext mergeContext)
+    private IList<SegmentSizeAndDocs> GetSortedBySegmentSize(SegmentInfos infos, IMergeContext mergeContext)
     {
         IList<SegmentSizeAndDocs> sortedBySize = new List<SegmentSizeAndDocs>();
         foreach (SegmentCommitInfo info in infos)
@@ -313,7 +313,7 @@ public class TieredMergePolicy : MergePolicy
         return sortedBySize;
     }
 
-    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos infos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos infos, IMergeContext mergeContext)
     {
         ISet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
         // Compute total index bytes & print details about the index
@@ -443,10 +443,10 @@ public class TieredMergePolicy : MergePolicy
             Message("  allowedSegmentCount=" + allowedSegCount + " vs count=" + infos.Count() + " (eligible count=" + sortedInfos.Count() + ") tooBigCount= " + tooBigCount + "  allowedDocCount=" + allowedDocCount + " vs doc count=" + infos.TotalMaxDoc(), mergeContext);
         }
 
-        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, mergeFactor, (int)allowedSegCount, allowedDelCount, allowedDocCount, MERGE_TYPE.NATURAL, mergeContext, mergingBytes >= maxMergedSegmentBytes);
+        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, mergeFactor, (int)allowedSegCount, allowedDelCount, allowedDocCount, MergeType.NATURAL, mergeContext, mergingBytes >= maxMergedSegmentBytes);
     }
 
-    private MergePolicy.MergeSpecification DoFindMerges(IList<SegmentSizeAndDocs> sortedEligibleInfos, long maxMergedSegmentBytes, int mergeFactor, int allowedSegCount, int allowedDelCount, int allowedDocCount, MERGE_TYPE mergeType, MergeContext mergeContext, bool maxMergeIsRunning)
+    private MergePolicy.MergeSpecification DoFindMerges(IList<SegmentSizeAndDocs> sortedEligibleInfos, long maxMergedSegmentBytes, int mergeFactor, int allowedSegCount, int allowedDelCount, int allowedDocCount, MergeType mergeType, IMergeContext mergeContext, bool maxMergeIsRunning)
     {
         IList<SegmentSizeAndDocs> sortedEligible = new List<SegmentSizeAndDocs>(sortedEligibleInfos);
         Dictionary<SegmentCommitInfo, SegmentSizeAndDocs> segInfosSizes = new Dictionary<SegmentCommitInfo, SegmentSizeAndDocs>();
@@ -507,7 +507,7 @@ public class TieredMergePolicy : MergePolicy
             }
 
             int remainingDelCount = sortedEligible.Stream().MapToInt((c) => c.delCount).Sum();
-            if (mergeType == MERGE_TYPE.NATURAL && sortedEligible.Count <= allowedSegCount && remainingDelCount <= allowedDelCount)
+            if (mergeType == MergeType.NATURAL && sortedEligible.Count <= allowedSegCount && remainingDelCount <= allowedDelCount)
             {
                 return spec;
             }
@@ -558,7 +558,7 @@ public class TieredMergePolicy : MergePolicy
                 if (Asserts.Enabled && !(candidate.Count > 0))
                     throw new InvalidOperationException("candidate.Count>0");
                 SegmentSizeAndDocs maxCandidateSegmentSize = segInfosSizes[candidate[0]];
-                if (hitTooLarge == false && mergeType == MERGE_TYPE.NATURAL && bytesThisMerge < maxCandidateSegmentSize.sizeInBytes * 1.5 && maxCandidateSegmentSize.delCount < maxCandidateSegmentSize.maxDoc * deletesPctAllowed / 100)
+                if (hitTooLarge == false && mergeType == MergeType.NATURAL && bytesThisMerge < maxCandidateSegmentSize.sizeInBytes * 1.5 && maxCandidateSegmentSize.delCount < maxCandidateSegmentSize.maxDoc * deletesPctAllowed / 100)
                 {
                     // Ignore any merge where the resulting segment is not at least 50% larger than the
                     // biggest input segment.
@@ -611,7 +611,7 @@ public class TieredMergePolicy : MergePolicy
             // concurrent big merges. If we make findForcedDeletesMerges behave as findForcedMerges and
             // cycle through
             // we should remove this.
-            if (haveOneLargeMerge == false || bestTooLarge == false || mergeType == MERGE_TYPE.FORCE_MERGE_DELETES)
+            if (haveOneLargeMerge == false || bestTooLarge == false || mergeType == MergeType.FORCE_MERGE_DELETES)
             {
                 haveOneLargeMerge |= bestTooLarge;
                 if (spec == null)
@@ -722,7 +722,7 @@ public class TieredMergePolicy : MergePolicy
         }
     }
 
-    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, IMergeContext mergeContext)
     {
         if (Verbose(mergeContext))
         {
@@ -931,7 +931,7 @@ public class TieredMergePolicy : MergePolicy
         }
     }
 
-    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos infos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos infos, IMergeContext mergeContext)
     {
         if (Verbose(mergeContext))
         {
@@ -983,7 +983,7 @@ public class TieredMergePolicy : MergePolicy
             Message("eligible=" + JavaText.Format(sortedInfos), mergeContext);
         }
 
-        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, int.MaxValue, int.MaxValue, 0, GetMaxAllowedDocs(infos.TotalMaxDoc(), totalDelCount), MERGE_TYPE.FORCE_MERGE_DELETES, mergeContext, false);
+        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, int.MaxValue, int.MaxValue, 0, GetMaxAllowedDocs(infos.TotalMaxDoc(), totalDelCount), MergeType.FORCE_MERGE_DELETES, mergeContext, false);
     }
 
     internal virtual int GetMaxAllowedDocs(int totalMaxDoc, int totalDelDocs)

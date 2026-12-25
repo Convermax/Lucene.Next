@@ -8,13 +8,13 @@ namespace Lucene.Tests.Analysis;
 public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFilter.Position>
 {
     private static readonly bool DEBUG = false;
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     private readonly long seed;
     private Random random;
     public MockGraphTokenFilter(Random random, TokenStream input) : base(input)
     {
         seed = random.NextLong();
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     protected override Position NewPosition()

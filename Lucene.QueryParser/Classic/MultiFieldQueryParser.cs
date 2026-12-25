@@ -218,7 +218,7 @@ public class MultiFieldQueryParser : QueryParser
                         BooleanQuery.Builder builder = NewBooleanQuery();
                         foreach (Query termClause in termClauses)
                         {
-                            builder.Add(termClause, BooleanClause.Occur.SHOULD);
+                            builder.Add(termClause, Occur.SHOULD);
                         }
 
                         clauses.Add(builder.Build());
@@ -266,7 +266,7 @@ public class MultiFieldQueryParser : QueryParser
             return positionGroups[0];
         }
 
-        BooleanClause.Occur occur = GetDefaultOperator() == QueryParser.Operator.OR ? BooleanClause.Occur.SHOULD : BooleanClause.Occur.MUST;
+        Occur occur = GetDefaultOperator() == QueryParser.Operator.OR ? Occur.SHOULD : Occur.MUST;
         BooleanQuery.Builder builder = NewBooleanQuery();
         foreach (Query group in positionGroups)
         {
@@ -376,7 +376,7 @@ public class MultiFieldQueryParser : QueryParser
         BooleanQuery.Builder query = NewBooleanQuery();
         foreach (Query sub in queries)
         {
-            query.Add(sub, BooleanClause.Occur.SHOULD);
+            query.Add(sub, Occur.SHOULD);
         }
 
         return query.Build();
@@ -410,7 +410,7 @@ public class MultiFieldQueryParser : QueryParser
             Query q = qp.Parse(queries[i]);
             if (q != null && (!(q is BooleanQuery) || ((BooleanQuery)q).Clauses().Count > 0))
             {
-                bQuery.Add(q, BooleanClause.Occur.SHOULD);
+                bQuery.Add(q, Occur.SHOULD);
             }
         }
 
@@ -446,7 +446,7 @@ public class MultiFieldQueryParser : QueryParser
     /// <exception cref="FormatException">if query parsing fails</exception>
     /// <exception cref="ArgumentException">if the length of the fields array differs from the length of
     ///     the flags array</exception>
-    public static Query Parse(string query, string[] fields, BooleanClause.Occur[] flags, Analyzer analyzer)
+    public static Query Parse(string query, string[] fields, Occur[] flags, Analyzer analyzer)
     {
         if (fields.Length != flags.Length)
             throw new ArgumentException("fields.length != flags.length");
@@ -493,7 +493,7 @@ public class MultiFieldQueryParser : QueryParser
     /// <param name="analyzer">Analyzer to use</param>
     /// <exception cref="FormatException">if query parsing fails</exception>
     /// <exception cref="ArgumentException">if the length of the queries, fields, and flags array differ</exception>
-    public static Query Parse(string[] queries, string[] fields, BooleanClause.Occur[] flags, Analyzer analyzer)
+    public static Query Parse(string[] queries, string[] fields, Occur[] flags, Analyzer analyzer)
     {
         if (!(queries.Length == fields.Length && queries.Length == flags.Length))
             throw new ArgumentException("queries, fields, and flags array have have different length");

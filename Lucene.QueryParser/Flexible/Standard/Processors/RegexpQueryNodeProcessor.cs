@@ -23,12 +23,12 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// </summary>
 public class RegexpQueryNodeProcessor : QueryNodeProcessorImpl
 {
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         if (node is RegexpQueryNode regexpNode)
         {
@@ -46,7 +46,7 @@ public class RegexpQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

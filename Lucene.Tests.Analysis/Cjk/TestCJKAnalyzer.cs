@@ -132,10 +132,10 @@ public class TestCJKAnalyzer : BaseTokenStreamTestCase
 
     private class FakeStandardTokenizer : TokenFilter
     {
-        internal readonly TypeAttribute typeAtt;
+        internal readonly ITypeAttribute typeAtt;
         public FakeStandardTokenizer(TokenStream input) : base(input)
         {
-            typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+            typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         }
 
         public override bool IncrementToken()

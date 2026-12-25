@@ -44,7 +44,7 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
     private readonly HnswGraph[] graphs;
     private readonly int[][] ordMaps;
     private readonly BitSet initializedNodes;
-    private MergingHnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph initializedGraph, HnswGraph[] graphs, int[][] ordMaps, BitSet initializedNodes) : base(scorerSupplier, beamWidth, seed, initializedGraph)
+    private MergingHnswGraphBuilder(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph initializedGraph, HnswGraph[] graphs, int[][] ordMaps, BitSet initializedNodes) : base(scorerSupplier, beamWidth, seed, initializedGraph)
     {
         this.graphs = graphs;
         this.ordMaps = ordMaps;
@@ -68,7 +68,7 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
     /// abort a cancelled merge promptly rather than only during subsequent node insertion, or null</param>
     /// <returns>a new HnswGraphBuilder that is initialized with the provided HnswGraph</returns>
     /// <exception cref="IOException">when reading the graph fails</exception>
-    public static MergingHnswGraphBuilder FromGraphs(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph[] graphs, int[][] ordMaps, int totalNumberOfVectors, BitSet initializedNodes, IORunnable abortCheck)
+    public static MergingHnswGraphBuilder FromGraphs(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph[] graphs, int[][] ordMaps, int totalNumberOfVectors, BitSet initializedNodes, IORunnable abortCheck)
     {
         OnHeapHnswGraph graph = InitializedHnswGraphBuilder.InitGraph(graphs[0], ordMaps[0], totalNumberOfVectors, beamWidth, scorerSupplier, abortCheck);
         return new MergingHnswGraphBuilder(scorerSupplier, beamWidth, seed, graph, graphs, ordMaps, initializedNodes);
@@ -76,7 +76,7 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
 
     /// <summary>
     /// <para>
-    /// Same as <see cref="FromGraphs(RandomVectorScorerSupplier, int, long, HnswGraph[], int[][], int, BitSet, IORunnable)"/> but without an abort check.
+    /// Same as <see cref="FromGraphs(IRandomVectorScorerSupplier, int, long, HnswGraph[], int[][], int, BitSet, IORunnable)"/> but without an abort check.
     /// </para>
     /// <para>
     /// This parameter-less overload is kept deliberately so the abort-check change stays purely
@@ -85,7 +85,7 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
     /// aborted during the graph-join initialization/repair phase.
     /// </para>
     /// </summary>
-    public static MergingHnswGraphBuilder FromGraphs(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph[] graphs, int[][] ordMaps, int totalNumberOfVectors, BitSet initializedNodes)
+    public static MergingHnswGraphBuilder FromGraphs(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph[] graphs, int[][] ordMaps, int totalNumberOfVectors, BitSet initializedNodes)
     {
         return FromGraphs(scorerSupplier, beamWidth, seed, graphs, ordMaps, totalNumberOfVectors, initializedNodes, null);
     }

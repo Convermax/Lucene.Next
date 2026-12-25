@@ -13,7 +13,7 @@ namespace Lucene.Search;
 public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 {
     internal bool warmCalled;
-    private SearcherLifetimeManager.Pruner pruner;
+    private SearcherLifetimeManager.IPruner pruner;
     public virtual void DoTestSearcherManager()
     {
         pruner = new SearcherLifetimeManager.PruneByAge(TEST_NIGHTLY ? TestUtil.NextInt(Random(), 1, 10) : 1);
@@ -428,7 +428,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousRefreshListener : ReferenceManager<IndexSearcher>.RefreshListener
+    private sealed class AnonymousRefreshListener : ReferenceManager<IndexSearcher>.IRefreshListener
     {
         private AtomicBoolean afterRefreshCalled;
 
@@ -530,12 +530,12 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         {
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return @in.GetCoreCacheHelper();
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return @in.GetReaderCacheHelper();
         }
@@ -562,7 +562,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             return new MyFilterDirectoryReader(@in);
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return @in.GetReaderCacheHelper();
         }
@@ -878,7 +878,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     /// <summary>
     /// Returns the first commit with generation higher than current reader commit
     /// </summary>
-    public class NextCommitSelector : RefreshCommitSupplier
+    public class NextCommitSelector : IRefreshCommitSupplier
     {
         public virtual IndexCommit GetSearcherRefreshCommit(DirectoryReader reader)
         {

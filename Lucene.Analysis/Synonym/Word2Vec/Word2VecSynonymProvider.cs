@@ -24,7 +24,7 @@ public class Word2VecSynonymProvider
     public Word2VecSynonymProvider(Word2VecModel model)
     {
         this.word2VecModel = model;
-        RandomVectorScorerSupplier scorerSupplier = defaultFlatVectorScorer.GetRandomVectorScorerSupplier(SIMILARITY_FUNCTION, word2VecModel);
+        IRandomVectorScorerSupplier scorerSupplier = defaultFlatVectorScorer.GetRandomVectorScorerSupplier(SIMILARITY_FUNCTION, word2VecModel);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, HnswGraphBuilder.randSeed, word2VecModel.Size());
         this.hnswGraph = builder.Build(word2VecModel.Size());
     }
@@ -40,8 +40,8 @@ public class Word2VecSynonymProvider
         float[] query = word2VecModel.VectorValue(term);
         if (query != null)
         {
-            RandomVectorScorer scorer = defaultFlatVectorScorer.GetRandomVectorScorer(SIMILARITY_FUNCTION, word2VecModel, query);
-            KnnCollector synonyms = HnswGraphSearcher.Search(scorer, maxSynonymsPerTerm + 1, hnswGraph, null, int.MaxValue);
+            IRandomVectorScorer scorer = defaultFlatVectorScorer.GetRandomVectorScorer(SIMILARITY_FUNCTION, word2VecModel, query);
+            IKnnCollector synonyms = HnswGraphSearcher.Search(scorer, maxSynonymsPerTerm + 1, hnswGraph, null, int.MaxValue);
             TopDocs topDocs = synonyms.TopDocs();
             for (int i = 0; i < topDocs.scoreDocs.Length; i++)
             {

@@ -67,7 +67,7 @@ public class TestSearchForDuplicates : LuceneTestCase
             JavaSystem.Out.Println("TEST: search query=" + query);
         }
 
-        Sort sort = new Sort(SortField.FIELD_SCORE, new SortField(ID_FIELD, SortField.Type.INT));
+        Sort sort = new Sort(SortField.FIELD_SCORE, new SortField(ID_FIELD, SortFieldType.INT));
         ScoreDoc[] hits = searcher.Search(query, MAX_DOCS, sort).scoreDocs;
         PrintHits(@out, hits, searcher);
         CheckHits(hits, MAX_DOCS, searcher);
@@ -75,8 +75,8 @@ public class TestSearchForDuplicates : LuceneTestCase
         searcher = NewSearcher(reader);
         hits = null;
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
-        booleanQuery.Add(new TermQuery(new Term(PRIORITY_FIELD, HIGH_PRIORITY)), BooleanClause.Occur.SHOULD);
-        booleanQuery.Add(new TermQuery(new Term(PRIORITY_FIELD, MED_PRIORITY)), BooleanClause.Occur.SHOULD);
+        booleanQuery.Add(new TermQuery(new Term(PRIORITY_FIELD, HIGH_PRIORITY)), Occur.SHOULD);
+        booleanQuery.Add(new TermQuery(new Term(PRIORITY_FIELD, MED_PRIORITY)), Occur.SHOULD);
         @out.Println("Query: " + booleanQuery.Build().ToString(PRIORITY_FIELD));
         hits = searcher.Search(booleanQuery.Build(), MAX_DOCS, sort).scoreDocs;
         PrintHits(@out, hits, searcher);

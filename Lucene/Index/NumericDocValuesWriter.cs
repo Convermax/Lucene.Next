@@ -10,7 +10,7 @@ namespace Lucene.Index;
 /// <summary>
 /// Buffers up pending long per doc, then flushes when segment flushes.
 /// </summary>
-internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
+internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
 {
     private readonly PackedLongValues.Builder pending;
     private PackedLongValues finalValues;

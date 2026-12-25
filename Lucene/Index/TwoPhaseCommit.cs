@@ -1,10 +1,10 @@
 namespace Lucene.Index;
 
 /// <summary>
-/// An interface for implementations that support 2-phase commit. You can use <see cref="TwoPhaseCommitTool"/> to execute a 2-phase commit algorithm over several <see cref="TwoPhaseCommit"/>s.
+/// An interface for implementations that support 2-phase commit. You can use <see cref="TwoPhaseCommitTool"/> to execute a 2-phase commit algorithm over several <see cref="ITwoPhaseCommit"/>s.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface TwoPhaseCommit
+public interface ITwoPhaseCommit
 {
     /// <summary>
     /// The first stage of a 2-phase commit. Implementations should do as much work as possible in this

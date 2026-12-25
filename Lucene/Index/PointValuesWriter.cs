@@ -193,7 +193,7 @@ internal class PointValuesWriter
     {
         PagedBytes.Reader bytesReader = bytes.Freeze(false);
         MutablePointTree points = new AnonymousMutablePointTree(this, bytesReader);
-        PointValues.PointTree values;
+        PointValues.IPointTree values;
         if (sortMap == null)
         {
             values = points;
@@ -289,14 +289,14 @@ internal class PointValuesWriter
 
     private sealed class AnonymousPointValues : PointValues
     {
-        private PointTree values;
+        private IPointTree values;
 
-        public AnonymousPointValues(PointTree values)
+        public AnonymousPointValues(IPointTree values)
         {
             this.values = values;
         }
 
-        public override PointValues.PointTree GetPointTree()
+        public override PointValues.IPointTree GetPointTree()
         {
             return values;
         }
@@ -359,9 +359,9 @@ internal class PointValuesWriter
         }
 
         private readonly PointValuesWriter pclass;
-        private readonly PointValues.PointTree values;
+        private readonly PointValues.IPointTree values;
 
-        public AnonymousPointsReader(PointValuesWriter pclass, PointValues.PointTree values)
+        public AnonymousPointsReader(PointValuesWriter pclass, PointValues.IPointTree values)
         {
             this.pclass = pclass;
             this.values = values;

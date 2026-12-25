@@ -6,7 +6,7 @@ namespace Lucene.Documents;
 /// <summary>
 /// Set of longs, optimized for docvalues usage
 /// </summary>
-internal sealed class DocValuesLongHashSet : Accountable
+internal sealed class DocValuesLongHashSet : IAccountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(DocValuesLongHashSet));
     private static readonly long MISSING = long.MinValue;

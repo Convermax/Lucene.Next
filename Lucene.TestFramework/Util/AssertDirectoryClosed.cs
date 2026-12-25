@@ -6,8 +6,8 @@ internal sealed class AssertDirectoryClosed : IDisposable
 {
     internal static readonly string MSG_PREFIX = "Directory not closed: ";
     private readonly BaseDirectoryWrapper dir;
-    private readonly SuiteFailureState failureMarker;
-    internal AssertDirectoryClosed(BaseDirectoryWrapper dir, SuiteFailureState failureMarker)
+    private readonly ISuiteFailureState failureMarker;
+    internal AssertDirectoryClosed(BaseDirectoryWrapper dir, ISuiteFailureState failureMarker)
     {
         this.dir = dir;
         this.failureMarker = failureMarker;

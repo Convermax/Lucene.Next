@@ -21,7 +21,7 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// <summary>
 /// Builder for <see cref="MoreLikeThisQuery"/>
 /// </summary>
-public class LikeThisQueryBuilder : QueryBuilder
+public class LikeThisQueryBuilder : IQueryBuilder
 {
     private static readonly int DEFAULT_MAX_QUERY_TERMS = 20;
     private static readonly int DEFAULT_MIN_TERM_FREQUENCY = 1;
@@ -66,7 +66,7 @@ public class LikeThisQueryBuilder : QueryBuilder
                 {
                     using (TokenStream ts = analyzer.TokenStream(field, stopWords))
                     {
-                        CharTermAttribute termAtt = ts.AddAttribute(typeof(CharTermAttribute));
+                        ICharTermAttribute termAtt = ts.AddAttribute(typeof(ICharTermAttribute));
                         ts.Reset();
                         while (ts.IncrementToken())
                         {

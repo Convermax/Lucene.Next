@@ -70,12 +70,12 @@ public class UniformSplitTermsReader : FieldsProducer
     {
         foreach (FieldMetadata fieldMetadata in fieldMetadataCollection)
         {
-            IndexDictionary.BrowserSupplier dictionaryBrowserSupplier = CreateDictionaryBrowserSupplier(state, dictionaryInput, fieldMetadata, blockDecoder, dictionaryOnHeap);
+            IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier = CreateDictionaryBrowserSupplier(state, dictionaryInput, fieldMetadata, blockDecoder, dictionaryOnHeap);
             fieldToTermsMap.Put(fieldMetadata.GetFieldInfo().name, new UniformSplitTerms(blockInput, fieldMetadata, postingsReader, blockDecoder, dictionaryBrowserSupplier));
         }
     }
 
-    protected virtual IndexDictionary.BrowserSupplier CreateDictionaryBrowserSupplier(SegmentReadState state, IndexInput dictionaryInput, FieldMetadata fieldMetadata, BlockDecoder blockDecoder, bool dictionaryOnHeap)
+    protected virtual IIndexDictionary.BrowserSupplier CreateDictionaryBrowserSupplier(SegmentReadState state, IndexInput dictionaryInput, FieldMetadata fieldMetadata, BlockDecoder blockDecoder, bool dictionaryOnHeap)
     {
         return new FSTDictionary.BrowserSupplier(dictionaryInput, fieldMetadata.GetDictionaryStartFP(), blockDecoder, dictionaryOnHeap).Get;
     }

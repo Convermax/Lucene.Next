@@ -1,7 +1,6 @@
 using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queries.Spans;
 

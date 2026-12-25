@@ -250,7 +250,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
         private sealed class AnonymousKnnVectorsWriter : KnnVectorsWriter
         {
-            public override KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
+            public override IKnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
             {
                 this.pclass.fieldsWritten.Add(fieldInfo.name);
                 return writer.AddField(fieldInfo);

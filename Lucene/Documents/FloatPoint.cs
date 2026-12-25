@@ -138,7 +138,7 @@ public sealed class FloatPoint : Field
     {
     }
 
-    public FloatPoint(string name, float[] point, IndexableFieldType type) : base(name, Pack(point), type)
+    public FloatPoint(string name, float[] point, IIndexableFieldType type) : base(name, Pack(point), type)
     {
     }
 

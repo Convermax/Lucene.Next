@@ -16,7 +16,7 @@ namespace Lucene.QueryParsers.Flexible.Messages;
 /// Default implementation of Message interface. For Native Language Support (NLS), system of
 /// software internationalization.
 /// </summary>
-public class MessageImpl : Message
+public class MessageImpl : IMessage
 {
     private string key;
     private object[] arguments = new object[0];

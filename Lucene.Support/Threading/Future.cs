@@ -1,6 +1,6 @@
 namespace Lucene.Support;
 
-public interface Future<T1>
+public interface IFuture<T1>
 {
     bool Cancel(bool v);
     T1 Get();

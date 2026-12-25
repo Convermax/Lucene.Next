@@ -557,11 +557,11 @@ public sealed class CheckIndex : IDisposable
     private int level;
     /// <summary>
     /// Sets Level, the higher the value, the more additional checks are performed. This will likely
-    /// drastically increase time it takes to run CheckIndex! See <see cref="Level"/>
+    /// drastically increase time it takes to run CheckIndex! See <see cref="CheckIndexLevel"/>
     /// </summary>
     public void SetLevel(int v)
     {
-        Level.CheckIfLevelInBounds(v);
+        CheckIndexLevel.CheckIfLevelInBounds(v);
         level = v;
     }
 
@@ -1172,7 +1172,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            if (level >= Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS)
+            if (level >= CheckIndexLevel.MIN_LEVEL_FOR_INTEGRITY_CHECKS)
             {
                 // Test Livedocs
                 segInfoStat.liveDocStatus = TestLiveDocs(reader, infoStream, failFast);
@@ -1304,7 +1304,7 @@ public sealed class CheckIndex : IDisposable
 
             SortField[] fields = sort.GetSort();
             int[] reverseMul = new int[fields.Length];
-            LeafFieldComparator[] comparators = new LeafFieldComparator[fields.Length];
+            ILeafFieldComparator[] comparators = new ILeafFieldComparator[fields.Length];
             LeafReaderContext readerContext = new LeafReaderContext(reader);
             for (int i = 0; i < fields.Length; i++)
             {
@@ -1392,7 +1392,7 @@ public sealed class CheckIndex : IDisposable
             int numDocs = reader.NumDocs();
             if (reader.HasDeletions())
             {
-                Bits liveDocs = reader.GetLiveDocs();
+                IBits liveDocs = reader.GetLiveDocs();
                 if (liveDocs == null)
                 {
                     throw new CheckIndexException("segment should have deletions, but liveDocs is null");
@@ -1411,7 +1411,7 @@ public sealed class CheckIndex : IDisposable
             }
             else
             {
-                Bits liveDocs = reader.GetLiveDocs();
+                IBits liveDocs = reader.GetLiveDocs();
                 if (liveDocs != null)
                 {
                     // it's ok for it to be non-null here, as long as none are set right?
@@ -1453,7 +1453,7 @@ public sealed class CheckIndex : IDisposable
     /// This method processes bits in batches of 1024 using <c>Bits.ApplyMask</c> and <c>FixedBitSet.Cardinality</c>, which is faster than checking bits one by one.
     /// </para>
     /// </summary>
-    internal static int BitsCardinality(Bits bits)
+    internal static int BitsCardinality(IBits bits)
     {
         int cardinality = 0;
         FixedBitSet copy = new FixedBitSet(1024);
@@ -1571,7 +1571,7 @@ public sealed class CheckIndex : IDisposable
     /// checks Fields api is consistent with itself. searcher is optional, to verify with queries. Can
     /// be null.
     /// </summary>
-    private static Status.TermIndexStatus CheckFields(Fields fields, Bits liveDocs, int maxDoc, FieldInfos fieldInfos, NormsProducer normsProducer, bool doPrint, bool isVectors, TextWriter infoStream, bool verbose, int level)
+    private static Status.TermIndexStatus CheckFields(Fields fields, IBits liveDocs, int maxDoc, FieldInfos fieldInfos, NormsProducer normsProducer, bool doPrint, bool isVectors, TextWriter infoStream, bool verbose, int level)
     {
         // TODO: we should probably return our own stats thing...?!
         long startNS;
@@ -2115,7 +2115,7 @@ public sealed class CheckIndex : IDisposable
 
                 // Checking score blocks and doc ID runs is heavy, we only do it on long postings lists, on
                 // every 1024th term or if slow checks are enabled.
-                if (level >= Level.MIN_LEVEL_FOR_SLOW_CHECKS || docFreq > 1024 || (status.termCount + status.delTermCount) % 1024 == 0)
+                if (level >= CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS || docFreq > 1024 || (status.termCount + status.delTermCount) % 1024 == 0)
                 {
                     postings = termsEnum.Postings(postings, PostingsEnum.NONE);
                     CheckDocIDRuns(postings);
@@ -2133,7 +2133,7 @@ public sealed class CheckIndex : IDisposable
 
                     // First check max scores and block uptos
                     // But only if slow checks are enabled since we visit all docs
-                    if (level >= Level.MIN_LEVEL_FOR_SLOW_CHECKS)
+                    if (level >= CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS)
                     {
                         int maxDocId = -1;
                         int maxImpFreq = 0;
@@ -2520,7 +2520,7 @@ public sealed class CheckIndex : IDisposable
 
         for (; term != null; term = allTerms.Next())
         {
-            if (((ByteRunnable)runAutomaton).Run(term.bytes, term.offset, term.length))
+            if (((IByteRunnable)runAutomaton).Run(term.bytes, term.offset, term.length))
             {
                 BytesRef autofilteredTerm = filteredTerms.Next();
                 if (Objects.Equals(term, autofilteredTerm) == false)
@@ -2672,7 +2672,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.TermIndexStatus TestPostings(CodecReader reader, TextWriter infoStream)
     {
-        return TestPostings(reader, infoStream, false, Level.MIN_LEVEL_FOR_SLOW_CHECKS, false);
+        return TestPostings(reader, infoStream, false, CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS, false);
     }
 
     /// <summary>
@@ -2914,7 +2914,7 @@ public sealed class CheckIndex : IDisposable
                     if (fieldInfo.HasVectorValues())
                     {
                         KnnVectorsReader fieldReader = vectorsReader.UnwrapReaderForField(fieldInfo.name);
-                        if (fieldReader is HnswGraphProvider graphProvider)
+                        if (fieldReader is IHnswGraphProvider graphProvider)
                         {
                             HnswGraph hnswGraph = graphProvider.GetGraph(fieldInfo.name);
                             TestHnswGraph(hnswGraph, fieldInfo.name, status);
@@ -3070,7 +3070,7 @@ public sealed class CheckIndex : IDisposable
             // search the first maxNumSearches vectors to exercise the graph
             if (values.OrdToDoc(count) % everyNdoc == 0)
             {
-                KnnCollector collector = new TopKnnCollector(10, int.MaxValue);
+                IKnnCollector collector = new TopKnnCollector(10, int.MaxValue);
                 if (VectorsReaderSupportsSearch(codecReader, fieldInfo.name))
                 {
                     codecReader.GetVectorReader().Search(fieldInfo.name, values.VectorValue(count), collector, AcceptDocs.FromLiveDocs(null, codecReader.MaxDoc()));
@@ -3108,7 +3108,7 @@ public sealed class CheckIndex : IDisposable
             // search the first maxNumSearches vectors to exercise the graph
             if (values.OrdToDoc(count) % everyNdoc == 0)
             {
-                KnnCollector collector = new TopKnnCollector(10, int.MaxValue);
+                IKnnCollector collector = new TopKnnCollector(10, int.MaxValue);
                 if (VectorsReaderSupportsSearch(codecReader, fieldInfo.name))
                 {
                     codecReader.GetVectorReader().Search(fieldInfo.name, values.VectorValue(count), collector, AcceptDocs.FromLiveDocs(null, codecReader.MaxDoc()));
@@ -3147,7 +3147,7 @@ public sealed class CheckIndex : IDisposable
             // search the first maxNumSearches vectors to exercise the graph
             if (supportsSearch && values.OrdToDoc(count) % everyNdoc == 0)
             {
-                KnnCollector collector = new TopKnnCollector(10, int.MaxValue);
+                IKnnCollector collector = new TopKnnCollector(10, int.MaxValue);
                 codecReader.GetVectorReader().Search(fieldInfo.name, values.VectorValue(count), collector, AcceptDocs.FromLiveDocs(null, codecReader.MaxDoc()));
                 TopDocs docs = collector.TopDocs();
                 if (docs.scoreDocs.Length == 0)
@@ -3406,7 +3406,7 @@ public sealed class CheckIndex : IDisposable
             }
 
             // Scan stored fields for all documents
-            Bits liveDocs = reader.GetLiveDocs();
+            IBits liveDocs = reader.GetLiveDocs();
             StoredFieldsReader storedFields = reader.GetFieldsReader().GetMergeInstance();
             for (int j = 0; j < reader.MaxDoc(); ++j)
             {
@@ -4000,7 +4000,7 @@ public sealed class CheckIndex : IDisposable
     /// </summary>
     public static Status.TermVectorStatus TestTermVectors(CodecReader reader, TextWriter infoStream)
     {
-        return TestTermVectors(reader, infoStream, false, Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS, false);
+        return TestTermVectors(reader, infoStream, false, CheckIndexLevel.MIN_LEVEL_FOR_INTEGRITY_CHECKS, false);
     }
 
     /// <summary>
@@ -4021,10 +4021,10 @@ public sealed class CheckIndex : IDisposable
             PostingsEnum postings = null;
             // Only used if the Level is high enough to include slow checks:
             PostingsEnum postingsDocs = null;
-            Bits liveDocs = reader.GetLiveDocs();
+            IBits liveDocs = reader.GetLiveDocs();
             FieldsProducer postingsFields;
             // TODO: testTermsIndex
-            if (level >= Level.MIN_LEVEL_FOR_SLOW_CHECKS)
+            if (level >= CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS)
             {
                 postingsFields = reader.GetPostingsReader();
                 if (postingsFields != null)
@@ -4077,7 +4077,7 @@ public sealed class CheckIndex : IDisposable
                                 throw new CheckIndexException("docID=" + j + " has term vectors for field=" + field + " but FieldInfo has storeTermVector=false");
                             }
 
-                            if (level >= Level.MIN_LEVEL_FOR_SLOW_CHECKS)
+                            if (level >= CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS)
                             {
                                 Terms terms = tfv.Terms(field);
                                 TermsEnum termsEnum = terms.GetEnumerator();
@@ -4327,7 +4327,7 @@ public sealed class CheckIndex : IDisposable
     {
         internal bool doExorcise = false;
         internal bool verbose = false;
-        internal int level = Level.DEFAULT_VALUE;
+        internal int level = CheckIndexLevel.DEFAULT_VALUE;
         internal int threadCount;
         internal IList<string> onlySegments = new List<string>();
         internal string indexPath = null;
@@ -4365,100 +4365,6 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
-    // actual main: returns exit code instead of terminating JVM (for easy testing)
-    //[SuppressForbidden(reason: "System.out required: command line tool")]
-    //private static int Main(string[] args)
-    //{
-    //    Options opts;
-    //    try
-    //    {
-    //        opts = ParseOptions(args);
-    //    }
-    //    catch (ArgumentException e)
-    //    {
-    //        JavaSystem.Out.Println(e.GetMessage());
-    //        return 1;
-    //    }
-
-    //    if (AssertsOn() == false)
-    //    {
-    //        JavaSystem.Out.Println("\nNOTE: testing will be more thorough if you run java with '-ea:lucene...', so assertions are enabled");
-    //    }
-
-    //    JavaSystem.Out.Println("\nOpening index @ " + opts.indexPath + "\n");
-    //    Lucene.Store.Directory directory;
-    //    System.IO.FileSystemInfo path = new DirectoryInfo(opts.indexPath);
-    //    try
-    //    {
-    //        if (opts.dirImpl == null)
-    //        {
-    //            directory = FSDirectory.Open(path);
-    //        }
-    //        else
-    //        {
-    //            directory = CommandLineUtil.NewFSDirectory(opts.dirImpl, path);
-    //        }
-    //    }
-    //    catch (Exception t)
-    //    {
-    //        JavaSystem.Out.Println("ERROR: could not open directory \"" + opts.indexPath + "\"; exiting");
-    //        t.PrintStackTrace(JavaSystem.Out);
-    //        return 1;
-    //    }
-
-    //    using (Lucene.Store.Directory dir = directory)
-    //    using (CheckIndex checker = new CheckIndex(dir))
-    //    {
-    //        opts.@out = JavaSystem.Out;
-    //        return checker.DoCheck(opts);
-    //    }
-    //}
-
-    /// <summary>
-    /// Class with static variables with information about CheckIndex's -level parameter.
-    /// </summary>
-    public class Level
-    {
-        private Level()
-        {
-        }
-
-        /// <summary>
-        /// Minimum valid level.
-        /// </summary>
-        public static readonly int MIN_VALUE = 1;
-        /// <summary>
-        /// Maximum valid level.
-        /// </summary>
-        public static readonly int MAX_VALUE = 3;
-        /// <summary>
-        /// The default level if none is specified.
-        /// </summary>
-        public static readonly int DEFAULT_VALUE = MIN_VALUE;
-        /// <summary>
-        /// Minimum level required to run checksum checks.
-        /// </summary>
-        public static readonly int MIN_LEVEL_FOR_CHECKSUM_CHECKS = 1;
-        /// <summary>
-        /// Minimum level required to run integrity checks.
-        /// </summary>
-        public static readonly int MIN_LEVEL_FOR_INTEGRITY_CHECKS = 2;
-        /// <summary>
-        /// Minimum level required to run slow checks.
-        /// </summary>
-        public static readonly int MIN_LEVEL_FOR_SLOW_CHECKS = 3;
-        /// <summary>
-        /// Checks if given level value is within the allowed bounds else it raises an Exception.
-        /// </summary>
-        public static void CheckIfLevelInBounds(int levelVal)
-        {
-            if (levelVal < Level.MIN_VALUE || levelVal > Level.MAX_VALUE)
-            {
-                throw new ArgumentException(String.Format(Locale.ROOT, "ERROR: given value: '{0}' for -level option is out of bounds. Please use a value from '{1}'->'{2}'", levelVal, Level.MIN_VALUE, Level.MAX_VALUE));
-            }
-        }
-    }
-
     /// <summary>
     /// Parse command line args into fields
     /// </summary>
@@ -4482,7 +4388,7 @@ public sealed class CheckIndex : IDisposable
 
                 i++;
                 int level = int.Parse(args[i], CultureInfo.InvariantCulture);
-                Level.CheckIfLevelInBounds(level);
+                CheckIndexLevel.CheckIfLevelInBounds(level);
                 opts.level = level;
             }
             else if ("-exorcise".Equals(arg))
@@ -4663,6 +4569,100 @@ public sealed class CheckIndex : IDisposable
         /// <param name = "cause">the underlying cause.</param>
         public CheckIndexException(string message, Exception cause) : base(message, cause)
         {
+        }
+    }
+}
+
+// actual main: returns exit code instead of terminating JVM (for easy testing)
+//[SuppressForbidden(reason: "System.out required: command line tool")]
+//private static int Main(string[] args)
+//{
+//    Options opts;
+//    try
+//    {
+//        opts = ParseOptions(args);
+//    }
+//    catch (ArgumentException e)
+//    {
+//        JavaSystem.Out.Println(e.GetMessage());
+//        return 1;
+//    }
+
+//    if (AssertsOn() == false)
+//    {
+//        JavaSystem.Out.Println("\nNOTE: testing will be more thorough if you run java with '-ea:lucene...', so assertions are enabled");
+//    }
+
+//    JavaSystem.Out.Println("\nOpening index @ " + opts.indexPath + "\n");
+//    Lucene.Store.Directory directory;
+//    System.IO.FileSystemInfo path = new DirectoryInfo(opts.indexPath);
+//    try
+//    {
+//        if (opts.dirImpl == null)
+//        {
+//            directory = FSDirectory.Open(path);
+//        }
+//        else
+//        {
+//            directory = CommandLineUtil.NewFSDirectory(opts.dirImpl, path);
+//        }
+//    }
+//    catch (Exception t)
+//    {
+//        JavaSystem.Out.Println("ERROR: could not open directory \"" + opts.indexPath + "\"; exiting");
+//        t.PrintStackTrace(JavaSystem.Out);
+//        return 1;
+//    }
+
+//    using (Lucene.Store.Directory dir = directory)
+//    using (CheckIndex checker = new CheckIndex(dir))
+//    {
+//        opts.@out = JavaSystem.Out;
+//        return checker.DoCheck(opts);
+//    }
+//}
+
+/// <summary>
+/// Class with static variables with information about CheckIndex's -level parameter.
+/// </summary>
+public class CheckIndexLevel
+{
+    private CheckIndexLevel()
+    {
+    }
+
+    /// <summary>
+    /// Minimum valid level.
+    /// </summary>
+    public static readonly int MIN_VALUE = 1;
+    /// <summary>
+    /// Maximum valid level.
+    /// </summary>
+    public static readonly int MAX_VALUE = 3;
+    /// <summary>
+    /// The default level if none is specified.
+    /// </summary>
+    public static readonly int DEFAULT_VALUE = MIN_VALUE;
+    /// <summary>
+    /// Minimum level required to run checksum checks.
+    /// </summary>
+    public static readonly int MIN_LEVEL_FOR_CHECKSUM_CHECKS = 1;
+    /// <summary>
+    /// Minimum level required to run integrity checks.
+    /// </summary>
+    public static readonly int MIN_LEVEL_FOR_INTEGRITY_CHECKS = 2;
+    /// <summary>
+    /// Minimum level required to run slow checks.
+    /// </summary>
+    public static readonly int MIN_LEVEL_FOR_SLOW_CHECKS = 3;
+    /// <summary>
+    /// Checks if given level value is within the allowed bounds else it raises an Exception.
+    /// </summary>
+    public static void CheckIfLevelInBounds(int levelVal)
+    {
+        if (levelVal < CheckIndexLevel.MIN_VALUE || levelVal > CheckIndexLevel.MAX_VALUE)
+        {
+            throw new ArgumentException(String.Format(Locale.ROOT, "ERROR: given value: '{0}' for -level option is out of bounds. Please use a value from '{1}'->'{2}'", levelVal, CheckIndexLevel.MIN_VALUE, CheckIndexLevel.MAX_VALUE));
         }
     }
 }

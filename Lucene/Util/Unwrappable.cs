@@ -5,7 +5,7 @@ namespace Lucene.Util;
 /// delegate). The method <c>Unwrap()</c> can be called to get the wrapped object
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public interface Unwrappable<T>
+public interface IUnwrappable<T>
 {
     /// <summary>
     /// Unwraps this instance
@@ -16,9 +16,9 @@ public interface Unwrappable<T>
     /// </summary>
     static T UnwrapAll<T>(T o)
     {
-        while (o is Unwrappable<T>)
+        while (o is IUnwrappable<T>)
         {
-            o = ((Unwrappable<T>)o).Unwrap();
+            o = ((IUnwrappable<T>)o).Unwrap();
         }
 
         return o;

@@ -6,7 +6,7 @@ namespace Lucene.Documents;
 /// <summary>
 /// Describes the properties of a field.
 /// </summary>
-public class FieldType : IndexableFieldType
+public class FieldType : IIndexableFieldType
 {
     private bool stored;
     private bool tokenized = true;
@@ -29,7 +29,7 @@ public class FieldType : IndexableFieldType
     /// <summary>
     /// Create a new mutable FieldType with all of the properties from <c>ref</c>
     /// </summary>
-    public FieldType(IndexableFieldType @ref)
+    public FieldType(IIndexableFieldType @ref)
     {
         this.stored = @ref.IsStored;
         this.tokenized = @ref.IsTokenized;

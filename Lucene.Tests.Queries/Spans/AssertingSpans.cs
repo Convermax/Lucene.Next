@@ -123,7 +123,7 @@ internal class AssertingSpans : Spans
         return distance;
     }
 
-    public override void Collect(SpanCollector collector)
+    public override void Collect(ISpanCollector collector)
     {
         if (Asserts.Enabled && !(state == State.ITERATING))
             throw new InvalidOperationException("collect() called in illegal state: " + state + ": " + @in);

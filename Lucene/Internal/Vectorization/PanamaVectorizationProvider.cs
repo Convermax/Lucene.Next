@@ -20,7 +20,7 @@ namespace Lucene.Internal.Vectorization;
 /// </summary>
 internal sealed class PanamaVectorizationProvider : VectorizationProvider
 {
-    private readonly VectorUtilSupport vectorUtilSupport;
+    private readonly IVectorUtilSupport vectorUtilSupport;
     internal PanamaVectorizationProvider()
     {
         // hack to work around for JDK-8309727:
@@ -46,24 +46,24 @@ internal sealed class PanamaVectorizationProvider : VectorizationProvider
         log.Info(String.Format(Locale.ENGLISH, "Java vector incubator API enabled; uses preferredBitSize={0}{1}{2}", PanamaVectorConstants.PREFERRED_VECTOR_BITSIZE, Constants.HAS_FAST_VECTOR_FMA ? "; FMA enabled" : "", VectorizationProvider.TESTS_VECTOR_SIZE.IsPresent() ? "; testMode enabled" : ""));
     }
 
-    public override VectorUtilSupport GetVectorUtilSupport()
+    public override IVectorUtilSupport GetVectorUtilSupport()
     {
         return vectorUtilSupport;
     }
 
-    public override FlatVectorsScorer GetLucene99FlatVectorsScorer()
+    public override IFlatVectorsScorer GetLucene99FlatVectorsScorer()
     {
         return Lucene99MemorySegmentFlatVectorsScorer.INSTANCE;
     }
 
-    public override FlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
+    public override IFlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
     {
         return Lucene99MemorySegmentScalarQuantizedVectorScorer.INSTANCE;
     }
 
     public override PostingDecodingUtil NewPostingDecodingUtil(IndexInput input)
     {
-        if (input is MemorySegmentAccessInput msai)
+        if (input is IMemorySegmentAccessInput msai)
         {
             MemorySegment ms = msai.SegmentSliceOrNull(0, input.Length());
             if (ms != null)
@@ -75,12 +75,12 @@ internal sealed class PanamaVectorizationProvider : VectorizationProvider
         return new PostingDecodingUtil(input);
     }
 
-    public override DocValuesRangeSupport GetDocValuesRangeSupport()
+    public override IDocValuesRangeSupport GetDocValuesRangeSupport()
     {
         return PanamaDocValuesRangeSupport.INSTANCE;
     }
 
-    public override DocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
+    public override IDocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
     {
         return PanamaDocValuesBulkDecodeSupport.INSTANCE;
     }

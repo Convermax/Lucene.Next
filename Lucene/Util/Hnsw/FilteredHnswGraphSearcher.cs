@@ -43,7 +43,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
     /// <param name = "filterSize">the number of vectors that pass the accepted ords filter</param>
     /// <param name = "acceptOrds">the accepted ords filter</param>
     /// <returns>a new graph searcher optimized for filtered search</returns>
-    public static FilteredHnswGraphSearcher Create(int k, HnswGraph graph, int filterSize, Bits acceptOrds)
+    public static FilteredHnswGraphSearcher Create(int k, HnswGraph graph, int filterSize, IBits acceptOrds)
     {
         if (acceptOrds == null)
         {
@@ -80,7 +80,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
         }
     }
 
-    internal override void SearchLevel(KnnCollector results, RandomVectorScorer scorer, int level, int[] eps, HnswGraph graph, Bits acceptOrds)
+    internal override void SearchLevel(IKnnCollector results, IRandomVectorScorer scorer, int level, int[] eps, HnswGraph graph, IBits acceptOrds)
     {
         if (Asserts.Enabled && !(level == 0))
             throw new InvalidOperationException("Filtered search only works on the base level");

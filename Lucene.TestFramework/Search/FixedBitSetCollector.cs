@@ -32,12 +32,12 @@ public class FixedBitSetCollector : SimpleCollector
     /// Creates a {@link CollectorManager} that can concurrently collect matching docs in a {@link
     /// FixedBitSet}
     /// </summary>
-    public static CollectorManager<FixedBitSetCollector, FixedBitSet> CreateManager(int maxDoc)
+    public static ICollectorManager<FixedBitSetCollector, FixedBitSet> CreateManager(int maxDoc)
     {
         return new AnonymousCollectorManager(maxDoc);
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<FixedBitSetCollector, FixedBitSet>
+    private sealed class AnonymousCollectorManager : ICollectorManager<FixedBitSetCollector, FixedBitSet>
     {
         public FixedBitSetCollector NewCollector()
         {

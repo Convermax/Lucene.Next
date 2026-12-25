@@ -837,7 +837,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         w.Dispose();
         IndexSearcher s = NewSearcher(r);
         int iters = AtLeast(25);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
@@ -923,7 +923,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         w.Dispose();
         IndexSearcher s = NewSearcher(r);
         int iters = AtLeast(25);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
@@ -1028,7 +1028,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         // We can't wrap with "exotic" readers because points needs to work:
         IndexSearcher s = NewSearcher(r);
         int iters = AtLeast(75);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
@@ -1116,7 +1116,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         // We can't wrap with "exotic" readers because points needs to work:
         IndexSearcher s = NewSearcher(r);
         int iters = AtLeast(75);
-        Bits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
+        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
         int maxDoc = s.GetIndexReader().MaxDoc();
         for (int iter = 0; iter < iters; iter++)
         {
@@ -1134,7 +1134,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
-            Component2D component2D = LatLonGeometry.Create(geometries);
+            IComponent2D component2D = LatLonGeometry.Create(geometries);
             bool fail = false;
             NumericDocValues docIDToID = MultiDocValues.GetNumericValues(r, "id");
             for (int docID = 0; docID < maxDoc; docID++)
@@ -1208,7 +1208,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         return s.Search(query, FixedBitSetCollector.CreateManager(maxDoc));
     }
 
-    private void BuildError(int docID, bool expected, int id, double[] lats, double[] lons, Query query, Bits liveDocs, Action<StringBuilder> explain)
+    private void BuildError(int docID, bool expected, int id, double[] lats, double[] lons, Query query, IBits liveDocs, Action<StringBuilder> explain)
     {
         StringBuilder b = new StringBuilder();
         if (expected)

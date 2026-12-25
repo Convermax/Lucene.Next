@@ -15,7 +15,7 @@ public class Test2BPoints : LuceneTestCase
     public virtual void Test1D()
     {
         Directory dir = FSDirectory.Open(CreateTempDir("2BPoints1D"));
-        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE);
         iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         ((ConcurrentMergeScheduler)iwc.GetMergeScheduler()).SetMaxMergesAndThreads(6, 3);
         IndexWriter w = new IndexWriter(dir, iwc);
@@ -60,7 +60,7 @@ public class Test2BPoints : LuceneTestCase
     public virtual void Test2D()
     {
         Directory dir = FSDirectory.Open(CreateTempDir("2BPoints2D"));
-        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.CREATE);
         iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         ((ConcurrentMergeScheduler)iwc.GetMergeScheduler()).SetMaxMergesAndThreads(6, 3);
         IndexWriter w = new IndexWriter(dir, iwc);

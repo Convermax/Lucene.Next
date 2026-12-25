@@ -1,5 +1,5 @@
 using Lucene.Index;
-using static Lucene.Geo.Component2D;
+using static Lucene.Geo.IComponent2D;
 using static Lucene.Geo.GeoUtils;
 
 namespace Lucene.Geo;
@@ -7,7 +7,7 @@ namespace Lucene.Geo;
 /// <summary>
 /// 2D point implementation containing geo spatial logic.
 /// </summary>
-internal sealed class Point2D : Component2D
+internal sealed class Point2D : IComponent2D
 {
     private readonly double x;
     private readonly double y;
@@ -44,7 +44,7 @@ internal sealed class Point2D : Component2D
 
     public PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
     {
-        if (Component2D.ContainsPoint(x, y, minX, maxX, minY, maxY))
+        if (IComponent2D.ContainsPoint(x, y, minX, maxX, minY, maxY))
         {
             return PointValues.Relation.CELL_CROSSES_QUERY;
         }
@@ -54,12 +54,12 @@ internal sealed class Point2D : Component2D
 
     public bool IntersectsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
     {
-        return Component2D.ContainsPoint(x, y, minX, maxX, minY, maxY) && Orient(aX, aY, bX, bY, x, y) == 0;
+        return IComponent2D.ContainsPoint(x, y, minX, maxX, minY, maxY) && Orient(aX, aY, bX, bY, x, y) == 0;
     }
 
     public bool IntersectsTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY, double cX, double cY)
     {
-        return Component2D.PointInTriangle(minX, maxX, minY, maxY, x, y, aX, aY, bX, bY, cX, cY);
+        return IComponent2D.PointInTriangle(minX, maxX, minY, maxY, x, y, aX, aY, bX, bY, cX, cY);
     }
 
     public bool ContainsLine(double minX, double maxX, double minY, double maxY, double aX, double aY, double bX, double bY)
@@ -85,7 +85,7 @@ internal sealed class Point2D : Component2D
 
     public WithinRelation WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
-        if (Component2D.PointInTriangle(minX, maxX, minY, maxY, x, y, aX, aY, bX, bY, cX, cY))
+        if (IComponent2D.PointInTriangle(minX, maxX, minY, maxY, x, y, aX, aY, bX, bY, cX, cY))
         {
             return WithinRelation.CANDIDATE;
         }
@@ -96,7 +96,7 @@ internal sealed class Point2D : Component2D
     /// <summary>
     /// create a Point2D component tree from a LatLon point
     /// </summary>
-    internal static Component2D Create(Point point)
+    internal static IComponent2D Create(Point point)
     {
         // Points behave as rectangles
         double qLat = point.GetLat() == GeoUtils.MAX_LAT_INCL ? point.GetLat() : GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitudeCeil(point.GetLat()));
@@ -107,22 +107,22 @@ internal sealed class Point2D : Component2D
     /// <summary>
     /// create a Point2D component tree from a XY point
     /// </summary>
-    internal static Component2D Create(XYPoint xyPoint)
+    internal static IComponent2D Create(XYPoint xyPoint)
     {
         return new Point2D(xyPoint.GetX(), xyPoint.GetY());
     }
 
-    Component2D.WithinRelation Component2D.WithinPoint(double x, double y)
+    IComponent2D.WithinRelation IComponent2D.WithinPoint(double x, double y)
     {
         return WithinPoint(x, y);
     }
 
-    Component2D.WithinRelation Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
+    IComponent2D.WithinRelation IComponent2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         return WithinLine(minX, maxX, minY, maxY, aX, aY, ab, bX, bY);
     }
 
-    Component2D.WithinRelation Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
+    IComponent2D.WithinRelation IComponent2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         return WithinTriangle(minX, maxX, minY, maxY, aX, aY, ab, bX, bY, bc, cX, cY, ca);
     }

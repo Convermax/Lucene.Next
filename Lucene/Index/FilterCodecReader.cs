@@ -66,7 +66,7 @@ public abstract class FilterCodecReader : CodecReader
         return @in.GetPostingsReader();
     }
 
-    public override Bits GetLiveDocs()
+    public override IBits GetLiveDocs()
     {
         return @in.GetLiveDocs();
     }
@@ -127,25 +127,25 @@ public abstract class FilterCodecReader : CodecReader
     /// <summary>
     /// Returns a filtered codec reader with the given live docs and numDocs.
     /// </summary>
-    internal static FilterCodecReader WrapLiveDocs(CodecReader reader, Bits liveDocs, int numDocs)
+    internal static FilterCodecReader WrapLiveDocs(CodecReader reader, IBits liveDocs, int numDocs)
     {
         return new AnonymousFilterCodecReader(reader, liveDocs, numDocs);
     }
 
     private sealed class AnonymousFilterCodecReader : FilterCodecReader
     {
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return reader.GetCoreCacheHelper();
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             // we are altering live docs
             return null;
         }
 
-        public override Bits GetLiveDocs()
+        public override IBits GetLiveDocs()
         {
             return liveDocs;
         }
@@ -156,9 +156,9 @@ public abstract class FilterCodecReader : CodecReader
         }
 
         private readonly CodecReader reader;
-        private readonly Bits liveDocs;
+        private readonly IBits liveDocs;
         private readonly int numDocs;
-        public AnonymousFilterCodecReader(CodecReader reader, Bits liveDocs, int numDocs) : base(reader)
+        public AnonymousFilterCodecReader(CodecReader reader, IBits liveDocs, int numDocs) : base(reader)
         {
             this.reader = reader;
             this.liveDocs = liveDocs;

@@ -2,7 +2,6 @@ using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
-using static Lucene.Search.BooleanClause;
 
 using static Lucene.Support.MatcherAssert.Matchers;
 
@@ -621,7 +620,7 @@ public class TestWANDScorer : LuceneTestCase
             BooleanQuery.Builder builder = new BooleanQuery.Builder();
             for (int i = 0; i < numClauses; ++i)
             {
-                builder.Add(MaybeWrap(new TermQuery(new Term("foo", Convert.ToString(start + i)))), BooleanClause.Occur.SHOULD);
+                builder.Add(MaybeWrap(new TermQuery(new Term("foo", Convert.ToString(start + i)))), Occur.SHOULD);
             }
 
             Query wandQuery = new WANDScorerQuery(builder.Build(), Random().NextBoolean());
@@ -630,7 +629,7 @@ public class TestWANDScorer : LuceneTestCase
             Query wrappedWand = new BlockScoreQueryWrapper(wandQuery, blockLength);
 
             int filterTerm = Random().NextInt(30);
-            Query nestedQuery = new BooleanQuery.Builder().Add(wrappedWand, BooleanClause.Occur.MUST).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), BooleanClause.Occur.MUST).Build();
+            Query nestedQuery = new BooleanQuery.Builder().Add(wrappedWand, Occur.MUST).Add(new TermQuery(new Term("foo", Convert.ToString(filterTerm))), Occur.MUST).Build();
 
             CheckHits.CheckTopScores(Random(), nestedQuery, searcher);
         }

@@ -65,7 +65,7 @@ public class TestSortingCodecReader : LuceneTestCase
         w.AddDocument(doc);
         w.Commit();
         w.Dispose();
-        Sort indexSort = new Sort(new SortField("foo", SortField.Type.INT));
+        Sort indexSort = new Sort(new SortField("foo", SortFieldType.INT));
         iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetIndexSort(indexSort);
         w = new IndexWriter(dir, iwc);
         using (DirectoryReader reader = DirectoryReader.Open(tmpDir))
@@ -123,12 +123,12 @@ public class TestSortingCodecReader : LuceneTestCase
             {
                 using (DirectoryReader reader = DirectoryReader.Open(dir))
                 {
-                    CodecReader sorted = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(GetOnlyLeafReader(reader)), new Sort(new SortField("foo", SortField.Type.INT)));
+                    CodecReader sorted = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(GetOnlyLeafReader(reader)), new Sort(new SortField("foo", SortFieldType.INT)));
                     KnnVectorsReader vectors = sorted.GetVectorReader();
                     foreach (KnnVectorValues values in ListUtils.Of<KnnVectorValues>(vectors.GetFloatVectorValues("float"), vectors.GetByteVectorValues("byte"), vectors.GetFloat16VectorValues("float16")))
                     {
                         object[] expected = ReadAll(values);
-                        IList<Future<object[]>> workers = new List<Future<object[]>>();
+                        IList<IFuture<object[]>> workers = new List<IFuture<object[]>>();
                         for (int t = 0; t < 4; t++)
                         {
                             KnnVectorValues copy = values.Copy();
@@ -136,7 +136,7 @@ public class TestSortingCodecReader : LuceneTestCase
                         }
 
                         AssertArrayEquals(expected, ReadAll(values));
-                        foreach (Future<object[]> worker in workers)
+                        foreach (IFuture<object[]> worker in workers)
                         {
                             AssertArrayEquals(expected, worker.Get());
                         }
@@ -241,7 +241,7 @@ public class TestSortingCodecReader : LuceneTestCase
                 actualNumDocs = iw.GetDocStats().numDocs;
             }
 
-            Sort indexSort = RandomPicks.RandomFrom(Random(), Arrays.AsList(new Sort(new SortField("id", SortField.Type.INT), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortedSetSortField("sorted_set_sort_field", false), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortedNumericSortField("sorted_numeric_sort_field", SortField.Type.INT), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortField("sorted_binary_sort_field", SortField.Type.STRING, false), new SortField("alt_id", SortField.Type.INT))));
+            Sort indexSort = RandomPicks.RandomFrom(Random(), Arrays.AsList(new Sort(new SortField("id", SortFieldType.INT), new SortField("alt_id", SortFieldType.INT)), new Sort(new SortedSetSortField("sorted_set_sort_field", false), new SortField("alt_id", SortFieldType.INT)), new Sort(new SortedNumericSortField("sorted_numeric_sort_field", SortFieldType.INT), new SortField("alt_id", SortFieldType.INT)), new Sort(new SortField("sorted_binary_sort_field", SortFieldType.STRING, false), new SortField("alt_id", SortFieldType.INT))));
             using (Directory sortDir = NewDirectory())
             {
                 using (IndexWriter writer = new IndexWriter(sortDir, NewIndexWriterConfig().SetIndexSort(indexSort)))
@@ -274,7 +274,7 @@ public class TestSortingCodecReader : LuceneTestCase
                         FloatVectorValues vectorValues = leaf.GetFloatVectorValues("vector");
                         KnnVectorsReader vectorsReader = ((CodecReader)leaf).GetVectorReader();
                         HnswGraph graph;
-                        if (vectorsReader is HnswGraphProvider hnswGraphProvider)
+                        if (vectorsReader is IHnswGraphProvider hnswGraphProvider)
                         {
                             graph = hnswGraphProvider.GetGraph("vector");
                         }

@@ -140,7 +140,7 @@ public class NearSpansUnordered : ConjunctionSpans
         return maxEndPosition - spanWindow.Top().StartPosition();
     }
 
-    public override void Collect(SpanCollector collector)
+    public override void Collect(ISpanCollector collector)
     {
         foreach (Spans spans in subSpans)
         {

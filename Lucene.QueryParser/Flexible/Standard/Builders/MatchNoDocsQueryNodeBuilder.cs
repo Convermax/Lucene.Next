@@ -21,13 +21,13 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// <summary>
 /// Builds a <see cref="MatchNoDocsQuery"/> object from a <see cref="MatchNoDocsQueryNode"/> object.
 /// </summary>
-public class MatchNoDocsQueryNodeBuilder : StandardQueryBuilder
+public class MatchNoDocsQueryNodeBuilder : IStandardQueryBuilder
 {
     public MatchNoDocsQueryNodeBuilder()
     {
     }
 
-    public virtual MatchNoDocsQuery Build(QueryNode queryNode)
+    public virtual MatchNoDocsQuery Build(IQueryNode queryNode)
     {
         // validates node
         if (!(queryNode is MatchNoDocsQueryNode))
@@ -38,12 +38,12 @@ public class MatchNoDocsQueryNodeBuilder : StandardQueryBuilder
         return MatchNoDocsQuery.INSTANCE;
     }
 
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

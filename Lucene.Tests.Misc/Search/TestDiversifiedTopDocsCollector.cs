@@ -4,7 +4,6 @@ using Lucene.Search;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Misc.Search;
 
@@ -68,7 +67,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         Weight w = searcher.CreateWeight(searcher.Rewrite(GetTestQuery()), ScoreMode.COMPLETE, 1F);
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
-            LeafCollector lc = populated.GetLeafCollector(ctx);
+            ILeafCollector lc = populated.GetLeafCollector(ctx);
             BulkScorer bs = w.BulkScorer(ctx);
             if (bs != null)
             {
@@ -90,7 +89,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         {
         }
 
-        public override LeafCollector GetLeafCollector(LeafReaderContext context)
+        public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             if (sdv == null)
             {
@@ -204,7 +203,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
             }
         }
 
-        public override LeafCollector GetLeafCollector(LeafReaderContext context)
+        public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             this.vals = DocValues.GetSorted(context.Reader(), field);
             return base.GetLeafCollector(context);

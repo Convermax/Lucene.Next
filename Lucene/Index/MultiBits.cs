@@ -13,13 +13,13 @@ namespace Lucene.Index;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public sealed class MultiBits : Bits
+public sealed class MultiBits : IBits
 {
-    private readonly Bits[] subs;
+    private readonly IBits[] subs;
     // length is 1+subs.length (the last entry has the maxDoc):
     private readonly int[] starts;
     private readonly bool defaultValue;
-    private MultiBits(Bits[] subs, int[] starts, bool defaultValue)
+    private MultiBits(IBits[] subs, int[] starts, bool defaultValue)
     {
         if (Asserts.Enabled && !(starts.Length == 1 + subs.Length))
             throw new InvalidOperationException("starts.length==1+subs.length");
@@ -30,7 +30,7 @@ public sealed class MultiBits : Bits
 
     /// <summary>
     /// <para>
-    /// Returns a single <see cref="Bits"/> instance for this reader, merging live Documents on the fly. This
+    /// Returns a single <see cref="IBits"/> instance for this reader, merging live Documents on the fly. This
     /// method will return null if the reader has no deletions.
     /// </para>
     /// <para>
@@ -38,7 +38,7 @@ public sealed class MultiBits : Bits
     /// require a binary search. It's better to get the sub-readers and iterate through them yourself.
     /// </para>
     /// </summary>
-    public static Bits GetLiveDocs(IndexReader reader)
+    public static IBits GetLiveDocs(IndexReader reader)
     {
         if (reader.HasDeletions())
         {
@@ -51,7 +51,7 @@ public sealed class MultiBits : Bits
                 return leaves[0].Reader().GetLiveDocs();
             }
 
-            Bits[] liveDocs = new Bits[size];
+            IBits[] liveDocs = new IBits[size];
             int[] starts = new int[size + 1];
             for (int i = 0; i < size; i++)
             {
@@ -83,7 +83,7 @@ public sealed class MultiBits : Bits
         int reader = ReaderUtil.SubIndex(doc, starts);
         if (Asserts.Enabled && !(reader != -1))
             throw new InvalidOperationException("reader!=-1");
-        Bits bits = subs[reader];
+        IBits bits = subs[reader];
         if (bits == null)
         {
             return defaultValue;

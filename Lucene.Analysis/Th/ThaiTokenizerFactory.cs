@@ -17,7 +17,7 @@ namespace Lucene.Analysis.Th;
 /// <para>Since: 4.10.0</para>
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
-public class ThaiTokenizerFactory : TokenizerFactory, ResourceLoaderAware
+public class ThaiTokenizerFactory : TokenizerFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -47,7 +47,7 @@ public class ThaiTokenizerFactory : TokenizerFactory, ResourceLoaderAware
         throw DefaultCtorException();
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         if (dictFile != null)
         {

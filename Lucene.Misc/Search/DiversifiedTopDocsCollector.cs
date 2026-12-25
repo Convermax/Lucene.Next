@@ -113,7 +113,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
             return EMPTY_TOPDOCS;
         }
 
-        return new TopDocs(new TotalHits(totalHits, TotalHits.Relation.EQUAL_TO), results);
+        return new TopDocs(new TotalHits(totalHits, TotalHitsRelation.EQUAL_TO), results);
     }
 
     protected virtual ScoreDocKey Insert(ScoreDocKey addition, int docBase, NumericDocValues keys)
@@ -207,14 +207,14 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         }
     }
 
-    public override LeafCollector GetLeafCollector(LeafReaderContext context)
+    public override ILeafCollector GetLeafCollector(LeafReaderContext context)
     {
         int @base = context.docBase;
         NumericDocValues keySource = GetKeys(context);
         return new AnonymousLeafCollector(this, @base, keySource);
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         internal Scorable scorer;
         public void SetScorer(Scorable scorer)
@@ -254,7 +254,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         }
     }
 
-    private static readonly IComparer<ScoreDocKey> KEY_COMPARATOR = FloatComparator.Comparing<ScoreDocKey>((sd) => sd.score).ThenComparing(Comparator.Comparing<ScoreDocKey, int>((sd) => sd.doc, Comparator.ReverseOrder<int>()));
+    private static readonly IComparer<ScoreDocKey> KEY_COMPARATOR = IFloatComparator.Comparing<ScoreDocKey>((sd) => sd.score).ThenComparing(Comparator.Comparing<ScoreDocKey, int>((sd) => sd.doc, Comparator.ReverseOrder<int>()));
     //
     /// <summary>
     /// An extension to ScoreDoc that includes a key used for grouping purposes

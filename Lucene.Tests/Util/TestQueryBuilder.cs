@@ -20,8 +20,8 @@ public class TestQueryBuilder : LuceneTestCase
     public virtual void TestBoolean()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "foo")), BooleanClause.Occur.SHOULD);
-        expected.Add(new TermQuery(new Term("field", "bar")), BooleanClause.Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "foo")), Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "bar")), Occur.SHOULD);
         QueryBuilder builder = new QueryBuilder(new MockAnalyzer(Random()));
         AssertEquals(expected.Build(), builder.CreateBooleanQuery("field", "foo bar"));
     }
@@ -29,10 +29,10 @@ public class TestQueryBuilder : LuceneTestCase
     public virtual void TestBooleanMust()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "foo")), BooleanClause.Occur.MUST);
-        expected.Add(new TermQuery(new Term("field", "bar")), BooleanClause.Occur.MUST);
+        expected.Add(new TermQuery(new Term("field", "foo")), Occur.MUST);
+        expected.Add(new TermQuery(new Term("field", "bar")), Occur.MUST);
         QueryBuilder builder = new QueryBuilder(new MockAnalyzer(Random()));
-        AssertEquals(expected.Build(), builder.CreateBooleanQuery("field", "foo bar", BooleanClause.Occur.MUST));
+        AssertEquals(expected.Build(), builder.CreateBooleanQuery("field", "foo bar", Occur.MUST));
     }
 
     public virtual void TestMinShouldMatchNone()
@@ -44,16 +44,16 @@ public class TestQueryBuilder : LuceneTestCase
     public virtual void TestMinShouldMatchAll()
     {
         QueryBuilder builder = new QueryBuilder(new MockAnalyzer(Random()));
-        AssertEquals(builder.CreateBooleanQuery("field", "one two three four", BooleanClause.Occur.MUST), builder.CreateMinShouldMatchQuery("field", "one two three four", 1F));
+        AssertEquals(builder.CreateBooleanQuery("field", "one two three four", Occur.MUST), builder.CreateMinShouldMatchQuery("field", "one two three four", 1F));
     }
 
     public virtual void TestMinShouldMatch()
     {
         BooleanQuery.Builder expectedB = new BooleanQuery.Builder();
-        expectedB.Add(new TermQuery(new Term("field", "one")), BooleanClause.Occur.SHOULD);
-        expectedB.Add(new TermQuery(new Term("field", "two")), BooleanClause.Occur.SHOULD);
-        expectedB.Add(new TermQuery(new Term("field", "three")), BooleanClause.Occur.SHOULD);
-        expectedB.Add(new TermQuery(new Term("field", "four")), BooleanClause.Occur.SHOULD);
+        expectedB.Add(new TermQuery(new Term("field", "one")), Occur.SHOULD);
+        expectedB.Add(new TermQuery(new Term("field", "two")), Occur.SHOULD);
+        expectedB.Add(new TermQuery(new Term("field", "three")), Occur.SHOULD);
+        expectedB.Add(new TermQuery(new Term("field", "four")), Occur.SHOULD);
         expectedB.SetMinimumNumberShouldMatch(0);
         Query expected = expectedB.Build();
         QueryBuilder builder = new QueryBuilder(new MockAnalyzer(Random()));
@@ -110,7 +110,7 @@ public class TestQueryBuilder : LuceneTestCase
         QueryBuilder builder = new QueryBuilder(new MockSynonymAnalyzer());
         AssertEquals(expected, builder.CreateBooleanQuery("field", "dogs"));
         AssertEquals(expected, builder.CreatePhraseQuery("field", "dogs"));
-        AssertEquals(expected, builder.CreateBooleanQuery("field", "dogs", BooleanClause.Occur.MUST));
+        AssertEquals(expected, builder.CreateBooleanQuery("field", "dogs", Occur.MUST));
         AssertEquals(expected, builder.CreatePhraseQuery("field", "dogs"));
     }
 
@@ -131,14 +131,14 @@ public class TestQueryBuilder : LuceneTestCase
     /// </summary>
     public virtual void TestMultiWordSynonymsPhrase()
     {
-        Query expected = new BooleanQuery.Builder().Add(new PhraseQuery("field", "guinea", "pig"), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("field", "cavy")), BooleanClause.Occur.SHOULD).Build();
+        Query expected = new BooleanQuery.Builder().Add(new PhraseQuery("field", "guinea", "pig"), Occur.SHOULD).Add(new TermQuery(new Term("field", "cavy")), Occur.SHOULD).Build();
         QueryBuilder queryBuilder = new QueryBuilder(new MockSynonymAnalyzer());
         AssertEquals(expected, queryBuilder.CreatePhraseQuery("field", "guinea pig"));
     }
 
     public virtual void TestMultiWordSynonymsPhraseWithSlop()
     {
-        BooleanQuery expected = new BooleanQuery.Builder().Add(new PhraseQuery.Builder().SetSlop(4).Add(new Term("field", "guinea")).Add(new Term("field", "pig")).Build(), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term("field", "cavy")), BooleanClause.Occur.SHOULD).Build();
+        BooleanQuery expected = new BooleanQuery.Builder().Add(new PhraseQuery.Builder().SetSlop(4).Add(new Term("field", "guinea")).Add(new Term("field", "pig")).Build(), Occur.SHOULD).Add(new TermQuery(new Term("field", "cavy")), Occur.SHOULD).Build();
         QueryBuilder queryBuilder = new QueryBuilder(new MockSynonymAnalyzer());
         AssertEquals(expected, queryBuilder.CreatePhraseQuery("field", "guinea pig", 4));
     }
@@ -148,17 +148,17 @@ public class TestQueryBuilder : LuceneTestCase
     /// </summary>
     public virtual void TestMultiWordSynonymsBoolean()
     {
-        foreach (BooleanClause.Occur occur in new BooleanClause.Occur[]
+        foreach (Occur occur in new Occur[]
         {
-            BooleanClause.Occur.SHOULD,
-            BooleanClause.Occur.MUST
+            Occur.SHOULD,
+            Occur.MUST
         }
 
         )
         {
-            Query syn1 = new BooleanQuery.Builder().Add(new TermQuery(new Term("field", "guinea")), BooleanClause.Occur.MUST).Add(new TermQuery(new Term("field", "pig")), BooleanClause.Occur.MUST).Build();
+            Query syn1 = new BooleanQuery.Builder().Add(new TermQuery(new Term("field", "guinea")), Occur.MUST).Add(new TermQuery(new Term("field", "pig")), Occur.MUST).Build();
             Query syn2 = new TermQuery(new Term("field", "cavy"));
-            BooleanQuery synQuery = new BooleanQuery.Builder().Add(syn1, BooleanClause.Occur.SHOULD).Add(syn2, BooleanClause.Occur.SHOULD).Build();
+            BooleanQuery synQuery = new BooleanQuery.Builder().Add(syn1, Occur.SHOULD).Add(syn2, Occur.SHOULD).Build();
             BooleanQuery expectedGraphQuery = new BooleanQuery.Builder().Add(synQuery, occur).Build();
             QueryBuilder queryBuilder = new QueryBuilder(new MockSynonymAnalyzer());
             AssertEquals(expectedGraphQuery, queryBuilder.CreateBooleanQuery("field", "guinea pig", occur));
@@ -176,17 +176,17 @@ public class TestQueryBuilder : LuceneTestCase
     /// </summary>
     public virtual void TestMultiWordPhraseSynonymsBoolean()
     {
-        foreach (BooleanClause.Occur occur in new BooleanClause.Occur[]
+        foreach (Occur occur in new Occur[]
         {
-            BooleanClause.Occur.SHOULD,
-            BooleanClause.Occur.MUST
+            Occur.SHOULD,
+            Occur.MUST
         }
 
         )
         {
             Query syn1 = new PhraseQuery.Builder().Add(new Term("field", "guinea")).Add(new Term("field", "pig")).Build();
             Query syn2 = new TermQuery(new Term("field", "cavy"));
-            BooleanQuery synQuery = new BooleanQuery.Builder().Add(syn1, BooleanClause.Occur.SHOULD).Add(syn2, BooleanClause.Occur.SHOULD).Build();
+            BooleanQuery synQuery = new BooleanQuery.Builder().Add(syn1, Occur.SHOULD).Add(syn2, Occur.SHOULD).Build();
             BooleanQuery expectedGraphQuery = new BooleanQuery.Builder().Add(synQuery, occur).Build();
             QueryBuilder queryBuilder = new QueryBuilder(new MockSynonymAnalyzer());
             queryBuilder.SetAutoGenerateMultiTermSynonymsPhraseQuery(true);
@@ -202,10 +202,10 @@ public class TestQueryBuilder : LuceneTestCase
 
     protected class SimpleCJKTokenizer : Tokenizer
     {
-        private CharTermAttribute termAtt;
+        private ICharTermAttribute termAtt;
         public SimpleCJKTokenizer() : base()
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -232,8 +232,8 @@ public class TestQueryBuilder : LuceneTestCase
         // individual CJK chars as terms
         SimpleCJKAnalyzer analyzer = new SimpleCJKAnalyzer();
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "中")), BooleanClause.Occur.SHOULD);
-        expected.Add(new TermQuery(new Term("field", "国")), BooleanClause.Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "中")), Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "国")), Occur.SHOULD);
         QueryBuilder builder = new QueryBuilder(analyzer);
         AssertEquals(expected.Build(), builder.CreateBooleanQuery("field", "中国"));
     }
@@ -261,13 +261,13 @@ public class TestQueryBuilder : LuceneTestCase
     /// </summary>
     protected class MockCJKSynonymFilter : TokenFilter
     {
-        internal CharTermAttribute termAtt;
-        internal PositionIncrementAttribute posIncAtt;
+        internal ICharTermAttribute termAtt;
+        internal IPositionIncrementAttribute posIncAtt;
         internal bool addSynonym = false;
         public MockCJKSynonymFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         }
 
         public override bool IncrementToken()
@@ -312,7 +312,7 @@ public class TestQueryBuilder : LuceneTestCase
         QueryBuilder builder = new QueryBuilder(new MockCJKSynonymAnalyzer());
         AssertEquals(expected, builder.CreateBooleanQuery("field", "国"));
         AssertEquals(expected, builder.CreatePhraseQuery("field", "国"));
-        AssertEquals(expected, builder.CreateBooleanQuery("field", "国", BooleanClause.Occur.MUST));
+        AssertEquals(expected, builder.CreateBooleanQuery("field", "国", Occur.MUST));
     }
 
     /// <summary>
@@ -321,9 +321,9 @@ public class TestQueryBuilder : LuceneTestCase
     public virtual void TestCJKSynonymsOR()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "中")), BooleanClause.Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "中")), Occur.SHOULD);
         SynonymQuery inner = new SynonymQuery.Builder("field").AddTerm(new Term("field", "国")).AddTerm(new Term("field", "國")).Build();
-        expected.Add(inner, BooleanClause.Occur.SHOULD);
+        expected.Add(inner, Occur.SHOULD);
         QueryBuilder builder = new QueryBuilder(new MockCJKSynonymAnalyzer());
         AssertEquals(expected.Build(), builder.CreateBooleanQuery("field", "中国"));
     }
@@ -334,11 +334,11 @@ public class TestQueryBuilder : LuceneTestCase
     public virtual void TestCJKSynonymsOR2()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "中")), BooleanClause.Occur.SHOULD);
+        expected.Add(new TermQuery(new Term("field", "中")), Occur.SHOULD);
         SynonymQuery inner = new SynonymQuery.Builder("field").AddTerm(new Term("field", "国")).AddTerm(new Term("field", "國")).Build();
-        expected.Add(inner, BooleanClause.Occur.SHOULD);
+        expected.Add(inner, Occur.SHOULD);
         SynonymQuery inner2 = new SynonymQuery.Builder("field").AddTerm(new Term("field", "国")).AddTerm(new Term("field", "國")).Build();
-        expected.Add(inner2, BooleanClause.Occur.SHOULD);
+        expected.Add(inner2, Occur.SHOULD);
         QueryBuilder builder = new QueryBuilder(new MockCJKSynonymAnalyzer());
         AssertEquals(expected.Build(), builder.CreateBooleanQuery("field", "中国国"));
     }
@@ -349,11 +349,11 @@ public class TestQueryBuilder : LuceneTestCase
     public virtual void TestCJKSynonymsAND()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "中")), BooleanClause.Occur.MUST);
+        expected.Add(new TermQuery(new Term("field", "中")), Occur.MUST);
         SynonymQuery inner = new SynonymQuery.Builder("field").AddTerm(new Term("field", "国")).AddTerm(new Term("field", "國")).Build();
-        expected.Add(inner, BooleanClause.Occur.MUST);
+        expected.Add(inner, Occur.MUST);
         QueryBuilder builder = new QueryBuilder(new MockCJKSynonymAnalyzer());
-        AssertEquals(expected.Build(), builder.CreateBooleanQuery("field", "中国", BooleanClause.Occur.MUST));
+        AssertEquals(expected.Build(), builder.CreateBooleanQuery("field", "中国", Occur.MUST));
     }
 
     /// <summary>
@@ -362,13 +362,13 @@ public class TestQueryBuilder : LuceneTestCase
     public virtual void TestCJKSynonymsAND2()
     {
         BooleanQuery.Builder expected = new BooleanQuery.Builder();
-        expected.Add(new TermQuery(new Term("field", "中")), BooleanClause.Occur.MUST);
+        expected.Add(new TermQuery(new Term("field", "中")), Occur.MUST);
         SynonymQuery inner = new SynonymQuery.Builder("field").AddTerm(new Term("field", "国")).AddTerm(new Term("field", "國")).Build();
-        expected.Add(inner, BooleanClause.Occur.MUST);
+        expected.Add(inner, Occur.MUST);
         SynonymQuery inner2 = new SynonymQuery.Builder("field").AddTerm(new Term("field", "国")).AddTerm(new Term("field", "國")).Build();
-        expected.Add(inner2, BooleanClause.Occur.MUST);
+        expected.Add(inner2, Occur.MUST);
         QueryBuilder builder = new QueryBuilder(new MockCJKSynonymAnalyzer());
-        AssertEquals(expected.Build(), builder.CreateBooleanQuery("field", "中国国", BooleanClause.Occur.MUST));
+        AssertEquals(expected.Build(), builder.CreateBooleanQuery("field", "中国国", Occur.MUST));
     }
 
     /// <summary>
@@ -442,12 +442,12 @@ public class TestQueryBuilder : LuceneTestCase
         QueryBuilder qb = new QueryBuilder(null);
         using (TokenStream ts = new CannedBinaryTokenStream(tokens))
         {
-            ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () => qb.AnalyzeGraphBoolean("", ts, BooleanClause.Occur.MUST));
+            ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () => qb.AnalyzeGraphBoolean("", ts, Occur.MUST));
         }
 
         using (TokenStream ts = new CannedBinaryTokenStream(tokens))
         {
-            ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () => qb.AnalyzeGraphBoolean("", ts, BooleanClause.Occur.SHOULD));
+            ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () => qb.AnalyzeGraphBoolean("", ts, Occur.SHOULD));
         }
 
         using (TokenStream ts = new CannedBinaryTokenStream(tokens))
@@ -458,12 +458,12 @@ public class TestQueryBuilder : LuceneTestCase
 
     private sealed class MockBoostTokenFilter : TokenFilter
     {
-        internal readonly BoostAttribute boostAtt;
-        internal readonly CharTermAttribute termAtt;
+        internal readonly IBoostAttribute boostAtt;
+        internal readonly ICharTermAttribute termAtt;
         public MockBoostTokenFilter(TokenStream input) : base(input)
         {
-            boostAtt = AddAttribute<BoostAttribute>(typeof(BoostAttribute));
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            boostAtt = AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         }
 
         public override bool IncrementToken()
@@ -488,7 +488,7 @@ public class TestQueryBuilder : LuceneTestCase
         Analyzer a = new AnonymousAnalyzerWrapper(msa.GetReuseStrategy(), msa);
         QueryBuilder builder = new QueryBuilder(a);
         Query q = builder.CreateBooleanQuery("field", "hot dogs");
-        Query expected = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("field", "hot")), 0.5F), BooleanClause.Occur.SHOULD).Add(new SynonymQuery.Builder("field").AddTerm(new Term("field", "dogs")).AddTerm(new Term("field", "dog"), 0.5F).Build(), BooleanClause.Occur.SHOULD).Build();
+        Query expected = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("field", "hot")), 0.5F), Occur.SHOULD).Add(new SynonymQuery.Builder("field").AddTerm(new Term("field", "dogs")).AddTerm(new Term("field", "dog"), 0.5F).Build(), Occur.SHOULD).Build();
         AssertEquals(expected, q);
     }
 
@@ -505,7 +505,7 @@ public class TestQueryBuilder : LuceneTestCase
         }
 
         private readonly Analyzer msa;
-        public AnonymousAnalyzerWrapper(Analyzer.ReuseStrategy reuseStrategy, Analyzer msa) : base(reuseStrategy)
+        public AnonymousAnalyzerWrapper(ReuseStrategy reuseStrategy, Analyzer msa) : base(reuseStrategy)
         {
             this.msa = msa;
         }

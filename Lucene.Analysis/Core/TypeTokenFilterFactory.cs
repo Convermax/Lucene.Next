@@ -19,7 +19,7 @@ namespace Lucene.Analysis.Core;
 /// <para>Since: 3.6.0</para>
 /// <para>@lucene.spi <c>NAME</c></para>
 /// </remarks>
-public class TypeTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
+public class TypeTokenFilterFactory : TokenFilterFactory, IResourceLoaderAware
 {
     /// <summary>
     /// SPI name
@@ -49,7 +49,7 @@ public class TypeTokenFilterFactory : TokenFilterFactory, ResourceLoaderAware
         throw DefaultCtorException();
     }
 
-    public virtual void Inform(ResourceLoader loader)
+    public virtual void Inform(IResourceLoader loader)
     {
         IList<string> files = SplitFileNames(stopTypesFiles);
         if (files.Count > 0)

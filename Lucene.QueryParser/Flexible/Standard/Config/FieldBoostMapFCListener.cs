@@ -23,8 +23,8 @@ namespace Lucene.QueryParsers.Flexible.Standard.Config;
 /// <para>See <c>ConfigurationKeys.BOOST</c></para>
 /// </remarks>
 /// <seealso cref="FieldConfig"/>
-/// <seealso cref="FieldConfigListener"/>
-public class FieldBoostMapFCListener : FieldConfigListener
+/// <seealso cref="IFieldConfigListener"/>
+public class FieldBoostMapFCListener : IFieldConfigListener
 {
     private readonly QueryConfigHandler config;
     public FieldBoostMapFCListener(QueryConfigHandler config)

@@ -1,6 +1,6 @@
 namespace Lucene.Tests.Util;
 
-public sealed class CustomMethodOrderer : MethodOrderer
+public sealed class CustomMethodOrderer : IMethodOrderer
 {
     public void OrderMethods(MethodOrdererContext context)
     {

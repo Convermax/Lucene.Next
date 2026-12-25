@@ -25,7 +25,7 @@ namespace Lucene.Index;
 /// The companion <see cref="SortFieldProvider"/> should be registered with SPI via <c>META-INF/services</c>
 /// </para>
 /// </summary>
-public interface IndexSorter
+public interface IIndexSorter
 {
     /// <summary>
     /// Used for sorting documents across segments
@@ -48,7 +48,7 @@ public interface IndexSorter
     /// raw bytes) implement <c>GetComparableValues(IList)</c> directly.
     /// </para>
     /// </summary>
-    public interface ComparableValues
+    public interface IComparableValues
     {
         /// <summary>
         /// <para>
@@ -69,15 +69,15 @@ public interface IndexSorter
         /// </summary>
         int Compare(int readerIndexA, int readerIndexB);
         /// <summary>
-        /// Adapts an array of <see cref="Lucene.Index.IndexSorter.ComparableProvider"/> (one per segment) to <see cref="Lucene.Index.IndexSorter.ComparableValues"/>
+        /// Adapts an array of <see cref="Lucene.Index.IIndexSorter.ComparableProvider"/> (one per segment) to <see cref="Lucene.Index.IIndexSorter.IComparableValues"/>
         /// </summary>
-        static ComparableValues FromComparableProviders(ComparableProvider[] providers)
+        static IComparableValues FromComparableProviders(ComparableProvider[] providers)
         {
             long[] values = new long[providers.Length];
             return new AnonymousComparableValues(values, providers);
         }
 
-        class AnonymousComparableValues(long[] values, ComparableProvider[] providers) : ComparableValues
+        class AnonymousComparableValues(long[] values, ComparableProvider[] providers) : IComparableValues
         {
             public void SetTopValue(int readerIndex, int docID)
             {
@@ -118,7 +118,7 @@ public interface IndexSorter
 
     /// <summary>
     /// <para>
-    /// Get a <see cref="ComparableValues"/>, used for merge sorting documents across the given segments.
+    /// Get a <see cref="IComparableValues"/>, used for merge sorting documents across the given segments.
     /// </para>
     /// <para>
     /// The default implementation adapts <c>GetComparableProviders(IList)</c> and is appropriate
@@ -126,9 +126,9 @@ public interface IndexSorter
     /// </para>
     /// </summary>
     /// <param name="readers">the readers to be merged</param>
-    ComparableValues GetComparableValues(IReadOnlyList<LeafReader> readers)
+    IComparableValues GetComparableValues(IReadOnlyList<LeafReader> readers)
     {
-        return ComparableValues.FromComparableProviders(GetComparableProviders(readers));
+        return IComparableValues.FromComparableProviders(GetComparableProviders(readers));
     }
 
     /// <summary>
@@ -178,10 +178,10 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on integer values from a NumericDocValues instance
     /// </summary>
-    internal sealed class IntSorter : IndexSorter
+    internal sealed class IntSorter : IIndexSorter
     {
         private readonly int? missingValue;
-        private sealed class AnonymousComparableValues : ComparableValues
+        private sealed class AnonymousComparableValues : IComparableValues
         {
             public void SetTopValue(int readerIndex, int docID)
             {
@@ -280,7 +280,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on long values from a NumericDocValues instance
     /// </summary>
-    internal sealed class LongSorter : IndexSorter
+    internal sealed class LongSorter : IIndexSorter
     {
         private readonly string providerName;
         private readonly long? missingValue;
@@ -361,7 +361,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on float values from a NumericDocValues instance
     /// </summary>
-    internal sealed class FloatSorter : IndexSorter
+    internal sealed class FloatSorter : IIndexSorter
     {
         private readonly string providerName;
         private readonly float? missingValue;
@@ -427,7 +427,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on double values from a NumericDocValues instance
     /// </summary>
-    internal sealed class DoubleSorter : IndexSorter
+    internal sealed class DoubleSorter : IIndexSorter
     {
         private readonly string providerName;
         private readonly double? missingValue;
@@ -493,7 +493,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on terms from a SortedDocValues instance
     /// </summary>
-    internal sealed class StringSorter : IndexSorter
+    internal sealed class StringSorter : IIndexSorter
     {
         private readonly string providerName;
         private readonly object missingValue;
@@ -591,7 +591,7 @@ public interface IndexSorter
     /// the merge reads each (already sorted) segment strictly sequentially via <c>BinaryDocValues.NextDoc()</c>, which stays linear and efficient even for block-compressed formats.
     /// </para>
     /// </summary>
-    internal sealed class BinarySorter : IndexSorter
+    internal sealed class BinarySorter : IIndexSorter
     {
         private readonly string providerName;
         private readonly int reverseMul;
@@ -612,7 +612,7 @@ public interface IndexSorter
             this.valuesProvider = valuesProvider;
         }
 
-        public ComparableValues GetComparableValues(IReadOnlyList<LeafReader> readers)
+        public IComparableValues GetComparableValues(IReadOnlyList<LeafReader> readers)
         {
             BinaryDocValues[] values = new BinaryDocValues[readers.Count];
             // The current sort key of each segment's head, or null if the head document has no value. We
@@ -630,7 +630,7 @@ public interface IndexSorter
             return new AnonymousComparableValues1(this, lastDoc, values, heads);
         }
 
-        private sealed class AnonymousComparableValues1 : ComparableValues
+        private sealed class AnonymousComparableValues1 : IComparableValues
         {
             public void SetTopValue(int readerIndex, int docID)
             {

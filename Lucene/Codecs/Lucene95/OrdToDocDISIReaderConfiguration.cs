@@ -169,7 +169,7 @@ public class OrdToDocDISIReaderConfiguration
     {
         if (Asserts.Enabled && !(docsWithFieldOffset > -1))
             throw new InvalidOperationException("docsWithFieldOffset>-1");
-        RandomAccessInput addressesData = dataIn.RandomAccessSlice(addressesOffset, addressesLength);
+        IRandomAccessInput addressesData = dataIn.RandomAccessSlice(addressesOffset, addressesLength);
         return DirectMonotonicReader.GetInstance(meta, addressesData);
     }
 

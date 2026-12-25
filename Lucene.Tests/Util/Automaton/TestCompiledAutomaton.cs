@@ -130,7 +130,7 @@ public class TestCompiledAutomaton : LuceneTestCase
         a.AddTransition(state, state, 0, 0xff);
         a.FinishState();
         CompiledAutomaton ca = new CompiledAutomaton(a, false, true, true);
-        AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.ALL, ca.type);
+        AssertEquals(CompiledAutomaton.AutomatonType.ALL, ca.type);
     }
 
     // LUCENE-6367
@@ -142,7 +142,7 @@ public class TestCompiledAutomaton : LuceneTestCase
         a.AddTransition(state, state, 0, Character.MaxCodePoint);
         a.FinishState();
         CompiledAutomaton ca = new CompiledAutomaton(a, false, true, false);
-        AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.ALL, ca.type);
+        AssertEquals(CompiledAutomaton.AutomatonType.ALL, ca.type);
     }
 
     // LUCENE-6367
@@ -151,7 +151,7 @@ public class TestCompiledAutomaton : LuceneTestCase
         // This is just ascii so we can pretend it's binary:
         Automaton a = Automata.MakeString("foobar");
         CompiledAutomaton ca = new CompiledAutomaton(a, true, true, true);
-        AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.SINGLE, ca.type);
+        AssertEquals(CompiledAutomaton.AutomatonType.SINGLE, ca.type);
     }
 
     // LUCENE-6367
@@ -159,7 +159,7 @@ public class TestCompiledAutomaton : LuceneTestCase
     {
         Automaton a = Automata.MakeString(TestUtil.RandomRealisticUnicodeString(Random()));
         CompiledAutomaton ca = new CompiledAutomaton(a, true, true, false);
-        AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.SINGLE, ca.type);
+        AssertEquals(CompiledAutomaton.AutomatonType.SINGLE, ca.type);
     }
 
     public virtual void TestNfaCompiledAutomatonEqualsAndHashCode()
@@ -169,8 +169,8 @@ public class TestCompiledAutomaton : LuceneTestCase
         AssertNotSame(nfa1, nfa2);
         CompiledAutomaton ca1 = new CompiledAutomaton(nfa1, false, true, true);
         CompiledAutomaton ca2 = new CompiledAutomaton(nfa2, false, true, true);
-        AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.NORMAL, ca1.type);
-        AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.NORMAL, ca2.type);
+        AssertEquals(CompiledAutomaton.AutomatonType.NORMAL, ca1.type);
+        AssertEquals(CompiledAutomaton.AutomatonType.NORMAL, ca2.type);
         AssertNotNull(ca1.nfaRunAutomaton);
         AssertNotNull(ca2.nfaRunAutomaton);
         AssertEquals(ca1, ca2);
@@ -238,7 +238,7 @@ public class TestCompiledAutomaton : LuceneTestCase
 
     private sealed class AnonymousQueryVisitor : QueryVisitor
     {
-        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
+        public override void ConsumeTermsMatching(Query query, string field, Func<IByteRunnable> automaton)
         {
             matchingCalled[0] = true;
             AssertNotNull(automaton.Get());
@@ -255,7 +255,7 @@ public class TestCompiledAutomaton : LuceneTestCase
     {
         Automaton a = Operations.Determinize(new RegExp(".*foo.*bar.*baz.*").ToAutomaton(), int.MaxValue);
         CompiledAutomaton ca = new CompiledAutomaton(a, false, true, false);
-        AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.NORMAL, ca.type);
+        AssertEquals(CompiledAutomaton.AutomatonType.NORMAL, ca.type);
         AssertNotNull(ca.runAutomaton);
         long reported = ca.RamBytesUsed();
         long actual = RamUsageTester.RamUsed(ca);

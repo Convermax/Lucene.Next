@@ -52,7 +52,7 @@ public abstract class ShapeDocValuesField : Field
     /// <summary>
     /// Gets the <c>IndexableFieldType</c> for this ShapeDocValue field
     /// </summary>
-    public override IndexableFieldType FieldType()
+    public override IIndexableFieldType FieldType()
     {
         return FIELD_TYPE;
     }

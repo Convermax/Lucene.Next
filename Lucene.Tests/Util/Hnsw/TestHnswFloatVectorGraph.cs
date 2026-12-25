@@ -56,7 +56,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             int size = 128;
             int dim = 16;
             MockVectorValues vectors = MockVectorValues.FromValues(CreateRandomFloatVectors(size, dim, new Random(42)));
-            RandomVectorScorerSupplier supplier = BuildScorerSupplier(vectors);
+            IRandomVectorScorerSupplier supplier = BuildScorerSupplier(vectors);
             OnHeapHnswGraph graph = HnswGraphBuilder.Create(supplier, M, beamWidth, 42).Build(size);
 
             int entry = graph.EntryNode();
@@ -114,7 +114,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             int size = 256;
             int dim = 16;
             MockVectorValues vectors = MockVectorValues.FromValues(CreateRandomFloatVectors(size, dim, new Random(42)));
-            RandomVectorScorerSupplier supplier = BuildScorerSupplier(vectors);
+            IRandomVectorScorerSupplier supplier = BuildScorerSupplier(vectors);
             OnHeapHnswGraph graph = HnswGraphBuilder.Create(supplier, M, beamWidth, 42).Build(size);
 
             // Delete every other document (never the entry node) so the merge takes the graph-join path
@@ -182,7 +182,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             int size = 512;
             int dim = 16;
             MockVectorValues vectors = MockVectorValues.FromValues(CreateRandomFloatVectors(size, dim, new Random(42)));
-            RandomVectorScorerSupplier supplier = BuildScorerSupplier(vectors);
+            IRandomVectorScorerSupplier supplier = BuildScorerSupplier(vectors);
             OnHeapHnswGraph @base = HnswGraphBuilder.Create(supplier, M, beamWidth, 42).Build(size);
 
             // Delete ~33%, compacting survivors into a dense ordinal space so the merged graph has no
@@ -250,7 +250,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             int size = 512;
             int dim = 16;
             MockVectorValues vectors = MockVectorValues.FromValues(CreateRandomFloatVectors(size, dim, new Random(42)));
-            RandomVectorScorerSupplier supplier = BuildScorerSupplier(vectors);
+            IRandomVectorScorerSupplier supplier = BuildScorerSupplier(vectors);
             OnHeapHnswGraph @base = HnswGraphBuilder.Create(supplier, M, beamWidth, 42).Build(size);
 
             int[] newOrdMap = new int[size];
@@ -488,7 +488,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         int nDoc = 1000;
         similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
         FloatVectorValues vectors = CircularVectorValues(nDoc);
-        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());
         OnHeapHnswGraph hnsw = builder.Build(vectors.Size());
         // Skip over half of the documents that are closest to the query vector
@@ -498,7 +498,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             acceptOrds.Set(i);
         }
 
-        KnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), 10, hnsw, acceptOrds, int.MaxValue);
+        IKnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), 10, hnsw, acceptOrds, int.MaxValue);
         TopDocs nodes = nn.TopDocs();
         AssertEquals("Number of found results is not equal to [10].", 10, nodes.scoreDocs.Length);
         int sum = 0;

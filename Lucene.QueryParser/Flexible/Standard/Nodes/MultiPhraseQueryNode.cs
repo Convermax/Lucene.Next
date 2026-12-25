@@ -18,7 +18,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 /// <summary>
 /// A <see cref="MultiPhraseQueryNode"/> indicates that its children should be used to build a <see cref="MultiPhraseQuery"/> instead of <see cref="PhraseQuery"/>.
 /// </summary>
-public class MultiPhraseQueryNode : QueryNodeImpl, FieldableNode
+public class MultiPhraseQueryNode : QueryNodeImpl, IFieldableNode
 {
     public MultiPhraseQueryNode()
     {
@@ -32,7 +32,7 @@ public class MultiPhraseQueryNode : QueryNodeImpl, FieldableNode
             return "<multiPhrase/>";
         StringBuilder sb = new StringBuilder();
         sb.Append("<multiPhrase>");
-        foreach (QueryNode child in GetChildren())
+        foreach (IQueryNode child in GetChildren())
         {
             sb.Append("\n");
             sb.Append(child.ToString());
@@ -42,13 +42,13 @@ public class MultiPhraseQueryNode : QueryNodeImpl, FieldableNode
         return sb.ToString();
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChildren() == null || GetChildren().Count == 0)
             return "";
         StringBuilder sb = new StringBuilder();
         string filler = "";
-        foreach (QueryNode child in GetChildren())
+        foreach (IQueryNode child in GetChildren())
         {
             sb.Append(filler).Append(child.ToQueryString(escapeSyntaxParser));
             filler = ",";
@@ -57,7 +57,7 @@ public class MultiPhraseQueryNode : QueryNodeImpl, FieldableNode
         return "[MTP[" + sb.ToString() + "]]";
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         MultiPhraseQueryNode clone = (MultiPhraseQueryNode)(base.CloneTree());
         return clone;
@@ -65,25 +65,25 @@ public class MultiPhraseQueryNode : QueryNodeImpl, FieldableNode
 
     public virtual ICharSequence GetField()
     {
-        IList<QueryNode> children = GetChildren();
+        IList<IQueryNode> children = GetChildren();
         if (children == null || children.Count == 0)
         {
             return null;
         }
         else
         {
-            return ((FieldableNode)(children[0])).GetField();
+            return ((IFieldableNode)(children[0])).GetField();
         }
     }
 
     public virtual void SetField(ICharSequence fieldName)
     {
-        IList<QueryNode> children = GetChildren();
+        IList<IQueryNode> children = GetChildren();
         if (children != null)
         {
-            foreach (QueryNode child in children)
+            foreach (IQueryNode child in children)
             {
-                if (child is FieldableNode fieldableNode)
+                if (child is IFieldableNode fieldableNode)
                 {
                     fieldableNode.SetField(fieldName);
                 }

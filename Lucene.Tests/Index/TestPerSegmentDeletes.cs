@@ -174,7 +174,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         return false;
     }
 
-    public static void PrintDelDocs(Bits bits)
+    public static void PrintDelDocs(IBits bits)
     {
         if (bits == null)
             return;
@@ -184,7 +184,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         }
     }
 
-    public virtual int[] ToDocsArray(Term term, Bits bits, IndexReader reader)
+    public virtual int[] ToDocsArray(Term term, IBits bits, IndexReader reader)
     {
         TermsEnum ctermsEnum = MultiTerms.GetTerms(reader, term.field).GetEnumerator();
         if (ctermsEnum.SeekExact(new BytesRef(term.Text())))
@@ -219,7 +219,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         {
         }
 
-        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
         {
             MergePolicy.MergeSpecification ms = new MergePolicy.MergeSpecification();
             if (doMerge)
@@ -233,12 +233,12 @@ public class TestPerSegmentDeletes : LuceneTestCase
             return null;
         }
 
-        public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, IMergeContext mergeContext)
         {
             return null;
         }
 
-        public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, IMergeContext mergeContext)
         {
             return null;
         }

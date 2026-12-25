@@ -37,10 +37,10 @@ public sealed class ScandinavianFoldingFilter : TokenFilter
 {
     public ScandinavianFoldingFilter(TokenStream input) : base(input)
     {
-        charTermAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        charTermAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
-    private readonly CharTermAttribute charTermAttribute;
+    private readonly ICharTermAttribute charTermAttribute;
     // Å
     private static readonly char AA = 'Å';
     // å

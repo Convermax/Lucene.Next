@@ -57,8 +57,8 @@ public class TestMultiCollectorManager : LuceneTestCase
         DirectoryReader reader = Reader(dir);
         LeafReaderContext ctx = reader.Leaves()[0];
         // no collector needs scores => no caching
-        CollectorManager<Collector, object> cm1 = CollectorManager(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
-        CollectorManager<Collector, object> cm2 = CollectorManager(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        ICollectorManager<ICollector, object> cm1 = CollectorManager(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        ICollectorManager<ICollector, object> cm2 = CollectorManager(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
         new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         // only one collector needs scores => no caching
         cm1 = CollectorManager(ScoreMode.COMPLETE, typeof(SimpleScorable));
@@ -79,8 +79,8 @@ public class TestMultiCollectorManager : LuceneTestCase
         LeafReaderContext ctx = reader.Leaves()[0];
         // all wrapped collector managers are TOP_SCORE score mode, so they should see a
         // MinCompetitiveScoreAwareScorable passed in as their scorer:
-        CollectorManager<Collector, object> cm1 = CollectorManager(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
-        CollectorManager<Collector, object> cm2 = CollectorManager(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
+        ICollectorManager<ICollector, object> cm1 = CollectorManager(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
+        ICollectorManager<ICollector, object> cm2 = CollectorManager(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
         new MultiCollectorManager(cm1, cm2).NewCollector().GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         // both wrapped collector managers need scores, but one is exhaustive, so they should
         // see a ScoreCachingWrappingScorer pass in as their scorer:
@@ -126,13 +126,13 @@ public class TestMultiCollectorManager : LuceneTestCase
         return reader;
     }
 
-    private static object CollectAll<C>(LeafReaderContext ctx, ICollection<int> values, CollectorManager<C, object> collectorManager)
-        where C : Collector
+    private static object CollectAll<C>(LeafReaderContext ctx, ICollection<int> values, ICollectorManager<C, object> collectorManager)
+        where C : ICollector
     {
         IList<C> collectors = new List<C>();
         C collector = collectorManager.NewCollector();
         collectors.Add(collector);
-        LeafCollector leafCollector = collector.GetLeafCollector(ctx);
+        ILeafCollector leafCollector = collector.GetLeafCollector(ctx);
         Random random = NonAssertingRandom(Random());
         foreach (int v in values)
         {
@@ -166,7 +166,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         return generated;
     }
 
-    private sealed class SimpleCollectorManager : CollectorManager</*SimpleListCollector*/Collector, IList<int>>
+    private sealed class SimpleCollectorManager : ICollectorManager</*SimpleListCollector*/ICollector, IList<int>>
     {
         private readonly Predicate<int> predicate;
         internal SimpleCollectorManager()
@@ -179,12 +179,12 @@ public class TestMultiCollectorManager : LuceneTestCase
             this.predicate = predicate;
         }
 
-        public Collector NewCollector()
+        public ICollector NewCollector()
         {
             return new SimpleListCollector(predicate);
         }
 
-        public IList<int> Reduce(ICollection<Collector> collectors)
+        public IList<int> Reduce(ICollection<ICollector> collectors)
         {
             IList<int> all = new List<int>();
             foreach (SimpleListCollector c in collectors)
@@ -196,7 +196,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         }
     }
 
-    private sealed class SimpleListCollector : Collector
+    private sealed class SimpleListCollector : ICollector
     {
         internal readonly Predicate<int> predicate;
         internal readonly IList<int> collected = new List<int>();
@@ -205,12 +205,12 @@ public class TestMultiCollectorManager : LuceneTestCase
             this.predicate = predicate;
         }
 
-        public LeafCollector GetLeafCollector(LeafReaderContext context)
+        public ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             return new AnonymousLeafCollector(this);
         }
 
-        private sealed class AnonymousLeafCollector : LeafCollector
+        private sealed class AnonymousLeafCollector : ILeafCollector
         {
             public void SetScorer(Scorable scorer)
             {
@@ -237,9 +237,9 @@ public class TestMultiCollectorManager : LuceneTestCase
         }
     }
 
-    private sealed class TerminatingCollectorManager : CollectorManager<Collector, object>
+    private sealed class TerminatingCollectorManager : ICollectorManager<ICollector, object>
     {
-        public Collector NewCollector()
+        public ICollector NewCollector()
         {
             return new AnonymousSimpleCollector();
         }
@@ -257,18 +257,18 @@ public class TestMultiCollectorManager : LuceneTestCase
             }
         }
 
-        public object Reduce(ICollection<Collector> collectors)
+        public object Reduce(ICollection<ICollector> collectors)
         {
             return null;
         }
     }
 
-    private static CollectorManager<Collector, object> CollectorManager(ScoreMode scoreMode, Type expectedScorer)
+    private static ICollectorManager<ICollector, object> CollectorManager(ScoreMode scoreMode, Type expectedScorer)
     {
         return new AnonymousCollectorManager(scoreMode, expectedScorer);
     }
 
-    private sealed class AnonymousLeafCollector1 : LeafCollector
+    private sealed class AnonymousLeafCollector1 : ILeafCollector
     {
         private Type expectedScorer;
 
@@ -292,14 +292,14 @@ public class TestMultiCollectorManager : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollector : Collector
+    private sealed class AnonymousCollector : ICollector
     {
         public ScoreMode ScoreMode()
         {
             return scoreMode;
         }
 
-        public LeafCollector GetLeafCollector(LeafReaderContext context)
+        public ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             return new AnonymousLeafCollector1(expectedScorer);
         }
@@ -314,7 +314,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<Collector, object>
+    private sealed class AnonymousCollectorManager : ICollectorManager<ICollector, object>
     {
         private ScoreMode scoreMode;
         private readonly Type expectedScorer;
@@ -325,12 +325,12 @@ public class TestMultiCollectorManager : LuceneTestCase
             this.expectedScorer = expectedScorer;
         }
 
-        public Collector NewCollector()
+        public ICollector NewCollector()
         {
             return new AnonymousCollector(scoreMode, expectedScorer);
         }
 
-        public object Reduce(ICollection<Collector> collectors)
+        public object Reduce(ICollection<ICollector> collectors)
         {
             return null;
         }

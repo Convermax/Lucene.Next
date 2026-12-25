@@ -26,26 +26,6 @@ namespace Lucene.Index;
 public sealed class IndexWriterConfig : LiveIndexWriterConfig
 {
     /// <summary>
-    /// Specifies the open mode for <see cref="IndexWriter"/>.
-    /// </summary>
-    public enum OpenMode
-    {
-        /// <summary>
-        /// Creates a new index or overwrites an existing one.
-        /// </summary>
-        CREATE,
-        /// <summary>
-        /// Opens an existing index.
-        /// </summary>
-        APPEND,
-        /// <summary>
-        /// Creates a new index, if one does not exist, otherwise opens the index and documents will be
-        /// appended.
-        /// </summary>
-        CREATE_OR_APPEND
-    }
-
-    /// <summary>
     /// Denotes a flush trigger is disabled.
     /// </summary>
     public static readonly int DISABLE_AUTO_FLUSH = -1;
@@ -138,13 +118,13 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Only takes effect when IndexWriter is first created.
     /// </para>
     /// </summary>
-    public IndexWriterConfig SetOpenMode(IndexWriterConfig.OpenMode openMode)
+    public IndexWriterConfig SetOpenMode(OpenMode openMode)
     {
         this.openMode = openMode;
         return this;
     }
 
-    public override IndexWriterConfig.OpenMode GetOpenMode()
+    public override OpenMode GetOpenMode()
     {
         return openMode;
     }
@@ -604,7 +584,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Set event listener to record key events in IndexWriter
     /// </summary>
-    public IndexWriterConfig SetIndexWriterEventListener(IndexWriterEventListener eventListener)
+    public IndexWriterConfig SetIndexWriterEventListener(IIndexWriterEventListener eventListener)
     {
         this.eventListener = eventListener;
         return this;
@@ -613,9 +593,9 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Sets the parent document field. If this optional property is set, IndexWriter will add an
     /// internal field to every root document added to the index writer. A document is considered a
-    /// parent document if it's the last document in a document block indexed via <see cref="IndexWriter.AddDocuments(IEnumerable{IEnumerable{IndexableField}})"/> or <c>IndexWriter.UpdateDocuments(Term, ColumnBatch)</c> and
+    /// parent document if it's the last document in a document block indexed via <see cref="IndexWriter.AddDocuments(IEnumerable{IEnumerable{IIndexableField}})"/> or <c>IndexWriter.UpdateDocuments(Term, ColumnBatch)</c> and
     /// its relatives. Additionally, all individual documents added via the single document methods
-    /// (<see cref="IndexWriter.AddDocuments(IEnumerable{IEnumerable{IndexableField}})"/> etc.) are also considered parent documents. This
+    /// (<see cref="IndexWriter.AddDocuments(IEnumerable{IEnumerable{IIndexableField}})"/> etc.) are also considered parent documents. This
     /// property is optional for all indices that don't use document blocks in combination with index
     /// sorting. In order to maintain the API guarantee that the document order of a block is not
     /// altered by the <see cref="IndexWriter"/> a marker for parent documents is required.
@@ -625,4 +605,24 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         this.parentField = parentField;
         return this;
     }
+}
+
+/// <summary>
+/// Specifies the open mode for <see cref="IndexWriter"/>.
+/// </summary>
+public enum OpenMode
+{
+    /// <summary>
+    /// Creates a new index or overwrites an existing one.
+    /// </summary>
+    CREATE,
+    /// <summary>
+    /// Opens an existing index.
+    /// </summary>
+    APPEND,
+    /// <summary>
+    /// Creates a new index, if one does not exist, otherwise opens the index and documents will be
+    /// appended.
+    /// </summary>
+    CREATE_OR_APPEND
 }

@@ -153,7 +153,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
         SegmentReader[] readers = new SegmentReader[sis.Count()];
         if (executor != null)
         {
-            IList<Future<SegmentReader>> futures = new List<Future<SegmentReader>>();
+            IList<IFuture<SegmentReader>> futures = new List<IFuture<SegmentReader>>();
             for (int i = sis.Count() - 1; i >= 0; i--)
             {
                 SegmentCommitInfo commitInfo = sis.Info(i);
@@ -269,7 +269,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
             if (oldReader.isNRT)
             {
                 // We must load liveDocs/DV updates from disk:
-                Bits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.READONCE) : null;
+                IBits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.READONCE) : null;
                 newReader = new SegmentReader(commitInfo, oldReader, liveDocs, liveDocs, commitInfo.info.MaxDoc() - commitInfo.GetDelCount(), false);
             }
             else
@@ -295,7 +295,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
                     else
                     {
                         // both DV and liveDocs have changed
-                        Bits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.READONCE) : null;
+                        IBits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.READONCE) : null;
                         newReader = new SegmentReader(commitInfo, oldReader, liveDocs, liveDocs, commitInfo.info.MaxDoc() - commitInfo.GetDelCount(), false);
                     }
                 }
@@ -638,8 +638,8 @@ public sealed class StandardDirectoryReader : DirectoryReader
     }
 
     private readonly CopyOnWriteArraySet<IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<IndexReader.ClosedListener>();
-    private readonly CacheHelper cacheHelper;
-    private sealed class AnonymousCacheHelper : CacheHelper
+    private readonly ICacheHelper cacheHelper;
+    private sealed class AnonymousCacheHelper : ICacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
         public IndexReader.CacheKey GetKey()
@@ -668,7 +668,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
         }
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         return cacheHelper;
     }

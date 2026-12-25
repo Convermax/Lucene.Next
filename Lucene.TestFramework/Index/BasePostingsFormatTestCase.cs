@@ -9,7 +9,6 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Xunit;
-using static Lucene.Index.IndexWriterConfig;
 using static Lucene.Index.PostingsEnum;
 using static Lucene.Index.TermsEnum;
 
@@ -471,7 +470,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         public override void Write(Fields fields, NormsProducer norms)
         {
             fieldsConsumer.Write(fields, norms);
-            bool isMerge = state.context.DoContext() == IOContext.Context.MERGE;
+            bool isMerge = state.context.DoContext() == UsageContext.MERGE;
             // We only use one thread for flushing
             // in this test:
             if (Asserts.Enabled && !(isMerge || Thread.CurrentThread == mainThread))
@@ -1605,7 +1604,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
                     // Only keep the body field, and don't index term vectors on it, we only care about
                     // postings
                     Document doc = docs.NextDoc();
-                    IndexableField body = doc.GetField("body");
+                    IIndexableField body = doc.GetField("body");
                     AssertNotNull(body);
                     AssertNotNull(body.StringValue());
                     AssertNotEquals(IndexOptions.NONE, body.FieldType().IndexOptions);

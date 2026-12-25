@@ -53,7 +53,7 @@ internal class TrieReader
         }
     }
 
-    internal readonly RandomAccessInput access;
+    internal readonly IRandomAccessInput access;
     internal readonly IndexInput input;
     internal readonly Node root;
     internal TrieReader(IndexInput input, long rootFP)

@@ -35,7 +35,7 @@ public class AllowLeadingWildcardProcessor : QueryNodeProcessorImpl
     {
     }
 
-    public override QueryNode Process(QueryNode queryTree)
+    public override IQueryNode Process(IQueryNode queryTree)
     {
         bool allowsLeadingWildcard = GetQueryConfigHandler()[ConfigurationKeys.ALLOW_LEADING_WILDCARD];
         if (allowsLeadingWildcard != null)
@@ -49,7 +49,7 @@ public class AllowLeadingWildcardProcessor : QueryNodeProcessorImpl
         return queryTree;
     }
 
-    protected override QueryNode PostProcessNode(QueryNode node)
+    protected override IQueryNode PostProcessNode(IQueryNode node)
     {
         if (node is WildcardQueryNode wildcardNode)
         {
@@ -70,12 +70,12 @@ public class AllowLeadingWildcardProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    protected override QueryNode PreProcessNode(QueryNode node)
+    protected override IQueryNode PreProcessNode(IQueryNode node)
     {
         return node;
     }
 
-    protected override IList<QueryNode> SetChildrenOrder(IList<QueryNode> children)
+    protected override IList<IQueryNode> SetChildrenOrder(IList<IQueryNode> children)
     {
         return children;
     }

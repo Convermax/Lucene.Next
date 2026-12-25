@@ -29,7 +29,7 @@ namespace Lucene.Analysis.TokenAttributes;
 /// </code>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public interface TermToBytesRefAttribute : Lucene.Util.Attribute
+public interface ITermToBytesRefAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
     /// Retrieve this attribute's BytesRef. The bytes are updated from the current term. The

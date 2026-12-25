@@ -5,7 +5,6 @@ using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Automaton;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Search;
 
@@ -416,12 +415,12 @@ public class TestTermInSetQuery : LuceneTestCase
                 }
             }
 
-            public override CacheHelper GetCoreCacheHelper()
+            public override ICacheHelper GetCoreCacheHelper()
             {
                 return null;
             }
 
-            public override CacheHelper GetReaderCacheHelper()
+            public override ICacheHelper GetReaderCacheHelper()
             {
                 return null;
             }
@@ -432,7 +431,7 @@ public class TestTermInSetQuery : LuceneTestCase
             return new TermsCountingDirectoryReaderWrapper(@in, counter);
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }
@@ -508,7 +507,7 @@ public class TestTermInSetQuery : LuceneTestCase
             AssertEquals(new Term("field", NewBytesRef("term1")), terms[0]);
         }
 
-        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
+        public override void ConsumeTermsMatching(Query query, string field, Func<IByteRunnable> automaton)
         {
             Fail("Singleton TermInSetQuery should not try to build ByteRunAutomaton");
         }
@@ -528,14 +527,14 @@ public class TestTermInSetQuery : LuceneTestCase
             Fail("TermInSetQuery with multiple terms should build automaton");
         }
 
-        public override void ConsumeTermsMatching(Query query, string field, Func<ByteRunnable> automaton)
+        public override void ConsumeTermsMatching(Query query, string field, Func<IByteRunnable> automaton)
         {
-            ByteRunnable a = automaton.Get();
+            IByteRunnable a = automaton.Get();
             BytesRef test = NewBytesRef("nonmatching");
-            AssertFalse(((ByteRunnable)a).Run(test.bytes, test.offset, test.length));
+            AssertFalse(((IByteRunnable)a).Run(test.bytes, test.offset, test.length));
             foreach (BytesRef term in terms)
             {
-                AssertTrue(((ByteRunnable)a).Run(term.bytes, term.offset, term.length));
+                AssertTrue(((IByteRunnable)a).Run(term.bytes, term.offset, term.length));
             }
         }
     }
@@ -543,7 +542,7 @@ public class TestTermInSetQuery : LuceneTestCase
     public virtual void TestTermsIterator()
     {
         TermInSetQuery empty = new TermInSetQuery("field", Collections.EmptyList<BytesRef>());
-        BytesRefIterator it = empty.GetBytesRefIterator();
+        IBytesRefIterator it = empty.GetBytesRefIterator();
         AssertNull(it.Next());
         TermInSetQuery query = new TermInSetQuery("field", ListUtils.Of(NewBytesRef("term1"), NewBytesRef("term2"), NewBytesRef("term3")));
         it = query.GetBytesRefIterator();

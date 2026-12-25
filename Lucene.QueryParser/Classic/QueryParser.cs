@@ -2,7 +2,7 @@ using Lucene.Analysis;
 using Lucene.Internal.Hppc;
 using Lucene.QueryParsers.CharStreams;
 using Lucene.Search;
-using static Lucene.QueryParsers.Classic.QueryParserConstants;
+using static Lucene.QueryParsers.Classic.IQueryParserConstants;
 
 namespace Lucene.QueryParsers.Classic;
 
@@ -61,7 +61,7 @@ namespace Lucene.QueryParsers.Classic;
 /// class, but is more modular, enabling substantial customization to how a query is created.
 /// </para>
 /// </summary>
-public class QueryParser : QueryParserBase, QueryParserConstants
+public class QueryParser : QueryParserBase, IQueryParserConstants
 {
     /// <summary>
     /// The default operator for parsing queries. Use <see cref="Lucene.QueryParsers.Classic.QueryParserBase.SetDefaultOperator"/> to
@@ -1140,7 +1140,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     /// <summary>
     /// Constructor with user supplied CharStream.
     /// </summary>
-    protected QueryParser(CharStream stream)
+    protected QueryParser(ICharStream stream)
     {
         token_source = new QueryParserTokenManager(stream);
         token = new Token();
@@ -1155,7 +1155,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     /// <summary>
     /// Reinitialise.
     /// </summary>
-    public override void ReInit(CharStream stream)
+    public override void ReInit(ICharStream stream)
     {
         token_source.ReInit(stream);
         token = new Token();

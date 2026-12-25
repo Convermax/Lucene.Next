@@ -9,8 +9,7 @@ using Lucene.Util.Hnsw;
 using Lucene.Util.Packed;
 using Lucene.Util.Quantization;
 using static Lucene.Util.Quantization.OptimizedScalarQuantizer;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
+using static Lucene.Util.Quantization.ScalarEncoding;
 
 namespace Lucene.Codecs.Lucene104;
 
@@ -32,12 +31,12 @@ namespace Lucene.Codecs.Lucene104;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorValues, HasIndexSlice
+internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorValues, IHasIndexSlice
 {
     internal readonly int dimension;
     internal readonly int size;
     internal readonly VectorSimilarityFunction similarityFunction;
-    internal readonly FlatVectorsScorer vectorsScorer;
+    internal readonly IFlatVectorsScorer vectorsScorer;
     internal readonly IndexInput slice;
     internal readonly float[] vectorValue;
     internal readonly byte[] byteValue;
@@ -48,7 +47,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
     internal int quantizedComponentSum;
     internal readonly ScalarEncoding encoding;
     internal readonly float[] centroid;
-    internal OffHeapScalarQuantizedFloatVectorValues(int dimension, int size, float[] centroid, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, IndexInput slice)
+    internal OffHeapScalarQuantizedFloatVectorValues(int dimension, int size, float[] centroid, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, IFlatVectorsScorer vectorsScorer, IndexInput slice)
     {
         this.dimension = dimension;
         this.size = size;
@@ -139,7 +138,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
         return slice;
     }
 
-    internal static OffHeapScalarQuantizedFloatVectorValues Load(OrdToDocDISIReaderConfiguration configuration, int dimension, int size, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, float[] centroid, long quantizedVectorDataOffset, long quantizedVectorDataLength, IndexInput vectorData)
+    internal static OffHeapScalarQuantizedFloatVectorValues Load(OrdToDocDISIReaderConfiguration configuration, int dimension, int size, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, IFlatVectorsScorer vectorsScorer, float[] centroid, long quantizedVectorDataOffset, long quantizedVectorDataLength, IndexInput vectorData)
     {
         if (configuration.IsEmpty())
         {
@@ -164,7 +163,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
     /// </summary>
     private class DenseOffHeapVectorValues : OffHeapScalarQuantizedFloatVectorValues
     {
-        internal DenseOffHeapVectorValues(int dimension, int size, float[] centroid, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, IndexInput slice) : base(dimension, size, centroid, encoding, similarityFunction, vectorsScorer, slice)
+        internal DenseOffHeapVectorValues(int dimension, int size, float[] centroid, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, IFlatVectorsScorer vectorsScorer, IndexInput slice) : base(dimension, size, centroid, encoding, similarityFunction, vectorsScorer, slice)
         {
         }
 
@@ -173,20 +172,20 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
             return new OffHeapScalarQuantizedFloatVectorValues.DenseOffHeapVectorValues(dimension, size, centroid, encoding, similarityFunction, vectorsScorer, slice.Clone());
         }
 
-        public override Bits GetAcceptOrds(Bits acceptDocs)
+        public override IBits GetAcceptOrds(IBits acceptDocs)
         {
             return acceptDocs;
         }
 
-        public override VectorScorer Scorer(float[] target)
+        public override IVectorScorer Scorer(float[] target)
         {
             OffHeapScalarQuantizedFloatVectorValues.DenseOffHeapVectorValues copy = Copy();
             DocIndexIterator iterator = copy.GetEnumerator();
-            RandomVectorScorer scorer = vectorsScorer.GetRandomVectorScorer(similarityFunction, copy, target);
+            IRandomVectorScorer scorer = vectorsScorer.GetRandomVectorScorer(similarityFunction, copy, target);
             return new AnonymousVectorScorer(scorer, iterator);
         }
 
-        private sealed class AnonymousVectorScorer : VectorScorer
+        private sealed class AnonymousVectorScorer : IVectorScorer
         {
             public float Score()
             {
@@ -198,14 +197,14 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
                 return iterator;
             }
 
-            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
+            public IVectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return VectorScorer.BulkClass.FromRandomScorerDense(scorer, iterator, matchingDocs);
+                return IVectorScorer.BulkClass.FromRandomScorerDense(scorer, iterator, matchingDocs);
             }
 
-            private readonly RandomVectorScorer scorer;
+            private readonly IRandomVectorScorer scorer;
             private readonly DocIndexIterator iterator;
-            public AnonymousVectorScorer(RandomVectorScorer scorer, DocIndexIterator iterator)
+            public AnonymousVectorScorer(IRandomVectorScorer scorer, DocIndexIterator iterator)
             {
                 this.scorer = scorer;
                 this.iterator = iterator;
@@ -227,7 +226,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
         // used to create a new IndexedDISI for each #iterator()
         private readonly IndexInput dataIn;
         private readonly OrdToDocDISIReaderConfiguration configuration;
-        internal SparseOffHeapVectorValues(OrdToDocDISIReaderConfiguration configuration, int dimension, int size, float[] centroid, ScalarEncoding encoding, IndexInput dataIn, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer, IndexInput slice) : base(dimension, size, centroid, encoding, similarityFunction, vectorsScorer, slice)
+        internal SparseOffHeapVectorValues(OrdToDocDISIReaderConfiguration configuration, int dimension, int size, float[] centroid, ScalarEncoding encoding, IndexInput dataIn, VectorSimilarityFunction similarityFunction, IFlatVectorsScorer vectorsScorer, IndexInput slice) : base(dimension, size, centroid, encoding, similarityFunction, vectorsScorer, slice)
         {
             this.configuration = configuration;
             this.dataIn = dataIn;
@@ -244,7 +243,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
             return (int)ordToDoc[ord];
         }
 
-        public override Bits GetAcceptOrds(Bits acceptDocs)
+        public override IBits GetAcceptOrds(IBits acceptDocs)
         {
             if (acceptDocs == null)
             {
@@ -254,7 +253,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
             return new AnonymousBits(this, acceptDocs);
         }
 
-        private sealed class AnonymousBits : Bits
+        private sealed class AnonymousBits : IBits
         {
             public bool Get(int index)
             {
@@ -267,8 +266,8 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
             }
 
             private readonly SparseOffHeapVectorValues pclass;
-            private readonly Bits acceptDocs;
-            public AnonymousBits(SparseOffHeapVectorValues pclass, Bits acceptDocs)
+            private readonly IBits acceptDocs;
+            public AnonymousBits(SparseOffHeapVectorValues pclass, IBits acceptDocs)
             {
                 this.pclass = pclass;
                 this.acceptDocs = acceptDocs;
@@ -280,15 +279,15 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
             return IndexedDISI.AsDocIndexIterator(configuration.GetIndexedDISI(dataIn));
         }
 
-        public override VectorScorer Scorer(float[] target)
+        public override IVectorScorer Scorer(float[] target)
         {
             OffHeapScalarQuantizedFloatVectorValues.SparseOffHeapVectorValues copy = Copy();
             DocIndexIterator iterator = copy.GetEnumerator();
-            RandomVectorScorer scorer = vectorsScorer.GetRandomVectorScorer(similarityFunction, copy, target);
+            IRandomVectorScorer scorer = vectorsScorer.GetRandomVectorScorer(similarityFunction, copy, target);
             return new AnonymousVectorScorer1(scorer, iterator);
         }
 
-        private sealed class AnonymousVectorScorer1 : VectorScorer
+        private sealed class AnonymousVectorScorer1 : IVectorScorer
         {
             public float Score()
             {
@@ -300,14 +299,14 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
                 return iterator;
             }
 
-            public VectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
+            public IVectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return VectorScorer.BulkClass.FromRandomScorerSparse(scorer, iterator, matchingDocs);
+                return IVectorScorer.BulkClass.FromRandomScorerSparse(scorer, iterator, matchingDocs);
             }
 
-            private readonly RandomVectorScorer scorer;
+            private readonly IRandomVectorScorer scorer;
             private readonly DocIndexIterator iterator;
-            public AnonymousVectorScorer1(RandomVectorScorer scorer, DocIndexIterator iterator)
+            public AnonymousVectorScorer1(IRandomVectorScorer scorer, DocIndexIterator iterator)
             {
                 this.scorer = scorer;
                 this.iterator = iterator;
@@ -320,7 +319,7 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
     /// </summary>
     private class EmptyOffHeapVectorValues : OffHeapScalarQuantizedFloatVectorValues
     {
-        internal EmptyOffHeapVectorValues(int dimension, VectorSimilarityFunction similarityFunction, FlatVectorsScorer vectorsScorer) : base(dimension, 0, null, ScalarEncoding.UNSIGNED_BYTE, similarityFunction, vectorsScorer, null)
+        internal EmptyOffHeapVectorValues(int dimension, VectorSimilarityFunction similarityFunction, IFlatVectorsScorer vectorsScorer) : base(dimension, 0, null, ScalarEncoding.UNSIGNED_BYTE, similarityFunction, vectorsScorer, null)
         {
         }
 
@@ -334,12 +333,12 @@ internal abstract class OffHeapScalarQuantizedFloatVectorValues : FloatVectorVal
             throw new NotSupportedException();
         }
 
-        public override Bits GetAcceptOrds(Bits acceptDocs)
+        public override IBits GetAcceptOrds(IBits acceptDocs)
         {
             return null;
         }
 
-        public override VectorScorer Scorer(float[] target)
+        public override IVectorScorer Scorer(float[] target)
         {
             return null;
         }

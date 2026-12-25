@@ -6,7 +6,7 @@ namespace Lucene.Analysis.Util;
 
 public class TestFilesystemResourceLoader : LuceneTestCase
 {
-    private void AssertNotFound(ResourceLoader rl)
+    private void AssertNotFound(IResourceLoader rl)
     {
         // the resource does not exist, should fail!
         ExpectThrows<IOException>(typeof(IOException), () =>
@@ -20,7 +20,7 @@ public class TestFilesystemResourceLoader : LuceneTestCase
         });
     }
 
-    private void AssertClasspathDelegation(ResourceLoader rl)
+    private void AssertClasspathDelegation(IResourceLoader rl)
     {
         // try a stopwords file from classpath
         CharArraySet set = WordlistLoader.GetSnowballWordSet(new StreamReader(rl.OpenResource("org/apache/lucene/analysis/snowball/english_stop.txt"), Encoding.UTF8));
@@ -42,7 +42,7 @@ public class TestFilesystemResourceLoader : LuceneTestCase
             IOUtils.CloseWhileHandlingException(os);
         }
 
-        ResourceLoader rl = new FilesystemResourceLoader(@base, typeof(TestFilesystemResourceLoader).GetClassLoader());
+        IResourceLoader rl = new FilesystemResourceLoader(@base, typeof(TestFilesystemResourceLoader).GetClassLoader());
         AssertEquals("foobar", WordlistLoader.GetLines(rl.OpenResource("template.txt"), Encoding.UTF8)[0]);
         // Same with full path name:
         string fullPath = @base.Resolve("template.txt").ToAbsolutePath().ToString();
@@ -53,7 +53,7 @@ public class TestFilesystemResourceLoader : LuceneTestCase
 
     public virtual void TestDelegation()
     {
-        ResourceLoader rl = new FilesystemResourceLoader(CreateTempDir("empty"), new StringMockResourceLoader("foobar\n"));
+        IResourceLoader rl = new FilesystemResourceLoader(CreateTempDir("empty"), new StringMockResourceLoader("foobar\n"));
         AssertEquals("foobar", WordlistLoader.GetLines(rl.OpenResource("template.txt"), Encoding.UTF8)[0]);
     }
 }

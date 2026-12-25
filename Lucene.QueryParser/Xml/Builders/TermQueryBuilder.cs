@@ -19,7 +19,7 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// <summary>
 /// Builder for <see cref="TermQuery"/>
 /// </summary>
-public class TermQueryBuilder : QueryBuilder
+public class TermQueryBuilder : IQueryBuilder
 {
     public virtual Query GetQuery(Element e)
     {

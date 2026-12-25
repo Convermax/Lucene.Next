@@ -7,7 +7,7 @@ namespace Lucene.Util.Bkd;
 /// Writes points to disk in a fixed-with format.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public sealed class OfflinePointWriter : PointWriter
+public sealed class OfflinePointWriter : IPointWriter
 {
     internal readonly Directory tempDir;
     public readonly IndexOutput @out;
@@ -42,7 +42,7 @@ public sealed class OfflinePointWriter : PointWriter
             throw new InvalidOperationException("expectedCount=" + expectedCount + " vs count=" + count);
     }
 
-    public void Append(PointValue pointValue)
+    public void Append(IPointValue pointValue)
     {
         if (Asserts.Enabled && !(closed == false))
             throw new InvalidOperationException("Point writer is already closed");
@@ -55,7 +55,7 @@ public sealed class OfflinePointWriter : PointWriter
             throw new InvalidOperationException("expectedCount=" + expectedCount + " vs count=" + count);
     }
 
-    public PointReader GetReader(long start, long length)
+    public IPointReader GetReader(long start, long length)
     {
         byte[] buffer = new byte[config.BytesPerDoc()];
         return GetReader(start, length, buffer);

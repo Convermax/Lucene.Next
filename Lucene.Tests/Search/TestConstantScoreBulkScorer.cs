@@ -59,14 +59,14 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         return approx;
     }
 
-    private static FixedBitSet Collect(BulkScorer scorer, int maxDoc, Bits acceptDocs)
+    private static FixedBitSet Collect(BulkScorer scorer, int maxDoc, IBits acceptDocs)
     {
         FixedBitSet result = new FixedBitSet(maxDoc);
         scorer.Score(new AnonymousLeafCollector(result), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
         return result;
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         private readonly FixedBitSet result;
 
@@ -123,7 +123,7 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         AssertEquals(expected, result);
     }
 
-    private sealed class AnonymousLeafCollector1 : LeafCollector
+    private sealed class AnonymousLeafCollector1 : ILeafCollector
     {
         private readonly FixedBitSet result;
         private readonly DocIdSetIterator competitiveIt;

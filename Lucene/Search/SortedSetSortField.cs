@@ -52,7 +52,7 @@ public class SortedSetSortField : SortField
     /// NOTE: selectors other than <see cref="Lucene.Search.SortedSetSelector.Type.MIN"/> require optional codec
     ///     support.
     /// </para></param>
-    public SortedSetSortField(string field, bool reverse, SortedSetSelector.Type selector, object missingValue) : base(field, SortField.Type.CUSTOM, reverse, missingValue)
+    public SortedSetSortField(string field, bool reverse, SortedSetSelector.Type selector, object missingValue) : base(field, SortFieldType.CUSTOM, reverse, missingValue)
     {
         this.selector = selector;
     }
@@ -197,8 +197,8 @@ public class SortedSetSortField : SortField
         return SortedSetSelector.Wrap(DocValues.GetSortedSet(reader, GetField()), selector);
     }
 
-    public override IndexSorter GetIndexSorter()
+    public override IIndexSorter GetIndexSorter()
     {
-        return new IndexSorter.StringSorter(Provider.NAME, missingValue, reverse, this.GetValues);
+        return new IIndexSorter.StringSorter(Provider.NAME, missingValue, reverse, this.GetValues);
     }
 }

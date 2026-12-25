@@ -159,7 +159,7 @@ public class TestAllDictionaries : LuceneTestCase
         IList<Func<JavaVoid>> tasks = FindAllAffixFiles().Map((aff) => (Func<JavaVoid>)(() => process.Apply(aff))).ToList();
         try
         {
-            foreach (Future<object> future in executor.InvokeAll<JavaVoid>(tasks))
+            foreach (IFuture<object> future in executor.InvokeAll<JavaVoid>(tasks))
             {
                 future.Get();
             }

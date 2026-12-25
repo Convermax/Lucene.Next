@@ -58,12 +58,12 @@ public abstract class BulkScorer
     /// </code>
     /// </summary>
     /// <param name="collector">The collector to which all matching documents are passed.</param>
-    /// <param name="acceptDocs"><see cref="Bits"/> that represents the allowed documents to match, or <c>null</c>
+    /// <param name="acceptDocs"><see cref="IBits"/> that represents the allowed documents to match, or <c>null</c>
     ///     if they are all allowed to match.</param>
     /// <param name="min">Score starting at, including, this document</param>
     /// <param name="max">Score up to, but not including, this doc</param>
     /// <returns>an under-estimation of the next matching doc after max</returns>
-    public abstract int Score(LeafCollector collector, Bits acceptDocs, int min, int max);
+    public abstract int Score(ILeafCollector collector, IBits acceptDocs, int min, int max);
     /// <summary>
     /// Same as <see cref="DocIdSetIterator.Cost()"/> for bulk scorers.
     /// </summary>

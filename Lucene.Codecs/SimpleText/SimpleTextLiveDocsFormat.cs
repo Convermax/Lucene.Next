@@ -20,7 +20,7 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
     internal static readonly BytesRef SIZE = new BytesRef("size ");
     internal static readonly BytesRef DOC = new BytesRef("  doc ");
     internal static readonly BytesRef END = new BytesRef("END");
-    public override Bits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
+    public override IBits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
     {
         if (Asserts.Enabled && !info.HasDeletions())
             throw new InvalidOperationException("info.HasDeletions()");
@@ -55,7 +55,7 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
         return ArrayUtil.ParseInt(scratch.Chars(), 0, scratch.Length());
     }
 
-    public override void WriteLiveDocs(Bits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
+    public override void WriteLiveDocs(IBits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
     {
         int size = bits.Length();
         BytesRefBuilder scratch = new BytesRefBuilder();
@@ -90,7 +90,7 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
     }
 
     // read-only
-    record SimpleTextBits(JavaBitSet bits, int size) : Bits
+    record SimpleTextBits(JavaBitSet bits, int size) : IBits
     {
         public virtual bool Get(int index)
         {

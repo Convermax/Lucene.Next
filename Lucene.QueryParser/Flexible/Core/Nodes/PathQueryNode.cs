@@ -1,5 +1,5 @@
 using Lucene.QueryParsers.Flexible.Core.Parser;
-using static Lucene.QueryParsers.Flexible.Core.Parser.EscapeQuerySyntax;
+using static Lucene.QueryParsers.Flexible.Core.Parser.IEscapeQuerySyntax;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -184,7 +184,7 @@ public class PathQueryNode : QueryNodeImpl
         return path.ToString();
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escaper)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
     {
         StringBuilder path = new StringBuilder();
         path.Append("/").Append(GetFirstPathElement());
@@ -203,7 +203,7 @@ public class PathQueryNode : QueryNodeImpl
         return "<path start='" + text.begin + "' end='" + text.end + "' path='" + GetPathString() + "'/>";
     }
 
-    public override QueryNode CloneTree()
+    public override IQueryNode CloneTree()
     {
         PathQueryNode clone = (PathQueryNode)(base.CloneTree());
         // copy children

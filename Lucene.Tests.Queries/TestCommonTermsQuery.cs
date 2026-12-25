@@ -7,7 +7,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Queries;
 
@@ -124,7 +123,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         }
     }
 
-    private static BooleanClause.Occur RandomOccur(Random random)
+    private static Occur RandomOccur(Random random)
     {
         return random.NextBoolean() ? Occur.MUST : Occur.SHOULD;
     }
@@ -393,7 +392,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             IList<TermAndFreq> highTerms = QueueToList(highFreqQueue);
             IList<TermAndFreq> lowTerms = QueueToList(lowFreqQueue);
             IndexSearcher searcher = NewSearcher(reader);
-            BooleanClause.Occur lowFreqOccur = RandomOccur(Random());
+            Occur lowFreqOccur = RandomOccur(Random());
             BooleanQuery.Builder verifyQuery = new BooleanQuery.Builder();
             CommonTermsQuery cq = new CommonTermsQuery(RandomOccur(Random()), lowFreqOccur, highFreq - 1);
             foreach (TermAndFreq termAndFreq in lowTerms)
@@ -482,7 +481,7 @@ public class TestCommonTermsQuery : LuceneTestCase
 
     private sealed class ExtendedCommonTermsQuery : CommonTermsQuery
     {
-        public ExtendedCommonTermsQuery(BooleanClause.Occur highFreqOccur, BooleanClause.Occur lowFreqOccur, float maxTermFrequency) : base(highFreqOccur, lowFreqOccur, maxTermFrequency)
+        public ExtendedCommonTermsQuery(Occur highFreqOccur, Occur lowFreqOccur, float maxTermFrequency) : base(highFreqOccur, lowFreqOccur, maxTermFrequency)
         {
         }
 

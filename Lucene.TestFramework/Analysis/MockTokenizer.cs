@@ -33,8 +33,8 @@ public class MockTokenizer : Tokenizer
     private readonly bool lowerCase;
     private readonly int maxTokenLength;
     private int state;
-    private readonly CharTermAttribute termAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IOffsetAttribute offsetAtt;
     internal int off = 0;
     // buffered state (previous codepoint and offset). we replay this once we
     // hit a reject state in case it's permissible as the start of a new term.
@@ -73,8 +73,8 @@ public class MockTokenizer : Tokenizer
         this.state = 0;
         this.maxTokenLength = maxTokenLength;
         this.random = new Random((int)LuceneTestCase.Random().NextLong());
-        this.termAtt = AddAttribute<CharTermAttribute>();
-        this.offsetAtt = AddAttribute<OffsetAttribute>();
+        this.termAtt = AddAttribute<ICharTermAttribute>();
+        this.offsetAtt = AddAttribute<IOffsetAttribute>();
     }
 
     public MockTokenizer(CharacterRunAutomaton runAutomaton, bool lowerCase, int maxTokenLength) : this(BaseTokenStreamTestCase.NewAttributeFactory(), runAutomaton, lowerCase, maxTokenLength)

@@ -48,7 +48,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
         return XYShape.NewDistanceQuery(field, queryRelation, (XYCircle)circle);
     }
 
-    protected override Component2D ToPoint2D(params object[] points)
+    protected override IComponent2D ToPoint2D(params object[] points)
     {
         float[][] p = (float[][])Arrays.Stream(points.Cast<float[]>()).ToArray();
         XYPoint[] pointArray = new XYPoint[points.Length];
@@ -60,22 +60,22 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
         return XYGeometry.Create(pointArray);
     }
 
-    protected override Component2D ToLine2D(params object[] lines)
+    protected override IComponent2D ToLine2D(params object[] lines)
     {
         return XYGeometry.Create(Arrays.Stream(lines.Cast<XYGeometry>()).ToArray());
     }
 
-    protected override Component2D ToPolygon2D(params object[] polygons)
+    protected override IComponent2D ToPolygon2D(params object[] polygons)
     {
         return XYGeometry.Create(Arrays.Stream(polygons.Cast<XYGeometry>()).ToArray());
     }
 
-    protected override Component2D ToRectangle2D(double minX, double maxX, double minY, double maxY)
+    protected override IComponent2D ToRectangle2D(double minX, double maxX, double minY, double maxY)
     {
         return XYGeometry.Create(new XYRectangle((float)minX, (float)maxX, (float)minY, (float)maxY));
     }
 
-    protected override Component2D ToCircle2D(object circle)
+    protected override IComponent2D ToCircle2D(object circle)
     {
         return XYGeometry.Create((XYCircle)circle);
     }

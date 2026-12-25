@@ -13,7 +13,7 @@ internal sealed class XYShapeDocValuesQuery : BaseShapeDocValuesQuery
     {
     }
 
-    protected override Component2D CreateComponent2D(params Geometry[] geometries)
+    protected override IComponent2D CreateComponent2D(params Geometry[] geometries)
     {
         return XYGeometry.Create((XYGeometry[])geometries);
     }

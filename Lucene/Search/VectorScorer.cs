@@ -9,7 +9,7 @@ namespace Lucene.Search;
 /// is used for exact searching and scoring
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface VectorScorer
+public interface IVectorScorer
 {
     internal static int DEFAULT_BULK_BATCH_SIZE = 64;
     /// <summary>
@@ -71,15 +71,15 @@ public interface VectorScorer
     {
         /// <summary>
         /// Score docs ids iterating to upTo documents, store the results in the provided buffer. Behaves
-        /// similarly to <see cref="Scorer.NextDocsAndScores(int, Bits, DocAndFloatFeatureBuffer)"/>
+        /// similarly to <see cref="Scorer.NextDocsAndScores(int, IBits, DocAndFloatFeatureBuffer)"/>
         /// </summary>
         /// <param name="upTo">the maximum doc ID to score</param>
         /// <param name="liveDocs">the live docs, or null if all docs are live</param>
         /// <param name="buffer">the buffer to store the results</param>
         /// <returns>the max score of the scored documents</returns>
         /// <exception cref="IOException">if an exception occurs during scoring</exception>
-        float NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer);
-        static BulkClass FromRandomScorerDense(RandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs)
+        float NextDocsAndScores(int upTo, IBits liveDocs, DocAndFloatFeatureBuffer buffer);
+        static BulkClass FromRandomScorerDense(IRandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs)
         {
             DocIdSetIterator matches = matchingDocs == null ? iterator : ConjunctionUtils.CreateConjunction(new List<DocIdSetIterator> { matchingDocs, iterator }, new List<TwoPhaseIterator> { });
             return BulkClass.Create((upTo, liveDocs, buffer) =>
@@ -106,12 +106,12 @@ public interface VectorScorer
             });
         }
 
-        static BulkClass FromRandomScorerSparse(RandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs)
+        static BulkClass FromRandomScorerSparse(IRandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs)
         {
             return new AnonymousBulk(scorer, iterator, matchingDocs);
         }
 
-        class AnonymousBulk(RandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs) : BulkClass
+        class AnonymousBulk(IRandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs) : BulkClass
         {
             DocIdSetIterator matches =
             matchingDocs == null
@@ -119,7 +119,7 @@ public interface VectorScorer
                 : ConjunctionUtils.CreateConjunction(new List<DocIdSetIterator> { matchingDocs, iterator }, new List<TwoPhaseIterator>());
             int[] docIds = new int[0];
 
-            public float NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
+            public float NextDocsAndScores(int upTo, IBits liveDocs, DocAndFloatFeatureBuffer buffer)
             {
                 if (Asserts.Enabled && !(upTo > 0))
                     throw new InvalidOperationException("upTo > 0");
@@ -149,21 +149,21 @@ public interface VectorScorer
             }
         }
 
-        public static BulkClass Create(Func<int, Bits, DocAndFloatFeatureBuffer, float> deleg)
+        public static BulkClass Create(Func<int, IBits, DocAndFloatFeatureBuffer, float> deleg)
         {
             return new AnonymousBulkClass(deleg);
         }
 
         class AnonymousBulkClass : BulkClass
         {
-            private Func<int, Bits, DocAndFloatFeatureBuffer, float> deleg;
+            private Func<int, IBits, DocAndFloatFeatureBuffer, float> deleg;
 
-            public AnonymousBulkClass(Func<int, Bits, DocAndFloatFeatureBuffer, float> deleg)
+            public AnonymousBulkClass(Func<int, IBits, DocAndFloatFeatureBuffer, float> deleg)
             {
                 this.deleg = deleg;
             }
 
-            public float NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
+            public float NextDocsAndScores(int upTo, IBits liveDocs, DocAndFloatFeatureBuffer buffer)
             {
                 return deleg(upTo, liveDocs, buffer);
             }

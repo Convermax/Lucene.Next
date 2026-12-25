@@ -1,5 +1,4 @@
 using Lucene.Search.Similarities;
-using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Search.Similarities;
 

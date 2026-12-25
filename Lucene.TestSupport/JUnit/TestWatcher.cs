@@ -1,5 +1,5 @@
 namespace Lucene.Support;
 
-public interface TestWatcher
+public interface ITestWatcher
 {
 }

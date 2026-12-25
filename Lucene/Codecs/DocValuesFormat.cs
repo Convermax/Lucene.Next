@@ -19,7 +19,7 @@ namespace Lucene.Codecs;
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 /// <seealso cref="ServiceLoader"/>
-public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.NamedSPI
+public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.INamedSPI
 {
     /// <summary>
     /// This static holder class prevents classloading deadlock by delaying init of doc values formats

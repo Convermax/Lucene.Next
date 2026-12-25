@@ -7,11 +7,11 @@ namespace Lucene.Analysis.In;
 /// </summary>
 public sealed class IndicNormalizationFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
+    private readonly ICharTermAttribute termAtt;
     private readonly IndicNormalizer normalizer = new IndicNormalizer();
     public IndicNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

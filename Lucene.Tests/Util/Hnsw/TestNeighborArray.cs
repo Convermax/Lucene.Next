@@ -368,7 +368,7 @@ public class TestNeighborArray : LuceneTestCase
     public virtual void TestScorerOperations()
     {
         NeighborArray neighbors = new NeighborArray(5, true);
-        RandomVectorScorer scorer = TestRandomVectorScorer.Create((nodeId) =>
+        IRandomVectorScorer scorer = TestRandomVectorScorer.Create((nodeId) =>
         {
             switch (nodeId)
             {
@@ -480,7 +480,7 @@ public class TestNeighborArray : LuceneTestCase
         }
     }
 
-    public abstract class TestRandomVectorScorer : RandomVectorScorer
+    public abstract class TestRandomVectorScorer : IRandomVectorScorer
     {
         public int MaxOrd()
         {
@@ -492,12 +492,12 @@ public class TestNeighborArray : LuceneTestCase
             throw new NotSupportedException();
         }
 
-        public Bits GetAcceptOrds(Bits acceptDocs)
+        public IBits GetAcceptOrds(IBits acceptDocs)
         {
             throw new NotSupportedException();
         }
 
-        internal static RandomVectorScorer Create(Func<int, float> value)
+        internal static IRandomVectorScorer Create(Func<int, float> value)
         {
             return new DummyTestRandomVectorScorer(value);
         }
@@ -520,7 +520,7 @@ public class TestNeighborArray : LuceneTestCase
         }
     }
 
-    internal class Vector2dScorer : UpdateableRandomVectorScorer
+    internal class Vector2dScorer : IUpdateableRandomVectorScorer
     {
         private readonly float[][] points;
         private int current;

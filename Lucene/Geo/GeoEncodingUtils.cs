@@ -171,7 +171,7 @@ public sealed class GeoEncodingUtils
     /// <see cref="CreateDistancePredicate"/>.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static Component2DPredicate CreateComponentPredicate(Component2D tree)
+    public static Component2DPredicate CreateComponentPredicate(IComponent2D tree)
     {
         Func<Rectangle, PointValues.Relation> boxToRelation = (box) => tree.Relate(box.minLon, box.maxLon, box.minLat, box.maxLat);
         Grid subBoxes = CreateSubBoxes(tree.GetMinY(), tree.GetMaxY(), tree.GetMinX(), tree.GetMaxX(), boxToRelation);
@@ -345,8 +345,8 @@ public sealed class GeoEncodingUtils
     /// </summary>
     public class Component2DPredicate : Grid
     {
-        private readonly Component2D tree;
-        internal Component2DPredicate(int latShift, int lonShift, int latBase, int lonBase, int maxLatDelta, int maxLonDelta, byte[] relations, Component2D tree) : base(latShift, lonShift, latBase, lonBase, maxLatDelta, maxLonDelta, relations)
+        private readonly IComponent2D tree;
+        internal Component2DPredicate(int latShift, int lonShift, int latBase, int lonBase, int maxLatDelta, int maxLonDelta, byte[] relations, IComponent2D tree) : base(latShift, lonShift, latBase, lonBase, maxLatDelta, maxLonDelta, relations)
         {
             this.tree = tree;
         }

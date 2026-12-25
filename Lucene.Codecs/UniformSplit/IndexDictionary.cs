@@ -11,10 +11,10 @@ namespace Lucene.Codecs.UniformSplit;
 /// Implementations must be immutable.
 /// </para>
 /// <para>
-/// Use <see cref="Lucene.Codecs.UniformSplit.IndexDictionary.Builder"/> to build the <see cref="IndexDictionary"/>.
+/// Use <see cref="Lucene.Codecs.UniformSplit.IIndexDictionary.IBuilder"/> to build the <see cref="IIndexDictionary"/>.
 /// </para>
 /// <para>
-/// Create a stateful <c>IndexDictionary.Browser</c> to seek a term in this <see cref="IndexDictionary"/> and get its corresponding block file pointer to the terms block file.
+/// Create a stateful <c>IndexDictionary.Browser</c> to seek a term in this <see cref="IIndexDictionary"/> and get its corresponding block file pointer to the terms block file.
 /// </para>
 /// <para>
 /// There is a single implementation of this interface, <see cref="FSTDictionary"/>. However this
@@ -23,7 +23,7 @@ namespace Lucene.Codecs.UniformSplit;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface IndexDictionary
+public interface IIndexDictionary
 {
     /// <summary>
     /// Writes this dictionary to the provided output.
@@ -36,9 +36,9 @@ public interface IndexDictionary
     /// </summary>
     BrowserInterface Browser();
     /// <summary>
-    /// Builds an immutable <see cref="IndexDictionary"/>.
+    /// Builds an immutable <see cref="IIndexDictionary"/>.
     /// </summary>
-    public interface Builder
+    public interface IBuilder
     {
         /// <summary>
         /// <para>
@@ -59,19 +59,19 @@ public interface IndexDictionary
         ///     file.</param>
         void Add(BytesRef blockKey, long blockFilePointer);
         /// <summary>
-        /// Builds the immutable <see cref="IndexDictionary"/> for the added entries.
+        /// Builds the immutable <see cref="IIndexDictionary"/> for the added entries.
         /// </summary>
-        IndexDictionary Build();
+        IIndexDictionary Build();
     }
 
     /// <summary>
-    /// Stateful <c>IndexDictionary.Browser</c> to seek a term in this <see cref="IndexDictionary"/> and get
+    /// Stateful <c>IndexDictionary.Browser</c> to seek a term in this <see cref="IIndexDictionary"/> and get
     /// its corresponding block file pointer in the block file.
     /// </summary>
     public interface BrowserInterface
     {
         /// <summary>
-        /// Seeks the given term in the <see cref="IndexDictionary"/> and returns its corresponding block file
+        /// Seeks the given term in the <see cref="IIndexDictionary"/> and returns its corresponding block file
         /// pointer.
         /// </summary>
         /// <returns>The block file pointer corresponding to the term if it matches exactly a block key in
@@ -84,10 +84,10 @@ public interface IndexDictionary
 
     /// <summary>
     /// <para>
-    /// Supplier for a new stateful <c>Browser</c> created on the immutable <see cref="IndexDictionary"/>.
+    /// Supplier for a new stateful <c>Browser</c> created on the immutable <see cref="IIndexDictionary"/>.
     /// </para>
     /// <para>
-    /// The immutable <see cref="IndexDictionary"/> is lazy loaded thread safely. This lazy loading allows
+    /// The immutable <see cref="IIndexDictionary"/> is lazy loaded thread safely. This lazy loading allows
     /// us to load it only when <c>lucene.index.TermsEnum.SeekCeil</c> or <c>lucene.index.TermsEnum.SeekExact</c> are called (it is not loaded for a direct
     /// all-terms enumeration).
     /// </para>

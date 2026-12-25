@@ -24,7 +24,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Config;
 /// </remarks>
 /// <seealso cref="PointsConfig"/>
 /// <seealso cref="QueryConfigHandler"/>
-public class PointsConfigListener : FieldConfigListener
+public class PointsConfigListener : IFieldConfigListener
 {
     private readonly QueryConfigHandler config;
     /// <summary>

@@ -218,7 +218,7 @@ public sealed class TestUtil
     /// </summary>
     public static CheckIndex.Status CheckIndex(Directory dir)
     {
-        return CheckIndex(dir, Lucene.Index.CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS);
+        return CheckIndex(dir, Lucene.Index.CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS);
     }
 
     public static CheckIndex.Status CheckIndex(Directory dir, int level)
@@ -280,7 +280,7 @@ public sealed class TestUtil
     {
         foreach (LeafReaderContext context in reader.Leaves())
         {
-            CheckReader(context.Reader(), Lucene.Index.CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS);
+            CheckReader(context.Reader(), Lucene.Index.CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS);
         }
     }
 
@@ -1945,9 +1945,9 @@ public sealed class TestUtil
     public static void AssertConsistent(TopDocs expected, TopDocs actual)
     {
         JUnitAssert.AssertEquals("wrong total hits", expected.totalHits.value == 0, actual.totalHits.value == 0);
-        if (expected.totalHits.relation == TotalHits.Relation.EQUAL_TO)
+        if (expected.totalHits.relation == TotalHitsRelation.EQUAL_TO)
         {
-            if (actual.totalHits.relation == TotalHits.Relation.EQUAL_TO)
+            if (actual.totalHits.relation == TotalHitsRelation.EQUAL_TO)
             {
                 AssertThat("wrong total hits", actual.totalHits.value, EqualTo(expected.totalHits.value));
             }
@@ -1956,7 +1956,7 @@ public sealed class TestUtil
                 AssertThat("wrong total hits", actual.totalHits.value, LessThanOrEqualTo(expected.totalHits.value));
             }
         }
-        else if (actual.totalHits.relation == TotalHits.Relation.EQUAL_TO)
+        else if (actual.totalHits.relation == TotalHitsRelation.EQUAL_TO)
         {
             AssertThat("wrong total hits", actual.totalHits.value, GreaterThanOrEqualTo(expected.totalHits.value));
         }
@@ -1986,7 +1986,7 @@ public sealed class TestUtil
     public static Document CloneDocument(Document doc1)
     {
         Document doc2 = new Document();
-        foreach (IndexableField f in doc1.GetFields())
+        foreach (IIndexableField f in doc1.GetFields())
         {
             Field field1 = (Field)f;
             Field field2;

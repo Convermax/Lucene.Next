@@ -39,7 +39,7 @@ public sealed class QueryNodeOperation
     /// children of that node if q1 or q2 is null it returns the not null node if q1 = q2 = null it
     /// returns null
     /// </summary>
-    public static QueryNode LogicalAnd(QueryNode q1, QueryNode q2)
+    public static IQueryNode LogicalAnd(IQueryNode q1, IQueryNode q2)
     {
         if (q1 == null)
             return q2;
@@ -56,11 +56,11 @@ public sealed class QueryNodeOperation
             op = ANDOperation.NONE;
         try
         {
-            QueryNode result = null;
+            IQueryNode result = null;
             switch (op)
             {
                 case NONE:
-                    IList<QueryNode> children = new List();
+                    IList<IQueryNode> children = new List();
                     children.Add(q1.CloneTree());
                     children.Add(q2.CloneTree());
                     result = new AndQueryNode(children);

@@ -213,7 +213,7 @@ public class FSTTermsWriter : FieldsConsumer
             this.fieldInfo = fieldInfo;
             this.pclass.postingsWriter.SetField(fieldInfo);
             this.outputs = new FSTTermOutputs(fieldInfo);
-            this.fstCompiler = new FSTCompiler.Builder<FSTTermOutputs.TermData>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+            this.fstCompiler = new FSTCompiler.Builder<FSTTermOutputs.TermData>(FST.InputType.BYTE1, outputs).Build();
         }
 
         public void FinishTerm(BytesRef text, BlockTermState state)

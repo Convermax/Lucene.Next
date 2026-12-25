@@ -24,7 +24,7 @@ internal abstract class SpatialQuery : Query
     /// </summary>
     internal readonly ShapeField.QueryRelation queryRelation;
     internal readonly Geometry[] geometries;
-    internal readonly Component2D queryComponent2D;
+    internal readonly IComponent2D queryComponent2D;
     protected SpatialQuery(string field, ShapeField.QueryRelation queryRelation, params Geometry[] geometries)
     {
         if (field == null)
@@ -38,7 +38,7 @@ internal abstract class SpatialQuery : Query
         this.queryComponent2D = CreateComponent2D(geometries);
     }
 
-    protected abstract Component2D CreateComponent2D(params Geometry[] geometries);
+    protected abstract IComponent2D CreateComponent2D(params Geometry[] geometries);
     /// <summary>
     /// returns the spatial visitor to be used for this query. Called before generating the query
     /// <see cref="Weight"/>
@@ -64,11 +64,11 @@ internal abstract class SpatialQuery : Query
         /// <summary>
         /// Gets a contains function. Called when constructing a <see cref="Scorer"/>
         /// </summary>
-        internal abstract Func<byte[], Component2D.WithinRelation> Contains();
+        internal abstract Func<byte[], IComponent2D.WithinRelation> Contains();
         private Predicate<byte[]> ContainsPredicate()
         {
-            Func<byte[], Component2D.WithinRelation> contains = Contains();
-            return (bytes) => contains.Apply(bytes) == Component2D.WithinRelation.CANDIDATE;
+            Func<byte[], IComponent2D.WithinRelation> contains = Contains();
+            return (bytes) => contains.Apply(bytes) == IComponent2D.WithinRelation.CANDIDATE;
         }
 
         internal Func<byte[], byte[], PointValues.Relation> GetInnerFunction(ShapeField.QueryRelation queryRelation)
@@ -476,7 +476,7 @@ internal abstract class SpatialQuery : Query
 
     private sealed class AnonymousIntersectVisitor1 : PointValues.IntersectVisitor
     {
-        internal DocIdSetBuilder.BulkAdder adder;
+        internal DocIdSetBuilder.IBulkAdder adder;
         public override void Grow(int count)
         {
             adder = result.Grow(count);
@@ -689,7 +689,7 @@ internal abstract class SpatialQuery : Query
     private static PointValues.IntersectVisitor GetContainsDenseVisitor(SpatialVisitor spatialVisitor, ShapeField.QueryRelation queryRelation, FixedBitSet result, FixedBitSet excluded, long[] cost)
     {
         Func<byte[], byte[], PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
-        Func<byte[], Component2D.WithinRelation> leafFunction = spatialVisitor.Contains();
+        Func<byte[], IComponent2D.WithinRelation> leafFunction = spatialVisitor.Contains();
         return new AnonymousIntersectVisitor4(excluded, leafFunction, cost, result, innerFunction);
     }
 
@@ -717,13 +717,13 @@ internal abstract class SpatialQuery : Query
         {
             if (excluded[docID] == false)
             {
-                Component2D.WithinRelation within = leafFunction.Apply(t);
-                if (within == Component2D.WithinRelation.CANDIDATE)
+                IComponent2D.WithinRelation within = leafFunction.Apply(t);
+                if (within == IComponent2D.WithinRelation.CANDIDATE)
                 {
                     cost[0]++;
                     result.Set(docID);
                 }
-                else if (within == Component2D.WithinRelation.NOTWITHIN)
+                else if (within == IComponent2D.WithinRelation.NOTWITHIN)
                 {
                     excluded.Set(docID);
                 }
@@ -732,16 +732,16 @@ internal abstract class SpatialQuery : Query
 
         public override void Visit(DocIdSetIterator iterator, byte[] t)
         {
-            Component2D.WithinRelation within = leafFunction.Apply(t);
+            IComponent2D.WithinRelation within = leafFunction.Apply(t);
             int docID;
             while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
             {
-                if (within == Component2D.WithinRelation.CANDIDATE)
+                if (within == IComponent2D.WithinRelation.CANDIDATE)
                 {
                     cost[0]++;
                     result.Set(docID);
                 }
-                else if (within == Component2D.WithinRelation.NOTWITHIN)
+                else if (within == IComponent2D.WithinRelation.NOTWITHIN)
                 {
                     excluded.Set(docID);
                 }
@@ -754,11 +754,11 @@ internal abstract class SpatialQuery : Query
         }
 
         private readonly FixedBitSet excluded;
-        private readonly Func<byte[], Component2D.WithinRelation> leafFunction;
+        private readonly Func<byte[], IComponent2D.WithinRelation> leafFunction;
         private readonly long[] cost;
         private readonly FixedBitSet result;
         private readonly Func<byte[], byte[], PointValues.Relation> innerFunction;
-        public AnonymousIntersectVisitor4(FixedBitSet excluded, Func<byte[], Component2D.WithinRelation> leafFunction, long[] cost, FixedBitSet result, Func<byte[], byte[], PointValues.Relation> innerFunction)
+        public AnonymousIntersectVisitor4(FixedBitSet excluded, Func<byte[], IComponent2D.WithinRelation> leafFunction, long[] cost, FixedBitSet result, Func<byte[], byte[], PointValues.Relation> innerFunction)
         {
             this.excluded = excluded;
             this.leafFunction = leafFunction;
@@ -1075,7 +1075,7 @@ internal abstract class SpatialQuery : Query
             }
 
             // expensive part
-            return Component2D.PointInTriangle(tMinX, tMaxX, tMinY, tMaxY, minX, minY, aX, aY, bX, bY, cX, cY) || EdgeIntersectsQuery(aX, aY, bX, bY) || EdgeIntersectsQuery(bX, bY, cX, cY) || EdgeIntersectsQuery(cX, cY, aX, aY);
+            return IComponent2D.PointInTriangle(tMinX, tMaxX, tMinY, tMaxY, minX, minY, aX, aY, bX, bY, cX, cY) || EdgeIntersectsQuery(aX, aY, bX, bY) || EdgeIntersectsQuery(bX, bY, cX, cY) || EdgeIntersectsQuery(cX, cY, aX, aY);
         }
 
         internal virtual bool IntersectsRectangle(int minX, int maxX, int minY, int maxY)
@@ -1150,30 +1150,30 @@ internal abstract class SpatialQuery : Query
         /// <summary>
         /// Returns the Within relation to the provided triangle
         /// </summary>
-        internal virtual Component2D.WithinRelation WithinLine(int aX, int aY, bool ab, int bX, int bY)
+        internal virtual IComponent2D.WithinRelation WithinLine(int aX, int aY, bool ab, int bX, int bY)
         {
             if (Contains(aX, aY) || Contains(bX, bY))
             {
-                return Component2D.WithinRelation.NOTWITHIN;
+                return IComponent2D.WithinRelation.NOTWITHIN;
             }
 
             if (ab == true && EdgeIntersectsBox(aX, aY, bX, bY, minX, maxX, minY, maxY) == true)
             {
-                return Component2D.WithinRelation.NOTWITHIN;
+                return IComponent2D.WithinRelation.NOTWITHIN;
             }
 
-            return Component2D.WithinRelation.DISJOINT;
+            return IComponent2D.WithinRelation.DISJOINT;
         }
 
         /// <summary>
         /// Returns the Within relation to the provided triangle
         /// </summary>
-        internal virtual Component2D.WithinRelation WithinTriangle(int aX, int aY, bool ab, int bX, int bY, bool bc, int cX, int cY, bool ca)
+        internal virtual IComponent2D.WithinRelation WithinTriangle(int aX, int aY, bool ab, int bX, int bY, bool bc, int cX, int cY, bool ca)
         {
             // Points belong to the shape so if points are inside the rectangle then it cannot be within.
             if (Contains(aX, aY) || Contains(bX, bY) || Contains(cX, cY))
             {
-                return Component2D.WithinRelation.NOTWITHIN;
+                return IComponent2D.WithinRelation.NOTWITHIN;
             }
 
             // Bounding boxes disjoint?
@@ -1182,7 +1182,7 @@ internal abstract class SpatialQuery : Query
             // check bounding boxes are disjoint
             if (tMaxY < minY || tMinY > maxY)
             {
-                return Component2D.WithinRelation.DISJOINT;
+                return IComponent2D.WithinRelation.DISJOINT;
             }
 
             int tMinX = StrictMath.Min(StrictMath.Min(aX, bX), cX);
@@ -1192,28 +1192,28 @@ internal abstract class SpatialQuery : Query
                 // wraps coordinate system
                 if (tMinX > maxX && tMaxX < minX)
                 {
-                    return Component2D.WithinRelation.DISJOINT;
+                    return IComponent2D.WithinRelation.DISJOINT;
                 }
             }
             else
             {
                 if (tMinX > maxX || tMaxX < minX)
                 {
-                    return Component2D.WithinRelation.DISJOINT;
+                    return IComponent2D.WithinRelation.DISJOINT;
                 }
             }
 
             // If any of the edges intersects an edge belonging to the shape then it cannot be within.
-            Component2D.WithinRelation relation = Component2D.WithinRelation.DISJOINT;
+            IComponent2D.WithinRelation relation = IComponent2D.WithinRelation.DISJOINT;
             if (EdgeIntersectsBox(aX, aY, bX, bY, minX, maxX, minY, maxY) == true)
             {
                 if (ab == true)
                 {
-                    return Component2D.WithinRelation.NOTWITHIN;
+                    return IComponent2D.WithinRelation.NOTWITHIN;
                 }
                 else
                 {
-                    relation = Component2D.WithinRelation.CANDIDATE;
+                    relation = IComponent2D.WithinRelation.CANDIDATE;
                 }
             }
 
@@ -1221,11 +1221,11 @@ internal abstract class SpatialQuery : Query
             {
                 if (bc == true)
                 {
-                    return Component2D.WithinRelation.NOTWITHIN;
+                    return IComponent2D.WithinRelation.NOTWITHIN;
                 }
                 else
                 {
-                    relation = Component2D.WithinRelation.CANDIDATE;
+                    relation = IComponent2D.WithinRelation.CANDIDATE;
                 }
             }
 
@@ -1233,18 +1233,18 @@ internal abstract class SpatialQuery : Query
             {
                 if (ca == true)
                 {
-                    return Component2D.WithinRelation.NOTWITHIN;
+                    return IComponent2D.WithinRelation.NOTWITHIN;
                 }
                 else
                 {
-                    relation = Component2D.WithinRelation.CANDIDATE;
+                    relation = IComponent2D.WithinRelation.CANDIDATE;
                 }
             }
 
             // Check if shape is within the triangle
-            if (relation == Component2D.WithinRelation.CANDIDATE || Component2D.PointInTriangle(tMinX, tMaxX, tMinY, tMaxY, minX, minY, aX, aY, bX, bY, cX, cY))
+            if (relation == IComponent2D.WithinRelation.CANDIDATE || IComponent2D.PointInTriangle(tMinX, tMaxX, tMinY, tMaxY, minX, minY, aX, aY, bX, bY, cX, cY))
             {
-                return Component2D.WithinRelation.CANDIDATE;
+                return IComponent2D.WithinRelation.CANDIDATE;
             }
 
             return relation;

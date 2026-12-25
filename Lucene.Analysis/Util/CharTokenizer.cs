@@ -59,8 +59,8 @@ public abstract class CharTokenizer : Tokenizer
 
     private void Init()
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
     }
 
     /// <summary>
@@ -159,8 +159,8 @@ public abstract class CharTokenizer : Tokenizer
     public static readonly int DEFAULT_MAX_WORD_LEN = 255;
     private static readonly int IO_BUFFER_SIZE = 4096;
     private readonly int maxTokenLen;
-    private CharTermAttribute termAtt;
-    private OffsetAttribute offsetAtt;
+    private ICharTermAttribute termAtt;
+    private IOffsetAttribute offsetAtt;
     private readonly CharacterBuffer ioBuffer = CharacterUtils.NewCharacterBuffer(IO_BUFFER_SIZE);
     /// <summary>
     /// Returns true iff a codepoint should be included in a token. This tokenizer generates as tokens

@@ -16,7 +16,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 /// <summary>
 /// A <see cref="FieldQueryNode"/> represents a element that contains field/text tuple
 /// </summary>
-public class FieldQueryNode : QueryNodeImpl, FieldValuePairQueryNode<ICharSequence>, TextableQueryNode
+public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSequence>, ITextableQueryNode
 {
     /// <summary>
     /// The term's field
@@ -53,17 +53,17 @@ public class FieldQueryNode : QueryNodeImpl, FieldValuePairQueryNode<ICharSequen
         this.SetLeaf(true);
     }
 
-    public virtual CharSequence GetTermEscaped(EscapeQuerySyntax escaper)
+    public virtual CharSequence GetTermEscaped(IEscapeQuerySyntax escaper)
     {
-        return escaper.Escape(this.text, Locale.GetDefault(), EscapeQuerySyntax.Type.NORMAL);
+        return escaper.Escape(this.text, Locale.GetDefault(), IEscapeQuerySyntax.Type.NORMAL);
     }
 
-    protected virtual ICharSequence GetTermEscapeQuoted(EscapeQuerySyntax escaper)
+    protected virtual ICharSequence GetTermEscapeQuoted(IEscapeQuerySyntax escaper)
     {
-        return escaper.Escape(this.text, Locale.GetDefault(), EscapeQuerySyntax.Type.STRING);
+        return escaper.Escape(this.text, Locale.GetDefault(), IEscapeQuerySyntax.Type.STRING);
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escaper)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
     {
         if (IsDefaultField(this.field))
         {

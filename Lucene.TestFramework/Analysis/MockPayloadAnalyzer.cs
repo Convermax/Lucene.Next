@@ -19,17 +19,17 @@ internal sealed class MockPayloadFilter : TokenFilter
     internal string fieldName;
     internal int pos;
     internal int i;
-    internal readonly PositionIncrementAttribute posIncrAttr;
-    internal readonly PayloadAttribute payloadAttr;
-    internal readonly CharTermAttribute termAttr;
+    internal readonly IPositionIncrementAttribute posIncrAttr;
+    internal readonly IPayloadAttribute payloadAttr;
+    internal readonly ICharTermAttribute termAttr;
     public MockPayloadFilter(TokenStream input, string fieldName) : base(input)
     {
         this.fieldName = fieldName;
         pos = 0;
         i = 0;
-        posIncrAttr = input.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        payloadAttr = input.AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
-        termAttr = input.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        posIncrAttr = input.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        payloadAttr = input.AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        termAttr = input.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

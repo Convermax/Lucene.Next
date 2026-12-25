@@ -172,10 +172,10 @@ public class TestWildcardQuery : LuceneTestCase
         Query query4 = new WildcardQuery(new Term("body", "m*tal*"));
         Query query5 = new WildcardQuery(new Term("body", "m*tals"));
         BooleanQuery.Builder query6 = new BooleanQuery.Builder();
-        query6.Add(query5, BooleanClause.Occur.SHOULD);
+        query6.Add(query5, Occur.SHOULD);
         BooleanQuery.Builder query7 = new BooleanQuery.Builder();
-        query7.Add(query3, BooleanClause.Occur.SHOULD);
-        query7.Add(query5, BooleanClause.Occur.SHOULD);
+        query7.Add(query3, Occur.SHOULD);
+        query7.Add(query5, Occur.SHOULD);
         // Queries do not automatically lower-case search terms:
         Query query8 = new WildcardQuery(new Term("body", "M*tal*"));
         AssertMatches(searcher, query1, 1);
@@ -640,12 +640,12 @@ public class TestWildcardQuery : LuceneTestCase
                 return new AnonymousFilterTerms(terms, counter);
             }
 
-            public override CacheHelper GetCoreCacheHelper()
+            public override ICacheHelper GetCoreCacheHelper()
             {
                 return null;
             }
 
-            public override CacheHelper GetReaderCacheHelper()
+            public override ICacheHelper GetReaderCacheHelper()
             {
                 return null;
             }
@@ -671,7 +671,7 @@ public class TestWildcardQuery : LuceneTestCase
             return new NextCountingReaderWrapper(@in, counter);
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }

@@ -17,8 +17,8 @@ public class TestNot : LuceneTestCase
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term("field", "a")), BooleanClause.Occur.SHOULD);
-        query.Add(new TermQuery(new Term("field", "b")), BooleanClause.Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term("field", "a")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term("field", "b")), Occur.MUST_NOT);
         ScoreDoc[] hits = searcher.Search(query.Build(), 1000).scoreDocs;
         AssertEquals(0, hits.Length);
         writer.Dispose();

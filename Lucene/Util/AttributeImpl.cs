@@ -11,11 +11,11 @@ namespace Lucene.Util;
 /// streamed objects, e. g. a <c>Lucene.Analysis.TokenStream</c>.
 /// </para>
 /// <para>
-/// All implementations must list all implemented <see cref="Attribute"/> interfaces in their <c>implements</c> clause. <c>AttributeSource</c> reflectively identifies all attributes and makes them
+/// All implementations must list all implemented <see cref="IAttribute"/> interfaces in their <c>implements</c> clause. <c>AttributeSource</c> reflectively identifies all attributes and makes them
 /// available to consumers like <c>TokenStream</c>s.
 /// </para>
 /// </summary>
-public abstract class AttributeImpl : ICloneable, Attribute
+public abstract class AttributeImpl : ICloneable, IAttribute
 {
     /// <summary>
     /// Clears the values in this AttributeImpl and resets it to its default value. If this
@@ -81,7 +81,7 @@ public abstract class AttributeImpl : ICloneable, Attribute
     ///   }
     /// </code>
     /// <para>
-    /// If you implement this method, make sure that for each invocation, the same set of <see cref="Attribute"/> interfaces and keys are passed to <c>AttributeReflector.Reflect</c> in the same
+    /// If you implement this method, make sure that for each invocation, the same set of <see cref="IAttribute"/> interfaces and keys are passed to <c>AttributeReflector.Reflect</c> in the same
     /// order, but possibly different values. So don't automatically exclude e.g. <c>null</c>
     /// properties!
     /// </para>

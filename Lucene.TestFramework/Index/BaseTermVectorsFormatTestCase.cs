@@ -76,7 +76,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
     }
 
     // custom impl to test cases that are forbidden by the default OffsetAttribute impl
-    private class PermissiveOffsetAttributeImpl : AttributeImpl, OffsetAttribute
+    private class PermissiveOffsetAttributeImpl : AttributeImpl, IOffsetAttribute
     {
         internal int start, end;
         public virtual int StartOffset()
@@ -123,14 +123,14 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
         public override void CopyTo(AttributeImpl target)
         {
-            OffsetAttribute t = (OffsetAttribute)target;
+            IOffsetAttribute t = (IOffsetAttribute)target;
             t.SetOffset(start, end);
         }
 
         public override void ReflectWith(AttributeReflector reflector)
         {
-            reflector(typeof(OffsetAttribute), "startOffset", start);
-            reflector(typeof(OffsetAttribute), "endOffset", end);
+            reflector(typeof(IOffsetAttribute), "startOffset", start);
+            reflector(typeof(IOffsetAttribute), "endOffset", end);
         }
     }
 
@@ -150,10 +150,10 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         internal readonly Dictionary<string, int> freqs;
         internal readonly Dictionary<int, HashSet<int>> positionToTerms;
         internal readonly Dictionary<int, HashSet<int>> startOffsetToTerms;
-        internal readonly CharTermAttribute termAtt;
-        internal readonly PositionIncrementAttribute piAtt;
-        internal readonly OffsetAttribute oAtt;
-        internal readonly PayloadAttribute pAtt;
+        internal readonly ICharTermAttribute termAtt;
+        internal readonly IPositionIncrementAttribute piAtt;
+        internal readonly IOffsetAttribute oAtt;
+        internal readonly IPayloadAttribute pAtt;
         internal int i = 0;
         public RandomTokenStream(int len, string[] sampleTerms, BytesRef[] sampleTermBytes)
         {
@@ -221,10 +221,10 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             }
 
             AddAttributeImpl(new PermissiveOffsetAttributeImpl());
-            termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            piAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-            oAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-            pAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            piAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            oAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            pAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
         }
 
         protected virtual BytesRef RandomPayload()
@@ -839,7 +839,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         SortField[] sortFields = new SortField[TestUtil.NextInt(Random(), 1, 2)];
         for (int i = 0; i < sortFields.Length; i++)
         {
-            sortFields[i] = new SortField("sort_field_" + i, SortField.Type.LONG);
+            sortFields[i] = new SortField("sort_field_" + i, SortFieldType.LONG);
         }
 
         DoTestMerge(new Sort(sortFields), false);
@@ -850,7 +850,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         SortField[] sortFields = new SortField[TestUtil.NextInt(Random(), 1, 2)];
         for (int i = 0; i < sortFields.Length; i++)
         {
-            sortFields[i] = new SortField("sort_field_" + i, SortField.Type.LONG);
+            sortFields[i] = new SortField("sort_field_" + i, SortFieldType.LONG);
         }
 
         DoTestMerge(new Sort(sortFields), true);

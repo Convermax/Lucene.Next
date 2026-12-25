@@ -22,16 +22,16 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// <summary>
 /// Builds a <see cref="RegexpQuery"/> object from a <see cref="RegexpQueryNode"/> object.
 /// </summary>
-public class RegexpQueryNodeBuilder : StandardQueryBuilder
+public class RegexpQueryNodeBuilder : IStandardQueryBuilder
 {
     public RegexpQueryNodeBuilder()
     {
     }
 
-    public virtual RegexpQuery Build(QueryNode queryNode)
+    public virtual RegexpQuery Build(IQueryNode queryNode)
     {
         RegexpQueryNode regexpNode = (RegexpQueryNode)(queryNode);
-        MultiTermQuery.RewriteMethod method = (MultiTermQuery.RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TAG_ID));
+        RewriteMethod method = (RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TAG_ID));
         if (method == null)
         {
             method = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
@@ -40,12 +40,12 @@ public class RegexpQueryNodeBuilder : StandardQueryBuilder
         return new RegexpQuery(new Term(regexpNode.GetFieldAsString(), regexpNode.TextToBytesRef()), RegExp.ALL, 0, ((_) => null), method);
     }
 
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

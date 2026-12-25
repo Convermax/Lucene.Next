@@ -9,7 +9,7 @@ namespace Lucene.Search;
 /// Note that a new collectorManager should be created for each search due to its internal states.
 /// </para>
 /// </summary>
-public class TopScoreDocCollectorManager : CollectorManager<TopScoreDocCollector, TopDocs>
+public class TopScoreDocCollectorManager : ICollectorManager<TopScoreDocCollector, TopDocs>
 {
     private readonly int numHits;
     private readonly ScoreDoc after;

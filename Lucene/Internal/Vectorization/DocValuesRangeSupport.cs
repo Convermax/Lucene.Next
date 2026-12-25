@@ -13,7 +13,7 @@ namespace Lucene.Internal.Vectorization;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public interface DocValuesRangeSupport
+public interface IDocValuesRangeSupport
 {
     /// <summary>
     /// <para>

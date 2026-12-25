@@ -277,7 +277,7 @@ public abstract class CodecReader : LeafReader
         return GetVectorReader().GetFloat16VectorValues(field);
     }
 
-    public sealed override void SearchNearestVectors(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public sealed override void SearchNearestVectors(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
@@ -290,7 +290,7 @@ public abstract class CodecReader : LeafReader
         GetVectorReader().Search(field, target, knnCollector, acceptDocs);
     }
 
-    public sealed override void SearchNearestVectors(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public sealed override void SearchNearestVectors(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);
@@ -303,7 +303,7 @@ public abstract class CodecReader : LeafReader
         GetVectorReader().Search(field, target, knnCollector, acceptDocs);
     }
 
-    public sealed override void SearchNearestVectors(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+    public sealed override void SearchNearestVectors(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         EnsureOpen();
         FieldInfo fi = GetFieldInfos().FieldInfo(field);

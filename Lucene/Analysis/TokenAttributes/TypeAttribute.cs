@@ -3,7 +3,7 @@ namespace Lucene.Analysis.TokenAttributes;
 /// <summary>
 /// A Token's lexical type. The Default value is "word".
 /// </summary>
-public interface TypeAttribute : Lucene.Util.Attribute
+public interface ITypeAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
     /// the default type

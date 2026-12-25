@@ -22,7 +22,7 @@ namespace Lucene.Search;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class AutomatonQuery : MultiTermQuery, Accountable
+public class AutomatonQuery : MultiTermQuery, IAccountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(AutomatonQuery));
     /// <summary>
@@ -68,7 +68,7 @@ public class AutomatonQuery : MultiTermQuery, Accountable
     /// <param name="isBinary">if true, this automaton is already binary and will not go through the
     ///     UTF32ToUTF8 conversion</param>
     /// <param name="rewriteMethod">the rewriteMethod to use to build the final query from the automaton</param>
-    public AutomatonQuery(Term term, Automaton automaton, bool isBinary, MultiTermQuery.RewriteMethod rewriteMethod) : base(term.Field(), rewriteMethod)
+    public AutomatonQuery(Term term, Automaton automaton, bool isBinary, RewriteMethod rewriteMethod) : base(term.Field(), rewriteMethod)
     {
         this.term = term;
         this.automaton = automaton;
@@ -80,7 +80,7 @@ public class AutomatonQuery : MultiTermQuery, Accountable
         this.ramBytesUsed = BASE_RAM_BYTES + term.RamBytesUsed() + automatonBytes + compiled.RamBytesUsed();
     }
 
-    protected override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+    protected internal override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
     {
         return compiled.GetTermsEnum(terms);
     }

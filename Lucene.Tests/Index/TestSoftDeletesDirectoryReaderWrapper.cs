@@ -184,7 +184,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         writer.AddDocument(doc);
         writer.Commit();
         DirectoryReader reader = new SoftDeletesDirectoryReaderWrapper(DirectoryReader.Open(dir), softDeletesField);
-        IndexReader.CacheHelper readerCacheHelper = reader.Leaves()[0].Reader().GetReaderCacheHelper();
+        IndexReader.ICacheHelper readerCacheHelper = reader.Leaves()[0].Reader().GetReaderCacheHelper();
         AtomicInt32 leafCalled = new AtomicInt32(0);
         AtomicInt32 dirCalled = new AtomicInt32(0);
         readerCacheHelper.AddClosedListener((key) =>
@@ -192,7 +192,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
             leafCalled.IncrementAndGet();
             AssertSame(key, readerCacheHelper.GetKey());
         });
-        IndexReader.CacheHelper dirReaderCacheHelper = reader.GetReaderCacheHelper();
+        IndexReader.ICacheHelper dirReaderCacheHelper = reader.GetReaderCacheHelper();
         dirReaderCacheHelper.AddClosedListener((key) =>
         {
             dirCalled.IncrementAndGet();

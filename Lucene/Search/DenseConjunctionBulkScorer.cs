@@ -114,7 +114,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         scorable.score = constantScore;
     }
 
-    public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+    public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         collector.SetScorer(scorable);
         IList<DisiWrapper> iterators = this.iterators;
@@ -172,7 +172,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         }
     }
 
-    private int ScoreWindow(LeafCollector collector, Bits acceptDocs, IList<DisiWrapper> iterators, int min, int max)
+    private int ScoreWindow(ILeafCollector collector, IBits acceptDocs, IList<DisiWrapper> iterators, int min, int max)
     {
         // Advance all iterators to the first doc that is greater than or equal to min. This is
         // important as this is the only place where we can take advantage of a large gap between
@@ -273,7 +273,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         return bitsetWindowMax;
     }
 
-    private void ScoreWindowUsingBitSet(LeafCollector collector, Bits acceptDocs, IList<DisiWrapper> iterators, int windowBase, int windowMax)
+    private void ScoreWindowUsingBitSet(ILeafCollector collector, IBits acceptDocs, IList<DisiWrapper> iterators, int windowBase, int windowMax)
     {
         if (Asserts.Enabled && !(windowMax > windowBase))
             throw new InvalidOperationException("windowMax>windowBase");
@@ -391,7 +391,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
     // Confirm two-phase matches() only on docs that survived every approximation, without
     // materializing a window bit set. Cheaper than the bit-set path for sparse windows with a
     // skippable two-phase clause (see scoreWindow).
-    private static void ScoreWindowUsingLeapFrog(LeafCollector collector, Bits acceptDocs, IList<DocIdSetIterator> approximations, IList<TwoPhaseIterator> twoPhases, int min, int max)
+    private static void ScoreWindowUsingLeapFrog(ILeafCollector collector, IBits acceptDocs, IList<DocIdSetIterator> approximations, IList<TwoPhaseIterator> twoPhases, int min, int max)
     {
         if (Asserts.Enabled && !(twoPhases.Count > 0))
             throw new InvalidOperationException("twoPhases.Count>0");

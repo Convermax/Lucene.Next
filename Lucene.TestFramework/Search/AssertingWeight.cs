@@ -25,9 +25,9 @@ internal class AssertingWeight : FilterWeight
         return count;
     }
 
-    public override Matches Matches(LeafReaderContext context, int doc)
+    public override IMatches Matches(LeafReaderContext context, int doc)
     {
-        Matches matches = @in.Matches(context, doc);
+        IMatches matches = @in.Matches(context, doc);
         if (matches == null)
             return null;
         return new AssertingMatches(matches);

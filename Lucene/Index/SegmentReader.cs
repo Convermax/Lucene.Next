@@ -24,8 +24,8 @@ public sealed class SegmentReader : CodecReader
     // and lookup pooled readers etc.
     private readonly SegmentCommitInfo originalSi;
     private readonly LeafMetaData metaData;
-    private readonly Bits liveDocs;
-    private readonly Bits hardLiveDocs;
+    private readonly IBits liveDocs;
+    private readonly IBits hardLiveDocs;
     // Normally set to si.maxDoc - si.delDocCount, unless we
     // were created as an NRT reader from IW, in which case IW
     // tells us the number of live docs:
@@ -91,7 +91,7 @@ public sealed class SegmentReader : CodecReader
     /// Create new SegmentReader sharing core from a previous SegmentReader and using the provided
     /// liveDocs, and recording whether those liveDocs were carried in ram (isNRT=true).
     /// </summary>
-    internal SegmentReader(SegmentCommitInfo si, SegmentReader sr, Bits liveDocs, Bits hardLiveDocs, int numDocs, bool isNRT)
+    internal SegmentReader(SegmentCommitInfo si, SegmentReader sr, IBits liveDocs, IBits hardLiveDocs, int numDocs, bool isNRT)
     {
         if (numDocs > si.info.MaxDoc())
         {
@@ -134,7 +134,7 @@ public sealed class SegmentReader : CodecReader
         coreCacheHelper = new AnonymousCacheHelper1(this);
     }
 
-    private static bool AssertLiveDocs(bool isNRT, Bits hardLiveDocs, Bits liveDocs)
+    private static bool AssertLiveDocs(bool isNRT, IBits hardLiveDocs, IBits liveDocs)
     {
         if (isNRT)
         {
@@ -201,7 +201,7 @@ public sealed class SegmentReader : CodecReader
         }
     }
 
-    public override Bits GetLiveDocs()
+    public override IBits GetLiveDocs()
     {
         EnsureOpen();
         return liveDocs;
@@ -336,8 +336,8 @@ public sealed class SegmentReader : CodecReader
         }
     }
 
-    private IndexReader.CacheHelper readerCacheHelper;
-    private sealed class AnonymousCacheHelper : IndexReader.CacheHelper
+    private IndexReader.ICacheHelper readerCacheHelper;
+    private sealed class AnonymousCacheHelper : IndexReader.ICacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
         public IndexReader.CacheKey GetKey()
@@ -358,7 +358,7 @@ public sealed class SegmentReader : CodecReader
         }
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         return readerCacheHelper;
     }
@@ -367,8 +367,8 @@ public sealed class SegmentReader : CodecReader
     /// Wrap the cache helper of the core to add ensureOpen() calls that make sure users do not
     /// register closed listeners on closed indices.
     /// </summary>
-    private IndexReader.CacheHelper coreCacheHelper;
-    private sealed class AnonymousCacheHelper1 : IndexReader.CacheHelper
+    private IndexReader.ICacheHelper coreCacheHelper;
+    private sealed class AnonymousCacheHelper1 : IndexReader.ICacheHelper
     {
         public IndexReader.CacheKey GetKey()
         {
@@ -388,7 +388,7 @@ public sealed class SegmentReader : CodecReader
         }
     }
 
-    public override CacheHelper GetCoreCacheHelper()
+    public override ICacheHelper GetCoreCacheHelper()
     {
         return coreCacheHelper;
     }
@@ -412,7 +412,7 @@ public sealed class SegmentReader : CodecReader
     /// to distinguish soft and hard deleted documents ie. a rolled back tombstone.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public Bits GetHardLiveDocs()
+    public IBits GetHardLiveDocs()
     {
         return hardLiveDocs;
     }
@@ -431,7 +431,7 @@ public sealed class SegmentReader : CodecReader
         TestSecrets.SetSegmentReaderAccess(new AnonymousSegmentReaderAccess());
     }
 
-    private sealed class AnonymousSegmentReaderAccess : SegmentReaderAccess
+    private sealed class AnonymousSegmentReaderAccess : ISegmentReaderAccess
     {
         public object GetCore(SegmentReader segmentReader)
         {

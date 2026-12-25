@@ -216,7 +216,7 @@ public class HnswUtil
         {
             CodecReader codecReader = (CodecReader)FilterLeafReader.Unwrap(ctx.Reader());
             KnnVectorsReader vectorsReader = codecReader.GetVectorReader().UnwrapReaderForField(vectorField);
-            if (vectorsReader is HnswGraphProvider hgp)
+            if (vectorsReader is IHnswGraphProvider hgp)
             {
                 HnswGraph graph = hgp.GetGraph(vectorField);
                 if (IsRooted(graph) == false)

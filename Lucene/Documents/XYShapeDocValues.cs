@@ -43,22 +43,22 @@ public sealed class XYShapeDocValues : ShapeDocValues
 
     protected override XYPoint ComputeCentroid()
     {
-        Encoder encoder = GetEncoder();
+        IEncoder encoder = GetEncoder();
         return new XYPoint((float)encoder.DecodeX(GetEncodedCentroidX()), (float)encoder.DecodeY(GetEncodedCentroidY()));
     }
 
     protected override XYRectangle ComputeBoundingBox()
     {
-        Encoder encoder = GetEncoder();
+        IEncoder encoder = GetEncoder();
         return new XYRectangle((float)encoder.DecodeX(GetEncodedMinX()), (float)encoder.DecodeX(GetEncodedMaxX()), (float)encoder.DecodeY(GetEncodedMinY()), (float)encoder.DecodeY(GetEncodedMaxY()));
     }
 
-    protected override Encoder GetEncoder()
+    protected override IEncoder GetEncoder()
     {
         return new AnonymousEncoder();
     }
 
-    private sealed class AnonymousEncoder : Encoder
+    private sealed class AnonymousEncoder : IEncoder
     {
         public int EncodeX(double x)
         {

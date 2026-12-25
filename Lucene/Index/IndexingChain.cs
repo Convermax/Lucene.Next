@@ -16,7 +16,7 @@ namespace Lucene.Index;
 /// <summary>
 /// Default general purpose indexing chain, which handles indexing of all types of fields.
 /// </summary>
-internal sealed class IndexingChain : Accountable
+internal sealed class IndexingChain : IAccountable
 {
     internal readonly Counter bytesUsed = Counter.NewCounter();
     internal readonly FieldInfos.Builder fieldInfos;
@@ -203,7 +203,7 @@ internal sealed class IndexingChain : Accountable
         }
 
         LeafReader docValuesReader = GetDocValuesLeafReader();
-        Func<IndexSorter.DocComparator, IndexSorter.DocComparator> comparatorWrapper = v => v;
+        Func<IIndexSorter.DocComparator, IIndexSorter.DocComparator> comparatorWrapper = v => v;
         if (state.segmentInfo.GetHasBlocks() && state.fieldInfos.GetParentField() != null)
         {
             DocIdSetIterator readerValues = docValuesReader.GetNumericDocValues(state.fieldInfos.GetParentField());
@@ -221,17 +221,17 @@ internal sealed class IndexingChain : Accountable
             throw new CorruptIndexException("parent field is not set but the index has blocks and uses index sorting. indexCreatedVersionMajor: " + indexCreatedVersionMajor, "IndexingChain");
         }
 
-        IList<IndexSorter.DocComparator> comparators = new List<IndexSorter.DocComparator>();
+        IList<IIndexSorter.DocComparator> comparators = new List<IIndexSorter.DocComparator>();
         for (int i = 0; i < indexSort.GetSort().Length; i++)
         {
             SortField sortField = indexSort.GetSort()[i];
-            IndexSorter idxsorter = sortField.GetIndexSorter();
+            IIndexSorter idxsorter = sortField.GetIndexSorter();
             if (idxsorter == null)
             {
                 throw new NotSupportedException("Cannot sort index using sort field " + sortField);
             }
 
-            IndexSorter.DocComparator docComparator = idxsorter.GetDocComparator(docValuesReader, state.segmentInfo.MaxDoc());
+            IIndexSorter.DocComparator docComparator = idxsorter.GetDocComparator(docValuesReader, state.segmentInfo.MaxDoc());
             comparators.Add(comparatorWrapper.Apply(docComparator));
         }
 
@@ -586,7 +586,7 @@ internal sealed class IndexingChain : Accountable
         }
     }
 
-    internal void ProcessDocument(int docID, IEnumerable<IndexableField> document, bool lastDocInBlock)
+    internal void ProcessDocument(int docID, IEnumerable<IIndexableField> document, bool lastDocInBlock)
     {
         // number of unique fields by name which need to be init in segment or full validation
         int fieldsNeedInitOrValidate = 0;
@@ -618,10 +618,10 @@ internal sealed class IndexingChain : Accountable
 
             // 1st pass over doc fields – verify that doc schema matches the index schema
             // build schema for each unique doc field
-            foreach (IndexableField field in document)
+            foreach (IIndexableField field in document)
             {
                 string fieldName = field.Name();
-                IndexableFieldType fieldType = field.FieldType();
+                IIndexableFieldType fieldType = field.FieldType();
                 PerField pf = GetOrAddPerField(fieldName);
                 if (pf == parentPf)
                 {
@@ -674,7 +674,7 @@ internal sealed class IndexingChain : Accountable
 
             // 2nd pass – document fields
             docFieldIdx = 0;
-            foreach (IndexableField field in document)
+            foreach (IIndexableField field in document)
             {
                 if (ProcessField(docID, field, docFields[docFieldIdx]))
                 {
@@ -766,7 +766,7 @@ internal sealed class IndexingChain : Accountable
         foreach (Column column in columnBatch.Columns())
         {
             string fieldName = column.Name();
-            IndexableFieldType fieldType = column.FieldType();
+            IIndexableFieldType fieldType = column.FieldType();
             ColumnValidation.ValidateColumnHasIndexingFeature(fieldName, fieldType);
             switch (column)
             {
@@ -853,7 +853,7 @@ internal sealed class IndexingChain : Accountable
         int colOrientedIdx = 0;
         foreach (Column column in columnBatch.Columns())
         {
-            IndexableFieldType fieldType = column.FieldType();
+            IIndexableFieldType fieldType = column.FieldType();
             if (fieldType.DocValuesType() == DocValuesType.NONE && fieldType.PointDimensionCount() == 0 && fieldType.VectorDimension() == 0)
             {
                 colOrientedIdx++;
@@ -921,7 +921,7 @@ internal sealed class IndexingChain : Accountable
         int originalIdx = 0;
         foreach (Column column in columns)
         {
-            IndexableFieldType fieldType = column.FieldType();
+            IIndexableFieldType fieldType = column.FieldType();
             if (fieldType.IsStored == false && fieldType.IndexOptions == IndexOptions.NONE)
             {
                 originalIdx++;
@@ -1047,7 +1047,7 @@ internal sealed class IndexingChain : Accountable
         }
     }
 
-    private static void ProcessLongColumn(int baseDocID, int numDocs, LongColumn column, PerField pf, IndexableFieldType fieldType)
+    private static void ProcessLongColumn(int baseDocID, int numDocs, LongColumn column, PerField pf, IIndexableFieldType fieldType)
     {
         DocValuesType dvType = fieldType.DocValuesType();
         bool hasPoints = fieldType.PointDimensionCount() != 0;
@@ -1221,7 +1221,7 @@ internal sealed class IndexingChain : Accountable
         }
     }
 
-    private static void ProcessBinaryColumn(int baseDocID, int numDocs, BinaryColumn column, PerField pf, IndexableFieldType fieldType)
+    private static void ProcessBinaryColumn(int baseDocID, int numDocs, BinaryColumn column, PerField pf, IIndexableFieldType fieldType)
     {
         DocValuesType dvType = fieldType.DocValuesType();
         bool hasPoints = fieldType.PointDimensionCount() != 0;
@@ -1361,7 +1361,7 @@ internal sealed class IndexingChain : Accountable
         }
     }
 
-    private static void ProcessDictionaryColumn(int baseDocID, int numDocs, DictionaryColumn column, PerField pf, IndexableFieldType fieldType)
+    private static void ProcessDictionaryColumn(int baseDocID, int numDocs, DictionaryColumn column, PerField pf, IIndexableFieldType fieldType)
     {
         DocValuesType dvType = fieldType.DocValuesType();
         IList<BytesRef> dict = column.Dictionary();
@@ -1396,7 +1396,7 @@ internal sealed class IndexingChain : Accountable
         }
     }
 
-    private static void ProcessVectorColumn(int baseDocID, int numDocs, VectorColumn column, PerField pf, IndexableFieldType fieldType)
+    private static void ProcessVectorColumn(int baseDocID, int numDocs, VectorColumn column, PerField pf, IIndexableFieldType fieldType)
     {
         // Dense fast path: hand the writer a values cursor for the whole batch.
         if (column.Density() == Column.DensityEnum.DENSE)
@@ -1469,7 +1469,7 @@ internal sealed class IndexingChain : Accountable
     /// Feeds a DENSE <c>VectorColumn</c> to the field's vectors writer through a single <c>KnnFieldVectorsWriter.AddDenseValues</c> call. The count and dimension are checked once per batch;
     /// the per-value checks run as the writer consumes vectors from the cursor, through <see cref="ValidatingVectorValuesCursor{T}"/>.
     /// </summary>
-    private static void ProcessDenseVectorColumn(int baseDocID, int numDocs, VectorColumn column, PerField pf, IndexableFieldType fieldType)
+    private static void ProcessDenseVectorColumn(int baseDocID, int numDocs, VectorColumn column, PerField pf, IIndexableFieldType fieldType)
     {
         int consumed = fieldType.VectorEncoding() switch
         {
@@ -1484,7 +1484,7 @@ internal sealed class IndexingChain : Accountable
     }
 
     // the body of the switch above, which Java writes out for each type
-    private static int AddDenseVectors<T>(int baseDocID, int numDocs, VectorColumn<T> column, PerField pf, IndexableFieldType fieldType, Func<VectorColumn, VectorValuesCursor<T>, VectorSimilarityFunction, ValidatingVectorValuesCursor<T>> validate)
+    private static int AddDenseVectors<T>(int baseDocID, int numDocs, VectorColumn<T> column, PerField pf, IIndexableFieldType fieldType, Func<VectorColumn, VectorValuesCursor<T>, VectorSimilarityFunction, ValidatingVectorValuesCursor<T>> validate)
     {
         VectorValuesCursor<T> cursor = column.Values();
         ColumnValidation.CheckDenseCount(column, cursor.Size(), numDocs);
@@ -1568,10 +1568,10 @@ internal sealed class IndexingChain : Accountable
     /// <summary>
     /// Index each field Returns <c>true</c>, if we are indexing a unique field with postings
     /// </summary>
-    private bool ProcessField(int docID, IndexableField field, PerField pf)
+    private bool ProcessField(int docID, IIndexableField field, PerField pf)
     {
         bool indexedField = InvertAndStore(docID, field, pf);
-        IndexableFieldType fieldType = field.FieldType();
+        IIndexableFieldType fieldType = field.FieldType();
         DocValuesType dvType = fieldType.DocValuesType();
         if (dvType != DocValuesType.NONE)
         {
@@ -1594,9 +1594,9 @@ internal sealed class IndexingChain : Accountable
     /// <summary>
     /// Inverts indexed fields and writes stored fields. Shared by the single-doc row path (<see cref="ProcessField"/>) and the column-batch row pass (<see cref="ProcessRowColumns"/>). Returns <c>true</c> if this is a unique indexed field with postings.
     /// </summary>
-    private bool InvertAndStore(int docID, IndexableField field, PerField pf)
+    private bool InvertAndStore(int docID, IIndexableField field, PerField pf)
     {
-        IndexableFieldType fieldType = field.FieldType();
+        IIndexableFieldType fieldType = field.FieldType();
         bool indexedField = false;
         if (fieldType.IndexOptions != IndexOptions.NONE)
         {
@@ -1620,7 +1620,7 @@ internal sealed class IndexingChain : Accountable
             {
                 throw new ArgumentException("Cannot store a null value");
             }
-            else if (storedValue.GetType() == StoredValue.Type.STRING && storedValue.GetStringValue().Length > IndexWriter.MAX_STORED_STRING_LENGTH)
+            else if (storedValue.GetType() == StoredValueType.STRING && storedValue.GetStringValue().Length > IndexWriter.MAX_STORED_STRING_LENGTH)
             {
                 throw new ArgumentException("stored field \"" + field.Name() + "\" is too large (" + storedValue.GetStringValue().Length + " characters) to store");
             }
@@ -1677,7 +1677,7 @@ internal sealed class IndexingChain : Accountable
     }
 
     // update schema for field as seen in a particular document
-    private static void UpdateDocFieldSchema(string fieldName, FieldSchema schema, IndexableFieldType fieldType)
+    private static void UpdateDocFieldSchema(string fieldName, FieldSchema schema, IIndexableFieldType fieldType)
     {
         if (fieldType.IndexOptions != IndexOptions.NONE)
         {
@@ -1714,7 +1714,7 @@ internal sealed class IndexingChain : Accountable
         }
     }
 
-    private static void VerifyUnIndexedFieldType(string name, IndexableFieldType ft)
+    private static void VerifyUnIndexedFieldType(string name, IIndexableFieldType ft)
     {
         if (ft.StoreTermVectors)
         {
@@ -1749,7 +1749,7 @@ internal sealed class IndexingChain : Accountable
     {
         foreach (SortField sortField in indexSort.GetSort())
         {
-            IndexSorter sorter = sortField.GetIndexSorter();
+            IIndexSorter sorter = sortField.GetIndexSorter();
             if (sorter == null)
             {
                 throw new InvalidOperationException("Cannot sort index with sort order " + sortField);
@@ -1831,7 +1831,7 @@ internal sealed class IndexingChain : Accountable
     /// <summary>
     /// Called from processDocument to index one field's doc value
     /// </summary>
-    private void IndexDocValue(int docID, PerField fp, DocValuesType dvType, IndexableField field)
+    private void IndexDocValue(int docID, PerField fp, DocValuesType dvType, IIndexableField field)
     {
         switch (dvType)
         {
@@ -1861,7 +1861,7 @@ internal sealed class IndexingChain : Accountable
         }
     }
 
-    private void IndexVectorValue(int docID, PerField pf, VectorEncoding vectorEncoding, IndexableField field)
+    private void IndexVectorValue(int docID, PerField pf, VectorEncoding vectorEncoding, IIndexableField field)
     {
         switch (vectorEncoding)
         {
@@ -1897,7 +1897,7 @@ internal sealed class IndexingChain : Accountable
         return bytesUsed.Get() + storedFieldsConsumer.accountable.RamBytesUsed() + termVectorsWriter.accountable.RamBytesUsed() + vectorValuesConsumer.GetAccountable().RamBytesUsed();
     }
 
-    public ICollection<Accountable> GetChildResources()
+    public ICollection<IAccountable> GetChildResources()
     {
         return ListUtils.Of(storedFieldsConsumer.accountable, termVectorsWriter.accountable, vectorValuesConsumer.GetAccountable());
     }
@@ -1916,11 +1916,11 @@ internal sealed class IndexingChain : Accountable
         internal TermsHashPerField termsHashPerField;
         // Non-null if this field ever had doc values in this
         // segment:
-        internal DocValuesWriter<DocIdSetIterator> docValuesWriter;
+        internal IDocValuesWriter<DocIdSetIterator> docValuesWriter;
         // Non-null if this field ever had points in this segment:
         internal PointValuesWriter pointValuesWriter;
         // Non-null if this field had vectors in this segment
-        internal KnnFieldVectorsWriter knnFieldVectorsWriter;
+        internal IKnnFieldVectorsWriter knnFieldVectorsWriter;
         /// <summary>
         /// We use this to know when a PerField is seen for the first time in the current document.
         /// </summary>
@@ -1949,7 +1949,7 @@ internal sealed class IndexingChain : Accountable
         /// type
         /// </summary>
         internal FieldType validatedFrozenFieldType;
-        private IndexableFieldType candidateFieldType;
+        private IIndexableFieldType candidateFieldType;
         internal PerField(string fieldName, int indexCreatedVersionMajor, FieldSchema schema, Similarity similarity, InfoStream infoStream, Analyzer analyzer, IndexingChain pclass)
         {
             this.pclass = pclass;
@@ -1961,7 +1961,7 @@ internal sealed class IndexingChain : Accountable
             this.analyzer = analyzer;
         }
 
-        internal void Reset(int docId, IndexableFieldType fieldType)
+        internal void Reset(int docId, IIndexableFieldType fieldType)
         {
             first = true;
             candidateFieldType = fieldType;
@@ -1977,7 +1977,7 @@ internal sealed class IndexingChain : Accountable
             }
         }
 
-        internal bool MultiValueForcesDeoptimize(IndexableFieldType fieldType)
+        internal bool MultiValueForcesDeoptimize(IIndexableFieldType fieldType)
         {
             return validatedFrozenFieldType != null && fieldType != validatedFrozenFieldType;
         }
@@ -2056,7 +2056,7 @@ internal sealed class IndexingChain : Accountable
         /// Inverts one field for one document; first is true if this is the first time we are seeing
         /// this field name in this document.
         /// </summary>
-        public void Invert(int docID, IndexableField field, bool first)
+        public void Invert(int docID, IIndexableField field, bool first)
         {
             if (Asserts.Enabled && !field.FieldType().IndexOptions.Subsumes(IndexOptions.DOCS))
                 throw new InvalidOperationException("field.FieldType().IndexOptions.Subsumes(IndexOptions.DOCS)");
@@ -2079,7 +2079,7 @@ internal sealed class IndexingChain : Accountable
             }
         }
 
-        private void InvertTokenStream(int docID, IndexableField field, bool first)
+        private void InvertTokenStream(int docID, IIndexableField field, bool first)
         {
             bool analyzed = field.FieldType().IsTokenized && analyzer != null;
             /*
@@ -2220,7 +2220,7 @@ internal sealed class IndexingChain : Accountable
             }
         }
 
-        private void InvertTerm(int docID, IndexableField field, bool first)
+        private void InvertTerm(int docID, IIndexableField field, bool first)
         {
             BytesRef binaryValue = field.BinaryValue();
             if (binaryValue == null)
@@ -2228,7 +2228,7 @@ internal sealed class IndexingChain : Accountable
                 throw new ArgumentException("Field " + field.Name() + " returns TERM for invertableType() and null for binaryValue(), which is illegal");
             }
 
-            IndexableFieldType fieldType = field.FieldType();
+            IIndexableFieldType fieldType = field.FieldType();
             if (fieldType.IsTokenized || fieldType.IndexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS) || fieldType.StoreTermVectorPositions || fieldType.StoreTermVectorOffsets() || fieldType.StoreTermVectorPayloads())
             {
                 throw new ArgumentException("Fields that are tokenized or index proximity data must produce a non-null TokenStream, but " + field.Name() + " did not");

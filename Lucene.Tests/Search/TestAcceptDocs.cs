@@ -12,7 +12,7 @@ public class TestAcceptDocs : LuceneTestCase
         // iterator supplier may not produce null iterators
         ExpectThrows(typeof(NullReferenceException), () => AcceptDocs.FromIteratorSupplier(() => null, null, 1).GetEnumerator());
         // Bits length != maxDoc
-        ExpectThrows(typeof(ArgumentException), () => AcceptDocs.FromLiveDocs(new Bits.MatchNoBits(3), 4));
+        ExpectThrows(typeof(ArgumentException), () => AcceptDocs.FromLiveDocs(new IBits.MatchNoBits(3), 4));
     }
 
     public virtual void TestIteratorIgnoresDeletedDocs()
@@ -22,12 +22,12 @@ public class TestAcceptDocs : LuceneTestCase
         FixedBitSet liveDocs = new FixedBitSet(maxDoc);
         liveDocs.Set(0, liveDocs.Length());
         liveDocs.Clear(deletedDoc);
-        Bits liveDocsBits = liveDocs.AsReadOnlyBits();
+        IBits liveDocsBits = liveDocs.AsReadOnlyBits();
         AcceptDocs bitsAcceptDocs = AcceptDocs.FromLiveDocs(liveDocsBits, maxDoc);
         AcceptDocs iteratorAcceptDocs = AcceptDocs.FromIteratorSupplier(() => DocIdSetIterator.All(maxDoc), liveDocsBits, maxDoc);
         foreach (AcceptDocs acceptDocs in Arrays.AsList(bitsAcceptDocs, iteratorAcceptDocs))
         {
-            Bits acceptBits = acceptDocs.Bits();
+            IBits acceptBits = acceptDocs.Bits();
             AssertEquals(maxDoc, acceptBits.Length());
             for (int i = 0; i < maxDoc; ++i)
             {
@@ -137,7 +137,7 @@ public class TestAcceptDocs : LuceneTestCase
                 return iterator;
             }, liveDocs.AsReadOnlyBits(), maxDoc);
 
-            Bits acceptBits = acceptDocs.Bits();
+            IBits acceptBits = acceptDocs.Bits();
 
             // The bit set must be built from a single bulk pass over the source iterator.
             AssertEquals(1, iteratorsPulled[0]);
@@ -189,7 +189,7 @@ public class TestAcceptDocs : LuceneTestCase
             // None, one or many deleted docs -- and sometimes a segment with no deletions at all.
             FixedBitSet liveDocs = new FixedBitSet(maxDoc);
             liveDocs.Set(0, maxDoc);
-            Bits liveDocsBits;
+            IBits liveDocsBits;
             if (Random().NextInt(5) == 0)
             {
                 liveDocsBits = null; // no deletions
@@ -223,7 +223,7 @@ public class TestAcceptDocs : LuceneTestCase
                 return opaque ? new FilterDocIdSetIterator(iterator) : iterator;
             }, liveDocsBits, maxDoc);
 
-            Bits acceptBits = acceptDocs.Bits();
+            IBits acceptBits = acceptDocs.Bits();
             AssertEquals(maxDoc, acceptBits.Length());
             for (int doc = 0; doc < maxDoc; ++doc)
             {

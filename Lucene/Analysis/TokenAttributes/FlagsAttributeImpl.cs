@@ -3,15 +3,15 @@ using Lucene.Util;
 namespace Lucene.Analysis.TokenAttributes;
 
 /// <summary>
-/// Default implementation of <see cref="FlagsAttribute"/>.
+/// Default implementation of <see cref="IFlagsAttribute"/>.
 /// </summary>
-public class FlagsAttributeImpl : AttributeImpl, FlagsAttribute
+public class FlagsAttribute : AttributeImpl, IFlagsAttribute
 {
     private int flags = 0;
     /// <summary>
     /// Initialize this attribute with no bits set
     /// </summary>
-    public FlagsAttributeImpl()
+    public FlagsAttribute()
     {
     }
 
@@ -37,7 +37,7 @@ public class FlagsAttributeImpl : AttributeImpl, FlagsAttribute
             return true;
         }
 
-        if (other is FlagsAttributeImpl fai)
+        if (other is FlagsAttribute fai)
         {
             return fai.flags == flags;
         }
@@ -52,12 +52,12 @@ public class FlagsAttributeImpl : AttributeImpl, FlagsAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        FlagsAttribute t = (FlagsAttribute)target;
+        IFlagsAttribute t = (IFlagsAttribute)target;
         t.SetFlags(flags);
     }
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector(typeof(FlagsAttribute), "flags", flags);
+        reflector(typeof(IFlagsAttribute), "flags", flags);
     }
 }

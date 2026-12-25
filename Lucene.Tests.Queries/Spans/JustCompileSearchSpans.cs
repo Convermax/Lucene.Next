@@ -37,7 +37,7 @@ internal sealed class JustCompileSearchSpans
             throw new NotSupportedException(UNSUPPORTED_MSG);
         }
 
-        public override void Collect(SpanCollector collector)
+        public override void Collect(ISpanCollector collector)
         {
         }
 

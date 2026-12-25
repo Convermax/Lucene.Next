@@ -57,7 +57,7 @@ public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
             return this;
         }
 
-        public override bool TestComponentQuery(Component2D query, object shape)
+        public override bool TestComponentQuery(IComponent2D query, object shape)
         {
             XYPolygon[] polygons = (XYPolygon[])shape;
             if (queryRelation == QueryRelation.CONTAINS)
@@ -85,23 +85,23 @@ public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
             return queryRelation != QueryRelation.INTERSECTS && queryRelation != QueryRelation.CONTAINS;
         }
 
-        private bool TestWithinPolygon(Component2D query, XYPolygon[] polygons)
+        private bool TestWithinPolygon(IComponent2D query, XYPolygon[] polygons)
         {
-            Component2D.WithinRelation answer = Component2D.WithinRelation.DISJOINT;
+            IComponent2D.WithinRelation answer = IComponent2D.WithinRelation.DISJOINT;
             foreach (XYPolygon p in polygons)
             {
-                Component2D.WithinRelation relation = POLYGONVALIDATOR.TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", p));
-                if (relation == Component2D.WithinRelation.NOTWITHIN)
+                IComponent2D.WithinRelation relation = POLYGONVALIDATOR.TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", p));
+                if (relation == IComponent2D.WithinRelation.NOTWITHIN)
                 {
                     return false;
                 }
-                else if (relation == Component2D.WithinRelation.CANDIDATE)
+                else if (relation == IComponent2D.WithinRelation.CANDIDATE)
                 {
                     answer = relation;
                 }
             }
 
-            return answer == Component2D.WithinRelation.CANDIDATE;
+            return answer == IComponent2D.WithinRelation.CANDIDATE;
         }
     }
 

@@ -118,7 +118,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
     {
         if (visitor.AcceptField(GetField()))
         {
-            match.Visit(visitor.GetSubVisitor(BooleanClause.Occur.MUST, this));
+            match.Visit(visitor.GetSubVisitor(Occur.MUST, this));
         }
     }
 

@@ -19,11 +19,11 @@ namespace Lucene.Internal.Vectorization;
 /// <summary>
 /// A score supplier of vectors whose element size is byte.
 /// </summary>
-public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVectorScorerSupplier
+public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : IRandomVectorScorerSupplier
 {
     internal readonly int vectorByteSize;
     internal readonly int maxOrd;
-    internal readonly MemorySegmentAccessInput input;
+    internal readonly IMemorySegmentAccessInput input;
     // to support ordToDoc/getAcceptOrds
     internal readonly KnnVectorValues values;
     internal byte[] scratch1, scratch2;
@@ -31,27 +31,27 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
     /// Return an optional whose value, if present, is the scorer supplier. Otherwise, an empty
     /// optional is returned.
     /// </summary>
-    internal static Optional<RandomVectorScorerSupplier> Create(VectorSimilarityFunction type, IndexInput input, KnnVectorValues values)
+    internal static Optional<IRandomVectorScorerSupplier> Create(VectorSimilarityFunction type, IndexInput input, KnnVectorValues values)
     {
         if (!(values is ByteVectorValues))
             throw new InvalidOperationException("valuesisByteVectorValues");
         input = FilterIndexInput.UnwrapOnlyTest(input);
-        if (!(input is MemorySegmentAccessInput msInput))
+        if (!(input is IMemorySegmentAccessInput msInput))
         {
-            return Optional<RandomVectorScorerSupplier>.Empty();
+            return Optional<IRandomVectorScorerSupplier>.Empty();
         }
 
         CheckInvariants(values.Size(), values.GetVectorByteLength(), input);
         return type switch
         {
-            VectorSimilarityFunction.COSINE => Optional<RandomVectorScorerSupplier>.Of(new CosineSupplier(msInput, values)),
-            VectorSimilarityFunction.DOT_PRODUCT => Optional<RandomVectorScorerSupplier>.Of(new DotProductSupplier(msInput, values)),
-            VectorSimilarityFunction.EUCLIDEAN => Optional<RandomVectorScorerSupplier>.Of(new EuclideanSupplier(msInput, values)),
-            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => Optional<RandomVectorScorerSupplier>.Of(new MaxInnerProductSupplier(msInput, values))
+            VectorSimilarityFunction.COSINE => Optional<IRandomVectorScorerSupplier>.Of(new CosineSupplier(msInput, values)),
+            VectorSimilarityFunction.DOT_PRODUCT => Optional<IRandomVectorScorerSupplier>.Of(new DotProductSupplier(msInput, values)),
+            VectorSimilarityFunction.EUCLIDEAN => Optional<IRandomVectorScorerSupplier>.Of(new EuclideanSupplier(msInput, values)),
+            VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => Optional<IRandomVectorScorerSupplier>.Of(new MaxInnerProductSupplier(msInput, values))
         };
     }
 
-    internal Lucene99MemorySegmentByteVectorScorerSupplier(MemorySegmentAccessInput input, KnnVectorValues values)
+    internal Lucene99MemorySegmentByteVectorScorerSupplier(IMemorySegmentAccessInput input, KnnVectorValues values)
     {
         this.input = input;
         this.values = values;
@@ -113,16 +113,16 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
 
     internal sealed class CosineSupplier : Lucene99MemorySegmentByteVectorScorerSupplier
     {
-        internal CosineSupplier(MemorySegmentAccessInput input, KnnVectorValues values) : base(input, values)
+        internal CosineSupplier(IMemorySegmentAccessInput input, KnnVectorValues values) : base(input, values)
         {
         }
 
-        public override UpdateableRandomVectorScorer Scorer()
+        public override IUpdateableRandomVectorScorer Scorer()
         {
             return new AnonymousAbstractUpdateableRandomVectorScorer(values, this);
         }
 
-        private sealed class AnonymousAbstractUpdateableRandomVectorScorer : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
             private int queryOrd = 0;
             public override float Score(int node)
@@ -162,16 +162,16 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
 
     internal sealed class DotProductSupplier : Lucene99MemorySegmentByteVectorScorerSupplier
     {
-        internal DotProductSupplier(MemorySegmentAccessInput input, KnnVectorValues values) : base(input, values)
+        internal DotProductSupplier(IMemorySegmentAccessInput input, KnnVectorValues values) : base(input, values)
         {
         }
 
-        public override UpdateableRandomVectorScorer Scorer()
+        public override IUpdateableRandomVectorScorer Scorer()
         {
             return new AnonymousAbstractUpdateableRandomVectorScorer1(values, this);
         }
 
-        private sealed class AnonymousAbstractUpdateableRandomVectorScorer1 : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer1 : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
             private int queryOrd = 0;
             public override float Score(int node)
@@ -212,16 +212,16 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
 
     internal sealed class EuclideanSupplier : Lucene99MemorySegmentByteVectorScorerSupplier
     {
-        internal EuclideanSupplier(MemorySegmentAccessInput input, KnnVectorValues values) : base(input, values)
+        internal EuclideanSupplier(IMemorySegmentAccessInput input, KnnVectorValues values) : base(input, values)
         {
         }
 
-        public override UpdateableRandomVectorScorer Scorer()
+        public override IUpdateableRandomVectorScorer Scorer()
         {
             return new AnonymousAbstractUpdateableRandomVectorScorer2(values, this);
         }
 
-        private sealed class AnonymousAbstractUpdateableRandomVectorScorer2 : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer2 : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
             private int queryOrd = 0;
             public override float Score(int node)
@@ -261,16 +261,16 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
 
     internal sealed class MaxInnerProductSupplier : Lucene99MemorySegmentByteVectorScorerSupplier
     {
-        internal MaxInnerProductSupplier(MemorySegmentAccessInput input, KnnVectorValues values) : base(input, values)
+        internal MaxInnerProductSupplier(IMemorySegmentAccessInput input, KnnVectorValues values) : base(input, values)
         {
         }
 
-        public override UpdateableRandomVectorScorer Scorer()
+        public override IUpdateableRandomVectorScorer Scorer()
         {
             return new AnonymousAbstractUpdateableRandomVectorScorer3(values, this);
         }
 
-        private sealed class AnonymousAbstractUpdateableRandomVectorScorer3 : UpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer3 : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
             private int queryOrd = 0;
             public override float Score(int node)
@@ -313,6 +313,6 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : RandomVect
         }
     }
 
-    public abstract Lucene.Util.Hnsw.UpdateableRandomVectorScorer Scorer();
-    public abstract Lucene.Util.Hnsw.RandomVectorScorerSupplier Copy();
+    public abstract Lucene.Util.Hnsw.IUpdateableRandomVectorScorer Scorer();
+    public abstract Lucene.Util.Hnsw.IRandomVectorScorerSupplier Copy();
 }

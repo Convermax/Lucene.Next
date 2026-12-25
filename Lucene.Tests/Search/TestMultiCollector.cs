@@ -14,19 +14,19 @@ public class TestMultiCollector : LuceneTestCase
     {
         private int count = 0;
         private readonly int terminateAfter;
-        public TerminateAfterCollector(Collector @in, int terminateAfter) : base(@in)
+        public TerminateAfterCollector(ICollector @in, int terminateAfter) : base(@in)
         {
             this.terminateAfter = terminateAfter;
         }
 
-        public override LeafCollector GetLeafCollector(LeafReaderContext context)
+        public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             if (count >= terminateAfter)
             {
                 throw new CollectionTerminatedException();
             }
 
-            LeafCollector @in = base.GetLeafCollector(context);
+            ILeafCollector @in = base.GetLeafCollector(context);
             return new AnonymousFilterLeafCollector(@in, this);
         }
 
@@ -44,7 +44,7 @@ public class TestMultiCollector : LuceneTestCase
             }
 
             private readonly TerminateAfterCollector pclass;
-            public AnonymousFilterLeafCollector(LeafCollector @in, TerminateAfterCollector pclass) : base(@in)
+            public AnonymousFilterLeafCollector(ILeafCollector @in, TerminateAfterCollector pclass) : base(@in)
             {
                 this.pclass = pclass;
             }
@@ -54,12 +54,12 @@ public class TestMultiCollector : LuceneTestCase
     private class SetScorerCollector : FilterCollector
     {
         private readonly AtomicBoolean setScorerCalled;
-        public SetScorerCollector(Collector @in, AtomicBoolean setScorerCalled) : base(@in)
+        public SetScorerCollector(ICollector @in, AtomicBoolean setScorerCalled) : base(@in)
         {
             this.setScorerCalled = setScorerCalled;
         }
 
-        public override LeafCollector GetLeafCollector(LeafReaderContext context)
+        public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             return new AnonymousFilterLeafCollector1(base.GetLeafCollector(context), this);
         }
@@ -73,7 +73,7 @@ public class TestMultiCollector : LuceneTestCase
             }
 
             private readonly SetScorerCollector pclass;
-            public AnonymousFilterLeafCollector1(LeafCollector @in, SetScorerCollector pclass) : base(@in)
+            public AnonymousFilterLeafCollector1(ILeafCollector @in, SetScorerCollector pclass) : base(@in)
             {
                 this.pclass = pclass;
             }
@@ -98,7 +98,7 @@ public class TestMultiCollector : LuceneTestCase
             w.Dispose();
             IndexSearcher searcher = NewSearcher(reader, true, true, false);
             Dictionary<DummyTotalHitCountCollector, int> expectedCounts = new Dictionary<DummyTotalHitCountCollector, int>();
-            IList<Collector> collectors = new List<Collector>();
+            IList<ICollector> collectors = new List<ICollector>();
             int numCollectors = TestUtil.NextInt(Random(), 1, 5);
             for (int i = 0; i < numCollectors; ++i)
             {
@@ -120,21 +120,21 @@ public class TestMultiCollector : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<Collector, JavaVoid>
+    private sealed class AnonymousCollectorManager : ICollectorManager<ICollector, JavaVoid>
     {
-        private IList<Collector> collectors;
+        private IList<ICollector> collectors;
 
-        public AnonymousCollectorManager(IList<Collector> collectors)
+        public AnonymousCollectorManager(IList<ICollector> collectors)
         {
             this.collectors = collectors;
         }
 
-        public Collector NewCollector()
+        public ICollector NewCollector()
         {
             return MultiCollector.Wrap(collectors);
         }
 
-        public JavaVoid Reduce(ICollection<Collector> collectors)
+        public JavaVoid Reduce(ICollection<ICollector> collectors)
         {
             return null;
         }
@@ -142,8 +142,8 @@ public class TestMultiCollector : LuceneTestCase
 
     public virtual void TestSetScorerAfterCollectionTerminated()
     {
-        Collector collector1 = new DummyTotalHitCountCollector();
-        Collector collector2 = new DummyTotalHitCountCollector();
+        ICollector collector1 = new DummyTotalHitCountCollector();
+        ICollector collector2 = new DummyTotalHitCountCollector();
         AtomicBoolean setScorerCalled1 = new AtomicBoolean();
         collector1 = new SetScorerCollector(collector1, setScorerCalled1);
         AtomicBoolean setScorerCalled2 = new AtomicBoolean();
@@ -151,10 +151,10 @@ public class TestMultiCollector : LuceneTestCase
         collector1 = new TerminateAfterCollector(collector1, 1);
         collector2 = new TerminateAfterCollector(collector2, 2);
         Scorable scorer = new SimpleScorable();
-        IList<Collector> collectors = Arrays.AsList(collector1, collector2);
+        IList<ICollector> collectors = Arrays.AsList(collector1, collector2);
         Collections.Shuffle(collectors, Random());
-        Collector collector = MultiCollector.Wrap(collectors);
-        LeafCollector leafCollector = collector.GetLeafCollector(null);
+        ICollector collector = MultiCollector.Wrap(collectors);
+        ILeafCollector leafCollector = collector.GetLeafCollector(null);
         leafCollector.SetScorer(scorer);
         AssertTrue(setScorerCalled1.Get());
         AssertTrue(setScorerCalled2.Get());
@@ -184,9 +184,9 @@ public class TestMultiCollector : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         Scorable scorer = new AnonymousScorable();
-        Collector collector = new AnonymousSimpleCollector();
-        Collector multiCollector = MultiCollector.Wrap(collector, new DummyTotalHitCountCollector());
-        LeafCollector leafCollector = multiCollector.GetLeafCollector(reader.Leaves()[0]);
+        ICollector collector = new AnonymousSimpleCollector();
+        ICollector multiCollector = MultiCollector.Wrap(collector, new DummyTotalHitCountCollector());
+        ILeafCollector leafCollector = multiCollector.GetLeafCollector(reader.Leaves()[0]);
         leafCollector.SetScorer(scorer);
         // no exception
         leafCollector.Collect(0);
@@ -236,10 +236,10 @@ public class TestMultiCollector : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         Scorable scorer = new AnonymousScorable1();
-        Collector collector = new AnonymousSimpleCollector1();
+        ICollector collector = new AnonymousSimpleCollector1();
         for (int numCol = 1; numCol < 4; numCol++)
         {
-            IList<Collector> cols = new List<Collector>();
+            IList<ICollector> cols = new List<ICollector>();
             cols.Add(collector);
             for (int col = 0; col < numCol; col++)
             {
@@ -247,8 +247,8 @@ public class TestMultiCollector : LuceneTestCase
             }
 
             Collections.Shuffle(cols, Random());
-            Collector multiCollector = MultiCollector.Wrap(cols);
-            LeafCollector leafCollector = multiCollector.GetLeafCollector(reader.Leaves()[0]);
+            ICollector multiCollector = MultiCollector.Wrap(cols);
+            ILeafCollector leafCollector = multiCollector.GetLeafCollector(reader.Leaves()[0]);
             leafCollector.SetScorer(scorer);
             // no exception
             leafCollector.Collect(0);
@@ -327,9 +327,9 @@ public class TestMultiCollector : LuceneTestCase
         });
         // Tests that the collector handles some null collectors well. If it
         // doesn't, an NPE would be thrown.
-        Collector c = MultiCollector.Wrap(new DummyCollector(), null, new DummyCollector());
+        ICollector c = MultiCollector.Wrap(new DummyCollector(), null, new DummyCollector());
         AssertTrue(c is MultiCollector);
-        LeafCollector ac = c.GetLeafCollector(null);
+        ILeafCollector ac = c.GetLeafCollector(null);
         ac.Collect(1);
         c.GetLeafCollector(null);
         c.GetLeafCollector(null).SetScorer(new SimpleScorable());
@@ -353,8 +353,8 @@ public class TestMultiCollector : LuceneTestCase
             new DummyCollector(),
             new DummyCollector()
         };
-        Collector c = MultiCollector.Wrap(dcs);
-        LeafCollector ac = c.GetLeafCollector(null);
+        ICollector c = MultiCollector.Wrap(dcs);
+        ILeafCollector ac = c.GetLeafCollector(null);
         ac.Collect(1);
         ac = c.GetLeafCollector(null);
         ac.SetScorer(new SimpleScorable());
@@ -366,12 +366,12 @@ public class TestMultiCollector : LuceneTestCase
         }
     }
 
-    private static Collector Collector(ScoreMode scoreMode, Type expectedScorer)
+    private static ICollector Collector(ScoreMode scoreMode, Type expectedScorer)
     {
         return new AnonymousCollector(scoreMode, expectedScorer);
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         private Type expectedScorer;
 
@@ -395,7 +395,7 @@ public class TestMultiCollector : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollector : Collector
+    private sealed class AnonymousCollector : ICollector
     {
         private ScoreMode scoreMode;
         private Type expectedScorer;
@@ -406,7 +406,7 @@ public class TestMultiCollector : LuceneTestCase
             this.expectedScorer = expectedScorer;
         }
 
-        public LeafCollector GetLeafCollector(LeafReaderContext context)
+        public ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             return new AnonymousLeafCollector(expectedScorer);
         }
@@ -435,8 +435,8 @@ public class TestMultiCollector : LuceneTestCase
         }
 
         // no collector needs scores => no caching
-        Collector c1 = Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
-        Collector c2 = Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        ICollector c1 = Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
+        ICollector c2 = Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(SimpleScorable));
         MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         // only one collector needs scores => no caching
         c1 = Collector(ScoreMode.COMPLETE, typeof(SimpleScorable));
@@ -458,8 +458,8 @@ public class TestMultiCollector : LuceneTestCase
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
-        Collector c1 = Collector(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
-        Collector c2 = Collector(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
+        ICollector c1 = Collector(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
+        ICollector c2 = Collector(ScoreMode.TOP_SCORES, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
         MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
         c1 = Collector(ScoreMode.TOP_SCORES, typeof(ScoreCachingWrappingScorer));
         c2 = Collector(ScoreMode.COMPLETE, typeof(ScoreCachingWrappingScorer));
@@ -522,8 +522,8 @@ public class TestMultiCollector : LuceneTestCase
         LeafReaderContext ctx = reader.Leaves()[0];
         DummyCollector c1 = new TerminatingDummyCollector(1, ScoreMode.COMPLETE);
         DummyCollector c2 = new TerminatingDummyCollector(2, ScoreMode.COMPLETE);
-        Collector mc = MultiCollector.Wrap(c1, c2);
-        LeafCollector lc = mc.GetLeafCollector(ctx);
+        ICollector mc = MultiCollector.Wrap(c1, c2);
+        ILeafCollector lc = mc.GetLeafCollector(ctx);
         lc.SetScorer(new SimpleScorable());
         // OK
         lc.Collect(0);
@@ -566,8 +566,8 @@ public class TestMultiCollector : LuceneTestCase
         LeafReaderContext ctx = reader.Leaves()[0];
         DummyCollector c1 = new TerminatingDummyCollector(1, allowSkipNonCompetitive ? ScoreMode.TOP_SCORES : ScoreMode.COMPLETE);
         DummyCollector c2 = new TerminatingDummyCollector(2, allowSkipNonCompetitive ? ScoreMode.TOP_SCORES : ScoreMode.COMPLETE);
-        Collector mc = MultiCollector.Wrap(c1, c2);
-        LeafCollector lc = mc.GetLeafCollector(ctx);
+        ICollector mc = MultiCollector.Wrap(c1, c2);
+        ILeafCollector lc = mc.GetLeafCollector(ctx);
         AssertFalse(c1.setScorerCalled);
         AssertFalse(c2.setScorerCalled);
         lc.SetScorer(new SimpleScorable());
@@ -605,9 +605,9 @@ public class TestMultiCollector : LuceneTestCase
         {
             foreach (ScoreMode sm2 in Enum.GetValues<ScoreMode>())
             {
-                Collector c1 = new TerminatingDummyCollector(0, sm1);
-                Collector c2 = new TerminatingDummyCollector(0, sm2);
-                Collector c = MultiCollector.Wrap(c1, c2);
+                ICollector c1 = new TerminatingDummyCollector(0, sm1);
+                ICollector c2 = new TerminatingDummyCollector(0, sm2);
+                ICollector c = MultiCollector.Wrap(c1, c2);
                 if (sm1 == sm2)
                 {
                     AssertEquals(sm1, c.ScoreMode());
@@ -639,7 +639,7 @@ public class TestMultiCollector : LuceneTestCase
             collectors.Add(new DocIdStreamRecordingCollector(Random().NextBoolean(), int.MaxValue));
         }
 
-        LeafCollector lc = MultiCollector.Wrap(collectors).GetLeafCollector(ctx);
+        ILeafCollector lc = MultiCollector.Wrap(collectors).GetLeafCollector(ctx);
 
         FixedBitSet window1 = RandomWindow();
         FixedBitSet window2 = RandomWindow();
@@ -682,7 +682,7 @@ public class TestMultiCollector : LuceneTestCase
             collectors.Add(collector);
         }
 
-        LeafCollector lc = MultiCollector.Wrap(collectors).GetLeafCollector(ctx);
+        ILeafCollector lc = MultiCollector.Wrap(collectors).GetLeafCollector(ctx);
 
         FixedBitSet window = RandomWindow();
         DocIdStream stream = NotForkable(new BitSetDocIdStream(window, 0));
@@ -734,7 +734,7 @@ public class TestMultiCollector : LuceneTestCase
         int terminateAfter2 = docs1.Count + Random().NextInt(docs2.Count);
         DocIdStreamRecordingCollector c1 = new DocIdStreamRecordingCollector(Random().NextBoolean(), terminateAfter1);
         DocIdStreamRecordingCollector c2 = new DocIdStreamRecordingCollector(Random().NextBoolean(), terminateAfter2);
-        LeafCollector lc = MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx);
+        ILeafCollector lc = MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx);
 
         lc.Collect(new BitSetDocIdStream(window1, 0));
         AssertTrue(c1.finishCalled);
@@ -769,7 +769,7 @@ public class TestMultiCollector : LuceneTestCase
         int terminateAfter = Random().NextInt(docs.Count);
         DocIdStreamRecordingCollector c1 = new DocIdStreamRecordingCollector(Random().NextBoolean(), terminateAfter);
         DocIdStreamRecordingCollector c2 = new DocIdStreamRecordingCollector(Random().NextBoolean(), int.MaxValue);
-        LeafCollector lc1 = MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx);
+        ILeafCollector lc1 = MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx);
         lc1.Collect(NotForkable(new BitSetDocIdStream(window, 0)));
         AssertTrue(c1.finishCalled);
         AssertFalse(c2.finishCalled);
@@ -784,7 +784,7 @@ public class TestMultiCollector : LuceneTestCase
         int terminateAfter4 = Random().NextInt(docs.Count);
         DocIdStreamRecordingCollector c3 = new DocIdStreamRecordingCollector(Random().NextBoolean(), terminateAfter3);
         DocIdStreamRecordingCollector c4 = new DocIdStreamRecordingCollector(Random().NextBoolean(), terminateAfter4);
-        LeafCollector lc2 = MultiCollector.Wrap(c3, c4).GetLeafCollector(ctx);
+        ILeafCollector lc2 = MultiCollector.Wrap(c3, c4).GetLeafCollector(ctx);
         ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), () => lc2.Collect(NotForkable(new BitSetDocIdStream(window, 0))));
         AssertTrue(c3.finishCalled);
         AssertTrue(c4.finishCalled);
@@ -853,7 +853,7 @@ public class TestMultiCollector : LuceneTestCase
 
         Query a = new TermQuery(new Term("f", "a"));
         Query b = new TermQuery(new Term("g", "b"));
-        Query[] queries = new Query[] { a, new ConstantScoreQuery(b), new BooleanQuery.Builder().Add(a, BooleanClause.Occur.SHOULD).Add(b, BooleanClause.Occur.SHOULD).Build(), new BooleanQuery.Builder().Add(a, BooleanClause.Occur.FILTER).Add(b, BooleanClause.Occur.FILTER).Build(), MatchAllDocsQuery.INSTANCE };
+        Query[] queries = new Query[] { a, new ConstantScoreQuery(b), new BooleanQuery.Builder().Add(a, Occur.SHOULD).Add(b, Occur.SHOULD).Build(), new BooleanQuery.Builder().Add(a, Occur.FILTER).Add(b, Occur.FILTER).Build(), MatchAllDocsQuery.INSTANCE };
         foreach (Query query in queries)
         {
             IList<int> expected = CollectDocs(searcher, query, 1)[0];
@@ -890,9 +890,9 @@ public class TestMultiCollector : LuceneTestCase
         return docs;
     }
 
-    private sealed class AnonymousCollectorManager1(int numCollectors, IList<IList<DocIdStreamRecordingCollector>> collectorsPerSlice) : CollectorManager<Collector, JavaVoid>
+    private sealed class AnonymousCollectorManager1(int numCollectors, IList<IList<DocIdStreamRecordingCollector>> collectorsPerSlice) : ICollectorManager<ICollector, JavaVoid>
     {
-        public Collector NewCollector()
+        public ICollector NewCollector()
         {
             IList<DocIdStreamRecordingCollector> collectors = new List<DocIdStreamRecordingCollector>();
             for (int i = 0; i < numCollectors; ++i)
@@ -904,7 +904,7 @@ public class TestMultiCollector : LuceneTestCase
             return MultiCollector.Wrap(collectors);
         }
 
-        public JavaVoid Reduce(ICollection<Collector> collectors)
+        public JavaVoid Reduce(ICollection<ICollector> collectors)
         {
             return null;
         }
@@ -946,7 +946,7 @@ public class TestMultiCollector : LuceneTestCase
     /// Records collected doc IDs, and whether they were collected one by one or through a {@link
     /// DocIdStream}. Throws a {@link CollectionTerminatedException} after {@code terminateAfter} docs.
     /// </summary>
-    private class DocIdStreamRecordingCollector : SimpleCollector, LeafCollector
+    private class DocIdStreamRecordingCollector : SimpleCollector, ILeafCollector
     {
         internal readonly IList<int> docs = new List<int>();
         private readonly bool useIntoArray;

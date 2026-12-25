@@ -40,7 +40,7 @@ public class TestXYShapeEncoding : BaseShapeEncodingTestCase
         return ShapeTestUtil.NextPolygon();
     }
 
-    protected override Component2D CreatePolygon2D(object polygon)
+    protected override IComponent2D CreatePolygon2D(object polygon)
     {
         return XYGeometry.Create((XYPolygon)polygon);
     }

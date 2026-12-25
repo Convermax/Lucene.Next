@@ -7,7 +7,7 @@ namespace Lucene.Tests.Store;
 public abstract class BaseDirectoryWrapper : FilterDirectory
 {
     private bool checkIndexOnClose = true;
-    private int levelForCheckOnClose = CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS;
+    private int levelForCheckOnClose = CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS;
     protected volatile bool isOpen = true;
     protected BaseDirectoryWrapper(Directory @delegate) : base(@delegate)
     {
@@ -50,11 +50,11 @@ public abstract class BaseDirectoryWrapper : FilterDirectory
         // If true, we are enabling slow checks.
         if (value == true)
         {
-            this.levelForCheckOnClose = CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS;
+            this.levelForCheckOnClose = CheckIndexLevel.MIN_LEVEL_FOR_SLOW_CHECKS;
         }
         else
         {
-            this.levelForCheckOnClose = CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS;
+            this.levelForCheckOnClose = CheckIndexLevel.MIN_LEVEL_FOR_INTEGRITY_CHECKS;
         }
     }
 

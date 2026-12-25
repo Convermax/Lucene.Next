@@ -48,14 +48,14 @@ internal sealed class XYPointInGeometryQuery : Query
         }
     }
 
-    private PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result, Component2D tree)
+    private PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result, IComponent2D tree)
     {
         return new AnonymousIntersectVisitor(result, tree);
     }
 
     private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
-        internal DocIdSetBuilder.BulkAdder adder;
+        internal DocIdSetBuilder.IBulkAdder adder;
         public override void Grow(int count)
         {
             adder = result.Grow(count);
@@ -106,8 +106,8 @@ internal sealed class XYPointInGeometryQuery : Query
         }
 
         private readonly DocIdSetBuilder result;
-        private readonly Component2D tree;
-        public AnonymousIntersectVisitor(DocIdSetBuilder result, Component2D tree)
+        private readonly IComponent2D tree;
+        public AnonymousIntersectVisitor(DocIdSetBuilder result, IComponent2D tree)
         {
             this.result = result;
             this.tree = tree;
@@ -116,7 +116,7 @@ internal sealed class XYPointInGeometryQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        Component2D tree = XYGeometry.Create(xyGeometries);
+        IComponent2D tree = XYGeometry.Create(xyGeometries);
         return new AnonymousConstantScoreWeight(this, boost, this, scoreMode, tree);
     }
 
@@ -148,7 +148,7 @@ internal sealed class XYPointInGeometryQuery : Query
         private readonly AnonymousConstantScoreWeight aclass;
         private readonly ScoreMode scoreMode;
 
-        public AnonymousScorerSupplier(LeafReader reader, PointValues values, AnonymousConstantScoreWeight aclass, XYPointInGeometryQuery pclass, ScoreMode scoreMode, Component2D tree)
+        public AnonymousScorerSupplier(LeafReader reader, PointValues values, AnonymousConstantScoreWeight aclass, XYPointInGeometryQuery pclass, ScoreMode scoreMode, IComponent2D tree)
         {
             this.values = values;
             this.aclass = aclass;
@@ -188,9 +188,9 @@ internal sealed class XYPointInGeometryQuery : Query
 
         private readonly XYPointInGeometryQuery pclass;
         private readonly ScoreMode scoreMode;
-        private readonly Component2D tree;
+        private readonly IComponent2D tree;
 
-        public AnonymousConstantScoreWeight(Query query, float boost, XYPointInGeometryQuery pclass, ScoreMode scoreMode, Component2D tree) : base(query, boost)
+        public AnonymousConstantScoreWeight(Query query, float boost, XYPointInGeometryQuery pclass, ScoreMode scoreMode, IComponent2D tree) : base(query, boost)
         {
             this.pclass = pclass;
             this.scoreMode = scoreMode;

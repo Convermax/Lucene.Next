@@ -66,7 +66,7 @@ public class AttributeSource
     }
 
     /// <summary>
-    /// An AttributeSource using the supplied <see cref="AttributeFactory"/> for creating new <see cref="Attribute"/> instances.
+    /// An AttributeSource using the supplied <see cref="AttributeFactory"/> for creating new <see cref="IAttribute"/> instances.
     /// </summary>
     public AttributeSource(AttributeFactory factory)
     {
@@ -156,9 +156,9 @@ public class AttributeSource
             {
                 foreach (Type curInterface in clazz.GetInterfaces())
                 {
-                    if (curInterface != typeof(Attribute) && typeof(Attribute).IsAssignableFrom(curInterface))
+                    if (curInterface != typeof(IAttribute) && typeof(IAttribute).IsAssignableFrom(curInterface))
                     {
-                        intfSet.Add(curInterface.AsSubclass(typeof(Attribute)));
+                        intfSet.Add(curInterface.AsSubclass(typeof(IAttribute)));
                     }
                 }
 
@@ -222,12 +222,12 @@ public class AttributeSource
     /// instance is created, added to this AttributeSource and returned.
     /// </summary>
     public T AddAttribute<T>(Type attClass)
-        where T : Attribute
+        where T : IAttribute
     {
         AttributeImpl attImpl = attributes.GetValueOrDefault(attClass);
         if (attImpl == null)
         {
-            if (!(attClass.IsInterface && typeof(Attribute).IsAssignableFrom(attClass)))
+            if (!(attClass.IsInterface && typeof(IAttribute).IsAssignableFrom(attClass)))
             {
                 throw new ArgumentException("addAttribute() only accepts an interface that extends Attribute, but " + attClass.GetName() + " does not fulfil this contract.");
             }
@@ -239,7 +239,7 @@ public class AttributeSource
     }
 
     public T AddAttribute<T>()
-        where T : Attribute
+        where T : IAttribute
     {
         return AddAttribute<T>(typeof(T));
     }
@@ -276,7 +276,7 @@ public class AttributeSource
     ///     If you want to only use the attribute, if it is available (to optimize consuming), use
     ///     <see cref="HasAttribute"/>.</returns>
     public T GetAttribute<T>(Type attClass)
-        where T : Attribute
+        where T : IAttribute
     {
         return attClass.Cast<T>(attributes.GetValueOrDefault(attClass));
     }
@@ -532,7 +532,7 @@ public class AttributeSource
     }
 
     /// <summary>
-    /// Copies the contents of this <c>AttributeSource</c> to the given target <c>AttributeSource</c>. The given instance has to provide all <see cref="Attribute"/>s this instance
+    /// Copies the contents of this <c>AttributeSource</c> to the given target <c>AttributeSource</c>. The given instance has to provide all <see cref="IAttribute"/>s this instance
     /// contains. The actual attribute implementations must be identical in both <c>AttributeSource</c> instances; ideally both AttributeSource instances should use the same <see cref="AttributeFactory"/>. You can use this method as a replacement for <see cref="RestoreState"/>, if you
     /// use <see cref="CloneAttributes"/> instead of <see cref="CaptureState"/>.
     /// </summary>

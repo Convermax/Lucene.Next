@@ -88,7 +88,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// <para>See <c>StandardQueryParser.SetMultiTermRewriteMethod(Lucene.Search.MultiTermQuery.RewriteMethod)</c></para>
         /// <para>See <c>StandardQueryParser.GetMultiTermRewriteMethod()</c></para>
         /// </remarks>
-        public static readonly ConfigurationKey<MultiTermQuery.RewriteMethod> MULTI_TERM_REWRITE_METHOD = ConfigurationKey.NewInstance();
+        public static readonly ConfigurationKey<RewriteMethod> MULTI_TERM_REWRITE_METHOD = ConfigurationKey.NewInstance();
         /// <summary>
         /// Key used to set the fields a query should be expanded to when the field is <c>null</c>
         /// </summary>

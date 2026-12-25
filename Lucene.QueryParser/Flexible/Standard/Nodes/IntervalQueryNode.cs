@@ -22,7 +22,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 /// <summary>
 /// Node that represents an interval function.
 /// </summary>
-public class IntervalQueryNode : QueryNodeImpl, FieldableNode
+public class IntervalQueryNode : QueryNodeImpl, IFieldableNode
 {
     private readonly IntervalFunction source;
     private string field;
@@ -40,7 +40,7 @@ public class IntervalQueryNode : QueryNodeImpl, FieldableNode
         return new IntervalQuery(field, source.ToIntervalSource(field, analyzer));
     }
 
-    public override ICharSequence ToQueryString(EscapeQuerySyntax escapeSyntaxParser)
+    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         return String.Format(Locale.ROOT, "{0}:{1}", field, source);
     }

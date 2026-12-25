@@ -4,7 +4,6 @@ using Lucene.Codecs;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 
@@ -31,7 +30,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// <see cref="OpenMode"/> that <see cref="IndexWriter"/> is opened with.
     /// </summary>
-    protected volatile IndexWriterConfig.OpenMode openMode;
+    protected volatile OpenMode openMode;
     /// <summary>
     /// Compatibility version to use for this index.
     /// </summary>
@@ -115,7 +114,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// The IndexWriter event listener to record key events *
     /// </summary>
-    protected IndexWriterEventListener eventListener;
+    protected IIndexWriterEventListener eventListener;
     // used by IndexWriterConfig
     internal LiveIndexWriterConfig(Analyzer analyzer)
     {
@@ -142,7 +141,7 @@ public class LiveIndexWriterConfig
         maxDocValuesOverlays = IndexWriterConfig.DEFAULT_MAX_DOC_VALUES_OVERLAYS;
         perThreadHardLimitMB = IndexWriterConfig.DEFAULT_RAM_PER_THREAD_HARD_LIMIT_MB;
         Interlocked.Exchange(ref maxFullFlushMergeWaitMillis, IndexWriterConfig.DEFAULT_MAX_FULL_FLUSH_MERGE_WAIT_MILLIS);
-        eventListener = IndexWriterEventListener.NO_OP_LISTENER;
+        eventListener = IIndexWriterEventListener.NO_OP_LISTENER;
     }
 
     /// <summary>
@@ -314,9 +313,9 @@ public class LiveIndexWriterConfig
     }
 
     /// <summary>
-    /// Returns the <see cref="OpenMode"/> set by <see cref="IndexWriterConfig.SetOpenMode(IndexWriterConfig.OpenMode)"/>.
+    /// Returns the <see cref="OpenMode"/> set by <see cref="IndexWriterConfig.SetOpenMode(OpenMode)"/>.
     /// </summary>
-    public virtual IndexWriterConfig.OpenMode GetOpenMode()
+    public virtual OpenMode GetOpenMode()
     {
         return openMode;
     }
@@ -531,7 +530,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Returns the IndexWriterEventListener callback that tracks the key IndexWriter operations.
     /// </summary>
-    public virtual IndexWriterEventListener GetIndexWriterEventListener()
+    public virtual IIndexWriterEventListener GetIndexWriterEventListener()
     {
         return eventListener;
     }

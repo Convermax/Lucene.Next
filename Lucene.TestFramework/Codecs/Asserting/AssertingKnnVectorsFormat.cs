@@ -52,7 +52,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             this.@delegate = @delegate;
         }
 
-        public override KnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
+        public override IKnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
         {
             return @delegate.AddField(fieldInfo);
         }
@@ -90,7 +90,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// Wraps a AssertingKnnVectorsReader providing additional assertions.
     /// </summary>
-    public class AssertingKnnVectorsReader : KnnVectorsReader, HnswGraphProvider
+    public class AssertingKnnVectorsReader : KnnVectorsReader, IHnswGraphProvider
     {
         public readonly KnnVectorsReader @delegate;
         private readonly FieldInfos fis;
@@ -170,7 +170,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             return values;
         }
 
-        public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (Asserts.Enabled && !(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT32))
@@ -179,7 +179,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             @delegate.Search(field, target, knnCollector, acceptDocs);
         }
 
-        public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (Asserts.Enabled && !(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.BYTE))
@@ -188,7 +188,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             @delegate.Search(field, target, knnCollector, acceptDocs);
         }
 
-        public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             FieldInfo fi = fis.FieldInfo(field);
             if (Asserts.Enabled && !(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.FLOAT16))
@@ -210,13 +210,13 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         private sealed class AnonymousAssertingKnnVectorsReader : AssertingKnnVectorsReader
         {
             private bool finished;
-            public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+            public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
             {
                 if (Asserts.Enabled && !false)
                     throw new InvalidOperationException("This instance should only be used for merging");
             }
 
-            public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+            public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
             {
                 if (Asserts.Enabled && !false)
                     throw new InvalidOperationException("This instance should only be used for merging");
@@ -281,9 +281,9 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
 
         public virtual HnswGraph GetGraph(string field)
         {
-            if (@delegate is HnswGraphProvider)
+            if (@delegate is IHnswGraphProvider)
             {
-                return ((HnswGraphProvider)@delegate).GetGraph(field);
+                return ((IHnswGraphProvider)@delegate).GetGraph(field);
             }
             else
             {

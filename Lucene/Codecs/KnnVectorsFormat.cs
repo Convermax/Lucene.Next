@@ -8,7 +8,7 @@ namespace Lucene.Codecs;
 /// Encodes/decodes per-document vector and any associated indexing structures required to support
 /// nearest-neighbor search
 /// </summary>
-public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedSPI
+public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.INamedSPI
 {
     /// <summary>
     /// The maximum number of vector dimensions
@@ -131,17 +131,17 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.NamedS
             throw new NotSupportedException();
         }
 
-        public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }
 
-        public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }
 
-        public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
+        public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
             throw new NotSupportedException();
         }

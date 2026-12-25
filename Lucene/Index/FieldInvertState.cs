@@ -24,11 +24,11 @@ public sealed class FieldInvertState
     internal int lastStartOffset = 0;
     internal int lastPosition = 0;
     internal AttributeSource attributeSource;
-    internal OffsetAttribute offsetAttribute;
-    internal PositionIncrementAttribute posIncrAttribute;
-    internal PayloadAttribute payloadAttribute;
-    internal TermToBytesRefAttribute termAttribute;
-    internal TermFrequencyAttribute termFreqAttribute;
+    internal IOffsetAttribute offsetAttribute;
+    internal IPositionIncrementAttribute posIncrAttribute;
+    internal IPayloadAttribute payloadAttribute;
+    internal ITermToBytesRefAttribute termAttribute;
+    internal ITermFrequencyAttribute termFreqAttribute;
     /// <summary>
     /// Creates {code FieldInvertState} for the specified field name.
     /// </summary>
@@ -86,11 +86,11 @@ public sealed class FieldInvertState
             }
             else
             {
-                termAttribute = attributeSource.GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
-                termFreqAttribute = attributeSource.AddAttribute<TermFrequencyAttribute>(typeof(TermFrequencyAttribute));
-                posIncrAttribute = attributeSource.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-                offsetAttribute = attributeSource.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-                payloadAttribute = attributeSource.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+                termAttribute = attributeSource.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+                termFreqAttribute = attributeSource.AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
+                posIncrAttribute = attributeSource.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+                offsetAttribute = attributeSource.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+                payloadAttribute = attributeSource.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
             }
         }
     }

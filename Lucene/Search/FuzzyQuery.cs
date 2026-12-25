@@ -40,7 +40,7 @@ public class FuzzyQuery : MultiTermQuery
     /// <summary>
     /// Creates a default top-terms blended frequency scoring rewrite with the given max expansions
     /// </summary>
-    public static MultiTermQuery.RewriteMethod DefaultRewriteMethod(int maxExpansions)
+    public static RewriteMethod DefaultRewriteMethod(int maxExpansions)
     {
         return new MultiTermQuery.TopTermsBlendedFreqScoringRewrite(maxExpansions);
     }
@@ -63,7 +63,7 @@ public class FuzzyQuery : MultiTermQuery
     /// <param name="transpositions">true if transpositions should be treated as a primitive edit operation.
     ///     If this is false, comparisons will implement the classic Levenshtein algorithm.</param>
     /// <param name="rewriteMethod">the rewrite method to use to build the final query</param>
-    public FuzzyQuery(Term term, int maxEdits, int prefixLength, int maxExpansions, bool transpositions, MultiTermQuery.RewriteMethod rewriteMethod) : base(term.Field(), rewriteMethod)
+    public FuzzyQuery(Term term, int maxEdits, int prefixLength, int maxExpansions, bool transpositions, RewriteMethod rewriteMethod) : base(term.Field(), rewriteMethod)
     {
         if (maxEdits < 0 || maxEdits > LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE)
         {
@@ -88,7 +88,7 @@ public class FuzzyQuery : MultiTermQuery
     }
 
     /// <summary>
-    /// Calls <see cref="FuzzyQuery(Term, int, int, int, bool, MultiTermQuery.RewriteMethod)"/> FuzzyQuery(term, maxEdits,
+    /// Calls <see cref="FuzzyQuery(Term, int, int, int, bool, RewriteMethod)"/> FuzzyQuery(term, maxEdits,
     /// prefixLength, maxExpansions, defaultRewriteMethod(maxExpansions))
     /// </summary>
     public FuzzyQuery(Term term, int maxEdits, int prefixLength, int maxExpansions, bool transpositions) : this(term, maxEdits, prefixLength, maxExpansions, transpositions, DefaultRewriteMethod(maxExpansions))
@@ -176,7 +176,7 @@ public class FuzzyQuery : MultiTermQuery
         }
     }
 
-    protected override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+    protected internal override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
     {
         if (maxEdits == 0)
         {

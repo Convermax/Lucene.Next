@@ -28,7 +28,7 @@ namespace Lucene.Queries.Spans;
 /// matches twice:
 /// </para>
 /// <code>
-/// t1 t2 .. t3      
+/// t1 t2 .. t3
 /// </code>
 /// <code>
 ///       t1 .. t2 t3
@@ -163,7 +163,7 @@ public class NearSpansOrdered : ConjunctionSpans
         return matchWidth;
     }
 
-    public override void Collect(SpanCollector collector)
+    public override void Collect(ISpanCollector collector)
     {
         foreach (Spans span in subSpans)
         {

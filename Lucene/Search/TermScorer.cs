@@ -14,7 +14,7 @@ public sealed class TermScorer : Scorer
     private readonly PostingsEnum postingsEnum;
     private readonly DocIdSetIterator iterator;
     private readonly Similarity.SimScorer scorer;
-    private readonly BulkSimScorer bulkScorer;
+    private readonly IBulkSimScorer bulkScorer;
     private readonly NumericDocValues norms;
     private readonly ImpactsDISI impactsDisi;
     private readonly MaxScoreCache maxScoreCache;
@@ -117,7 +117,7 @@ public sealed class TermScorer : Scorer
         }
     }
 
-    public override void NextDocsAndScores(int upTo, Bits liveDocs, DocAndFloatFeatureBuffer buffer)
+    public override void NextDocsAndScores(int upTo, IBits liveDocs, DocAndFloatFeatureBuffer buffer)
     {
         for (; ; )
         {

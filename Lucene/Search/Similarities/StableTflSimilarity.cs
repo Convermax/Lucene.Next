@@ -248,12 +248,12 @@ public class StableTflSimilarity : Similarity
             return weight - weight / (1 + freq / k1);
         }
 
-        public override BulkSimScorer AsBulkSimScorer()
+        public override IBulkSimScorer AsBulkSimScorer()
         {
             return new AnonymousBulkSimScorer(this);
         }
 
-        private sealed class AnonymousBulkSimScorer : BulkSimScorer
+        private sealed class AnonymousBulkSimScorer : IBulkSimScorer
         {
             private float[] weights = new float[0];
             public void Score(int size, float[] freqs, long[] norms, float[] scores)

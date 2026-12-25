@@ -77,8 +77,8 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
         if (Random().NextBoolean())
         {
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
-            bq.Add(q, BooleanClause.Occur.SHOULD);
-            bq.Add(new TermQuery(new Term("NEVER", "MATCH")), BooleanClause.Occur.SHOULD);
+            bq.Add(q, Occur.SHOULD);
+            bq.Add(new TermQuery(new Term("NEVER", "MATCH")), Occur.SHOULD);
             q = bq.Build();
         }
 
@@ -107,7 +107,7 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         foreach (int term in terms)
         {
-            query.Add(new BooleanClause(new TermQuery(new Term(KEY, "" + term)), BooleanClause.Occur.SHOULD));
+            query.Add(new BooleanClause(new TermQuery(new Term(KEY, "" + term)), Occur.SHOULD));
         }
 
         return query.Build();
@@ -134,8 +134,8 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
     public virtual Query OptB(Query q)
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(q, BooleanClause.Occur.SHOULD);
-        bq.Add(new TermQuery(new Term("NEVER", "MATCH")), BooleanClause.Occur.MUST_NOT);
+        bq.Add(q, Occur.SHOULD);
+        bq.Add(new TermQuery(new Term("NEVER", "MATCH")), Occur.MUST_NOT);
         return bq.Build();
     }
 
@@ -146,8 +146,8 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
     public virtual Query ReqB(Query q)
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(q, BooleanClause.Occur.MUST);
-        bq.Add(new TermQuery(new Term(FIELD, "w1")), BooleanClause.Occur.SHOULD);
+        bq.Add(q, Occur.MUST);
+        bq.Add(new TermQuery(new Term(FIELD, "w1")), Occur.SHOULD);
         return bq.Build();
     }
 }

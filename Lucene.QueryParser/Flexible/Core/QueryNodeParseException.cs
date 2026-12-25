@@ -21,15 +21,15 @@ namespace Lucene.QueryParsers.Flexible.Core;
 /// node tree.
 /// </summary>
 /// <seealso cref="QueryNodeException"/>
-/// <seealso cref="SyntaxParser"/>
-/// <seealso cref="QueryNode"/>
+/// <seealso cref="ISyntaxParser"/>
+/// <seealso cref="IQueryNode"/>
 public class QueryNodeParseException : QueryNodeException
 {
     private ICharSequence query;
     private int beginColumn = -1;
     private int beginLine = -1;
     private string errorToken = "";
-    public QueryNodeParseException(Message message) : base(message)
+    public QueryNodeParseException(IMessage message) : base(message)
     {
     }
 
@@ -37,7 +37,7 @@ public class QueryNodeParseException : QueryNodeException
     {
     }
 
-    public QueryNodeParseException(Message message, Exception throwable) : base(message, throwable)
+    public QueryNodeParseException(IMessage message, Exception throwable) : base(message, throwable)
     {
     }
 
@@ -65,7 +65,7 @@ public class QueryNodeParseException : QueryNodeException
         return this.errorToken;
     }
 
-    public virtual void SetNonLocalizedMessage(Message message)
+    public virtual void SetNonLocalizedMessage(IMessage message)
     {
         this.message = message;
     }

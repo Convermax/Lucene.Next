@@ -33,19 +33,19 @@ public sealed class CannedBinaryTokenStream : TokenStream
 
     private readonly BinaryToken[] tokens;
     private int upto = 0;
-    private readonly BytesTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncrAtt;
-    private readonly PositionLengthAttribute posLengthAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private readonly IBytesTermAttribute termAtt;
+    private readonly IPositionIncrementAttribute posIncrAtt;
+    private readonly IPositionLengthAttribute posLengthAtt;
+    private readonly IOffsetAttribute offsetAtt;
     public CannedBinaryTokenStream(params BinaryToken[] tokens) : base(Token.TOKEN_ATTRIBUTE_FACTORY)
     {
         this.tokens = tokens;
-        if (Asserts.Enabled && !(termAtt == GetAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute))))
+        if (Asserts.Enabled && !(termAtt == GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute))))
             throw new InvalidOperationException("termAtt==GetAttribute(typeof(TermToBytesRefAttribute))");
-        termAtt = AddAttribute<BytesTermAttribute>(typeof(BytesTermAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLengthAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        termAtt = AddAttribute<IBytesTermAttribute>(typeof(IBytesTermAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLengthAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
     }
 
     public override bool IncrementToken()

@@ -9,13 +9,13 @@ namespace Lucene.Analysis.Sq;
 public sealed class AlbanianLightStemFilter : TokenFilter
 {
     private readonly AlbanianLightStemmer stemmer = new AlbanianLightStemmer();
-    private readonly CharTermAttribute termAtt;
-    private readonly KeywordAttribute keywordAttr;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IKeywordAttribute keywordAttr;
 
     public AlbanianLightStemFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
     }
 
     public override bool IncrementToken()

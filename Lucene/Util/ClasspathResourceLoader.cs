@@ -2,7 +2,7 @@ namespace Lucene.Util;
 
 /// <summary>
 /// <para>
-/// Simple <see cref="ResourceLoader"/> that uses <c>ClassLoader.GetResourceAsStream(string)</c> and
+/// Simple <see cref="IResourceLoader"/> that uses <c>ClassLoader.GetResourceAsStream(string)</c> and
 /// <c>Class.ForName(string, bool, ClassLoader)</c> to open resources and classes, respectively.
 /// </para>
 /// <para>
@@ -13,7 +13,7 @@ namespace Lucene.Util;
 /// </para>
 /// </summary>
 /// <seealso cref="ModuleResourceLoader"/>
-public sealed class ClasspathResourceLoader : ResourceLoader
+public sealed class ClasspathResourceLoader : IResourceLoader
 {
     private readonly Type clazz;
     private readonly ClassLoader loader;

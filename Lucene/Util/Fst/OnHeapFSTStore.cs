@@ -6,7 +6,7 @@ namespace Lucene.Util.Fst;
 /// Provides storage of finite state machine (FST), using byte array or byte store allocated on heap.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public sealed class OnHeapFSTStore : FSTReader
+public sealed class OnHeapFSTStore : IFSTReader
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(OnHeapFSTStore));
     /// <summary>

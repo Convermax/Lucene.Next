@@ -2,7 +2,7 @@ namespace Lucene.Util;
 
 /// <summary>
 /// <para>
-/// Simple <see cref="ResourceLoader"/> that uses <c>Module.GetResourceAsStream(string)</c> and <c>Class.ForName(Module, string)</c> to open resources and classes, respectively. Resource paths must be
+/// Simple <see cref="IResourceLoader"/> that uses <c>Module.GetResourceAsStream(string)</c> and <c>Class.ForName(Module, string)</c> to open resources and classes, respectively. Resource paths must be
 /// absolute to module's root.
 /// </para>
 /// <para>
@@ -10,7 +10,7 @@ namespace Lucene.Util;
 /// otherwise resources can't be looked up.
 /// </para>
 /// </summary>
-public sealed class ModuleResourceLoader : ResourceLoader
+public sealed class ModuleResourceLoader : IResourceLoader
 {
     private readonly Module module;
     /// <summary>

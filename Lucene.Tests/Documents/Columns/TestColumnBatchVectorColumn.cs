@@ -5,8 +5,8 @@ using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
+using Lucene.Util.Quantization;
 using static Lucene.Documents.Columns.ColumnBatchTestUtil;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues;
 
 namespace Lucene.Documents.Columns;
 
@@ -601,7 +601,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         // iterator only sees 2 docs) or the segment retains the deleted slots (in which case the
         // live-docs bitset filters them). Either way, live count must be 2 and deleted vectors
         // must not appear among the live ones.
-        Bits live = leaf.GetLiveDocs();
+        IBits live = leaf.GetLiveDocs();
         int liveCount = 0;
         FloatVectorValues vv = leaf.GetFloatVectorValues("v");
         KnnVectorValues.DocIndexIterator it = vv.GetEnumerator();

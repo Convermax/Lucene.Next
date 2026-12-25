@@ -97,9 +97,9 @@ public abstract class KnnVectorsReader : IDisposable
     /// <param name="field">the vector field to search</param>
     /// <param name="target">the vector-valued query</param>
     /// <param name="knnCollector">a KnnResults collector and relevant settings for gathering vector results</param>
-    /// <param name="acceptDocs"><see cref="Lucene.Util.Bits"/> that represents the allowed documents to match, or <c>null</c>
+    /// <param name="acceptDocs"><see cref="Lucene.Util.IBits"/> that represents the allowed documents to match, or <c>null</c>
     ///     if they are all allowed to match.</param>
-    public abstract void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs);
+    public abstract void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs);
     /// <summary>
     /// <para>
     /// Return the k nearest neighbor documents as determined by comparison of their vector values for
@@ -125,9 +125,9 @@ public abstract class KnnVectorsReader : IDisposable
     /// <param name="field">the vector field to search</param>
     /// <param name="target">the vector-valued query</param>
     /// <param name="knnCollector">a KnnResults collector and relevant settings for gathering vector results</param>
-    /// <param name="acceptDocs"><see cref="Lucene.Util.Bits"/> that represents the allowed documents to match, or <c>null</c>
+    /// <param name="acceptDocs"><see cref="Lucene.Util.IBits"/> that represents the allowed documents to match, or <c>null</c>
     ///     if they are all allowed to match.</param>
-    public abstract void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs);
+    public abstract void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs);
 
     /// <summary>
     /// <para>
@@ -154,9 +154,9 @@ public abstract class KnnVectorsReader : IDisposable
     /// <param name="field">the vector field to search</param>
     /// <param name="target">the vector-valued query</param>
     /// <param name="knnCollector">a KnnResults collector and relevant settings for gathering vector results</param>
-    /// <param name="acceptDocs"><see cref="Lucene.Util.Bits"/> that represents the allowed documents to match, or <c>null</c>
+    /// <param name="acceptDocs"><see cref="Lucene.Util.IBits"/> that represents the allowed documents to match, or <c>null</c>
     /// if they are all allowed to match.</param>
-    public abstract void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs);
+    public abstract void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs);
 
     /// <summary>
     /// <para>

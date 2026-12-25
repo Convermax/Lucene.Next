@@ -7,7 +7,7 @@ namespace Lucene.Tests.Analysis;
 public sealed class MockVariableLengthPayloadFilter : TokenFilter
 {
     private static readonly int MAXLENGTH = 129;
-    private readonly PayloadAttribute payloadAtt;
+    private readonly IPayloadAttribute payloadAtt;
     private readonly Random random;
     private readonly byte[] bytes = new byte[MAXLENGTH];
     private readonly BytesRef payload;
@@ -15,7 +15,7 @@ public sealed class MockVariableLengthPayloadFilter : TokenFilter
     {
         this.random = random;
         this.payload = new BytesRef(bytes);
-        payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
+        payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
     }
 
     public override bool IncrementToken()

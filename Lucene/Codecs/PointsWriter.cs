@@ -88,7 +88,7 @@ public abstract class PointsWriter : IDisposable
         }
     }
 
-    private sealed class AnonymousPointTree : PointValues.PointTree
+    private sealed class AnonymousPointTree : PointValues.IPointTree
     {
         private MergeState mergeState;
         private string fieldName;
@@ -101,7 +101,7 @@ public abstract class PointsWriter : IDisposable
             this.finalMaxPointCount = finalMaxPointCount;
         }
 
-        public PointValues.PointTree Clone()
+        public PointValues.IPointTree Clone()
         {
             throw new NotSupportedException();
         }
@@ -195,7 +195,7 @@ public abstract class PointsWriter : IDisposable
             this.finalMaxPointCount = finalMaxPointCount;
         }
 
-        public override PointValues.PointTree GetPointTree()
+        public override PointValues.IPointTree GetPointTree()
         {
             return new AnonymousPointTree(mergeState, fieldName, finalMaxPointCount);
         }

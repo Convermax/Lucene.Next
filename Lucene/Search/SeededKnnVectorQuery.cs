@@ -79,22 +79,22 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
 
     internal virtual Weight CreateSeedWeight(IndexSearcher indexSearcher)
     {
-        BooleanQuery.Builder booleanSeedQueryBuilder = new BooleanQuery.Builder().Add(seed, BooleanClause.Occur.MUST).Add(new FieldExistsQuery(field), BooleanClause.Occur.FILTER);
+        BooleanQuery.Builder booleanSeedQueryBuilder = new BooleanQuery.Builder().Add(seed, Occur.MUST).Add(new FieldExistsQuery(field), Occur.FILTER);
         if (filter != null)
         {
-            booleanSeedQueryBuilder.Add(filter, BooleanClause.Occur.FILTER);
+            booleanSeedQueryBuilder.Add(filter, Occur.FILTER);
         }
 
         Query seedRewritten = indexSearcher.Rewrite(booleanSeedQueryBuilder.Build());
         return indexSearcher.CreateWeight(seedRewritten, ScoreMode.TOP_SCORES, 1F);
     }
 
-    protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+    protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, IKnnCollectorManager knnCollectorManager)
     {
         return @delegate.ApproximateSearch(context, acceptDocs, visitedLimit, new SeededCollectorManager(knnCollectorManager, this));
     }
 
-    protected internal override KnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
+    protected internal override IKnnCollectorManager GetKnnCollectorManager(int k, IndexSearcher searcher)
     {
         return @delegate.GetKnnCollectorManager(k, searcher);
     }
@@ -144,7 +144,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
         return @delegate.GetFilter();
     }
 
-    internal override VectorScorer CreateVectorScorer(LeafReaderContext context, FieldInfo fi)
+    internal override IVectorScorer CreateVectorScorer(LeafReaderContext context, FieldInfo fi)
     {
         return @delegate.CreateVectorScorer(context, fi);
     }
@@ -253,20 +253,20 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
         }
     }
 
-    internal class SeededCollectorManager : KnnCollectorManager
+    internal class SeededCollectorManager : IKnnCollectorManager
     {
-        internal readonly KnnCollectorManager knnCollectorManager;
-        internal SeededCollectorManager(KnnCollectorManager knnCollectorManager, SeededKnnVectorQuery pclass)
+        internal readonly IKnnCollectorManager knnCollectorManager;
+        internal SeededCollectorManager(IKnnCollectorManager knnCollectorManager, SeededKnnVectorQuery pclass)
         {
             this.pclass = pclass;
             this.knnCollectorManager = knnCollectorManager;
         }
 
-        public virtual KnnCollector NewCollector(int visitLimit, KnnSearchStrategy searchStrategy, LeafReaderContext ctx)
+        public virtual IKnnCollector NewCollector(int visitLimit, KnnSearchStrategy searchStrategy, LeafReaderContext ctx)
         {
             TopScoreDocCollector seedCollector = new TopScoreDocCollectorManager(this.pclass.k, null, int.MaxValue).NewCollector();
             LeafReader leafReader = ctx.Reader();
-            LeafCollector leafCollector = seedCollector.GetLeafCollector(ctx);
+            ILeafCollector leafCollector = seedCollector.GetLeafCollector(ctx);
             if (leafCollector != null)
             {
                 try
@@ -284,9 +284,9 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
                 leafCollector.Finish();
             }
 
-            KnnCollector delegateCollector = knnCollectorManager.NewCollector(visitLimit, searchStrategy, ctx);
+            IKnnCollector delegateCollector = knnCollectorManager.NewCollector(visitLimit, searchStrategy, ctx);
             TopDocs seedTopDocs = seedCollector.TopDocs();
-            VectorScorer scorer = this.pclass.@delegate.CreateVectorScorer(ctx, leafReader.GetFieldInfos().FieldInfo(this.pclass.field));
+            IVectorScorer scorer = this.pclass.@delegate.CreateVectorScorer(ctx, leafReader.GetFieldInfos().FieldInfo(this.pclass.field));
             if (seedTopDocs.totalHits.value == 0 || scorer == null)
             {
                 return delegateCollector;

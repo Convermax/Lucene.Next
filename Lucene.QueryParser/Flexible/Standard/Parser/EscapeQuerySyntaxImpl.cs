@@ -17,9 +17,9 @@ using System.Diagnostics;
 namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 
 /// <summary>
-/// Implementation of <see cref="EscapeQuerySyntax"/> for the standard lucene syntax.
+/// Implementation of <see cref="IEscapeQuerySyntax"/> for the standard lucene syntax.
 /// </summary>
-public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
+public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
 {
     private static readonly char[] wildcardChars = new[]
     {
@@ -350,7 +350,7 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
         }
     }
 
-    public ICharSequence Escape(ICharSequence text, Locale locale, Lucene.QueryParsers.Flexible.Core.Parser.EscapeQuerySyntax.Type type)
+    public ICharSequence Escape(ICharSequence text, Locale locale, Lucene.QueryParsers.Flexible.Core.Parser.IEscapeQuerySyntax.Type type)
     {
         throw new NotImplementedException();
     }

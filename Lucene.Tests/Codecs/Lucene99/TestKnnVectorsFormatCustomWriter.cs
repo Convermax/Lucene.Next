@@ -25,7 +25,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
     /// </summary>
     private sealed class PagedHnswVectorsFormat : KnnVectorsFormat
     {
-        private static readonly FlatVectorsScorer SCORER = FlatVectorScorerUtil.GetLucene99FlatVectorsScorer();
+        private static readonly IFlatVectorsScorer SCORER = FlatVectorScorerUtil.GetLucene99FlatVectorsScorer();
         private static readonly FlatVectorsFormat FLAT_FORMAT = new Lucene99FlatVectorsFormat(SCORER);
         private static readonly Lucene99HnswVectorsFormat READ_FORMAT = new Lucene99HnswVectorsFormat();
         internal PagedHnswVectorsFormat() : base("Lucene99HnswVectorsFormat")
@@ -69,7 +69,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
         private int size;
         private int lastDocID = -1;
         private bool finished;
-        internal static FlatFieldVectorsWriter Create(FieldInfo fi)
+        internal static IFlatFieldVectorsWriter Create(FieldInfo fi)
         {
             return fi.GetVectorEncoding() switch
             {

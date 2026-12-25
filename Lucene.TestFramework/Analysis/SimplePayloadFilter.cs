@@ -8,13 +8,13 @@ namespace Lucene.Tests.Analysis;
 public sealed class SimplePayloadFilter : TokenFilter
 {
     internal int pos;
-    internal readonly PayloadAttribute payloadAttr;
-    internal readonly CharTermAttribute termAttr;
+    internal readonly IPayloadAttribute payloadAttr;
+    internal readonly ICharTermAttribute termAttr;
     public SimplePayloadFilter(TokenStream input) : base(input)
     {
         pos = 0;
-        payloadAttr = input.AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
-        termAttr = input.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        payloadAttr = input.AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        termAttr = input.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     public override bool IncrementToken()

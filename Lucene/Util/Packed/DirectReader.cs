@@ -28,7 +28,7 @@ public class DirectReader
     /// Retrieves an instance from the specified slice written decoding <c>bitsPerValue</c> for each
     /// value
     /// </summary>
-    public static LongValues GetInstance(RandomAccessInput slice, int bitsPerValue)
+    public static LongValues GetInstance(IRandomAccessInput slice, int bitsPerValue)
     {
         return GetInstance(slice, bitsPerValue, 0);
     }
@@ -36,7 +36,7 @@ public class DirectReader
     /// <summary>
     /// Retrieves an instance from the specified <c>offset</c> of the given slice decoding <c>bitsPerValue</c> for each value
     /// </summary>
-    public static LongValues GetInstance(RandomAccessInput slice, int bitsPerValue, long offset)
+    public static LongValues GetInstance(IRandomAccessInput slice, int bitsPerValue, long offset)
     {
         switch (bitsPerValue)
         {
@@ -77,7 +77,7 @@ public class DirectReader
     /// Retrieves an instance that is specialized for merges and is typically faster at sequential
     /// access but slower at random access.
     /// </summary>
-    public static LongValues GetMergeInstance(RandomAccessInput slice, int bitsPerValue, long numValues)
+    public static LongValues GetMergeInstance(IRandomAccessInput slice, int bitsPerValue, long numValues)
     {
         return GetMergeInstance(slice, bitsPerValue, 0L, numValues);
     }
@@ -86,7 +86,7 @@ public class DirectReader
     /// Retrieves an instance that is specialized for merges and is typically faster at sequential
     /// access.
     /// </summary>
-    public static LongValues GetMergeInstance(RandomAccessInput slice, int bitsPerValue, long baseOffset, long numValues)
+    public static LongValues GetMergeInstance(IRandomAccessInput slice, int bitsPerValue, long baseOffset, long numValues)
     {
         return new AnonymousLongValues(numValues, slice, bitsPerValue, baseOffset);
     }
@@ -203,10 +203,10 @@ public class DirectReader
         }
 
         private readonly long numValues;
-        private readonly RandomAccessInput slice;
+        private readonly IRandomAccessInput slice;
         private readonly int bitsPerValue;
         private readonly long baseOffset;
-        public AnonymousLongValues(long numValues, RandomAccessInput slice, int bitsPerValue, long baseOffset)
+        public AnonymousLongValues(long numValues, IRandomAccessInput slice, int bitsPerValue, long baseOffset)
         {
             this.numValues = numValues;
             this.slice = slice;
@@ -217,9 +217,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader1 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader1(RandomAccessInput @in, long offset)
+        internal DirectPackedReader1(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;
@@ -241,9 +241,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader2 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader2(RandomAccessInput @in, long offset)
+        internal DirectPackedReader2(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;
@@ -265,9 +265,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader4 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader4(RandomAccessInput @in, long offset)
+        internal DirectPackedReader4(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;
@@ -289,9 +289,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader8 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader8(RandomAccessInput @in, long offset)
+        internal DirectPackedReader8(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;
@@ -312,9 +312,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader12 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader12(RandomAccessInput @in, long offset)
+        internal DirectPackedReader12(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;
@@ -337,9 +337,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader16 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader16(RandomAccessInput @in, long offset)
+        internal DirectPackedReader16(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;
@@ -360,9 +360,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader20 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader20(RandomAccessInput @in, long offset)
+        internal DirectPackedReader20(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;
@@ -385,9 +385,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader24 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader24(RandomAccessInput @in, long offset)
+        internal DirectPackedReader24(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;
@@ -408,9 +408,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader28 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader28(RandomAccessInput @in, long offset)
+        internal DirectPackedReader28(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;
@@ -433,9 +433,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader32 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader32(RandomAccessInput @in, long offset)
+        internal DirectPackedReader32(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;
@@ -456,9 +456,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader40 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader40(RandomAccessInput @in, long offset)
+        internal DirectPackedReader40(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;
@@ -479,9 +479,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader48 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader48(RandomAccessInput @in, long offset)
+        internal DirectPackedReader48(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;
@@ -502,9 +502,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader56 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader56(RandomAccessInput @in, long offset)
+        internal DirectPackedReader56(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;
@@ -525,9 +525,9 @@ public class DirectReader
 
     internal sealed class DirectPackedReader64 : LongValues
     {
-        internal readonly RandomAccessInput @in;
+        internal readonly IRandomAccessInput @in;
         internal readonly long offset;
-        internal DirectPackedReader64(RandomAccessInput @in, long offset)
+        internal DirectPackedReader64(IRandomAccessInput @in, long offset)
         {
             this.@in = @in;
             this.offset = offset;

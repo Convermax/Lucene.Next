@@ -2,9 +2,9 @@ namespace Lucene.Search;
 
 /// <summary>
 /// <para>
-/// A <see cref="CollectorManager{T1, T2}"/> that wraps a delegate <see cref="CollectorManager{T1, T2}"/> and caches all
+/// A <see cref="ICollectorManager{T1, T2}"/> that wraps a delegate <see cref="ICollectorManager{T1, T2}"/> and caches all
 /// collected documents (and optionally scores) per slice, so they can be replayed to a second-pass
-/// <see cref="CollectorManager{T1, T2}"/> without re-running the query.
+/// <see cref="ICollectorManager{T1, T2}"/> without re-running the query.
 /// </para>
 /// <para>
 /// One <see cref="CachingCollector"/> is created per slice. During <c>Replay</c>, each cached slice
@@ -28,9 +28,9 @@ namespace Lucene.Search;
 /// </code>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class CachingCollectorManager<C, R> : CollectorManager<CachingCollector, R> where C : Collector
+public class CachingCollectorManager<C, R> : ICollectorManager<CachingCollector, R> where C : ICollector
 {
-    private readonly CollectorManager<C, R> @delegate;
+    private readonly ICollectorManager<C, R> @delegate;
     private readonly bool cacheScores;
     private readonly double? maxRAMMB;
     private readonly int? maxDocsToCache;
@@ -38,12 +38,12 @@ public class CachingCollectorManager<C, R> : CollectorManager<CachingCollector, 
     // One CachingCollector per slice
     private readonly IList<CachingCollector> cachingCollectors = new List<CachingCollector>();
 
-    /// <param name="delegate">the first-pass <see cref="CollectorManager{T1, T2}"/></param>
+    /// <param name="delegate">the first-pass <see cref="ICollectorManager{T1, T2}"/></param>
     /// <param name="cacheScores">whether to cache scores in addition to document IDs</param>
     /// <param name="maxRAMMB">the maximum RAM in MB to use per slice cache, or null if using maxDocsToCache</param>
     /// <param name="maxDocsToCache">the maximum number of documents to cache per slice, or null if using
     /// maxRAMMB</param>
-    public CachingCollectorManager(CollectorManager<C, R> @delegate, bool cacheScores, double? maxRAMMB, int? maxDocsToCache)
+    public CachingCollectorManager(ICollectorManager<C, R> @delegate, bool cacheScores, double? maxRAMMB, int? maxDocsToCache)
     {
         if (maxRAMMB == null && maxDocsToCache == null || maxRAMMB != null && maxDocsToCache != null)
         {
@@ -89,7 +89,7 @@ public class CachingCollectorManager<C, R> : CollectorManager<CachingCollector, 
     /// Replays each per-slice cache into a fresh second-pass collector, then reduces all results.
     /// </summary>
     /// <exception cref="InvalidOperationException">if <see cref="IsCached()"/> returns <c>false</c></exception>
-    public virtual R2 Replay<C2, R2>(CollectorManager<C2, R2> secondPassManager) where C2 : Collector
+    public virtual R2 Replay<C2, R2>(ICollectorManager<C2, R2> secondPassManager) where C2 : ICollector
     {
         if (!IsCached())
         {

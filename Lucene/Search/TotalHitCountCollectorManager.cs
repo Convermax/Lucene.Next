@@ -10,7 +10,7 @@ namespace Lucene.Search;
 /// be called instead of <see cref="IndexSearcher.Search(Query, int)"/> as the former is
 /// faster whenever the count can be returned directly from the index statistics.
 /// </summary>
-public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountCollector, int>
+public class TotalHitCountCollectorManager : ICollectorManager<TotalHitCountCollector, int>
 {
     private readonly bool hasSegmentPartitions;
     /// <summary>
@@ -51,7 +51,7 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
     /// being retrieved from <see cref="LRUQueryCache"/> (which returns counts for the entire segment while
     /// we'd need only that of the current leaf partition).
     /// </summary>
-    private readonly IDictionary<object, Future<bool>> earlyTerminatedMap = new ConcurrentDictionary<object, Future<bool>>();
+    private readonly IDictionary<object, IFuture<bool>> earlyTerminatedMap = new ConcurrentDictionary<object, IFuture<bool>>();
     public virtual TotalHitCountCollector NewCollector()
     {
         if (hasSegmentPartitions)
@@ -85,26 +85,26 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
 
     private class LeafPartitionAwareTotalHitCountCollector : TotalHitCountCollector
     {
-        private readonly IDictionary<object, Future<bool>> earlyTerminatedMap;
-        internal LeafPartitionAwareTotalHitCountCollector(IDictionary<object, Future<bool>> earlyTerminatedMap)
+        private readonly IDictionary<object, IFuture<bool>> earlyTerminatedMap;
+        internal LeafPartitionAwareTotalHitCountCollector(IDictionary<object, IFuture<bool>> earlyTerminatedMap)
         {
             this.earlyTerminatedMap = earlyTerminatedMap;
         }
 
-        public override LeafCollector GetLeafCollector(LeafReaderContext context)
+        public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
-            Future<bool> earlyTerminated = earlyTerminatedMap.GetValueOrDefaultNullable(context.Id());
+            IFuture<bool> earlyTerminated = earlyTerminatedMap.GetValueOrDefaultNullable(context.Id());
             if (earlyTerminated == null)
             {
                 CompletableFuture<bool> firstEarlyTerminated = new CompletableFuture<bool>();
-                Future<bool> previousEarlyTerminated = earlyTerminatedMap.PutIfAbsent(context.Id(), firstEarlyTerminated);
+                IFuture<bool> previousEarlyTerminated = earlyTerminatedMap.PutIfAbsent(context.Id(), firstEarlyTerminated);
                 if (previousEarlyTerminated == null)
                 {
                     // first thread for a given leaf gets to decide what the next threads targeting the same
                     // leaf do
                     try
                     {
-                        LeafCollector leafCollector = base.GetLeafCollector(context);
+                        ILeafCollector leafCollector = base.GetLeafCollector(context);
                         firstEarlyTerminated.Complete(false);
                         return leafCollector;
                     }

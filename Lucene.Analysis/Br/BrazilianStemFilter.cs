@@ -8,7 +8,7 @@ namespace Lucene.Analysis.Br;
 /// </para>
 /// <para>
 /// To prevent terms from being stemmed use an instance of <see cref="Lucene.Analysis.Miscellaneous.SetKeywordMarkerFilter"/> or a
-/// custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="KeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
+/// custom <see cref="Lucene.Analysis.TokenFilter"/> that sets the <see cref="IKeywordAttribute"/> before this <see cref="Lucene.Analysis.TokenStream"/>.
 /// </para>
 /// </summary>
 /// <seealso cref="Lucene.Analysis.Miscellaneous.SetKeywordMarkerFilter"/>
@@ -19,16 +19,16 @@ public sealed class BrazilianStemFilter : TokenFilter
     /// </summary>
     private BrazilianStemmer stemmer = new BrazilianStemmer();
     private HashSet<object> exclusions = null;
-    private readonly CharTermAttribute termAtt;
-    private readonly KeywordAttribute keywordAttr;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IKeywordAttribute keywordAttr;
     /// <summary>
     /// Creates a new BrazilianStemFilter
     /// </summary>
     /// <param name="in">the source <see cref="Lucene.Analysis.TokenStream"/></param>
     public BrazilianStemFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
     }
 
     public override bool IncrementToken()

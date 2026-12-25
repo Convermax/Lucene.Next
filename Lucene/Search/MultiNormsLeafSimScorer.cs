@@ -32,7 +32,7 @@ internal sealed class MultiNormsLeafSimScorer
     }
 
     private readonly Similarity.SimScorer scorer;
-    private readonly BulkSimScorer bulkScorer;
+    private readonly IBulkSimScorer bulkScorer;
     private readonly NumericDocValues norms;
     private long[] normValues = LongsRef.EMPTY_LONGS;
     /// <summary>

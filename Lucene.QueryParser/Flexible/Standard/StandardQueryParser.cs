@@ -222,7 +222,7 @@ namespace Lucene.QueryParsers.Flexible.Standard;
 /// <seealso cref="StandardSyntaxParser"/>
 /// <seealso cref="StandardQueryNodeProcessorPipeline"/>
 /// <seealso cref="StandardQueryTreeBuilder"/>
-public class StandardQueryParser : QueryParserHelper, CommonQueryParserConfiguration
+public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfiguration
 {
     /// <summary>
     /// Constructs a <see cref="Lucene.QueryParsers.Flexible.Standard.StandardQueryParser"/> object.
@@ -334,13 +334,13 @@ public class StandardQueryParser : QueryParserHelper, CommonQueryParserConfigura
         }
     }
 
-    public virtual void SetMultiTermRewriteMethod(MultiTermQuery.RewriteMethod method)
+    public virtual void SetMultiTermRewriteMethod(RewriteMethod method)
     {
         GetQueryConfigHandler()[ConfigurationKeys.MULTI_TERM_REWRITE_METHOD] = method;
     }
 
-    /// <seealso cref="SetMultiTermRewriteMethod(MultiTermQuery.RewriteMethod)"/>
-    public virtual MultiTermQuery.RewriteMethod GetMultiTermRewriteMethod()
+    /// <seealso cref="SetMultiTermRewriteMethod(RewriteMethod)"/>
+    public virtual RewriteMethod GetMultiTermRewriteMethod()
     {
         return GetQueryConfigHandler()[ConfigurationKeys.MULTI_TERM_REWRITE_METHOD];
     }

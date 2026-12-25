@@ -9,13 +9,13 @@ namespace Lucene.Codecs.UniformSplit;
 /// <param name = "length">The number of bytes to read from the input.</param>
 /// <returns>The encoded block bytes.</returns>
 /// <exception cref = "IOException">If an encoding error occurs.</exception>
-public delegate WritableBytes BlockEncoder(DataInput blockBytes, long length);
+public delegate IWritableBytes BlockEncoder(DataInput blockBytes, long length);
 /// <summary>
 /// Writable byte buffer.
 /// &lt;/summary
 /// </summary>
 
-public interface WritableBytes
+public interface IWritableBytes
 {
     /// <summary>
     /// Gets the number of bytes.

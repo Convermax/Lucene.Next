@@ -31,13 +31,13 @@ public class TestReqExclBulkScorer : LuceneTestCase
         DocIdSetBuilder exclBuilder = new DocIdSetBuilder(maxDoc);
         int numIncludedDocs = TestUtil.NextInt(Random(), 1, maxDoc);
         int numExcludedDocs = TestUtil.NextInt(Random(), 1, maxDoc);
-        DocIdSetBuilder.BulkAdder reqAdder = reqBuilder.Grow(numIncludedDocs);
+        DocIdSetBuilder.IBulkAdder reqAdder = reqBuilder.Grow(numIncludedDocs);
         for (int i = 0; i < numIncludedDocs; ++i)
         {
             reqAdder.Add(Random().NextInt(maxDoc));
         }
 
-        DocIdSetBuilder.BulkAdder exclAdder = exclBuilder.Grow(numExcludedDocs);
+        DocIdSetBuilder.IBulkAdder exclAdder = exclBuilder.Grow(numExcludedDocs);
         for (int i = 0; i < numExcludedDocs; ++i)
         {
             exclAdder.Add(Random().NextInt(maxDoc));
@@ -67,7 +67,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
             }
         }
 
-        Bits acceptDocs = Random().NextBoolean() ? null : acceptedDocs.AsReadOnlyBits();
+        IBits acceptDocs = Random().NextBoolean() ? null : acceptedDocs.AsReadOnlyBits();
         if (Random().NextBoolean())
         {
             reqExcl.Score(new AnonymousLeafCollector(actualMatches), acceptDocs, 0, DocIdSetIterator.NO_MORE_DOCS);
@@ -100,7 +100,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
     private sealed class AnonymousBulkScorer : BulkScorer
     {
         internal readonly DocIdSetIterator iterator;
-        public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
+        public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
         {
             int doc = iterator.DocID();
             if (iterator.DocID() < min)
@@ -140,7 +140,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector : LeafCollector
+    private sealed class AnonymousLeafCollector : ILeafCollector
     {
         private FixedBitSet actualMatches;
 
@@ -159,7 +159,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLeafCollector1 : LeafCollector
+    private sealed class AnonymousLeafCollector1 : ILeafCollector
     {
         private FixedBitSet actualMatches;
 
@@ -222,7 +222,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
             }
         }
 
-        Bits acceptDocs = hasDelete ? accepted.AsReadOnlyBits() : null;
+        IBits acceptDocs = hasDelete ? accepted.AsReadOnlyBits() : null;
 
         BitSetIterator exclusion = new BitSetIterator(excluded, excluded.Cardinality());
         ReqExclBulkScorer scorer = new ReqExclBulkScorer(new ConstantScoreBulkScorer(0F, ScoreMode.COMPLETE_NO_SCORES, new BitSetIterator(required, required.Cardinality())), exclusion, maxDoc);
@@ -232,7 +232,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
         AssertArrayEquals(expected.GetBits(), actual.GetBits());
     }
 
-    private sealed class AnonymousLeafCollector2(FixedBitSet actual) : LeafCollector
+    private sealed class AnonymousLeafCollector2(FixedBitSet actual) : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {
@@ -277,7 +277,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
         AssertArrayEquals(expected.GetBits(), collected.GetBits());
     }
 
-    private sealed class AnonymousLeafCollector3(FixedBitSet collected) : LeafCollector
+    private sealed class AnonymousLeafCollector3(FixedBitSet collected) : ILeafCollector
     {
         public void SetScorer(Scorable scorer)
         {

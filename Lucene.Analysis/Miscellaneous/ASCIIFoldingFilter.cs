@@ -40,8 +40,8 @@ namespace Lucene.Analysis.Miscellaneous;
 /// </summary>
 public sealed class ASCIIFoldingFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncAttr;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IPositionIncrementAttribute posIncAttr;
     private readonly bool preserveOriginal;
     private char[] output = new char[512];
     private int outputPos;
@@ -58,8 +58,8 @@ public sealed class ASCIIFoldingFilter : TokenFilter
     ///     position increment from the folded tokens?</param>
     public ASCIIFoldingFilter(TokenStream input, bool preserveOriginal) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posIncAttr = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncAttr = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         this.preserveOriginal = preserveOriginal;
     }
 

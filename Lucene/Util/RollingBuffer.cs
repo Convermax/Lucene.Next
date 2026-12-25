@@ -9,7 +9,7 @@ public abstract class RollingBuffer
     /// <summary>
     /// Implement to reset an instance
     /// </summary>
-    public interface Resettable
+    public interface IResettable
     {
         void Reset();
     }
@@ -20,7 +20,7 @@ public abstract class RollingBuffer
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class RollingBuffer<T>
-    where T : RollingBuffer.Resettable
+    where T : RollingBuffer.IResettable
 {
     private T[] buffer = (T[])(new T[8]);
     // Next array index to write to:

@@ -25,8 +25,8 @@ namespace Lucene.QueryParsers.Flexible.Standard.Config;
 /// <para>See <c>ConfigurationKeys.FIELD_DATE_RESOLUTION_MAP</c></para>
 /// </remarks>
 /// <seealso cref="FieldConfig"/>
-/// <seealso cref="FieldConfigListener"/>
-public class FieldDateResolutionFCListener : FieldConfigListener
+/// <seealso cref="IFieldConfigListener"/>
+public class FieldDateResolutionFCListener : IFieldConfigListener
 {
     private readonly QueryConfigHandler config;
     public FieldDateResolutionFCListener(QueryConfigHandler config)

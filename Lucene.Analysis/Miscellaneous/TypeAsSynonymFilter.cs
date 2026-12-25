@@ -10,10 +10,10 @@ namespace Lucene.Analysis.Miscellaneous;
 /// </summary>
 public sealed class TypeAsSynonymFilter : TokenFilter
 {
-    private readonly CharTermAttribute termAtt;
-    private readonly TypeAttribute typeAtt;
-    private readonly PositionIncrementAttribute posIncrAtt;
-    private readonly Lucene.Analysis.TokenAttributes.FlagsAttribute flagsAtt;
+    private readonly ICharTermAttribute termAtt;
+    private readonly ITypeAttribute typeAtt;
+    private readonly IPositionIncrementAttribute posIncrAtt;
+    private readonly Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt;
     private readonly string prefix;
     private readonly ISet<string> ignore;
     private readonly int synFlagsMask;
@@ -40,10 +40,10 @@ public sealed class TypeAsSynonymFilter : TokenFilter
     /// <param name = "synFlagsMask">a mask to control what flags are propagated to the synonym.</param>
     public TypeAsSynonymFilter(TokenStream input, string prefix, ISet<string> ignore, int synFlagsMask) : base(input)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
-        posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        flagsAtt = AddAttribute<TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        flagsAtt = AddAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
         this.prefix = prefix;
         this.ignore = ignore;
         this.synFlagsMask = synFlagsMask;

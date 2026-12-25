@@ -9,16 +9,16 @@ namespace Lucene.Index;
 /// document.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public interface IndexableField
+public interface IIndexableField
 {
     /// <summary>
     /// Field name
     /// </summary>
     string Name();
     /// <summary>
-    /// <see cref="IndexableFieldType"/> describing the properties of this field.
+    /// <see cref="IIndexableFieldType"/> describing the properties of this field.
     /// </summary>
-    IndexableFieldType FieldType();
+    IIndexableFieldType FieldType();
     /// <summary>
     /// Creates the TokenStream used for indexing this field. If appropriate, implementations should
     /// use the given Analyzer to create the TokenStreams.

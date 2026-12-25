@@ -48,7 +48,7 @@ public class TestMultiOutputMerge : LuceneTestCase
     {
         IndexWriterConfig iwc = NoAutoFlush();
         // A contiguous doc range is a contiguous key range only when sorted.
-        iwc.SetIndexSort(new Sort(new SortField("sort", SortField.Type.STRING)));
+        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.STRING)));
         iwc.SetMergePolicy(new PartitioningMergePolicy(this));
         return iwc;
     }
@@ -184,7 +184,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         foreach (LeafReaderContext ctx in r.Leaves())
         {
             StoredFields sf = ctx.Reader().StoredFields();
-            Bits live = ctx.Reader().GetLiveDocs();
+            IBits live = ctx.Reader().GetLiveDocs();
             for (int d = 0; d < ctx.Reader().MaxDoc(); d++)
             {
                 if (live == null || live.Get(d))
@@ -259,12 +259,12 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     private class FullFlushPartitioningMergePolicy(TestMultiOutputMerge pclass) : PartitioningMergePolicy(pclass)
     {
-        public override MergeSpecification FindMerges(MergeTrigger? t, SegmentInfos infos, MergeContext ctx)
+        public override MergeSpecification FindMerges(MergeTrigger? t, SegmentInfos infos, IMergeContext ctx)
         {
             return null; // so the outputs can only come from the full flush
         }
 
-        public override MergeSpecification FindFullFlushMerges(MergeTrigger t, SegmentInfos infos, MergeContext ctx)
+        public override MergeSpecification FindFullFlushMerges(MergeTrigger t, SegmentInfos infos, IMergeContext ctx)
         {
             return base.FindMerges(t, infos, ctx);
         }
@@ -416,17 +416,17 @@ public class TestMultiOutputMerge : LuceneTestCase
             }
         }
 
-        public override MergeSpecification FindMerges(MergeTrigger? t, SegmentInfos infos, MergeContext ctx)
+        public override MergeSpecification FindMerges(MergeTrigger? t, SegmentInfos infos, IMergeContext ctx)
         {
             return null;
         }
 
-        public override MergeSpecification FindForcedMerges(SegmentInfos i, int m, IDictionary<SegmentCommitInfo, bool> s, MergeContext c)
+        public override MergeSpecification FindForcedMerges(SegmentInfos i, int m, IDictionary<SegmentCommitInfo, bool> s, IMergeContext c)
         {
             return null;
         }
 
-        public override MergeSpecification FindForcedDeletesMerges(SegmentInfos i, MergeContext c)
+        public override MergeSpecification FindForcedDeletesMerges(SegmentInfos i, IMergeContext c)
         {
             return null;
         }
@@ -650,7 +650,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                 {
                     StoredFields sf = ctx.Reader().StoredFields();
                     NumericDocValues dv = ctx.Reader().GetNumericDocValues("val");
-                    Bits live = ctx.Reader().GetLiveDocs();
+                    IBits live = ctx.Reader().GetLiveDocs();
                     for (int d = 0; d < ctx.Reader().MaxDoc(); d++)
                     {
                         if (live != null && live.Get(d) == false)
@@ -1383,7 +1383,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                     using (Directory reference = NewDirectory())
                     {
                         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-                        iwc.SetIndexSort(new Sort(new SortField("sort", SortField.Type.STRING)));
+                        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.STRING)));
                         using (IndexWriter rw = new IndexWriter(reference, iwc))
                         {
                             foreach (string id in ids)
@@ -1558,7 +1558,7 @@ public class TestMultiOutputMerge : LuceneTestCase
     private IndexWriterConfig MisalignedBlockConfig()
     {
         IndexWriterConfig iwc = NoAutoFlush();
-        iwc.SetIndexSort(new Sort(new SortField("sort", SortField.Type.STRING)));
+        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.STRING)));
         iwc.SetParentField("_parent");
         iwc.SetMergePolicy(new PartitioningMergePolicy(this));
         return iwc;
@@ -1673,14 +1673,14 @@ public class TestMultiOutputMerge : LuceneTestCase
             int end = Math.Max(a, b);
 
             // No deletions, everything deleted, or a random scatter of them.
-            Bits deletes;
+            IBits deletes;
             switch (random.NextInt(3))
             {
                 case 0:
                     deletes = null;
                     break;
                 case 1:
-                    deletes = new Bits.MatchNoBits(maxDoc);
+                    deletes = new IBits.MatchNoBits(maxDoc);
                     break;
                 default:
                     {
@@ -1711,7 +1711,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                 deletes.ApplyMask(expected, 0);
             }
 
-            Bits view = new DocRangeCodecReader.RangeLiveDocs(deletes, start, end, maxDoc);
+            IBits view = new DocRangeCodecReader.RangeLiveDocs(deletes, start, end, maxDoc);
             AssertEquals(maxDoc, view.Length());
             for (int doc = 0; doc < maxDoc; doc++)
             {
@@ -1843,7 +1843,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-            iwc.SetIndexSort(new Sort(new SortField("tenant", SortField.Type.STRING)));
+            iwc.SetIndexSort(new Sort(new SortField("tenant", SortFieldType.STRING)));
             iwc.SetMergePolicy(new KeyPartitioningMergePolicy());
             Random random = Random();
             int expected = 0;
@@ -1913,7 +1913,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-            iwc.SetIndexSort(new Sort(new SortField("tenant", SortField.Type.STRING, false, SortField.STRING_LAST)));
+            iwc.SetIndexSort(new Sort(new SortField("tenant", SortFieldType.STRING, false, SortField.STRING_LAST)));
             iwc.SetMergePolicy(new KeyPartitioningMergePolicy());
             Random random = Random();
             int expected = 0;
@@ -1968,7 +1968,7 @@ public class TestMultiOutputMerge : LuceneTestCase
     {
         private readonly string[] cuts = new string[] { Tenant(3), Tenant(7) };
 
-        public override MergeSpecification FindForcedMerges(SegmentInfos infos, int max, IDictionary<SegmentCommitInfo, bool> toMerge, MergeContext ctx)
+        public override MergeSpecification FindForcedMerges(SegmentInfos infos, int max, IDictionary<SegmentCommitInfo, bool> toMerge, IMergeContext ctx)
         {
             IList<SegmentCommitInfo> segs = new List<SegmentCommitInfo>();
             foreach (SegmentCommitInfo si in infos)
@@ -2037,12 +2037,12 @@ public class TestMultiOutputMerge : LuceneTestCase
             }
         }
 
-        public override MergeSpecification FindMerges(MergeTrigger? t, SegmentInfos infos, MergeContext ctx)
+        public override MergeSpecification FindMerges(MergeTrigger? t, SegmentInfos infos, IMergeContext ctx)
         {
             return null;
         }
 
-        public override MergeSpecification FindForcedDeletesMerges(SegmentInfos i, MergeContext c)
+        public override MergeSpecification FindForcedDeletesMerges(SegmentInfos i, IMergeContext c)
         {
             return null;
         }
@@ -2058,7 +2058,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             return new Partitioned(pclass, segs, parts);
         }
 
-        public override MergeSpecification FindMerges(MergeTrigger? t, SegmentInfos infos, MergeContext ctx)
+        public override MergeSpecification FindMerges(MergeTrigger? t, SegmentInfos infos, IMergeContext ctx)
         {
             if (pclass.enabled == false || infos.Size() < 2)
             {
@@ -2101,12 +2101,12 @@ public class TestMultiOutputMerge : LuceneTestCase
             return spec;
         }
 
-        public override MergeSpecification FindForcedMerges(SegmentInfos i, int m, IDictionary<SegmentCommitInfo, bool> s, MergeContext c)
+        public override MergeSpecification FindForcedMerges(SegmentInfos i, int m, IDictionary<SegmentCommitInfo, bool> s, IMergeContext c)
         {
             return null;
         }
 
-        public override MergeSpecification FindForcedDeletesMerges(SegmentInfos i, MergeContext c)
+        public override MergeSpecification FindForcedDeletesMerges(SegmentInfos i, IMergeContext c)
         {
             return null;
         }
@@ -2117,7 +2117,7 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     private class BadPartitioningMergePolicy(TestMultiOutputMerge pclass) : PartitioningMergePolicy(pclass)
     {
-        public override MergeSpecification FindMerges(MergeTrigger? t, SegmentInfos infos, MergeContext ctx)
+        public override MergeSpecification FindMerges(MergeTrigger? t, SegmentInfos infos, IMergeContext ctx)
         {
             MergeSpecification spec = base.FindMerges(t, infos, ctx);
             if (spec == null)

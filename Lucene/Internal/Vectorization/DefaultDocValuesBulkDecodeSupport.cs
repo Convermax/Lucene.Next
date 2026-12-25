@@ -3,9 +3,9 @@ using Lucene.Util;
 namespace Lucene.Internal.Vectorization;
 
 /// <summary>
-/// Scalar (non-SIMD) implementation of <see cref="DocValuesBulkDecodeSupport"/>.
+/// Scalar (non-SIMD) implementation of <see cref="IDocValuesBulkDecodeSupport"/>.
 /// </summary>
-internal sealed class DefaultDocValuesBulkDecodeSupport : DocValuesBulkDecodeSupport
+internal sealed class DefaultDocValuesBulkDecodeSupport : IDocValuesBulkDecodeSupport
 {
     internal static readonly DefaultDocValuesBulkDecodeSupport INSTANCE = new DefaultDocValuesBulkDecodeSupport();
     private static readonly int BYTES_PER_24_BIT_VALUE = 24 / (sizeof(byte) * 8);

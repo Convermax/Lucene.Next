@@ -9,7 +9,7 @@ namespace Lucene.Analysis.Core;
 /// Converts an incoming graph token stream, such as one from <see cref="Lucene.Analysis.Synonym.SynonymGraphFilter"/>, into a flat
 /// form so that all nodes form a single linear chain with no side paths. Every path through the
 /// graph touches every node. This is necessary when indexing a graph token stream, because the index
-/// does not save <see cref="PositionLengthAttribute"/> and so it cannot preserve the graph structure.
+/// does not save <see cref="IPositionLengthAttribute"/> and so it cannot preserve the graph structure.
 /// However, at search time, query parsers can correctly handle the graph and this token filter
 /// should <b>not</b> be used.
 /// </para>
@@ -20,7 +20,7 @@ namespace Lucene.Analysis.Core;
 /// </para>
 /// <para>
 /// However, when applying synonyms during indexing, this is necessary because Lucene already does
-/// not index a graph and so the indexing process is already lossy (it ignores the <see cref="PositionLengthAttribute"/>).
+/// not index a graph and so the indexing process is already lossy (it ignores the <see cref="IPositionLengthAttribute"/>).
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
@@ -29,7 +29,7 @@ public sealed class FlattenGraphFilter : TokenFilter
     /// <summary>
     /// Holds all tokens leaving a given input position.
     /// </summary>
-    private sealed class InputNode : RollingBuffer.Resettable
+    private sealed class InputNode : RollingBuffer.IResettable
     {
         internal readonly IList<AttributeSource.State> tokens = new List<AttributeSource.State>();
         /// <summary>
@@ -68,7 +68,7 @@ public sealed class FlattenGraphFilter : TokenFilter
     /// Gathers merged input positions into a single output position, only for the current "frontier"
     /// of nodes we've seen but can't yet output because they are not frozen.
     /// </summary>
-    private sealed class OutputNode : RollingBuffer.Resettable
+    private sealed class OutputNode : RollingBuffer.IResettable
     {
         internal readonly IntArrayList inputNodes = new IntArrayList();
         /// <summary>
@@ -123,9 +123,9 @@ public sealed class FlattenGraphFilter : TokenFilter
         }
     }
 
-    private readonly PositionIncrementAttribute posIncAtt;
-    private readonly PositionLengthAttribute posLenAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private readonly IPositionIncrementAttribute posIncAtt;
+    private readonly IPositionLengthAttribute posLenAtt;
+    private readonly IOffsetAttribute offsetAtt;
     /// <summary>
     /// Which input node the last seen token leaves from
     /// </summary>
@@ -142,9 +142,9 @@ public sealed class FlattenGraphFilter : TokenFilter
     private int lastStartOffset;
     public FlattenGraphFilter(TokenStream @in) : base(@in)
     {
-        posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        posLenAtt = AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
-        offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
     }
 
     private bool ReleaseBufferedToken()

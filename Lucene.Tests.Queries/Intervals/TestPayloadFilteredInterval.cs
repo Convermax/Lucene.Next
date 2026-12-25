@@ -28,7 +28,7 @@ public class TestPayloadFilteredInterval : LuceneTestCase
         AssertEquals(6, it.NextInterval());
         AssertEquals(9, it.NextInterval());
         AssertEquals(IntervalIterator.NO_MORE_INTERVALS, it.NextInterval());
-        MatchesIterator mi = source.Matches("field", reader.Leaves()[0], 0);
+        IMatchesIterator mi = source.Matches("field", reader.Leaves()[0], 0);
         AssertNotNull(mi);
         AssertTrue(mi.Next());
         AssertEquals(3, mi.StartPosition());

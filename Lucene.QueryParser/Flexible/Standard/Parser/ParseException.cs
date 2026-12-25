@@ -63,7 +63,7 @@ public class ParseException : QueryNodeParseException
     /// <summary>
     /// Constructor with message.
     /// </summary>
-    public ParseException(Message message) : base(message)
+    public ParseException(IMessage message) : base(message)
     {
     }
 

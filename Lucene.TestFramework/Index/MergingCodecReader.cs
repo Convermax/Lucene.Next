@@ -93,13 +93,13 @@ public class MergingCodecReader : FilterCodecReader
         return docValuesReader.Get();
     }
 
-    public override CacheHelper GetCoreCacheHelper()
+    public override ICacheHelper GetCoreCacheHelper()
     {
         // same content, we can delegate
         return @in.GetCoreCacheHelper();
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         // same content, we can delegate
         return @in.GetReaderCacheHelper();

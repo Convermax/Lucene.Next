@@ -83,7 +83,7 @@ public class BayesianScoreEstimator
             int end = Math.Min(loopoffset + tokensPerQuery, sampledTerms.Count);
             for (int i = loopoffset; i < end; i++)
             {
-                builder.Add(new TermQuery(new Term(field, sampledTerms[i])), BooleanClause.Occur.SHOULD);
+                builder.Add(new TermQuery(new Term(field, sampledTerms[i])), Occur.SHOULD);
             }
 
             Query pseudoQuery = builder.Build();

@@ -180,7 +180,7 @@ public class BlockTermsReader : FieldsProducer
     }
 
     private static readonly long FIELD_READER_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldReader));
-    private class FieldReader : Terms, Accountable
+    private class FieldReader : Terms, IAccountable
     {
         internal readonly long numTerms;
         internal readonly FieldInfo fieldInfo;

@@ -4,10 +4,10 @@ using static Lucene.Store.ByteBuffersDataOutput;
 namespace Lucene.Util.Fst;
 
 /// <summary>
-/// An adapter class to use <see cref="ByteBuffersDataOutput"/> as a <see cref="FSTReader"/>. It allows the FST
+/// An adapter class to use <see cref="ByteBuffersDataOutput"/> as a <see cref="IFSTReader"/>. It allows the FST
 /// to be readable immediately after writing
 /// </summary>
-internal sealed class ReadWriteDataOutput : DataOutput, FSTReader
+internal sealed class ReadWriteDataOutput : DataOutput, IFSTReader
 {
     private readonly ByteBuffersDataOutput dataOutput;
     private readonly int blockBits;

@@ -38,7 +38,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     internal readonly BytesRef scratchBytesRef2 = new BytesRef();
     internal readonly int[] commonPrefixLengths;
     internal readonly FixedBitSet docsSeen;
-    private PointWriter pointWriter;
+    private IPointWriter pointWriter;
     private bool finished;
     private IndexOutput tempInput;
     private readonly int maxPointsSortInHeap;
@@ -667,7 +667,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     /// Called on exception, to check whether the checksum is also corrupt in this source, and add that
     /// information (checksum matched or didn't) as a suppressed exception.
     /// </summary>
-    private Exception VerifyChecksum(Exception priorException, PointWriter writer)
+    private Exception VerifyChecksum(Exception priorException, IPointWriter writer)
     {
         if (Asserts.Enabled && !(priorException != null))
             throw new InvalidOperationException("priorException!=null");
@@ -732,12 +732,12 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     /// <summary>
     /// Pull a partition back into heap once the point count is low enough while recursing.
     /// </summary>
-    private HeapPointWriter SwitchToHeap(PointWriter source)
+    private HeapPointWriter SwitchToHeap(IPointWriter source)
     {
         int count = checked((int)source.Count());
         try
         {
-            using (PointReader reader = source.GetReader(0, count))
+            using (IPointReader reader = source.GetReader(0, count))
             using (HeapPointWriter writer = new HeapPointWriter(config, count))
             {
                 for (int i = 0; i < count; i++)
@@ -943,7 +943,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
                     int offset = dim * config.bytesPerDim;
                     for (int i = 0; i < heapSource.Count(); ++i)
                     {
-                        PointValue value = heapSource.GetPackedValueSlice(i);
+                        IPointValue value = heapSource.GetPackedValueSlice(i);
                         BytesRef packedValue = value.PackedValue();
                         int bucket = packedValue.bytes[packedValue.offset + offset + prefix] & 0xff;
                         usedBytes[dim].Set(bucket);
@@ -1033,7 +1033,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
 
         public BytesRef Apply(int i)
         {
-            PointValue value = heapSource.GetPackedValueSlice(from + i);
+            IPointValue value = heapSource.GetPackedValueSlice(from + i);
             return value.PackedValue();
         }
 
@@ -1062,7 +1062,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     private void ComputeCommonPrefixLength(HeapPointWriter heapPointWriter, byte[] commonPrefix)
     {
         Arrays.Fill(commonPrefixLengths, config.bytesPerDim);
-        PointValue value = heapPointWriter.GetPackedValueSlice(0);
+        IPointValue value = heapPointWriter.GetPackedValueSlice(0);
         BytesRef packedValue = value.PackedValue();
         for (int dim = 0; dim < config.numDims; dim++)
         {

@@ -244,7 +244,7 @@ internal sealed class ReadersAndUpdates
             }
 
             // force new liveDocs
-            Bits liveDocs = pendingDeletes.GetLiveDocs();
+            IBits liveDocs = pendingDeletes.GetLiveDocs();
             if (liveDocs != null)
             {
                 return new SegmentReader(info, reader, liveDocs, pendingDeletes.GetHardLiveDocs(), pendingDeletes.NumDocs(), true);
@@ -292,7 +292,7 @@ internal sealed class ReadersAndUpdates
     /// <summary>
     /// Returns a snapshot of the live docs.
     /// </summary>
-    public Bits GetLiveDocs()
+    public IBits GetLiveDocs()
     {
         lock (this)
         {
@@ -303,7 +303,7 @@ internal sealed class ReadersAndUpdates
     /// <summary>
     /// Returns the live-docs bits excluding documents that are not live due to soft-deletes
     /// </summary>
-    public Bits GetHardLiveDocs()
+    public IBits GetHardLiveDocs()
     {
         lock (this)
         {

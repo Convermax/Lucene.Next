@@ -107,7 +107,7 @@ public class TermSpans : Spans
         return postings.Cost();
     }
 
-    public override void Collect(SpanCollector collector)
+    public override void Collect(ISpanCollector collector)
     {
         collector.CollectLeaf(postings, position, term);
     }

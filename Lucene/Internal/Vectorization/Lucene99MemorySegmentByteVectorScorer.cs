@@ -16,10 +16,10 @@ using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
-internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScorer.AbstractRandomVectorScorer
+internal abstract class Lucene99MemorySegmentByteVectorScorer : IRandomVectorScorer.AbstractRandomVectorScorer
 {
     internal readonly int vectorByteSize;
-    internal readonly MemorySegmentAccessInput input;
+    internal readonly IMemorySegmentAccessInput input;
     internal readonly byte[] query;
     internal byte[] scratch;
     /// <summary>
@@ -31,7 +31,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
         if (!(values is ByteVectorValues))
             throw new InvalidOperationException("valuesisByteVectorValues");
         input = FilterIndexInput.UnwrapOnlyTest(input);
-        if (!(input is MemorySegmentAccessInput msInput))
+        if (!(input is IMemorySegmentAccessInput msInput))
         {
             return Optional<Lucene99MemorySegmentByteVectorScorer>.Empty();
         }
@@ -46,7 +46,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
         };
     }
 
-    internal Lucene99MemorySegmentByteVectorScorer(MemorySegmentAccessInput input, KnnVectorValues values, byte[] queryVector) : base(values)
+    internal Lucene99MemorySegmentByteVectorScorer(IMemorySegmentAccessInput input, KnnVectorValues values, byte[] queryVector) : base(values)
     {
         this.input = input;
         this.vectorByteSize = values.GetVectorByteLength();
@@ -90,7 +90,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
 
     internal sealed class CosineScorer : Lucene99MemorySegmentByteVectorScorer
     {
-        internal CosineScorer(MemorySegmentAccessInput input, KnnVectorValues values, byte[] query) : base(input, values, query)
+        internal CosineScorer(IMemorySegmentAccessInput input, KnnVectorValues values, byte[] query) : base(input, values, query)
         {
         }
 
@@ -113,7 +113,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
 
     internal sealed class DotProductScorer : Lucene99MemorySegmentByteVectorScorer
     {
-        internal DotProductScorer(MemorySegmentAccessInput input, KnnVectorValues values, byte[] query) : base(input, values, query)
+        internal DotProductScorer(IMemorySegmentAccessInput input, KnnVectorValues values, byte[] query) : base(input, values, query)
         {
         }
 
@@ -137,7 +137,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
 
     internal sealed class EuclideanScorer : Lucene99MemorySegmentByteVectorScorer
     {
-        internal EuclideanScorer(MemorySegmentAccessInput input, KnnVectorValues values, byte[] query) : base(input, values, query)
+        internal EuclideanScorer(IMemorySegmentAccessInput input, KnnVectorValues values, byte[] query) : base(input, values, query)
         {
         }
 
@@ -160,7 +160,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : RandomVectorScor
 
     internal sealed class MaxInnerProductScorer : Lucene99MemorySegmentByteVectorScorer
     {
-        internal MaxInnerProductScorer(MemorySegmentAccessInput input, KnnVectorValues values, byte[] query) : base(input, values, query)
+        internal MaxInnerProductScorer(IMemorySegmentAccessInput input, KnnVectorValues values, byte[] query) : base(input, values, query)
         {
         }
 

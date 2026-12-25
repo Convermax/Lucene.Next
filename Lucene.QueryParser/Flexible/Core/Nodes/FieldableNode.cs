@@ -14,7 +14,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
 /// <summary>
 /// <para>
-/// A query node implements <see cref="FieldableNode"/> interface to indicate that its children and itself
+/// A query node implements <see cref="IFieldableNode"/> interface to indicate that its children and itself
 /// are associated to a specific field.
 /// </para>
 /// <para>
@@ -22,7 +22,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 /// associated to the same field.
 /// </para>
 /// </summary>
-public interface FieldableNode : QueryNode
+public interface IFieldableNode : IQueryNode
 {
     /// <summary>
     /// </summary>

@@ -2,7 +2,6 @@ using System.Globalization;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Misc.Index;
 
@@ -238,7 +237,7 @@ public class MultiPassIndexSplitter
         {
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }
@@ -270,7 +269,7 @@ public class MultiPassIndexSplitter
             liveDocs = new FixedBitSet(@in.MaxDoc());
             if (@in.HasDeletions())
             {
-                Bits oldLiveDocs = @in.GetLiveDocs();
+                IBits oldLiveDocs = @in.GetLiveDocs();
                 if (Asserts.Enabled && !(oldLiveDocs != null))
                     throw new InvalidOperationException("oldLiveDocs!=null");
                 // this loop is a little bit ineffective, as Bits has no nextSetBit():
@@ -292,17 +291,17 @@ public class MultiPassIndexSplitter
             liveDocs.Clear(n);
         }
 
-        public override Bits GetLiveDocs()
+        public override IBits GetLiveDocs()
         {
             return liveDocs;
         }
 
-        public override CacheHelper GetCoreCacheHelper()
+        public override ICacheHelper GetCoreCacheHelper()
         {
             return @in.GetCoreCacheHelper();
         }
 
-        public override CacheHelper GetReaderCacheHelper()
+        public override ICacheHelper GetReaderCacheHelper()
         {
             return null;
         }

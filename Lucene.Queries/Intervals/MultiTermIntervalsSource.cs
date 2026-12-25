@@ -51,7 +51,7 @@ internal class MultiTermIntervalsSource : IntervalsSource
         return new DisjunctionIntervalsSource.DisjunctionIntervalIterator(subSources);
     }
 
-    public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
+    public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
         Terms terms = ctx.Reader().Terms(field);
         if (terms == null)
@@ -59,7 +59,7 @@ internal class MultiTermIntervalsSource : IntervalsSource
             return null;
         }
 
-        IList<MatchesIterator> subMatches = new List<MatchesIterator>();
+        IList<IMatchesIterator> subMatches = new List<IMatchesIterator>();
         TermsEnum te = automaton.GetTermsEnum(terms);
         int count = 0;
         while (te.Next() != null)
@@ -71,14 +71,14 @@ internal class MultiTermIntervalsSource : IntervalsSource
                 throw TooManyTerms();
             }
 
-            MatchesIterator submi = TermIntervalsSource.Matches(te, doc, field);
+            IMatchesIterator submi = TermIntervalsSource.Matches(te, doc, field);
             if (submi != null)
             {
                 subMatches.Add(submi);
             }
         }
 
-        MatchesIterator mi = MatchesUtils.Disjunction(subMatches);
+        IMatchesIterator mi = MatchesUtils.Disjunction(subMatches);
         if (mi == null)
         {
             return null;
@@ -87,7 +87,7 @@ internal class MultiTermIntervalsSource : IntervalsSource
         return new AnonymousIntervalMatchesIterator(mi);
     }
 
-    private sealed class AnonymousIntervalMatchesIterator : IntervalMatchesIterator
+    private sealed class AnonymousIntervalMatchesIterator : IIntervalMatchesIterator
     {
         public int Gaps()
         {
@@ -124,7 +124,7 @@ internal class MultiTermIntervalsSource : IntervalsSource
             return mi.EndOffset();
         }
 
-        public MatchesIterator GetSubMatches()
+        public IMatchesIterator GetSubMatches()
         {
             return mi.GetSubMatches();
         }
@@ -134,8 +134,8 @@ internal class MultiTermIntervalsSource : IntervalsSource
             return mi.GetQuery();
         }
 
-        private readonly MatchesIterator mi;
-        public AnonymousIntervalMatchesIterator(MatchesIterator mi)
+        private readonly IMatchesIterator mi;
+        public AnonymousIntervalMatchesIterator(IMatchesIterator mi)
         {
             this.mi = mi;
         }

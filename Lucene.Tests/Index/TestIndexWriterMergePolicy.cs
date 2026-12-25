@@ -6,7 +6,6 @@ using Lucene.Tests.Index;
 using Lucene.Tests.MockFile;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Index.IndexWriterConfig;
 
 namespace Lucene.Index;
 
@@ -31,7 +30,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             this.mergeFactor = mergeFactor;
         }
 
-        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
         {
             IList<SegmentCommitInfo> segments = new List<SegmentCommitInfo>();
             foreach (SegmentCommitInfo sci in segmentInfos)
@@ -75,12 +74,12 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             return spec;
         }
 
-        public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, IMergeContext mergeContext)
         {
             return null;
         }
 
-        public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, IMergeContext mergeContext)
         {
             return null;
         }
@@ -533,7 +532,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             this.waitForDeleteAll = waitForDeleteAll;
         }
 
-        public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+        public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
         {
             lock (this)
             {
@@ -604,7 +603,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             this.waitForForceMergeCalled = waitForForceMergeCalled;
         }
 
-        public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+        public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
         {
             waitForMerge.CountDown();
             try
@@ -806,7 +805,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             this.trigger = trigger;
         }
 
-        public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
         {
             // Optimize down to a single segment on commit
             if (mergeTrigger == trigger && segmentInfos.Count() > 1)
@@ -881,12 +880,12 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         {
         }
 
-        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
         {
             return WrapSpecification(base.FindMerges(mergeTrigger, segmentInfos, mergeContext));
         }
 
-        public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
         {
             return WrapSpecification(base.FindFullFlushMerges(mergeTrigger, segmentInfos, mergeContext));
         }
@@ -1044,7 +1043,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private sealed class AnonymousLogDocMergePolicy : LogDocMergePolicy
     {
-        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
         {
             // only allow force merge
             return null;
@@ -1157,7 +1156,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private sealed class AnonymousConcurrentMergeScheduler : ConcurrentMergeScheduler
     {
-        public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+        public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
         {
             waitForInitMergeReader.CountDown();
             try
@@ -1253,7 +1252,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private sealed class AnonymousConcurrentMergeScheduler1 : ConcurrentMergeScheduler
     {
-        public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
+        public override void Merge(IMergeSource mergeSource, MergeTrigger trigger)
         {
             waitForInitMergeReader.CountDown();
             try
@@ -1344,7 +1343,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private sealed class AnonymousTieredMergePolicy : TieredMergePolicy
     {
-        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
         {
             // only allow force merge
             return null;

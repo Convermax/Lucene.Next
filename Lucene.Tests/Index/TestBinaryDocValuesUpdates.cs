@@ -269,7 +269,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             writer.Dispose();
         }
 
-        Bits liveDocs = MultiBits.GetLiveDocs(reader);
+        IBits liveDocs = MultiBits.GetLiveDocs(reader);
         bool[] expectedLiveDocs = new bool[]
         {
             true,
@@ -718,7 +718,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG)));
+        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.LONG)));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         int valueRange = TestUtil.NextInt(Random(), 1, 1000);
         int sortValueRange = TestUtil.NextInt(Random(), 1, 1000);
@@ -798,7 +798,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                     LeafReader leafReader = ctx.Reader();
                     BinaryDocValues values = leafReader.GetBinaryDocValues("number");
                     NumericDocValues sortValues = leafReader.GetNumericDocValues("sort");
-                    Bits liveDocs = leafReader.GetLiveDocs();
+                    IBits liveDocs = leafReader.GetLiveDocs();
                     StoredFields storedFields = leafReader.StoredFields();
                     long lastSortValue = long.MinValue;
                     for (int i = 0; i < leafReader.MaxDoc(); i++)
@@ -917,7 +917,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             {
                 LeafReader r = context.Reader();
                 //        System.out.println(((SegmentReader) r).getSegmentName());
-                Bits liveDocs = r.GetLiveDocs();
+                IBits liveDocs = r.GetLiveDocs();
                 for (int field = 0; field < fieldValues.Length; field++)
                 {
                     string f = "f" + field;
@@ -1110,7 +1110,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             {
                 BinaryDocValues bdv = r.GetBinaryDocValues("f" + i);
                 BinaryDocValues control = r.GetBinaryDocValues("cf" + i);
-                Bits liveDocs = r.GetLiveDocs();
+                IBits liveDocs = r.GetLiveDocs();
                 for (int j = 0; j < r.MaxDoc(); j++)
                 {
                     if (liveDocs == null || liveDocs[j])

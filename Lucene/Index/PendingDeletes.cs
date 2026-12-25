@@ -12,7 +12,7 @@ public class PendingDeletes
 {
     internal readonly SegmentCommitInfo info;
     // Read-only live docs, null until live docs are initialized or if all docs are alive
-    private Bits liveDocs;
+    private IBits liveDocs;
     // Writable live docs, null if this instance is not ready to accept writes, in which
     // case getMutableBits needs to be called
     private FixedBitSet writableLiveDocs;
@@ -27,7 +27,7 @@ public class PendingDeletes
     {
     }
 
-    internal PendingDeletes(SegmentCommitInfo info, Bits liveDocs, bool liveDocsInitialized)
+    internal PendingDeletes(SegmentCommitInfo info, IBits liveDocs, bool liveDocsInitialized)
     {
         this.info = info;
         this.liveDocs = liveDocs;
@@ -88,7 +88,7 @@ public class PendingDeletes
     /// <summary>
     /// Returns a snapshot of the current live docs.
     /// </summary>
-    internal virtual Bits GetLiveDocs()
+    internal virtual IBits GetLiveDocs()
     {
         // Prevent modifications to the returned live docs
         writableLiveDocs = null;
@@ -98,7 +98,7 @@ public class PendingDeletes
     /// <summary>
     /// Returns a snapshot of the hard live docs.
     /// </summary>
-    internal virtual Bits GetHardLiveDocs()
+    internal virtual IBits GetHardLiveDocs()
     {
         return GetLiveDocs();
     }
@@ -136,7 +136,7 @@ public class PendingDeletes
         }
     }
 
-    private bool AssertCheckLiveDocs(Bits bits, int expectedLength, int expectedDeleteCount)
+    private bool AssertCheckLiveDocs(IBits bits, int expectedLength, int expectedDeleteCount)
     {
         if (Asserts.Enabled && !(bits.Length() == expectedLength))
             throw new InvalidOperationException("bits.Length()==expectedLength");
@@ -181,7 +181,7 @@ public class PendingDeletes
             return false;
         }
 
-        Bits liveDocs = this.liveDocs;
+        IBits liveDocs = this.liveDocs;
         if (Asserts.Enabled && !(liveDocs != null))
             throw new InvalidOperationException("liveDocs!=null");
         // We have new deletes
@@ -274,7 +274,7 @@ public class PendingDeletes
     internal virtual bool VerifyDocCounts(CodecReader reader)
     {
         int count = 0;
-        Bits liveDocs = GetLiveDocs();
+        IBits liveDocs = GetLiveDocs();
         if (liveDocs != null)
         {
             for (int docID = 0; docID < info.info.MaxDoc(); docID++)

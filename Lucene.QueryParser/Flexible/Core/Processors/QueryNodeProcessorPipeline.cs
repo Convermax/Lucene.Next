@@ -30,9 +30,9 @@ namespace Lucene.QueryParsers.Flexible.Core.Processors;
 /// also takes care of setting this <see cref="QueryConfigHandler"/> on all processor on pipeline.
 /// </para>
 /// </summary>
-public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodeProcessor>
+public class QueryNodeProcessorPipeline : IQueryNodeProcessor, IList<IQueryNodeProcessor>
 {
-    private IList<QueryNodeProcessor> processors = new List();
+    private IList<IQueryNodeProcessor> processors = new List();
     private QueryConfigHandler queryConfig;
     /// <summary>
     /// Constructs an empty query node processor pipeline.
@@ -65,10 +65,10 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     /// </summary>
     /// <param name="queryTree">the query node tree to be processed</param>
     /// <exception cref="QueryNodeException">if something goes wrong during the query node processing</exception>
-    /// <seealso cref="QueryNode"/>
-    public virtual QueryNode Process(QueryNode queryTree)
+    /// <seealso cref="IQueryNode"/>
+    public virtual IQueryNode Process(IQueryNode queryTree)
     {
-        foreach (QueryNodeProcessor processor in this.processors)
+        foreach (IQueryNodeProcessor processor in this.processors)
         {
             queryTree = processor.Process(queryTree);
         }
@@ -85,14 +85,14 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     public virtual void SetQueryConfigHandler(QueryConfigHandler queryConfigHandler)
     {
         this.queryConfig = queryConfigHandler;
-        foreach (QueryNodeProcessor processor in this.processors)
+        foreach (IQueryNodeProcessor processor in this.processors)
         {
             processor.SetQueryConfigHandler(this.queryConfig);
         }
     }
 
     /// <remarks>See <c>IList.Add(object)</c></remarks>
-    public virtual bool Add(QueryNodeProcessor processor)
+    public virtual bool Add(IQueryNodeProcessor processor)
     {
         bool added = this.processors.Add(processor);
         if (added)
@@ -104,17 +104,17 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     }
 
     /// <remarks>See <c>IList.Add(int, object)</c></remarks>
-    public virtual void Add(int index, QueryNodeProcessor processor)
+    public virtual void Add(int index, IQueryNodeProcessor processor)
     {
         this.processors.Add(index, processor);
         processor.SetQueryConfigHandler(this.queryConfig);
     }
 
     /// <remarks>See <c>IList.AddAll(ICollection)</c></remarks>
-    public virtual bool AddAll(Collection<QueryNodeProcessor> c)
+    public virtual bool AddAll(Collection<IQueryNodeProcessor> c)
     {
         bool anyAdded = this.processors.AddAll(c);
-        foreach (QueryNodeProcessor processor in c)
+        foreach (IQueryNodeProcessor processor in c)
         {
             processor.SetQueryConfigHandler(this.queryConfig);
         }
@@ -123,10 +123,10 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     }
 
     /// <remarks>See <c>IList.AddAll(int, ICollection)</c></remarks>
-    public virtual bool AddAll(int index, Collection<QueryNodeProcessor> c)
+    public virtual bool AddAll(int index, Collection<IQueryNodeProcessor> c)
     {
         bool anyAdded = this.processors.AddAll(index, c);
-        foreach (QueryNodeProcessor processor in c)
+        foreach (IQueryNodeProcessor processor in c)
         {
             processor.SetQueryConfigHandler(this.queryConfig);
         }
@@ -153,7 +153,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     }
 
     /// <remarks>See <c>IList.Get(int)</c></remarks>
-    public virtual QueryNodeProcessor Get(int index)
+    public virtual IQueryNodeProcessor Get(int index)
     {
         return this.processors[index];
     }
@@ -171,7 +171,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     }
 
     /// <remarks>See <c>IList.GetEnumerator()</c></remarks>
-    public virtual IEnumerator<QueryNodeProcessor> GetEnumerator()
+    public virtual IEnumerator<IQueryNodeProcessor> GetEnumerator()
     {
         return this.processors.GetEnumerator();
     }
@@ -205,7 +205,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     }
 
     /// <remarks>See <c>IList.Remove(int)</c></remarks>
-    public virtual QueryNodeProcessor Remove(int index)
+    public virtual IQueryNodeProcessor Remove(int index)
     {
         return this.processors.Remove(index);
     }
@@ -223,9 +223,9 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     }
 
     /// <remarks>See <c>IList.Set(int, object)</c></remarks>
-    public virtual QueryNodeProcessor Set(int index, QueryNodeProcessor processor)
+    public virtual IQueryNodeProcessor Set(int index, IQueryNodeProcessor processor)
     {
-        QueryNodeProcessor oldProcessor = this.processors[index] = processor;
+        IQueryNodeProcessor oldProcessor = this.processors[index] = processor;
         if (oldProcessor != processor)
         {
             processor.SetQueryConfigHandler(this.queryConfig);
@@ -241,7 +241,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     }
 
     /// <remarks>See <c>IList.SubList(int, int)</c></remarks>
-    public virtual IList<QueryNodeProcessor> SubList(int fromIndex, int toIndex)
+    public virtual IList<IQueryNodeProcessor> SubList(int fromIndex, int toIndex)
     {
         return this.processors.SubList(fromIndex, toIndex);
     }
@@ -259,12 +259,12 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     }
 
     /// <remarks>See <c>IList.IndexOf(object)</c></remarks>
-    public int IndexOf(Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor item)
+    public int IndexOf(Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor item)
     {
         throw new NotImplementedException();
     }
 
-    public void Insert(int index, Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor item)
+    public void Insert(int index, Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor item)
     {
         throw new NotImplementedException();
     }
@@ -274,7 +274,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         throw new NotImplementedException();
     }
 
-    public Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor this[int index]
+    public Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor this[int index]
     {
         get
         {
@@ -287,22 +287,22 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     }
 
     /// <remarks>See <c>IList.Contains(object)</c></remarks>
-    public bool Contains(Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor item)
+    public bool Contains(Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor item)
     {
         throw new NotImplementedException();
     }
 
-    public void CopyTo(Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor[] array, int arrayIndex)
+    public void CopyTo(Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor[] array, int arrayIndex)
     {
         throw new NotImplementedException();
     }
 
-    public bool Remove(Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor item)
+    public bool Remove(Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor item)
     {
         throw new NotImplementedException();
     }
 
-    int System.Collections.Generic.ICollection<Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor>.Count
+    int System.Collections.Generic.ICollection<Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor>.Count
     {
         get
         {
@@ -310,7 +310,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         }
     }
 
-    bool System.Collections.Generic.ICollection<Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor>.IsReadOnly
+    bool System.Collections.Generic.ICollection<Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor>.IsReadOnly
     {
         get
         {
@@ -319,7 +319,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
     }
 
     /// <remarks>See <c>IList.Add(object)</c></remarks>
-    void System.Collections.Generic.ICollection<Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor>.Add(Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor item)
+    void System.Collections.Generic.ICollection<Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor>.Add(Lucene.QueryParsers.Flexible.Core.Processors.IQueryNodeProcessor item)
     {
         return Add(item);
     }

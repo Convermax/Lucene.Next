@@ -3,6 +3,6 @@ namespace Lucene.Util;
 /// <summary>
 /// Base interface for attributes.
 /// </summary>
-public interface Attribute
+public interface IAttribute
 {
 }

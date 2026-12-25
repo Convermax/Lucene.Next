@@ -11,7 +11,7 @@ namespace Lucene.Internal.Vectorization;
 /// </para>
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public interface DocValuesBulkDecodeSupport
+public interface IDocValuesBulkDecodeSupport
 {
     /// <summary>
     /// Decodes <c>count</c> byte-aligned packed values from <c>bytes</c> into <c>values</c>.

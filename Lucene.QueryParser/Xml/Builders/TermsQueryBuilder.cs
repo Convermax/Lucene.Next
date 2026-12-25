@@ -21,7 +21,7 @@ namespace Lucene.QueryParsers.Xml.Builders;
 /// <summary>
 /// Builds a BooleanQuery from all of the terms found in the XML element using the choice of analyzer
 /// </summary>
-public class TermsQueryBuilder : QueryBuilder
+public class TermsQueryBuilder : IQueryBuilder
 {
     private readonly Analyzer analyzer;
     public TermsQueryBuilder(Analyzer analyzer)
@@ -39,13 +39,13 @@ public class TermsQueryBuilder : QueryBuilder
         {
             using (TokenStream ts = analyzer.TokenStream(fieldName, text))
             {
-                TermToBytesRefAttribute termAtt = ts.AddAttribute(typeof(TermToBytesRefAttribute));
+                ITermToBytesRefAttribute termAtt = ts.AddAttribute(typeof(ITermToBytesRefAttribute));
                 Term term = null;
                 ts.Reset();
                 while (ts.IncrementToken())
                 {
                     term = new Term(fieldName, termAtt.GetBytesRef());
-                    bq.Add(new BooleanClause(new TermQuery(term), BooleanClause.Occur.SHOULD));
+                    bq.Add(new BooleanClause(new TermQuery(term), Occur.SHOULD));
                 }
 
                 ts.End();

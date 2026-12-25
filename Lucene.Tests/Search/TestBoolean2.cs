@@ -259,8 +259,8 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries01()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "xx")), BooleanClause.Occur.MUST);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.MUST);
         int[] expDocNrs = new[]
         {
             2,
@@ -272,8 +272,8 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries02()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "xx")), BooleanClause.Occur.SHOULD);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.SHOULD);
         int[] expDocNrs = new[]
         {
             2,
@@ -287,8 +287,8 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries03()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.SHOULD);
-        query.Add(new TermQuery(new Term(field, "xx")), BooleanClause.Occur.SHOULD);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.SHOULD);
         int[] expDocNrs = new[]
         {
             2,
@@ -302,8 +302,8 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries04()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.SHOULD);
-        query.Add(new TermQuery(new Term(field, "xx")), BooleanClause.Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.MUST_NOT);
         int[] expDocNrs = new[]
         {
             1,
@@ -315,8 +315,8 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries05()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "xx")), BooleanClause.Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.MUST_NOT);
         int[] expDocNrs = new[]
         {
             1,
@@ -328,9 +328,9 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries06()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "xx")), BooleanClause.Occur.MUST_NOT);
-        query.Add(new TermQuery(new Term(field, "w5")), BooleanClause.Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(field, "w5")), Occur.MUST_NOT);
         int[] expDocNrs = new[]
         {
             1
@@ -341,9 +341,9 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries07()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.MUST_NOT);
-        query.Add(new TermQuery(new Term(field, "xx")), BooleanClause.Occur.MUST_NOT);
-        query.Add(new TermQuery(new Term(field, "w5")), BooleanClause.Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(field, "w5")), Occur.MUST_NOT);
         int[] expDocNrs = new int[]
         {
         };
@@ -353,9 +353,9 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries08()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "xx")), BooleanClause.Occur.SHOULD);
-        query.Add(new TermQuery(new Term(field, "w5")), BooleanClause.Occur.MUST_NOT);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.SHOULD);
+        query.Add(new TermQuery(new Term(field, "w5")), Occur.MUST_NOT);
         int[] expDocNrs = new[]
         {
             2,
@@ -368,10 +368,10 @@ public class TestBoolean2 : LuceneTestCase
     public virtual void TestQueries09()
     {
         BooleanQuery.Builder query = new BooleanQuery.Builder();
-        query.Add(new TermQuery(new Term(field, "w3")), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "xx")), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "w2")), BooleanClause.Occur.MUST);
-        query.Add(new TermQuery(new Term(field, "zz")), BooleanClause.Occur.SHOULD);
+        query.Add(new TermQuery(new Term(field, "w3")), Occur.MUST);
+        query.Add(new TermQuery(new Term(field, "xx")), Occur.MUST);
+        query.Add(new TermQuery(new Term(field, "w2")), Occur.MUST);
+        query.Add(new TermQuery(new Term(field, "zz")), Occur.SHOULD);
         int[] expDocNrs = new[]
         {
             2,
@@ -426,8 +426,8 @@ public class TestBoolean2 : LuceneTestCase
                 ScoreDoc[] hits2 = topDocs.scoreDocs;
                 CheckHits.CheckEqual(q1, hits1, hits2);
                 BooleanQuery.Builder q3 = new BooleanQuery.Builder();
-                q3.Add(q1, BooleanClause.Occur.SHOULD);
-                q3.Add(new PrefixQuery(new Term("field2", "b")), BooleanClause.Occur.SHOULD);
+                q3.Add(q1, Occur.SHOULD);
+                q3.Add(new PrefixQuery(new Term("field2", "b")), Occur.SHOULD);
                 AssertEquals(mulFactor * topDocs.totalHits.value + NUM_EXTRA_DOCS / 2, bigSearcher.Count(q3.Build()));
                 // test diff (randomized) scorers produce the same results on bigSearcher as well
                 hits1 = bigSearcher.Search(q1, new TopFieldCollectorManager(sort, mulFactor, 1)).scoreDocs;
@@ -445,14 +445,14 @@ public class TestBoolean2 : LuceneTestCase
 
     // used to set properties or change every BooleanQuery
     // generated from randBoolQuery.
-    public interface Callback
+    public interface ICallback
     {
         void PostCreate(BooleanQuery.Builder q);
     }
 
     // Random rnd is passed in so that the exact same random query may be created
     // more than once.
-    public static BooleanQuery.Builder RandBoolQuery(Random rnd, bool allowMust, int level, string field, string[] vals, Callback cb)
+    public static BooleanQuery.Builder RandBoolQuery(Random rnd, bool allowMust, int level, string field, string[] vals, ICallback cb)
     {
         BooleanQuery.Builder current = new BooleanQuery.Builder();
         for (int i = 0; i < rnd.NextInt(vals.Length) + 1; i++)
@@ -486,25 +486,25 @@ public class TestBoolean2 : LuceneTestCase
             }
 
             int r = rnd.NextInt(10);
-            BooleanClause.Occur occur;
+            Occur occur;
             if (r < 2)
             {
-                occur = BooleanClause.Occur.MUST_NOT;
+                occur = Occur.MUST_NOT;
             }
             else if (r < 5)
             {
                 if (allowMust)
                 {
-                    occur = BooleanClause.Occur.MUST;
+                    occur = Occur.MUST;
                 }
                 else
                 {
-                    occur = BooleanClause.Occur.SHOULD;
+                    occur = Occur.SHOULD;
                 }
             }
             else
             {
-                occur = BooleanClause.Occur.SHOULD;
+                occur = Occur.SHOULD;
             }
 
             current.Add(q, occur);

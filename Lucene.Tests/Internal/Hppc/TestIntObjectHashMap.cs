@@ -610,13 +610,13 @@ public class TestIntObjectHashMap : LuceneTestCase
 
     public virtual void TestRamBytesUsedCountsAccountableValues()
     {
-        IntObjectHashMap<Accountable> map = new IntObjectHashMap<Accountable>();
-        Accountable value = new AnonymousAccountable();
+        IntObjectHashMap<IAccountable> map = new IntObjectHashMap<IAccountable>();
+        IAccountable value = new AnonymousAccountable();
         map.Put(1, value);
-        AssertEquals(RamUsageEstimator.ShallowSizeOfInstance(typeof(IntObjectHashMap<Accountable>)) + RamUsageEstimator.SizeOf(map.keys) + RamUsageEstimator.ShallowSizeOf(map.values) + 10_000L, map.RamBytesUsed());
+        AssertEquals(RamUsageEstimator.ShallowSizeOfInstance(typeof(IntObjectHashMap<IAccountable>)) + RamUsageEstimator.SizeOf(map.keys) + RamUsageEstimator.ShallowSizeOf(map.values) + 10_000L, map.RamBytesUsed());
     }
 
-    private sealed class AnonymousAccountable : Accountable
+    private sealed class AnonymousAccountable : IAccountable
     {
         public long RamBytesUsed()
         {

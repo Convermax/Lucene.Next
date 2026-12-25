@@ -39,8 +39,8 @@ namespace Lucene.Analysis.Pattern;
 /// </summary>
 public sealed class PatternCaptureGroupTokenFilter : TokenFilter
 {
-    private readonly CharTermAttribute charTermAttr;
-    private readonly PositionIncrementAttribute posAttr;
+    private readonly ICharTermAttribute charTermAttr;
+    private readonly IPositionIncrementAttribute posAttr;
     private State state;
     private readonly Matcher[] matchers;
     private readonly CharsRefBuilder spare = new CharsRefBuilder();
@@ -54,8 +54,8 @@ public sealed class PatternCaptureGroupTokenFilter : TokenFilter
     /// <param name="patterns">an array of <c>Pattern</c> objects to match against each token</param>
     public PatternCaptureGroupTokenFilter(TokenStream input, bool preserveOriginal, params Regex[] patterns) : base(input)
     {
-        charTermAttr = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        posAttr = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
+        charTermAttr = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posAttr = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
         this.preserveOriginal = preserveOriginal;
         this.matchers = new Matcher[patterns.Length];
         this.groupCounts = new int[patterns.Length];

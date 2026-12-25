@@ -21,16 +21,16 @@ namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 /// <summary>
 /// Builds a <see cref="WildcardQuery"/> object from a <see cref="WildcardQueryNode"/> object.
 /// </summary>
-public class WildcardQueryNodeBuilder : StandardQueryBuilder
+public class WildcardQueryNodeBuilder : IStandardQueryBuilder
 {
     public WildcardQueryNodeBuilder()
     {
     }
 
-    public virtual WildcardQuery Build(QueryNode queryNode)
+    public virtual WildcardQuery Build(IQueryNode queryNode)
     {
         WildcardQueryNode wildcardNode = (WildcardQueryNode)(queryNode);
-        MultiTermQuery.RewriteMethod method = (MultiTermQuery.RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TAG_ID));
+        RewriteMethod method = (RewriteMethod)(queryNode.GetTag(MultiTermRewriteMethodProcessor.TAG_ID));
         if (method == null)
         {
             method = MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE;
@@ -39,12 +39,12 @@ public class WildcardQueryNodeBuilder : StandardQueryBuilder
         return new WildcardQuery(new Term(wildcardNode.GetFieldAsString(), wildcardNode.GetTextAsString()), method);
     }
 
-    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }
 
-    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)
     {
         return Build(queryNode);
     }

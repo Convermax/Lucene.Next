@@ -5,7 +5,7 @@ namespace Lucene.Analysis.Payloads;
 
 /// <summary>
 /// <para>
-/// Makes the <see cref="TypeAttribute"/> a payload.
+/// Makes the <see cref="ITypeAttribute"/> a payload.
 /// </para>
 /// <para>
 /// Encodes the type using <c>string.GetBytes(string)</c> with "UTF-8" as the encoding
@@ -13,12 +13,12 @@ namespace Lucene.Analysis.Payloads;
 /// </summary>
 public class TypeAsPayloadTokenFilter : TokenFilter
 {
-    private readonly PayloadAttribute payloadAtt;
-    private readonly TypeAttribute typeAtt;
+    private readonly IPayloadAttribute payloadAtt;
+    private readonly ITypeAttribute typeAtt;
     public TypeAsPayloadTokenFilter(TokenStream input) : base(input)
     {
-        payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
+        payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
     }
 
     public override bool IncrementToken()

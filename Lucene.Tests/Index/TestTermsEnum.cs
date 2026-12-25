@@ -1085,7 +1085,7 @@ public class TestTermsEnum : LuceneTestCase
             sb.Append(' ');
             sb.Append(termsList[termCount].Utf8ToString());
             IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-            iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+            iwc.SetOpenMode(OpenMode.CREATE);
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
             Document doc = new Document();
             doc.Add(NewTextField("field", sb.ToString(), Field.Store.NO));

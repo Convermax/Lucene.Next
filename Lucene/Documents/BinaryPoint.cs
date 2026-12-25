@@ -139,7 +139,7 @@ public sealed class BinaryPoint : Field
     /// <summary>
     /// Expert API
     /// </summary>
-    public BinaryPoint(string name, byte[] packedPoint, IndexableFieldType type) : base(name, packedPoint, type)
+    public BinaryPoint(string name, byte[] packedPoint, IIndexableFieldType type) : base(name, packedPoint, type)
     {
         if (packedPoint.Length != type.PointDimensionCount() * type.PointNumBytes())
         {

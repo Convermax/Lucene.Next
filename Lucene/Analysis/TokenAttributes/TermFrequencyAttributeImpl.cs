@@ -3,15 +3,15 @@ using Lucene.Util;
 namespace Lucene.Analysis.TokenAttributes;
 
 /// <summary>
-/// Default implementation of <see cref="TermFrequencyAttribute"/>.
+/// Default implementation of <see cref="ITermFrequencyAttribute"/>.
 /// </summary>
-public class TermFrequencyAttributeImpl : AttributeImpl, TermFrequencyAttribute
+public class TermFrequencyAttribute : AttributeImpl, ITermFrequencyAttribute
 {
     private int termFrequency = 1;
     /// <summary>
     /// Initialize this attribute with term frequency of 1
     /// </summary>
-    public TermFrequencyAttributeImpl()
+    public TermFrequencyAttribute()
     {
     }
 
@@ -47,7 +47,7 @@ public class TermFrequencyAttributeImpl : AttributeImpl, TermFrequencyAttribute
             return true;
         }
 
-        if (other is TermFrequencyAttributeImpl _other)
+        if (other is TermFrequencyAttribute _other)
         {
             return termFrequency == _other.termFrequency;
         }
@@ -62,12 +62,12 @@ public class TermFrequencyAttributeImpl : AttributeImpl, TermFrequencyAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        TermFrequencyAttribute t = (TermFrequencyAttribute)target;
+        ITermFrequencyAttribute t = (ITermFrequencyAttribute)target;
         t.SetTermFrequency(termFrequency);
     }
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector(typeof(TermFrequencyAttribute), "termFrequency", termFrequency);
+        reflector(typeof(ITermFrequencyAttribute), "termFrequency", termFrequency);
     }
 }

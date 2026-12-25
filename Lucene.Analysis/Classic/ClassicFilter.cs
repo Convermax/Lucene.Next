@@ -12,15 +12,15 @@ public class ClassicFilter : TokenFilter
     /// </summary>
     public ClassicFilter(TokenStream @in) : base(@in)
     {
-        typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
     }
 
     private static readonly string APOSTROPHE_TYPE = ClassicTokenizer.TOKEN_TYPES[ClassicTokenizer.APOSTROPHE];
     private static readonly string ACRONYM_TYPE = ClassicTokenizer.TOKEN_TYPES[ClassicTokenizer.ACRONYM];
     // this filters uses attribute type
-    private readonly TypeAttribute typeAtt;
-    private readonly CharTermAttribute termAtt;
+    private readonly ITypeAttribute typeAtt;
+    private readonly ICharTermAttribute termAtt;
     /// <summary>
     /// <para>
     /// Returns the next token in the stream, or null at EOS.

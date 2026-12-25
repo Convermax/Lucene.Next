@@ -34,17 +34,17 @@ namespace Lucene.Documents;
 /// document.
 /// </para>
 /// <para>
-/// NOTE: the field type is an <see cref="IndexableFieldType"/>. Making changes to the state of the
+/// NOTE: the field type is an <see cref="IIndexableFieldType"/>. Making changes to the state of the
 /// IndexableFieldType will impact any Field it is used in. It is strongly recommended that no
 /// changes be made after Field instantiation.
 /// </para>
 /// </summary>
-public class Field : IndexableField
+public class Field : IIndexableField
 {
     /// <summary>
     /// Field's type
     /// </summary>
-    protected readonly IndexableFieldType type;
+    protected readonly IIndexableFieldType type;
     /// <summary>
     /// Field's name
     /// </summary>
@@ -54,12 +54,12 @@ public class Field : IndexableField
     /// </summary>
     protected object fieldsData;
     /// <summary>
-    /// Expert: creates a field with no initial value. This is intended to be used by custom <see cref="Lucene.Documents.Field"/> sub-classes with pre-configured <see cref="IndexableFieldType"/>s.
+    /// Expert: creates a field with no initial value. This is intended to be used by custom <see cref="Lucene.Documents.Field"/> sub-classes with pre-configured <see cref="IIndexableFieldType"/>s.
     /// </summary>
     /// <param name="name">field name</param>
     /// <param name="type">field type</param>
     /// <exception cref="ArgumentException">if either the name or type is null.</exception>
-    protected Field(string name, IndexableFieldType type)
+    protected Field(string name, IIndexableFieldType type)
     {
         if (name == null)
         {
@@ -84,7 +84,7 @@ public class Field : IndexableField
     /// <exception cref="ArgumentException">if either the name or type is null, or if the field's type is
     ///     stored(), or if tokenized() is false.</exception>
     /// <exception cref="NullReferenceException">if the reader is null</exception>
-    public Field(string name, TextReader reader, IndexableFieldType type)
+    public Field(string name, TextReader reader, IIndexableFieldType type)
     {
         if (name == null)
         {
@@ -125,7 +125,7 @@ public class Field : IndexableField
     /// <exception cref="ArgumentException">if either the name or type is null, or if the field's type is
     ///     stored(), or if tokenized() is false, or if indexed() is false.</exception>
     /// <exception cref="NullReferenceException">if the tokenStream is null</exception>
-    public Field(string name, TokenStream tokenStream, IndexableFieldType type)
+    public Field(string name, TokenStream tokenStream, IIndexableFieldType type)
     {
         if (name == null)
         {
@@ -166,7 +166,7 @@ public class Field : IndexableField
     /// <param name="type">field type</param>
     /// <exception cref="ArgumentException">if the field name, value or type is null, or the field's type
     ///     is indexed().</exception>
-    public Field(string name, byte[] value, IndexableFieldType type) : this(name, value, 0, value.Length, type)
+    public Field(string name, byte[] value, IIndexableFieldType type) : this(name, value, 0, value.Length, type)
     {
     }
 
@@ -186,7 +186,7 @@ public class Field : IndexableField
     /// <param name="type">field type</param>
     /// <exception cref="ArgumentException">if the field name, value or type is null, or the field's type
     ///     is indexed().</exception>
-    public Field(string name, byte[] value, int offset, int length, IndexableFieldType type) : this(name, value != null ? new BytesRef(value, offset, length) : null, type)
+    public Field(string name, byte[] value, int offset, int length, IIndexableFieldType type) : this(name, value != null ? new BytesRef(value, offset, length) : null, type)
     {
     }
 
@@ -204,7 +204,7 @@ public class Field : IndexableField
     /// <param name="type">field type</param>
     /// <exception cref="ArgumentException">if the field name, bytes or type is null, or the field's type
     ///     is indexed().</exception>
-    public Field(string name, BytesRef bytes, IndexableFieldType type)
+    public Field(string name, BytesRef bytes, IIndexableFieldType type)
     {
         if (name == null)
         {
@@ -251,7 +251,7 @@ public class Field : IndexableField
     /// <exception cref="ArgumentException">if either the name, value or type is null, or if the field's
     ///     type is neither indexed() nor stored(), or if indexed() is false but storeTermVectors() is
     ///     true.</exception>
-    public Field(string name, ICharSequence value, IndexableFieldType type)
+    public Field(string name, ICharSequence value, IIndexableFieldType type)
     {
         if (name == null)
         {
@@ -287,7 +287,7 @@ public class Field : IndexableField
     /// <exception cref="ArgumentException">if either the name, value or type is null, or if the field's
     ///     type is neither indexed() nor stored(), or if indexed() is false but storeTermVectors() is
     ///     true.</exception>
-    public Field(string name, string value, IndexableFieldType type)
+    public Field(string name, string value, IIndexableFieldType type)
     {
         if (name == null)
         {
@@ -604,7 +604,7 @@ public class Field : IndexableField
     /// <summary>
     /// Returns the <see cref="Lucene.Documents.FieldType"/> for this field.
     /// </summary>
-    public virtual IndexableFieldType FieldType()
+    public virtual IIndexableFieldType FieldType()
     {
         return type;
     }
@@ -672,7 +672,7 @@ public class Field : IndexableField
 
     private sealed class BinaryTokenStream : TokenStream
     {
-        private readonly BytesTermAttribute bytesAtt;
+        private readonly IBytesTermAttribute bytesAtt;
         private bool used = true;
         private BytesRef value;
         /// <summary>
@@ -686,7 +686,7 @@ public class Field : IndexableField
         /// </summary>
         internal BinaryTokenStream()
         {
-            bytesAtt = AddAttribute<BytesTermAttribute>(typeof(BytesTermAttribute));
+            bytesAtt = AddAttribute<IBytesTermAttribute>(typeof(IBytesTermAttribute));
         }
 
         public void SetValue(BytesRef value)
@@ -720,8 +720,8 @@ public class Field : IndexableField
 
     private sealed class StringTokenStream : TokenStream
     {
-        private readonly CharTermAttribute termAttribute;
-        private readonly OffsetAttribute offsetAttribute;
+        private readonly ICharTermAttribute termAttribute;
+        private readonly IOffsetAttribute offsetAttribute;
         private bool used = true;
         private string value = null;
         /// <summary>
@@ -735,8 +735,8 @@ public class Field : IndexableField
         /// </summary>
         internal StringTokenStream()
         {
-            termAttribute = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-            offsetAttribute = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
+            termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         }
 
         /// <summary>

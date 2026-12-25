@@ -44,7 +44,7 @@ public class TestSpanCollection : LuceneTestCase
         searcher = NewSearcher(GetOnlyLeafReader(reader));
     }
 
-    private class TermCollector : SpanCollector
+    private class TermCollector : ISpanCollector
     {
         internal readonly HashSet<Term> terms = new HashSet<Term>();
         public virtual void CollectLeaf(PostingsEnum postings, int position, Term term)

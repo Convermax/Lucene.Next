@@ -19,7 +19,7 @@ namespace Lucene.Analysis.Snowball;
 /// <item><description>For other languages, see <c>LowerCaseFilter</c>.</description></item>
 /// </list>
 /// <para>
-/// Note: This filter is aware of the <see cref="KeywordAttribute"/>. To prevent certain terms from
+/// Note: This filter is aware of the <see cref="IKeywordAttribute"/>. To prevent certain terms from
 /// being passed to the stemmer <c>KeywordAttribute.IsKeyword()</c> should be set to <c>true</c> in a previous <see cref="Lucene.Analysis.TokenStream"/>.
 /// </para>
 /// <para>
@@ -29,13 +29,13 @@ namespace Lucene.Analysis.Snowball;
 public sealed class SnowballFilter : TokenFilter
 {
     private readonly SnowballStemmer stemmer;
-    private readonly CharTermAttribute termAtt;
-    private readonly KeywordAttribute keywordAttr;
+    private readonly ICharTermAttribute termAtt;
+    private readonly IKeywordAttribute keywordAttr;
     public SnowballFilter(TokenStream input, SnowballStemmer stemmer) : base(input)
     {
         this.stemmer = Objects.RequireNonNull(stemmer, "stemmer");
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
     }
 
     /// <summary>
@@ -51,8 +51,8 @@ public sealed class SnowballFilter : TokenFilter
     /// <param name="name">the name of a stemmer</param>
     public SnowballFilter(TokenStream @in, string name) : base(@in)
     {
-        termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        keywordAttr = AddAttribute<KeywordAttribute>(typeof(KeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
         Objects.RequireNonNull(name, "name");
         // it was called "German2" for eons, but snowball folded it into "German" and deleted "German2"
         // for now, don't annoy our users...

@@ -77,7 +77,7 @@ public class TestEarlyTermination : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<SimpleCollector, JavaVoid>
+    private sealed class AnonymousCollectorManager : ICollectorManager<SimpleCollector, JavaVoid>
     {
         public SimpleCollector NewCollector()
         {

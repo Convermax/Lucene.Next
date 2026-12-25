@@ -19,7 +19,7 @@ namespace Lucene.QueryParsers.Xml;
 /// expected to be thread-safe so that they can be used to simultaneously parse multiple XML
 /// documents.
 /// </summary>
-public interface QueryBuilder
+public interface IQueryBuilder
 {
     Query GetQuery(Element e);
 }

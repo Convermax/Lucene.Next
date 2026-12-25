@@ -17,7 +17,7 @@ namespace Lucene.Index;
 /// </summary>
 internal sealed class DocRangeCodecReader : FilterCodecReader
 {
-    private readonly Bits liveDocs;
+    private readonly IBits liveDocs;
     private readonly int numDocs;
     private readonly int start;
     private readonly int end;
@@ -30,7 +30,7 @@ internal sealed class DocRangeCodecReader : FilterCodecReader
             throw new InvalidOperationException("bad range [" + start + "," + end + ") maxDoc=" + @in.MaxDoc());
         // An output can legitimately own no document in this reader: a key missing here makes two cuts
         // land on the same offset.
-        Bits existing = @in.GetLiveDocs();
+        IBits existing = @in.GetLiveDocs();
         this.liveDocs = new RangeLiveDocs(existing, start, end, @in.MaxDoc());
         if (existing == null)
         {
@@ -61,14 +61,14 @@ internal sealed class DocRangeCodecReader : FilterCodecReader
     /// document would cost the whole segment's worth of bits once per output.
     /// </para>
     /// </summary>
-    internal sealed class RangeLiveDocs : Bits
+    internal sealed class RangeLiveDocs : IBits
     {
-        private readonly Bits liveDocs;
+        private readonly IBits liveDocs;
         private readonly int start;
         private readonly int end;
         private readonly int maxDoc;
 
-        internal RangeLiveDocs(Bits liveDocs, int start, int end, int maxDoc)
+        internal RangeLiveDocs(IBits liveDocs, int start, int end, int maxDoc)
         {
             this.liveDocs = liveDocs;
             this.start = start;
@@ -129,7 +129,7 @@ internal sealed class DocRangeCodecReader : FilterCodecReader
         return start == end ? null : @in.GetPointsReader();
     }
 
-    public override Bits GetLiveDocs()
+    public override IBits GetLiveDocs()
     {
         return liveDocs;
     }
@@ -190,12 +190,12 @@ internal sealed class DocRangeCodecReader : FilterCodecReader
         return new DocRangeKnnVectorsReader(vectors, start, end);
     }
 
-    public override CacheHelper GetCoreCacheHelper()
+    public override ICacheHelper GetCoreCacheHelper()
     {
         return null;
     }
 
-    public override CacheHelper GetReaderCacheHelper()
+    public override ICacheHelper GetReaderCacheHelper()
     {
         return null;
     }

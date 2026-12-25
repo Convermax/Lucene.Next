@@ -8,7 +8,7 @@ namespace Lucene.Search;
 
 /// <summary>
 /// <para>
-/// Uses <see cref="Lucene.Codecs.KnnVectorsReader.Search(string, byte[], KnnCollector, AcceptDocs)"/> to perform nearest
+/// Uses <see cref="Lucene.Codecs.KnnVectorsReader.Search(string, byte[], IKnnCollector, AcceptDocs)"/> to perform nearest
 /// neighbour search.
 /// </para>
 /// <para>
@@ -67,9 +67,9 @@ public class KnnByteVectorQuery : AbstractKnnVectorQuery
         this.target = Objects.RequireNonNull(target, "target");
     }
 
-    protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, KnnCollectorManager knnCollectorManager)
+    protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, IKnnCollectorManager knnCollectorManager)
     {
-        KnnCollector knnCollector = knnCollectorManager.NewCollector(visitedLimit, searchStrategy, context);
+        IKnnCollector knnCollector = knnCollectorManager.NewCollector(visitedLimit, searchStrategy, context);
         LeafReader reader = context.Reader();
         ByteVectorValues byteVectorValues = reader.GetByteVectorValues(field);
         if (byteVectorValues == null)
@@ -88,7 +88,7 @@ public class KnnByteVectorQuery : AbstractKnnVectorQuery
         return results != null ? results : NO_RESULTS;
     }
 
-    internal override VectorScorer CreateVectorScorer(LeafReaderContext context, FieldInfo fi)
+    internal override IVectorScorer CreateVectorScorer(LeafReaderContext context, FieldInfo fi)
     {
         LeafReader reader = context.Reader();
         ByteVectorValues vectorValues = reader.GetByteVectorValues(field);

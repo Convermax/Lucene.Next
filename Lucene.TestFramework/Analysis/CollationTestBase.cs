@@ -5,7 +5,6 @@ using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Search.BooleanClause;
 
 namespace Lucene.Tests.Analysis;
 
@@ -106,7 +105,7 @@ public abstract class CollationTestBase : LuceneTestCase
             string term = TestUtil.RandomSimpleString(Random());
             using (TokenStream ts = analyzer.TokenStream("fake", term))
             {
-                TermToBytesRefAttribute termAtt = ts.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+                ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
                 ts.Reset();
                 AssertTrue(ts.IncrementToken());
                 // ensure we make a copy of the actual bytes too
@@ -145,7 +144,7 @@ public abstract class CollationTestBase : LuceneTestCase
                     BytesRef expected = mapping.GetValue();
                     using (TokenStream ts = analyzer.TokenStream("fake", term))
                     {
-                        TermToBytesRefAttribute termAtt = ts.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
+                        ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
                         ts.Reset();
                         AssertTrue(ts.IncrementToken());
                         AssertEquals(expected, termAtt.GetBytesRef());

@@ -28,7 +28,7 @@ public sealed class AnalysisSPILoader<S>
             classloader = clazzClassloader;
         }
 
-        if (clazzClassloader != null && !ClassLoaderUtils.IsParentClassLoader(clazzClassloader, classloader))
+        if (clazzClassloader != null && !IClassLoaderUtils.IsParentClassLoader(clazzClassloader, classloader))
         {
             Reload(clazzClassloader);
         }

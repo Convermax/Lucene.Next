@@ -11,7 +11,7 @@ namespace Lucene.Index;
 /// <summary>
 /// Buffers up pending long[] per doc, sorts, then flushes when segment flushes.
 /// </summary>
-internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocValues>
+internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocValues>
 {
     // stream of all values
     private readonly PackedLongValues.Builder pending;

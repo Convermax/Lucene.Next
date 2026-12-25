@@ -3,7 +3,7 @@ namespace Lucene.Util.Automaton;
 /// <summary>
 /// A runnable automaton accepting byte array as input
 /// </summary>
-public interface ByteRunnable
+public interface IByteRunnable
 {
     /// <summary>
     /// Returns the state obtained by reading the given char from the given state. Returns -1 if not

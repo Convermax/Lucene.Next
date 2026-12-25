@@ -7,7 +7,6 @@ using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
-using static Lucene.Search.BooleanClause;
 
 using static Lucene.Support.MatcherAssert.Matchers;
 
@@ -52,9 +51,9 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     public virtual void TestDisjunctions()
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term(F1, "lucene")), BooleanClause.Occur.SHOULD);
-        bq.Add(new TermQuery(new Term(F2, "lucene")), BooleanClause.Occur.SHOULD);
-        bq.Add(new TermQuery(new Term(F2, "search")), BooleanClause.Occur.SHOULD);
+        bq.Add(new TermQuery(new Term(F1, "lucene")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term(F2, "lucene")), Occur.SHOULD);
+        bq.Add(new TermQuery(new Term(F2, "search")), Occur.SHOULD);
         Dictionary<int, int> tfs = GetDocCounts(scorerSearcher, bq.Build());
         // 3 documents
         AssertEquals(3, tfs.Count);
@@ -69,11 +68,11 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     public virtual void TestNestedDisjunctions()
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term(F1, "lucene")), BooleanClause.Occur.SHOULD);
+        bq.Add(new TermQuery(new Term(F1, "lucene")), Occur.SHOULD);
         BooleanQuery.Builder bq2 = new BooleanQuery.Builder();
-        bq2.Add(new TermQuery(new Term(F2, "lucene")), BooleanClause.Occur.SHOULD);
-        bq2.Add(new TermQuery(new Term(F2, "search")), BooleanClause.Occur.SHOULD);
-        bq.Add(bq2.Build(), BooleanClause.Occur.SHOULD);
+        bq2.Add(new TermQuery(new Term(F2, "lucene")), Occur.SHOULD);
+        bq2.Add(new TermQuery(new Term(F2, "search")), Occur.SHOULD);
+        bq.Add(bq2.Build(), Occur.SHOULD);
         Dictionary<int, int> tfs = GetDocCounts(scorerSearcher, bq.Build());
         // 3 documents
         AssertEquals(3, tfs.Count);
@@ -88,8 +87,8 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     public virtual void TestConjunctions()
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        bq.Add(new TermQuery(new Term(F2, "lucene")), BooleanClause.Occur.MUST);
-        bq.Add(new TermQuery(new Term(F2, "is")), BooleanClause.Occur.MUST);
+        bq.Add(new TermQuery(new Term(F2, "lucene")), Occur.MUST);
+        bq.Add(new TermQuery(new Term(F2, "is")), Occur.MUST);
         Dictionary<int, int> tfs = GetDocCounts(scorerSearcher, bq.Build());
         // 3 documents
         AssertEquals(3, tfs.Count);
@@ -114,7 +113,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         return searcher.Search(query, new AnonymousCollectorManager());
     }
 
-    private sealed class AnonymousCollectorManager : CollectorManager<MyCollector, Dictionary<int, int>>
+    private sealed class AnonymousCollectorManager : ICollectorManager<MyCollector, Dictionary<int, int>>
     {
         public MyCollector NewCollector()
         {
@@ -141,7 +140,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         {
         }
 
-        public override LeafCollector GetLeafCollector(LeafReaderContext context)
+        public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             int docBase = context.docBase;
             return new AnonymousFilterLeafCollector(base.GetLeafCollector(context), this, docBase);
@@ -173,7 +172,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
 
             private readonly MyCollector pclass;
             private readonly int docBase;
-            public AnonymousFilterLeafCollector(LeafCollector @in, MyCollector pclass, int docBase) : base(@in)
+            public AnonymousFilterLeafCollector(ILeafCollector @in, MyCollector pclass, int docBase) : base(@in)
             {
                 this.pclass = pclass;
                 this.docBase = docBase;
@@ -266,7 +265,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         internal readonly AtomicInt32 numHits = new AtomicInt32();
     }
 
-    private class ScorerSummarizingCollectorManager : CollectorManager<ScorerSummarizingCollector, ScoreSummary>
+    private class ScorerSummarizingCollectorManager : ICollectorManager<ScorerSummarizingCollector, ScoreSummary>
     {
         public virtual ScorerSummarizingCollector NewCollector()
         {
@@ -286,7 +285,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         }
     }
 
-    private class ScorerSummarizingCollector : Collector
+    private class ScorerSummarizingCollector : ICollector
     {
         internal readonly ScoreSummary scoreSummary = new ScoreSummary();
         public virtual ScoreMode ScoreMode()
@@ -294,12 +293,12 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
             return Lucene.Search.ScoreMode.COMPLETE;
         }
 
-        public virtual LeafCollector GetLeafCollector(LeafReaderContext context)
+        public virtual ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
             return new AnonymousLeafCollector(this);
         }
 
-        private sealed class AnonymousLeafCollector : LeafCollector
+        private sealed class AnonymousLeafCollector : ILeafCollector
         {
             public void SetScorer(Scorable scorer)
             {

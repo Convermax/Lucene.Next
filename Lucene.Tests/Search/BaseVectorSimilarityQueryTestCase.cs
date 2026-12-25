@@ -121,7 +121,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
     {
         KnnSearchStrategy strategy = new KnnSearchStrategy.Hnsw(7);
         Q query = GetVectorQuery("field", GetRandomVector(dim), 0.5F, 0.5F, null, strategy);
-        KnnCollector collector = query.GetKnnCollectorManager().NewCollector(int.MaxValue, null, null);
+        IKnnCollector collector = query.GetKnnCollectorManager().NewCollector(int.MaxValue, null, null);
         AssertSame(strategy, collector.GetSearchStrategy());
     }
 

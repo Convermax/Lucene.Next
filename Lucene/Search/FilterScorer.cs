@@ -9,7 +9,7 @@ namespace Lucene.Search;
 /// versions that pass all requests to the contained scorer. Subclasses of <c>FilterScorer</c> may
 /// further override some of these methods and may also provide additional methods and fields.
 /// </summary>
-public abstract class FilterScorer : Scorer, Unwrappable<Scorer>
+public abstract class FilterScorer : Scorer, IUnwrappable<Scorer>
 {
     protected readonly Scorer @in;
     /// <summary>

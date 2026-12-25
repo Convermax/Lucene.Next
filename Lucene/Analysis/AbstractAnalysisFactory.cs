@@ -311,7 +311,7 @@ public abstract class AbstractAnalysisFactory
     /// Returns as <see cref="CharArraySet"/> from wordFiles, which can be a comma-separated list of
     /// filenames
     /// </summary>
-    protected CharArraySet GetWordSet(ResourceLoader loader, string wordFiles, bool ignoreCase)
+    protected CharArraySet GetWordSet(IResourceLoader loader, string wordFiles, bool ignoreCase)
     {
         IList<string> files = SplitFileNames(wordFiles);
         CharArraySet words = null;
@@ -333,16 +333,16 @@ public abstract class AbstractAnalysisFactory
     /// <summary>
     /// Returns the resource's lines (with content treated as UTF-8)
     /// </summary>
-    protected IList<string> GetLines(ResourceLoader loader, string resource)
+    protected IList<string> GetLines(IResourceLoader loader, string resource)
     {
         return WordlistLoader.GetLines(loader.OpenResource(resource), Encoding.UTF8);
     }
 
     /// <summary>
-    /// same as <see cref="GetWordSet(ResourceLoader, string, bool)"/>, except the input is in snowball
+    /// same as <see cref="GetWordSet(IResourceLoader, string, bool)"/>, except the input is in snowball
     /// format.
     /// </summary>
-    protected CharArraySet GetSnowballWordSet(ResourceLoader loader, string wordFiles, bool ignoreCase)
+    protected CharArraySet GetSnowballWordSet(IResourceLoader loader, string wordFiles, bool ignoreCase)
     {
         IList<string> files = SplitFileNames(wordFiles);
         CharArraySet words = null;

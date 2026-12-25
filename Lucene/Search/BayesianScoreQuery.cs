@@ -156,7 +156,7 @@ public sealed class BayesianScoreQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        query.Visit(visitor.GetSubVisitor(BooleanClause.Occur.MUST, this));
+        query.Visit(visitor.GetSubVisitor(Occur.MUST, this));
     }
 
     public override string ToString(string field)
@@ -199,7 +199,7 @@ public sealed class BayesianScoreQuery : Query
             this.innerWeight = innerWeight;
         }
 
-        public override Matches Matches(LeafReaderContext context, int doc)
+        public override IMatches Matches(LeafReaderContext context, int doc)
         {
             return innerWeight.Matches(context, doc);
         }

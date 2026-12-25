@@ -15,7 +15,7 @@ public class TestPolygon2D : LuceneTestCase
         Polygon hole = new Polygon(new double[] { -10, -10, 10, 10, -10 }, new double[] { -10, 10, 10, -10, -10 });
         Polygon outer = new Polygon(new double[] { -50, -50, 50, 50, -50 }, new double[] { -50, 50, 50, -50, -50 }, hole);
         Polygon island = new Polygon(new double[] { -5, -5, 5, 5, -5 }, new double[] { -5, 5, 5, -5, -5 });
-        Component2D polygon = LatLonGeometry.Create(outer, island);
+        IComponent2D polygon = LatLonGeometry.Create(outer, island);
         // contains(point)
         // on the island
         AssertTrue(polygon.Contains(-2, 2));
@@ -83,7 +83,7 @@ public class TestPolygon2D : LuceneTestCase
         // 5;
         double yMax = 1;
         // test cell crossing poly
-        Component2D polygon = Polygon2D.Create(new Polygon(py, px));
+        IComponent2D polygon = Polygon2D.Create(new Polygon(py, px));
         AssertEquals(Relation.CELL_CROSSES_QUERY, polygon.Relate(yMin, yMax, xMin, xMax));
     }
 
@@ -91,7 +91,7 @@ public class TestPolygon2D : LuceneTestCase
     {
         for (int i = 0; i < 100; i++)
         {
-            Component2D polygon = Polygon2D.Create(NextPolygon());
+            IComponent2D polygon = Polygon2D.Create(NextPolygon());
             for (int j = 0; j < 100; j++)
             {
                 double latitude = NextLatitude();
@@ -112,7 +112,7 @@ public class TestPolygon2D : LuceneTestCase
         for (int i = 0; i < 100; i++)
         {
             Polygon polygon = NextPolygon();
-            Component2D impl = Polygon2D.Create(polygon);
+            IComponent2D impl = Polygon2D.Create(polygon);
             for (int j = 0; j < 100; j++)
             {
                 double[] point = GeoTestUtil.NextPointNear(polygon);
@@ -137,7 +137,7 @@ public class TestPolygon2D : LuceneTestCase
         for (int i = 0; i < iters; i++)
         {
             Polygon polygon = NextPolygon();
-            Component2D impl = Polygon2D.Create(polygon);
+            IComponent2D impl = Polygon2D.Create(polygon);
             for (int j = 0; j < 100; j++)
             {
                 Rectangle rectangle = GeoTestUtil.NextBoxNear(polygon);
@@ -187,7 +187,7 @@ public class TestPolygon2D : LuceneTestCase
         for (int i = 0; i < 1000; i++)
         {
             Polygon polygon = NextPolygon();
-            Component2D impl = Polygon2D.Create(polygon);
+            IComponent2D impl = Polygon2D.Create(polygon);
             for (int j = 0; j < 10; j++)
             {
                 Rectangle rectangle = GeoTestUtil.NextBoxNear(polygon);
@@ -236,7 +236,7 @@ public class TestPolygon2D : LuceneTestCase
         for (int i = 0; i < iters; i++)
         {
             Polygon polygon = NextPolygon();
-            Component2D impl = Polygon2D.Create(polygon);
+            IComponent2D impl = Polygon2D.Create(polygon);
             int innerIters = AtLeast(10);
             for (int j = 0; j < innerIters; j++)
             {
@@ -288,7 +288,7 @@ public class TestPolygon2D : LuceneTestCase
         for (int i = 0; i < 100; i++)
         {
             Polygon polygon = NextPolygon();
-            Component2D impl = Polygon2D.Create(polygon);
+            IComponent2D impl = Polygon2D.Create(polygon);
             for (int j = 0; j < 10; j++)
             {
                 Rectangle rectangle = GeoTestUtil.NextBoxNear(polygon);
@@ -332,7 +332,7 @@ public class TestPolygon2D : LuceneTestCase
     /// </summary>
     public virtual void TestEdgeInsideness()
     {
-        Component2D poly = Polygon2D.Create(new Polygon(new double[] { -2, -2, 2, 2, -2 }, new double[] { -2, 2, 2, -2, -2 }));
+        IComponent2D poly = Polygon2D.Create(new Polygon(new double[] { -2, -2, 2, 2, -2 }, new double[] { -2, 2, 2, -2, -2 }));
         // bottom left corner: true
         AssertTrue(poly.Contains(-2, -2));
         // bottom right corner: true
@@ -372,7 +372,7 @@ public class TestPolygon2D : LuceneTestCase
     /// </summary>
     public virtual void TestIntersectsSameEdge()
     {
-        Component2D poly = Polygon2D.Create(new Polygon(new double[] { -2, -2, 2, 2, -2 }, new double[] { -2, 2, 2, -2, -2 }));
+        IComponent2D poly = Polygon2D.Create(new Polygon(new double[] { -2, -2, 2, 2, -2 }, new double[] { -2, 2, 2, -2, -2 }));
         // line inside edge
         AssertTrue(poly.ContainsTriangle(-1, -1, 1, 1, -1, -1));
         AssertTrue(poly.ContainsTriangle(-2, -2, 2, 2, -2, -2));
@@ -410,7 +410,7 @@ public class TestPolygon2D : LuceneTestCase
                 polygon = NextPolygon();
             }
 
-            Component2D impl = Polygon2D.Create(polygon);
+            IComponent2D impl = Polygon2D.Create(polygon);
             // random lat/lons against polygon
             for (int j = 0; j < 1000; j++)
             {
@@ -429,7 +429,7 @@ public class TestPolygon2D : LuceneTestCase
         for (int i = 0; i < 100; ++i)
         {
             Polygon polygon = NextPolygon();
-            Component2D impl = Polygon2D.Create(polygon);
+            IComponent2D impl = Polygon2D.Create(polygon);
             for (int j = 0; j < 100; j++)
             {
                 double[] a = NextPointNear(polygon);
@@ -447,7 +447,7 @@ public class TestPolygon2D : LuceneTestCase
     public virtual void TestRelateTriangleContainsPolygon()
     {
         Polygon polygon = new Polygon(new double[] { 0, 0, 1, 1, 0 }, new double[] { 0, 1, 1, 0, 0 });
-        Component2D impl = Polygon2D.Create(polygon);
+        IComponent2D impl = Polygon2D.Create(polygon);
         AssertTrue(impl.IntersectsTriangle(-10, -1, 2, -1, 10, 10));
     }
 
@@ -461,7 +461,7 @@ public class TestPolygon2D : LuceneTestCase
             // random number of vertices
             int numVertices = RandomNumbers.RandomIntBetween(Random(), 100, 1000);
             Polygon polygon = CreateRegularPolygon(0, 0, randomRadius, numVertices);
-            Component2D impl = Polygon2D.Create(polygon);
+            IComponent2D impl = Polygon2D.Create(polygon);
             // create and test a simple tessellation
             for (int j = 1; j < numVertices; ++j)
             {
@@ -496,7 +496,7 @@ public class TestPolygon2D : LuceneTestCase
     public virtual void TestLineCrossingPolygonPoints()
     {
         Polygon p = new Polygon(new double[] { 0, -1, 0, 1, 0 }, new double[] { -1, 0, 1, 0, -1 });
-        Component2D polygon2D = Polygon2D.Create(p);
+        IComponent2D polygon2D = Polygon2D.Create(p);
         bool intersects = polygon2D.IntersectsTriangle(GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(-1.5)), GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(0)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(1.5)), GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(0)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(-1.5)), GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(0)));
         AssertTrue(intersects);
     }
@@ -504,7 +504,7 @@ public class TestPolygon2D : LuceneTestCase
     public virtual void TestRandomLineCrossingPolygon()
     {
         Polygon p = GeoTestUtil.CreateRegularPolygon(0, 0, 1000, TestUtil.NextInt(Random(), 100, 10000));
-        Component2D polygon2D = Polygon2D.Create(p);
+        IComponent2D polygon2D = Polygon2D.Create(p);
         for (int i = 0; i < 1000; i++)
         {
             double longitude = GeoTestUtil.NextLongitude();

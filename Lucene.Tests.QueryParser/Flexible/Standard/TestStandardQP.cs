@@ -39,12 +39,12 @@ public class TestStandardQP : QueryParserTestBase
         return qp.Parse(query, GetDefaultField());
     }
 
-    public override CommonQueryParserConfiguration GetParserConfig(Analyzer a)
+    public override ICommonQueryParserConfiguration GetParserConfig(Analyzer a)
     {
         return GetParser(a);
     }
 
-    public override Query GetQuery(string query, CommonQueryParserConfiguration cqpC)
+    public override Query GetQuery(string query, ICommonQueryParserConfiguration cqpC)
     {
         if (Asserts.Enabled && !(cqpC != null))
             throw new InvalidOperationException("Parameter must not be null");
@@ -64,7 +64,7 @@ public class TestStandardQP : QueryParserTestBase
         return exception is QueryNodeException;
     }
 
-    public override void SetDefaultOperatorOR(CommonQueryParserConfiguration cqpC)
+    public override void SetDefaultOperatorOR(ICommonQueryParserConfiguration cqpC)
     {
         if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("(cqpCisStandardQueryParser)");
@@ -72,7 +72,7 @@ public class TestStandardQP : QueryParserTestBase
         qp.SetDefaultOperator(Operator.OR);
     }
 
-    public override void SetDefaultOperatorAND(CommonQueryParserConfiguration cqpC)
+    public override void SetDefaultOperatorAND(ICommonQueryParserConfiguration cqpC)
     {
         if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("(cqpCisStandardQueryParser)");
@@ -80,12 +80,12 @@ public class TestStandardQP : QueryParserTestBase
         qp.SetDefaultOperator(Operator.AND);
     }
 
-    public override void SetAutoGeneratePhraseQueries(CommonQueryParserConfiguration cqpC, bool value)
+    public override void SetAutoGeneratePhraseQueries(ICommonQueryParserConfiguration cqpC, bool value)
     {
         throw new NotSupportedException();
     }
 
-    public override void SetDateResolution(CommonQueryParserConfiguration cqpC, CharSequence field, Resolution value)
+    public override void SetDateResolution(ICommonQueryParserConfiguration cqpC, CharSequence field, Resolution value)
     {
         if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("(cqpCisStandardQueryParser)");
@@ -131,7 +131,7 @@ public class TestStandardQP : QueryParserTestBase
 
     public override void TestEscapedWildcard()
     {
-        CommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
+        ICommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
         // TODO not correct!!
         WildcardQuery q = new WildcardQuery(new Term("field", "foo?ba?r"));
         AssertEquals(q, GetQuery("foo\\?ba?r", qp));
@@ -166,8 +166,8 @@ public class TestStandardQP : QueryParserTestBase
         /* ordinary behavior, synonyms form uncoordinated boolean query */
         StandardQueryParser dumb = GetParser(new Analyzer1());
         BooleanQuery.Builder expanded = new BooleanQuery.Builder();
-        expanded.Add(new TermQuery(new Term("field", "dogs")), BooleanClause.Occur.SHOULD);
-        expanded.Add(new TermQuery(new Term("field", "dog")), BooleanClause.Occur.SHOULD);
+        expanded.Add(new TermQuery(new Term("field", "dogs")), Occur.SHOULD);
+        expanded.Add(new TermQuery(new Term("field", "dog")), Occur.SHOULD);
         AssertEquals(expanded.Build(), dumb.Parse("\"dogs\"", "field"));
         /* even with the phrase operator the behavior is the same */
         AssertEquals(expanded.Build(), dumb.Parse("dogs", "field")); /* custom behavior, the synonyms are expanded, unless you use quote operator */ // TODO test something like "SmartQueryParser()"
@@ -179,7 +179,7 @@ public class TestStandardQP : QueryParserTestBase
     {
         base.TestQPA();
         AssertQueryEquals("term phrase term", qpAnalyzer, "term (phrase1 phrase2) term");
-        CommonQueryParserConfiguration cqpc = GetParserConfig(qpAnalyzer);
+        ICommonQueryParserConfiguration cqpc = GetParserConfig(qpAnalyzer);
         SetDefaultOperatorAND(cqpc);
         AssertQueryEquals(cqpc, "field", "term phrase term", "+term +(+phrase1 +phrase2) +term");
     }

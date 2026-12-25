@@ -10,8 +10,7 @@ using Lucene.Util;
 using Lucene.Util.Quantization;
 using static Lucene.Codecs.Lucene104.Lucene104ScalarQuantizedVectorsFormat;
 using static Lucene.Search.DocIdSetIterator;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues;
-using static Lucene.Util.Quantization.QuantizedByteVectorValues.ScalarEncoding;
+using static Lucene.Util.Quantization.ScalarEncoding;
 
 using static Lucene.Support.MatcherAssert.Matchers;
 
@@ -65,7 +64,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     Query q = new KnnFloatVectorQuery(fieldName, queryVector, k);
                     TopDocs collectedDocs = searcher.Search(q, k);
                     AssertEquals(k, collectedDocs.totalHits.value);
-                    AssertEquals(TotalHits.Relation.EQUAL_TO, collectedDocs.totalHits.relation);
+                    AssertEquals(TotalHitsRelation.EQUAL_TO, collectedDocs.totalHits.relation);
                 }
             }
         }
@@ -102,7 +101,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     Query q = new KnnFloat16VectorQuery(fieldName, queryVector, k);
                     TopDocs collectedDocs = searcher.Search(q, k);
                     AssertEquals(k, collectedDocs.totalHits.value);
-                    AssertEquals(TotalHits.Relation.EQUAL_TO, collectedDocs.totalHits.relation);
+                    AssertEquals(TotalHitsRelation.EQUAL_TO, collectedDocs.totalHits.relation);
                 }
             }
         }
@@ -569,7 +568,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                 KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader().UnwrapReaderForField(field);
                 Float16VectorValues float16VectorValues = knnVectorsReader.GetFloat16VectorValues(field);
                 AssertNotNull(float16VectorValues);
-                VectorScorer scorer = float16VectorValues.Scorer(query);
+                IVectorScorer scorer = float16VectorValues.Scorer(query);
                 AssertNotNull(scorer);
                 DocIdSetIterator iterator = scorer.GetEnumerator();
                 for (int doc = iterator.NextDoc(); doc != NO_MORE_DOCS; doc = iterator.NextDoc())

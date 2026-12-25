@@ -51,7 +51,7 @@ public class TestPrefixRandom : LuceneTestCase
             prefix = term.Bytes();
         }
 
-        protected override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+        protected internal override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
             return new SimplePrefixTermsEnum(terms.GetEnumerator(), prefix);
         }

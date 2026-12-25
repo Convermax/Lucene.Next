@@ -14,7 +14,7 @@ namespace Lucene.Search;
 /// in <c>[0, 1]</c>; with higher values producing better recall using more graph exploration.
 /// </para>
 /// <para>
-/// Note: Some functions of this class deviate from <see cref="KnnCollector"/>, and should be used with
+/// Note: Some functions of this class deviate from <see cref="IKnnCollector"/>, and should be used with
 /// queries that are aware of the differences (like <see cref="ByteVectorSimilarityQuery"/> and <see cref="FloatVectorSimilarityQuery"/>).
 /// </para>
 /// <list type="bullet">
@@ -89,7 +89,7 @@ internal class VectorSimilarityCollector : AbstractKnnCollector
     {
         // Results are not returned in a sorted order to prevent unnecessary calculations (because we do
         // not need to maintain the topK)
-        TotalHits.Relation relation = EarlyTerminated() ? TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO : TotalHits.Relation.EQUAL_TO;
+        TotalHitsRelation relation = EarlyTerminated() ? TotalHitsRelation.GREATER_THAN_OR_EQUAL_TO : TotalHitsRelation.EQUAL_TO;
         return new TopDocs(new TotalHits(VisitedCount(), relation), scoreDocList.ToArray());
     }
 

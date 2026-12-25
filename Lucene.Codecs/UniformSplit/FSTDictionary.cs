@@ -9,10 +9,10 @@ namespace Lucene.Codecs.UniformSplit;
 /// Immutable stateless <c>FST</c>-based index dictionary kept in memory.
 /// </para>
 /// <para>
-/// Use <see cref="Lucene.Codecs.UniformSplit.IndexDictionary.Builder"/> to build the <see cref="IndexDictionary"/>.
+/// Use <see cref="Lucene.Codecs.UniformSplit.IIndexDictionary.IBuilder"/> to build the <see cref="IIndexDictionary"/>.
 /// </para>
 /// <para>
-/// Create a stateful <c>IndexDictionary.Browser</c> to seek a term in this <see cref="IndexDictionary"/> and get its corresponding block file pointer to the terms block file.
+/// Create a stateful <c>IndexDictionary.Browser</c> to seek a term in this <see cref="IIndexDictionary"/> and get its corresponding block file pointer to the terms block file.
 /// </para>
 /// <para>
 /// Its greatest advantage is to be very compact in memory thanks to both the compaction of the
@@ -23,7 +23,7 @@ namespace Lucene.Codecs.UniformSplit;
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-public class FSTDictionary : IndexDictionary
+public class FSTDictionary : IIndexDictionary
 {
     protected readonly FST<Long> fst;
     protected FSTDictionary(FST<Long> fst)
@@ -41,7 +41,7 @@ public class FSTDictionary : IndexDictionary
         {
             ByteBuffersDataOutput bytesDataOutput = ByteBuffersDataOutput.NewResettableInstance();
             fst.Save(bytesDataOutput, bytesDataOutput);
-            WritableBytes encodedBytes = blockEncoder(bytesDataOutput.ToDataInput(), bytesDataOutput.Size());
+            IWritableBytes encodedBytes = blockEncoder(bytesDataOutput.ToDataInput(), bytesDataOutput.Size());
             output.WriteVLong(encodedBytes.Size());
             encodedBytes.WriteTo(output);
         }
@@ -93,7 +93,7 @@ public class FSTDictionary : IndexDictionary
     /// Stateful <see cref="Browser"/> to seek a term in this <see cref="FSTDictionary"/> and get its corresponding
     /// block file pointer in the block file.
     /// </summary>
-    public class BrowserClass : IndexDictionary.BrowserInterface
+    public class BrowserClass : IIndexDictionary.BrowserInterface
     {
         protected readonly BytesRefFSTEnum<Long> fstEnum;
         public virtual long SeekBlock(BytesRef term)
@@ -123,7 +123,7 @@ public class FSTDictionary : IndexDictionary
         /// Lazy loaded immutable index dictionary FST. The FST is either kept off-heap, or hold in RAM
         /// on-heap.
         /// </summary>
-        protected IndexDictionary dictionary;
+        protected IIndexDictionary dictionary;
         public BrowserSupplier(IndexInput dictionaryInput, long dictionaryStartFP, BlockDecoder blockDecoder, bool isFSTOnHeap)
         {
             this.dictionaryInput = dictionaryInput.Clone();
@@ -132,7 +132,7 @@ public class FSTDictionary : IndexDictionary
             this.isFSTOnHeap = isFSTOnHeap;
         }
 
-        public virtual IndexDictionary.BrowserInterface Get()
+        public virtual IIndexDictionary.BrowserInterface Get()
         {
             // This double-check idiom does not require the dictionary to be volatile
             // because it is immutable. See section "Double-Checked Locking Immutable Objects"
@@ -156,14 +156,14 @@ public class FSTDictionary : IndexDictionary
     /// Builds an immutable <see cref="FSTDictionary"/>.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public class Builder : IndexDictionary.Builder
+    public class Builder : IIndexDictionary.IBuilder
     {
         protected readonly FSTCompiler<Long> fstCompiler;
         protected readonly IntsRefBuilder scratchInts;
         public Builder()
         {
             PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
-            fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
+            fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.BYTE1, outputs).Build();
             scratchInts = new IntsRefBuilder();
         }
 
@@ -177,13 +177,13 @@ public class FSTDictionary : IndexDictionary
             return new FSTDictionary(FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()));
         }
 
-        IndexDictionary IndexDictionary.Builder.Build()
+        IIndexDictionary IIndexDictionary.IBuilder.Build()
         {
             return Build();
         }
     }
 
-    IndexDictionary.BrowserInterface IndexDictionary.Browser()
+    IIndexDictionary.BrowserInterface IIndexDictionary.Browser()
     {
         return Browser();
     }

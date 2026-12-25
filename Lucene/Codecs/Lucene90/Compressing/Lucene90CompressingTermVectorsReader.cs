@@ -243,7 +243,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         return new Lucene90CompressingTermVectorsReader(this);
     }
 
-    private static RandomAccessInput Slice(IndexInput @in)
+    private static IRandomAccessInput Slice(IndexInput @in)
     {
         int length = @in.ReadVInt();
         byte[] bytes = new byte[length];
@@ -361,7 +361,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             }
 
             ++totalDistinctFields;
-            PackedInts.ReaderIterator it = PackedInts.GetReaderIteratorNoHeader(vectorsStream, PackedInts.Format.PACKED, packedIntsVersion, totalDistinctFields, bitsPerFieldNum, 1);
+            PackedInts.IReaderIterator it = PackedInts.GetReaderIteratorNoHeader(vectorsStream, PackedInts.Format.PACKED, packedIntsVersion, totalDistinctFields, bitsPerFieldNum, 1);
             fieldNums = new int[totalDistinctFields];
             for (int i = 0; i < totalDistinctFields; ++i)
             {
