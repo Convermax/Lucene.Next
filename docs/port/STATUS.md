@@ -75,30 +75,30 @@ On 2026-12-25, both on the same index of 200,000 made-up products, with `MMapDir
 
 | | Java | Before | Here | Here to Java |
 | --- | --- | --- | --- | --- |
-| Indexing a product with term vectors | 39 | 38 | 38 | 0.99 |
-| Merging, per product | 4.0 | 2.5 | 2.5 | 0.61 |
-| Twenty stored documents | 228 | 140 | 140 | 0.62 |
-| Words that start with a text | 458 | 534 | 532 | 1.16 |
-| A frequent word | 50 | 63 | 56 | 1.13 |
-| Three words, all required | 44 | 62 | 57 | 1.29 |
-| Five words, any of them | 102 | 148 | 141 | 1.38 |
-| A phrase | 398 | 484 | 458 | 1.15 |
-| The twenty nearest vectors | 20 | 21 | 22 | 1.10 |
-| Every value of a field | 159 | 222 | 213 | 1.34 |
-| A frequent word and a price range | 284 | 390 | 308 | 1.08 |
-| A frequent word, sorted by a text | 244 | 425 | 278 | 1.14 |
-| A frequent word, sorted by a number | 59 | 83 | 82 | 1.40 |
-| A range without an index on it | 51 | 134 | 128 | 2.51 |
+| Indexing a product with term vectors | 39 | 38 | 38 | 0.97 |
+| Merging, per product | 3.8 | 2.5 | 2.4 | 0.63 |
+| Twenty stored documents | 244 | 140 | 142 | 0.58 |
+| Words that start with a text | 563 | 531 | 537 | 0.95 |
+| A frequent word | 51 | 63 | 56 | 1.09 |
+| Three words, all required | 45 | 62 | 57 | 1.25 |
+| Five words, any of them | 103 | 148 | 143 | 1.38 |
+| A phrase | 417 | 476 | 456 | 1.09 |
+| The twenty nearest vectors | 20 | 22 | 22 | 1.08 |
+| Every value of a field | 160 | 221 | 213 | 1.33 |
+| A frequent word and a price range | 271 | 388 | 304 | 1.12 |
+| A frequent word, sorted by a text | 247 | 426 | 279 | 1.13 |
+| A frequent word, sorted by a number | 58 | 85 | 81 | 1.40 |
+| A range without an index on it | 51 | 134 | 129 | 2.53 |
 
 | Each match with its score, one by one | Java | Before | Here | Here to Java |
 | --- | --- | --- | --- | --- |
-| A frequent word | 197 | 352 | 207 | 1.05 |
-| Two words, both required | 196 | 306 | 250 | 1.28 |
-| Five words, any of them | 1,307 | 1,779 | 1,269 | 0.97 |
-| A phrase | 414 | 466 | 438 | 1.06 |
-| Words that start with a text | 4,517 | 5,224 | 4,274 | 0.95 |
-| The same with `ConstantScoreRewrite` | 1,152 | 1,156 | 1,035 | 0.90 |
-| All products, with a word as the filter | 209 | 182 | 162 | 0.77 |
+| A frequent word | 201 | 352 | 207 | 1.03 |
+| Two words, both required | 209 | 305 | 246 | 1.18 |
+| Five words, any of them | 1,312 | 1,799 | 1,285 | 0.98 |
+| A phrase | 403 | 465 | 441 | 1.09 |
+| Words that start with a text | 4,500 | 5,172 | 4,272 | 0.95 |
+| The same with `ConstantScoreRewrite` | 1,265 | 1,126 | 1,034 | 0.82 |
+| All products, with a word as the filter | 222 | 179 | 156 | 0.70 |
 
 Before the first comparison the range without an index took 262 µs, every value of a field 698 and the nearest vectors 36. Then values came to be read by the block (`DirectBlock`), and vectors to be compared where they are in the mapped file. After it came the walk over matches: the score of a word, the norms, the heap of a disjunction, the collector of a sorted search. [../performance.md](../performance.md), "What the JIT leaves undone", says how.
 
@@ -111,7 +111,7 @@ Before the first comparison the range without an index took 262 µs, every value
 | A frequent word, one by one | 199 | 309 | 204 | 1.03 |
 | Two words, both required, one by one | 177 | 229 | 203 | 1.15 |
 
-This also moves what nobody touched. Reading a term vector after all these searches takes 14.5 µs instead of 13.5, and alone 13, as before.
+This also moves what nobody touched. Reading a term vector after all these searches takes 13.9 µs instead of 13.5, and alone 13, as before.
 
 **With `NIOFSDirectory`** the same searches gained as much: a frequent word one by one 438 to 296, five words 2,208 to 1,676, a word and a price range 545 to 468, one sorted by a text 586 to 450.
 
