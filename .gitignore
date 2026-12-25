@@ -396,3 +396,7 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# What belongs to one machine or to whoever works here: settings for the tools (.env.example), and notes that are not for this repository (AGENTS.md)
+/.env
+/internal/
