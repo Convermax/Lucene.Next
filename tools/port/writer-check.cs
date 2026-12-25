@@ -438,16 +438,15 @@ void Culture()
 void Disk()
 {
     if (!OperatingSystem.IsLinux()) { Console.WriteLine("-      disk       only Linux counts disk flushes, run it there"); return; }
-    // a drive that survives a power failure by itself says "write through", and the kernel sends it no flush. strace -e fsync shows the calls there
-    if (!System.IO.Directory.EnumerateDirectories("/sys/block").Any(disk => System.IO.Directory.Exists(disk + "/device") && File.ReadAllText(disk + "/queue/write_cache").StartsWith("write back")))
-    {
-        Console.WriteLine("-      disk       the drives here need no flush, so there is none to count");
-        return;
-    }
+    // a drive that survives a power failure by itself gets no flush from the kernel, and neither does one that is mounted without barriers. strace -e fsync
+    // shows the calls there
+    long before = Flushes();
+    using (FileStream file = File.Create(Path.Combine(root, "file"))) { file.WriteByte(1); file.Flush(true); }
+    if (Flushes() == before) { Console.WriteLine("-      disk       the kernel sends no flush to this drive, so there is none to count"); return; }
 
     using FSDirectory directory = FSDirectory.Open(new DirectoryInfo(Path.Combine(root, "disk")));
     using IndexWriter writer = new(directory, Config());
-    long before = Flushes();
+    before = Flushes();
     for (int i = 0; i < 20; i++) { Add(writer, i.ToString()); writer.Commit(); }
     long flushes = Flushes() - before;
     Report("disk", flushes >= 20, $"{flushes} disk flushes for 20 commits into {root}");
