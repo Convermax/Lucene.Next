@@ -54,6 +54,8 @@ node tools/port/run-tests.mjs compare tools/port/baseline/Lucene.Tests.tsv .tmp/
 
 The first build takes up to five minutes. With 9 jobs on a quiet machine `Lucene.Tests` takes about 8 minutes, all seven projects about 12, and twice that beside somebody else's work. The runner prints one line at the end; until then `<out>.tsv.log` grows, which also holds the failure texts. `--filter <regex>` picks classes by name.
 
+Tests that were skipped are in `<out>.tsv.skipped`, each with its reason.
+
 **How much to run.** After a change: the gate, and the classes that test what you touched. All of `Lucene.Tests` only when the change is in something that much of the library uses. All seven projects before a release, and after a change to a stand-in in `Lucene.Support`: they have callers where you do not expect them.
 
 **Hardly any test fails, and one or two do at random.** A total says nothing; `compare` does. The baseline lists every test that failed in at least one of several runs of the same code, so what `compare` calls worse deserves a look. When your change makes tests pass, or fail for a reason you accept, run the project three times, `merge` the runs into a new baseline and commit it with the change:
@@ -90,13 +92,39 @@ We looked at others in December 2026. NUnit, MSTest and TUnit want an attribute 
 
 ### The nightly tests
 
-More than 200 tests run only with `tests.nightly=true`, and others then do ten times as much:
+302 tests in 137 classes run only with `tests.nightly=true`, and others then do ten times as much:
 
 ```
-env tests.nightly=true node tools/port/run-tests.mjs run . Lucene.Tests .tmp/run/nightly.tsv --jobs 8
+env tests.nightly=true tests.timeout=3600000 node tools/port/run-tests.mjs run . Lucene.Tests .tmp/run/nightly.tsv --jobs 8 --timeout 3600
 ```
 
-A test then gets 300 seconds and a class 600. `Lucene.Tests` takes about 40 minutes this way, all seven projects less than an hour. Some twenty classes run out of time, which is no failure; the first complete runs, on 2026-12-24, had no crash.
+`tests.timeout` is the limit of one test in milliseconds, `--timeout` that of a class in seconds. Without them they are 300 and 600 seconds at night, which is too little for six classes; the longest, `TestLucene90DocValuesFormatMergeInstance`, takes 35 minutes. On 2026-12-25 all 137 classes ran to their end on both systems: 3,520 tests passed, none failed.
+
+### The monsters
+
+26 tests go beyond 2 GB or two billion entries, where a translation error in the arithmetic would show. Java marks them `@Monster`, with the time or the space they need, and so do we. `tests.monster=true` lets them run, one at a time:
+
+```
+env tests.monster=true ./Lucene.Tests.exe -method Lucene.Index.Test4GBStoredFields.Test -noColor -noLogo
+```
+
+Before 2026-12-25 none had ever run here. How far they are is in [port/STATUS.md](port/STATUS.md). Run them on a server: some write 30 GB, and some take hours.
+
+### What is skipped
+
+In December 2026 we compared the reason of every skipped test with the Java. Of 470 in a normal run
+
+| Tests | Reason |
+| --- | --- |
+| 302 | Nightly |
+| 26 | Monsters |
+| 71 | Do not apply to the format, the kind of directory or the size that this run or class has |
+| 26 | `@Ignore` or `@AwaitsFix` in Java |
+| 25 | Need the Thai dictionary of the JDK, which .NET does not have |
+| 11 | Need collections of Hunspell dictionaries, in Java too |
+| 9 | Another operating system, a setting, or a condition by chance |
+
+A reason that the Java does not have hides something, and so does a `Skip = "..."` on a test itself. The last one had kept a nightly test from ever running, and that test found a fault.
 
 ### On Linux
 
