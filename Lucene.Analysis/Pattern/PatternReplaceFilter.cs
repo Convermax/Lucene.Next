@@ -49,8 +49,8 @@ public sealed class PatternReplaceFilter : TokenFilter
     /// <remarks>See <c>Matcher.QuoteReplacement</c></remarks>
     public PatternReplaceFilter(TokenStream @in, Regex p, string replacement, bool all, bool ignoreKeywords) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAtt = AddAttribute<IKeywordAttribute>();
         this.replacement = (null == replacement) ? "" : replacement;
         this.all = all;
         this.ignoreKeywords = ignoreKeywords;

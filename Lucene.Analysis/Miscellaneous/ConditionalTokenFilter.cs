@@ -29,8 +29,8 @@ public abstract class ConditionalTokenFilter : TokenFilter
         public OneTimeWrapper(AttributeSource attributeSource, ConditionalTokenFilter pclass) : base(attributeSource)
         {
             this.pclass = pclass;
-            this.offsetAtt = attributeSource.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-            this.posIncAtt = attributeSource.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            this.offsetAtt = attributeSource.AddAttribute<IOffsetAttribute>();
+            this.posIncAtt = attributeSource.AddAttribute<IPositionIncrementAttribute>();
         }
 
         public override bool IncrementToken()
@@ -108,7 +108,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
     /// <param name="inputFactory">a factory function to create the wrapped filter(s)</param>
     protected ConditionalTokenFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory) : base(input)
     {
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>();
         this.@delegate = inputFactory.Apply(new OneTimeWrapper(this.input, this));
     }
 
@@ -141,7 +141,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
             RestoreState(endState);
         }
 
-        endOffset = GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)).EndOffset;
+        endOffset = GetAttribute<IOffsetAttribute>().EndOffset;
         if (lastTokenFiltered)
         {
             this.@delegate.End();

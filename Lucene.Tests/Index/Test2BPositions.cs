@@ -68,8 +68,8 @@ public class Test2BPositions : LuceneTestCase
 
         public MyTokenStream()
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>();
         }
 
         public override bool IncrementToken()

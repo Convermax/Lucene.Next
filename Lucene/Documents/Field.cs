@@ -677,7 +677,7 @@ public class Field : IIndexableField
         /// </summary>
         internal BinaryTokenStream()
         {
-            bytesAtt = AddAttribute<IBytesTermAttribute>(typeof(IBytesTermAttribute));
+            bytesAtt = AddAttribute<IBytesTermAttribute>();
         }
 
         public void SetValue(BytesRef value)
@@ -726,8 +726,8 @@ public class Field : IIndexableField
         /// </summary>
         internal StringTokenStream()
         {
-            termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            termAttribute = AddAttribute<ICharTermAttribute>();
+            offsetAttribute = AddAttribute<IOffsetAttribute>();
         }
 
         /// <summary>

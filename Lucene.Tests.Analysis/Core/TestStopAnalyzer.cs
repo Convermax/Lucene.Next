@@ -32,7 +32,7 @@ public class TestStopAnalyzer : BaseTokenStreamTestCase
         using (TokenStream stream = stop.GetTokenStream("test", "This is a test of the english stop analyzer"))
         {
             AssertTrue(stream != null);
-            ICharTermAttribute termAtt = stream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            ICharTermAttribute termAtt = stream.GetAttribute<ICharTermAttribute>();
             stream.Reset();
             while (stream.IncrementToken())
             {
@@ -50,7 +50,7 @@ public class TestStopAnalyzer : BaseTokenStreamTestCase
         using (TokenStream stream = newStop.GetTokenStream("test", "This is a good test of the english stop analyzer"))
         {
             AssertNotNull(stream);
-            ICharTermAttribute termAtt = stream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            ICharTermAttribute termAtt = stream.GetAttribute<ICharTermAttribute>();
             stream.Reset();
             while (stream.IncrementToken())
             {
@@ -85,8 +85,8 @@ public class TestStopAnalyzer : BaseTokenStreamTestCase
         {
             AssertNotNull(stream);
             int i = 0;
-            ICharTermAttribute termAtt = stream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            IPositionIncrementAttribute posIncrAtt = stream.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            ICharTermAttribute termAtt = stream.GetAttribute<ICharTermAttribute>();
+            IPositionIncrementAttribute posIncrAtt = stream.AddAttribute<IPositionIncrementAttribute>();
             stream.Reset();
             while (stream.IncrementToken())
             {

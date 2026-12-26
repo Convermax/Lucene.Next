@@ -40,8 +40,8 @@ public sealed class TruncateTokenFilter : TokenFilter
 
     private TruncateTokenFilter(TokenStream input, int truncateAfter, bool useCodePoints) : base(input)
     {
-        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>();
+        keywordAttr = AddAttribute<IKeywordAttribute>();
         if (truncateAfter < 1)
         {
             throw new ArgumentException("truncateAfter parameter must be a positive number: " + truncateAfter);

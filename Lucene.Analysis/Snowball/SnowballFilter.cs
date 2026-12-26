@@ -34,8 +34,8 @@ public sealed class SnowballFilter : TokenFilter
     public SnowballFilter(TokenStream input, SnowballStemmer stemmer) : base(input)
     {
         this.stemmer = Objects.RequireNonNull(stemmer, "stemmer");
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAttr = AddAttribute<IKeywordAttribute>();
     }
 
     /// <summary>
@@ -51,8 +51,8 @@ public sealed class SnowballFilter : TokenFilter
     /// <param name="name">the name of a stemmer</param>
     public SnowballFilter(TokenStream @in, string name) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAttr = AddAttribute<IKeywordAttribute>();
         Objects.RequireNonNull(name, "name");
         // it was called "German2" for eons, but snowball folded it into "German" and deleted "German2"
         // for now, don't annoy our users...

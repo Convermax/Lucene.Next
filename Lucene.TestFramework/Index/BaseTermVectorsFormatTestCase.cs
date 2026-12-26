@@ -200,10 +200,10 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             }
 
             AddAttributeImpl(new PermissiveOffsetAttributeImpl());
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            piAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-            oAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-            pAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            piAtt = AddAttribute<IPositionIncrementAttribute>();
+            oAtt = AddAttribute<IOffsetAttribute>();
+            pAtt = AddAttribute<IPayloadAttribute>();
         }
 
         protected virtual BytesRef RandomPayload()

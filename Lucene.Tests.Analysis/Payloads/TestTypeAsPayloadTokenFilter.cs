@@ -10,9 +10,9 @@ public class TestTypeAsPayloadTokenFilter : BaseTokenStreamTestCase
         string test = "The quick red fox jumped over the lazy brown dogs";
         TypeAsPayloadTokenFilter nptf = new TypeAsPayloadTokenFilter(new WordTokenFilter(WhitespaceMockTokenizer(test)));
         int count = 0;
-        ICharTermAttribute termAtt = nptf.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        ITypeAttribute typeAtt = nptf.GetAttribute<ITypeAttribute>(typeof(ITypeAttribute));
-        IPayloadAttribute payloadAtt = nptf.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        ICharTermAttribute termAtt = nptf.GetAttribute<ICharTermAttribute>();
+        ITypeAttribute typeAtt = nptf.GetAttribute<ITypeAttribute>();
+        IPayloadAttribute payloadAtt = nptf.GetAttribute<IPayloadAttribute>();
         nptf.Reset();
         while (nptf.IncrementToken())
         {
@@ -32,8 +32,8 @@ public class TestTypeAsPayloadTokenFilter : BaseTokenStreamTestCase
         private readonly ITypeAttribute typeAtt;
         internal WordTokenFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            typeAtt = AddAttribute<ITypeAttribute>();
         }
 
         public override bool IncrementToken()

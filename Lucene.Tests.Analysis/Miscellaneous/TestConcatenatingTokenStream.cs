@@ -37,13 +37,13 @@ public class TestConcatenatingTokenStream : BaseTokenStreamTestCase
         AttributeFactory factory = NewAttributeFactory();
         MockTokenizer first = new MockTokenizer(factory, MockTokenizer.Whitespace, false);
         first.SetReader(new StringReader("first words "));
-        first.AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        first.AddAttribute<IPayloadAttribute>();
         MockTokenizer second = new MockTokenizer(factory, MockTokenizer.Whitespace, false);
         second.SetReader(new StringReader("second words"));
-        second.AddAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
+        second.AddAttribute<TokenAttributes.IFlagsAttribute>();
         TokenStream ts = new ConcatenatingTokenStream(first, second);
-        AssertTrue(ts.HasAttribute(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute)));
-        AssertTrue(ts.HasAttribute(typeof(IPayloadAttribute)));
+        AssertTrue(ts.HasAttribute<Lucene.Analysis.TokenAttributes.IFlagsAttribute>());
+        AssertTrue(ts.HasAttribute<IPayloadAttribute>());
         AssertTokenStreamContents(ts, new string[] { "first", "words", "second", "words" }, new int[] { 0, 6, 12, 19 }, new int[] { 5, 11, 18, 24 });
     }
 

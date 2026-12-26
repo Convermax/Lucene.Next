@@ -26,7 +26,7 @@ public class TestASCIIFoldingFilter : BaseTokenStreamTestCase
     {
         TokenStream stream = WhitespaceMockTokenizer("Des mot clés À LA CHAÎNE À Á Â Ã Ä Å Æ Ç È É Ê Ë Ì Í Î Ï Ĳ Ð Ñ" + " Ò Ó Ô Õ Ö Ø Œ Þ Ù Ú Û Ü Ý Ÿ à á â ã ä å æ ç è é ê ë ì í î ï ĳ" + " ð ñ ò ó ô õ ö ø œ ß þ ù ú û ü ý ÿ ﬁ ﬂ");
         ASCIIFoldingFilter filter = new ASCIIFoldingFilter(stream, Random().NextBoolean());
-        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>();
         filter.Reset();
         AssertNextTerms("Des", "Des", filter, termAtt);
         AssertNextTerms("mot", "mot", filter, termAtt);
@@ -111,7 +111,7 @@ public class TestASCIIFoldingFilter : BaseTokenStreamTestCase
     {
         TokenStream stream = WhitespaceMockTokenizer("§ ¦ ¤ END");
         ASCIIFoldingFilter filter = new ASCIIFoldingFilter(stream, true);
-        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>();
         filter.Reset();
         AssertNextTerms("§", "§", filter, termAtt);
         AssertNextTerms("¦", "¦", filter, termAtt);
@@ -664,7 +664,7 @@ public class TestASCIIFoldingFilter : BaseTokenStreamTestCase
 
         TokenStream stream = WhitespaceMockTokenizer(inputText.ToString());
         ASCIIFoldingFilter filter = new ASCIIFoldingFilter(stream, Random().NextBoolean());
-        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>();
         IEnumerator<string> unfoldedIter = expectedUnfoldedTokens.GetEnumerator();
         IEnumerator<string> foldedIter = expectedFoldedTokens.GetEnumerator();
         filter.Reset();

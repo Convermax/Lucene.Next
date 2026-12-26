@@ -162,8 +162,8 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
 
         public WholeSentenceTokenizer(int bufferSize) : base(NewAttributeFactory(), BreakIterator.GetSentenceInstance(Locale.Root), bufferSize)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            offsetAtt = AddAttribute<IOffsetAttribute>();
         }
 
         protected override void SetNextSentence(int sentenceStart, int sentenceEnd)
@@ -204,9 +204,9 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
         private IPositionIncrementAttribute posIncAtt;
         public SentenceAndWordTokenizer() : base(NewAttributeFactory(), BreakIterator.GetSentenceInstance(Locale.Root))
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            offsetAtt = AddAttribute<IOffsetAttribute>();
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>();
         }
 
         protected override void SetNextSentence(int sentenceStart, int sentenceEnd)

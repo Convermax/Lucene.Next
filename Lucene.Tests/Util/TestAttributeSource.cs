@@ -11,8 +11,8 @@ public class TestAttributeSource : LuceneTestCase
     {
         // init a first instance
         AttributeSource src = new AttributeSource();
-        ICharTermAttribute termAtt = src.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        ITypeAttribute typeAtt = src.AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        ICharTermAttribute termAtt = src.AddAttribute<ICharTermAttribute>();
+        ITypeAttribute typeAtt = src.AddAttribute<ITypeAttribute>();
         termAtt.Append("TestTerm");
         typeAtt.Type = "TestType";
         int hashCode = src.GetHashCode();
@@ -27,16 +27,16 @@ public class TestAttributeSource : LuceneTestCase
         AssertEquals("Hash code should be equal after restore", hashCode, src.GetHashCode());
         // restore into an exact configured copy
         AttributeSource copy = new AttributeSource();
-        copy.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        copy.AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        copy.AddAttribute<ICharTermAttribute>();
+        copy.AddAttribute<ITypeAttribute>();
         copy.RestoreState(state);
         AssertEquals("Both AttributeSources should have same hashCode after restore", src.GetHashCode(), copy.GetHashCode());
         AssertEquals("Both AttributeSources should be equal after restore", src, copy);
         // init a second instance (with attributes in different order and one additional attribute)
         AttributeSource src2 = new AttributeSource();
-        typeAtt = src2.AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
-        Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt = src2.AddAttribute<Lucene.Analysis.TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
-        termAtt = src2.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        typeAtt = src2.AddAttribute<ITypeAttribute>();
+        Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt = src2.AddAttribute<Lucene.Analysis.TokenAttributes.IFlagsAttribute>();
+        termAtt = src2.AddAttribute<ICharTermAttribute>();
         flagsAtt.Flags = 12345;
         src2.RestoreState(state);
         AssertEquals("TestTerm", termAtt.ToString());
@@ -44,7 +44,7 @@ public class TestAttributeSource : LuceneTestCase
         AssertEquals("FlagsAttribute should not be touched", 12345, flagsAtt.Flags);
         // init a third instance missing one Attribute
         AttributeSource src3 = new AttributeSource();
-        termAtt = src3.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = src3.AddAttribute<ICharTermAttribute>();
         // The third instance is missing the TypeAttribute, so restoreState() should throw
         // IllegalArgumentException
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
@@ -56,8 +56,8 @@ public class TestAttributeSource : LuceneTestCase
     public virtual void TestCloneAttributes()
     {
         AttributeSource src = new AttributeSource();
-        Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt = src.AddAttribute<Lucene.Analysis.TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
-        ITypeAttribute typeAtt = src.AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt = src.AddAttribute<Lucene.Analysis.TokenAttributes.IFlagsAttribute>();
+        ITypeAttribute typeAtt = src.AddAttribute<ITypeAttribute>();
         flagsAtt.Flags = 1234;
         typeAtt.Type = "TestType";
         AttributeSource clone = src.CloneAttributes();
@@ -65,9 +65,9 @@ public class TestAttributeSource : LuceneTestCase
         AssertEquals("FlagsAttribute must be the first attribute", typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute), it.Next());
         AssertEquals("TypeAttribute must be the second attribute", typeof(ITypeAttribute), it.Next());
         AssertFalse("No more attributes", it.MoveNext());
-        Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt2 = clone.GetAttribute<Analysis.TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
+        Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt2 = clone.GetAttribute<Analysis.TokenAttributes.IFlagsAttribute>();
         AssertNotNull(flagsAtt2);
-        ITypeAttribute typeAtt2 = clone.GetAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        ITypeAttribute typeAtt2 = clone.GetAttribute<ITypeAttribute>();
         AssertNotNull(typeAtt2);
         AssertNotSame("FlagsAttribute of original and clone must be different instances", flagsAtt2, flagsAtt);
         AssertNotSame("TypeAttribute of original and clone must be different instances", typeAtt2, typeAtt);
@@ -89,12 +89,12 @@ public class TestAttributeSource : LuceneTestCase
     public virtual void TestDefaultAttributeFactory()
     {
         AttributeSource src = new AttributeSource();
-        AssertTrue("CharTermAttribute is not implemented by CharTermAttributeImpl", src.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute)) is CharTermAttribute);
-        AssertTrue("OffsetAttribute is not implemented by OffsetAttributeImpl", src.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)) is OffsetAttribute);
-        AssertTrue("FlagsAttribute is not implemented by FlagsAttributeImpl", src.AddAttribute<Lucene.Analysis.TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute)) is Lucene.Analysis.TokenAttributes.FlagsAttribute);
-        AssertTrue("PayloadAttribute is not implemented by PayloadAttributeImpl", src.AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute)) is PayloadAttribute);
-        AssertTrue("PositionIncrementAttribute is not implemented by PositionIncrementAttributeImpl", src.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute)) is PositionIncrementAttribute);
-        AssertTrue("TypeAttribute is not implemented by TypeAttributeImpl", src.AddAttribute<ITypeAttribute>(typeof(ITypeAttribute)) is TypeAttribute);
+        AssertTrue("CharTermAttribute is not implemented by CharTermAttributeImpl", src.AddAttribute<ICharTermAttribute>() is CharTermAttribute);
+        AssertTrue("OffsetAttribute is not implemented by OffsetAttributeImpl", src.AddAttribute<IOffsetAttribute>() is OffsetAttribute);
+        AssertTrue("FlagsAttribute is not implemented by FlagsAttributeImpl", src.AddAttribute<Lucene.Analysis.TokenAttributes.IFlagsAttribute>() is Lucene.Analysis.TokenAttributes.FlagsAttribute);
+        AssertTrue("PayloadAttribute is not implemented by PayloadAttributeImpl", src.AddAttribute<IPayloadAttribute>() is PayloadAttribute);
+        AssertTrue("PositionIncrementAttribute is not implemented by PositionIncrementAttributeImpl", src.AddAttribute<IPositionIncrementAttribute>() is PositionIncrementAttribute);
+        AssertTrue("TypeAttribute is not implemented by TypeAttributeImpl", src.AddAttribute<ITypeAttribute>() is TypeAttribute);
     }
 
     public virtual void TestInvalidArguments()
@@ -102,29 +102,29 @@ public class TestAttributeSource : LuceneTestCase
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AttributeSource src = new AttributeSource();
-            src.AddAttribute<Token>(typeof(Token));
+            src.AddAttribute<Token>();
         });
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AttributeSource src = new AttributeSource(Token.TokenAttributeFactory);
-            src.AddAttribute<Token>(typeof(Token));
+            src.AddAttribute<Token>();
         });
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AttributeSource src = new AttributeSource();
             // break this by unsafe cast
-            src.AddAttribute<Token>((Type)typeof(IEnumerator<Token>));
+            src.AddAttribute(typeof(IEnumerator<Token>));
         });
     }
 
     public virtual void TestLUCENE_3042()
     {
         AttributeSource src1 = new AttributeSource();
-        src1.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute)).Append("foo");
+        src1.AddAttribute<ICharTermAttribute>().Append("foo");
         // this triggers a cached state
         int hash1 = src1.GetHashCode();
         AttributeSource src2 = new AttributeSource(src1);
-        src2.AddAttribute<ITypeAttribute>(typeof(ITypeAttribute)).Type = "bar";
+        src2.AddAttribute<ITypeAttribute>().Type = "bar";
         AssertTrue("The hashCode is identical, so the captured state was preserved.", hash1 != src1.GetHashCode());
         AssertEquals(src2.GetHashCode(), src1.GetHashCode());
     }
@@ -160,7 +160,7 @@ public class TestAttributeSource : LuceneTestCase
         AssertFalse(defaultFactoryAttributeSource.HasAttributes);
         foreach (Type attrClass in attrClasses)
         {
-            defaultFactoryAttributeSource.AddAttribute<IAttribute>(attrClass);
+            defaultFactoryAttributeSource.AddAttribute(attrClass);
             AssertTrue("Missing added attribute " + attrClass.GetSimpleName(), defaultFactoryAttributeSource.HasAttribute(attrClass));
         }
 
@@ -176,7 +176,7 @@ public class TestAttributeSource : LuceneTestCase
         AssertFalse(packedImplsAttributeSource.HasAttributes);
         foreach (Type attrClass in attrClasses)
         {
-            packedImplsAttributeSource.AddAttribute<IAttribute>(attrClass);
+            packedImplsAttributeSource.AddAttribute(attrClass);
             AssertTrue("Missing added attribute " + attrClass.GetSimpleName(), packedImplsAttributeSource.HasAttribute(attrClass));
         }
 

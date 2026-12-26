@@ -40,10 +40,10 @@ public sealed class TypeAsSynonymFilter : TokenFilter
     /// <param name="synFlagsMask">a mask to control what flags are propagated to the synonym.</param>
     public TypeAsSynonymFilter(TokenStream input, string prefix, ISet<string> ignore, int synFlagsMask) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
-        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        flagsAtt = AddAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>();
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
+        flagsAtt = AddAttribute<TokenAttributes.IFlagsAttribute>();
         this.prefix = prefix;
         this.ignore = ignore;
         this.synFlagsMask = synFlagsMask;

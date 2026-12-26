@@ -14,7 +14,7 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
     {
         this.seed = random.NextLong();
         this.random = new Random(seed);
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     protected override Position NewPosition()

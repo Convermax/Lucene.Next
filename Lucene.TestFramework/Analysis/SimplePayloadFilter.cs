@@ -13,8 +13,8 @@ public sealed class SimplePayloadFilter : TokenFilter
     public SimplePayloadFilter(TokenStream input) : base(input)
     {
         pos = 0;
-        payloadAttr = input.AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
-        termAttr = input.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        payloadAttr = input.AddAttribute<IPayloadAttribute>();
+        termAttr = input.AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

@@ -54,9 +54,9 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
         public AnonymousTokenStream(IEnumerator<Token> toks)
         {
             this.toks = toks;
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            offsetAtt = AddAttribute<IOffsetAttribute>();
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>();
         }
     }
 

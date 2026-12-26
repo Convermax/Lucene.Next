@@ -24,7 +24,7 @@ public class TestElision : BaseTokenStreamTestCase
     private IList<string> Filter(TokenFilter filter)
     {
         IList<string> tas = new List<string>();
-        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>();
         filter.Reset();
         while (filter.IncrementToken())
         {

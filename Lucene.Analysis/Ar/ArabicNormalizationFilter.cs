@@ -11,7 +11,7 @@ public sealed class ArabicNormalizationFilter : TokenFilter
     private readonly ICharTermAttribute termAtt;
     public ArabicNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

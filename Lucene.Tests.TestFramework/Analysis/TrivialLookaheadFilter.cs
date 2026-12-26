@@ -25,9 +25,9 @@ public sealed class TrivialLookaheadFilter : LookaheadTokenFilter<TrivialLookahe
 
     internal TrivialLookaheadFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
     }
 
     protected override TestPosition NewPosition()

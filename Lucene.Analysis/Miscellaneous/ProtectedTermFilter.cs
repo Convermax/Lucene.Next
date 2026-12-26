@@ -18,7 +18,7 @@ public class ProtectedTermFilter : ConditionalTokenFilter
     /// <param name="inputFactory">a factory function to create the wrapped filter(s)</param>
     public ProtectedTermFilter(CharArraySet protectedTerms, TokenStream input, Func<TokenStream, TokenStream> inputFactory) : base(input, inputFactory)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
         this.protectedTerms = protectedTerms;
     }
 

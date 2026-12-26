@@ -129,11 +129,11 @@ public sealed class WikipediaTokenizer : Tokenizer
 
     private void Init(int tokenOutput, ISet<string> untokenizedTypes)
     {
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
-        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        flagsAtt = AddAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>();
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
+        termAtt = AddAttribute<ICharTermAttribute>();
+        flagsAtt = AddAttribute<TokenAttributes.IFlagsAttribute>();
 
         // TODO: cutover to enum
         if (tokenOutput != TokensOnly && tokenOutput != UntokenizedOnly && tokenOutput != Both)

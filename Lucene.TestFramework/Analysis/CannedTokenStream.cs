@@ -23,8 +23,8 @@ public sealed class CannedTokenStream : TokenStream
         this.tokens = tokens;
         this.finalOffset = finalOffset;
         this.finalPosInc = finalPosInc;
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>();
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
     }
 
     public override void End()

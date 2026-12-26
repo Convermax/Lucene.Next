@@ -53,9 +53,9 @@ public class TestTypeTokenFilter : BaseTokenStreamTestCase
 
     private void TestPositions(TypeTokenFilter stpf)
     {
-        ITypeAttribute typeAtt = stpf.GetAttribute<ITypeAttribute>(typeof(ITypeAttribute));
-        ICharTermAttribute termAttribute = stpf.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        IPositionIncrementAttribute posIncrAtt = stpf.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        ITypeAttribute typeAtt = stpf.GetAttribute<ITypeAttribute>();
+        ICharTermAttribute termAttribute = stpf.GetAttribute<ICharTermAttribute>();
+        IPositionIncrementAttribute posIncrAtt = stpf.GetAttribute<IPositionIncrementAttribute>();
         stpf.Reset();
         while (stpf.IncrementToken())
         {

@@ -56,9 +56,9 @@ public class PathHierarchyTokenizer : Tokenizer
 
     public PathHierarchyTokenizer(AttributeFactory factory, int bufferSize, char delimiter, char replacement, int skip) : base(factory)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>();
         if (bufferSize < 0)
         {
             throw new ArgumentException("bufferSize cannot be negative");

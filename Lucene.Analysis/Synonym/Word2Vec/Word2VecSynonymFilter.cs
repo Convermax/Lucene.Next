@@ -28,10 +28,10 @@ public sealed class Word2VecSynonymFilter : TokenFilter
     ///     the retrieved ones</param>
     public Word2VecSynonymFilter(TokenStream input, Word2VecSynonymProvider synonymProvider, int maxSynonymsPerTerm, float minAcceptedSimilarity) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncrementAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        posIncrementAtt = AddAttribute<IPositionIncrementAttribute>();
+        posLenAtt = AddAttribute<IPositionLengthAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>();
         if (synonymProvider == null)
         {
             throw new ArgumentException("The SynonymProvider must be non-null");

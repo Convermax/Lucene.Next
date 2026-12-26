@@ -146,9 +146,9 @@ public class TestTermVectorsReader : LuceneTestCase
         public MyTokenizer(TestTermVectorsReader pclass) : base()
         {
             this.pclass = pclass;
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
+            offsetAtt = AddAttribute<IOffsetAttribute>();
         }
 
         public override bool IncrementToken()

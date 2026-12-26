@@ -129,11 +129,11 @@ public sealed class FieldInvertState
                 }
                 else
                 {
-                    termAttribute = value.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-                    termFreqAttribute = value.AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
-                    posIncrAttribute = value.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-                    offsetAttribute = value.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-                    payloadAttribute = value.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+                    termAttribute = value.GetAttribute<ITermToBytesRefAttribute>();
+                    termFreqAttribute = value.AddAttribute<ITermFrequencyAttribute>();
+                    posIncrAttribute = value.AddAttribute<IPositionIncrementAttribute>();
+                    offsetAttribute = value.AddAttribute<IOffsetAttribute>();
+                    payloadAttribute = value.GetAttribute<IPayloadAttribute>();
                 }
             }
         }

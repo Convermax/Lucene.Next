@@ -342,7 +342,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
             expected.MaxTokenLength = maxTokenLength;
             expected.SetReader(new StringReader(input));
             IList<string> expectedTerms = new List<string>();
-            ICharTermAttribute termAtt = expected.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            ICharTermAttribute termAtt = expected.GetAttribute<ICharTermAttribute>();
             expected.Reset();
             while (expected.IncrementToken())
             {
@@ -740,7 +740,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
         StandardAnalyzer a = new StandardAnalyzer();
         TokenStream ts = a.GetTokenStream("dummy", text);
         IList<string> tokens = new List<string>();
-        ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>();
         ts.Reset();
         while (ts.IncrementToken())
         {
@@ -754,7 +754,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
         // surrogate pair at a read boundary
         TextReader reader = new SpoonFeedMaxCharsReaderWrapper(9, new StringReader(text));
         ts = a.GetTokenStream("dummy", reader);
-        termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = ts.AddAttribute<ICharTermAttribute>();
         ts.Reset();
         for (int tokenNum = 0; ts.IncrementToken(); ++tokenNum)
         {

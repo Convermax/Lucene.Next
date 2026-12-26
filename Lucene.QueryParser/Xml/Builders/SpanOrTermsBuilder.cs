@@ -26,7 +26,7 @@ public class SpanOrTermsBuilder : SpanBuilderBase
         try
         {
             using TokenStream ts = analyzer.GetTokenStream(fieldName, value);
-            ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+            ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>();
             ts.Reset();
             while (ts.IncrementToken())
             {

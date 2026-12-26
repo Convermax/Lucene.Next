@@ -60,7 +60,7 @@ public class TestKeywordAnalyzer : BaseTokenStreamTestCase
         using (Analyzer analyzer = new KeywordAnalyzer())
         using (TokenStream stream = analyzer.GetTokenStream("field", new StringReader("abcd")))
         {
-            IOffsetAttribute offsetAtt = stream.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            IOffsetAttribute offsetAtt = stream.AddAttribute<IOffsetAttribute>();
             stream.Reset();
             AssertTrue(stream.IncrementToken());
             AssertEquals(0, offsetAtt.StartOffset);

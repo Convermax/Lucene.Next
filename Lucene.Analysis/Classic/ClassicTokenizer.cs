@@ -103,10 +103,10 @@ public sealed class ClassicTokenizer : Tokenizer
     private void Init()
     {
         this.scanner = new ClassicTokenizerImpl(input);
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>();
     }
 
     // this tokenizer generates three attributes:

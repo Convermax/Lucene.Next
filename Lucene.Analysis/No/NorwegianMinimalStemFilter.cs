@@ -29,8 +29,8 @@ public sealed class NorwegianMinimalStemFilter : TokenFilter
     /// <param name="flags">set to <see cref="NorwegianLightStemmer.Bokmaal"/>, <see cref="NorwegianLightStemmer.Nynorsk"/>, or both.</param>
     public NorwegianMinimalStemFilter(TokenStream input, int flags) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAttr = AddAttribute<IKeywordAttribute>();
         this.stemmer = new NorwegianMinimalStemmer(flags);
     }
 

@@ -102,7 +102,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         wsTokenizer.SetEnableChecks(false);
         wsTokenizer.SetReader(new StringReader("Rindfleischüberwachungsgesetz"));
         DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(wsTokenizer, dict, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, false);
-        ICharTermAttribute termAtt = tf.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute termAtt = tf.GetAttribute<ICharTermAttribute>();
         tf.Reset();
         AssertTrue(tf.IncrementToken());
         AssertEquals("Rindfleischüberwachungsgesetz", termAtt.ToString());
@@ -123,7 +123,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         tokenizer.SetReader(new StringReader("abcdefg"));
         TokenStream stream = new MockRetainAttributeFilter(tokenizer);
         stream = new DictionaryCompoundWordTokenFilter(stream, dict, CompoundWordTokenFilterBase.DefaultMinWordSize, CompoundWordTokenFilterBase.DefaultMinSubwordSize, CompoundWordTokenFilterBase.DefaultMaxSubwordSize, false);
-        IMockRetainAttribute retAtt = stream.AddAttribute<IMockRetainAttribute>(typeof(IMockRetainAttribute));
+        IMockRetainAttribute retAtt = stream.AddAttribute<IMockRetainAttribute>();
         stream.Reset();
         while (stream.IncrementToken())
         {
@@ -237,7 +237,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         internal IMockRetainAttribute retainAtt;
         internal MockRetainAttributeFilter(TokenStream input) : base(input)
         {
-            retainAtt = AddAttribute<IMockRetainAttribute>(typeof(IMockRetainAttribute));
+            retainAtt = AddAttribute<IMockRetainAttribute>();
         }
 
         public override bool IncrementToken()

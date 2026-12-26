@@ -423,7 +423,7 @@ void Culture()
         CultureInfo.CurrentCulture = new CultureInfo(name);
         using StandardAnalyzer analyzer = new();
         using TokenStream stream = analyzer.GetTokenStream("text", "TITLE \u0130zmir");
-        ICharTermAttribute term = stream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute term = stream.GetAttribute<ICharTermAttribute>();
         List<string> terms = [];
         stream.Reset();
         while (stream.IncrementToken()) terms.Add(term.ToString());

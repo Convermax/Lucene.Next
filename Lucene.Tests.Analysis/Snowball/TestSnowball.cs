@@ -27,12 +27,12 @@ public class TestSnowball : BaseTokenStreamTestCase
     public virtual void TestFilterTokens()
     {
         SnowballFilter filter = new SnowballFilter(new TestTokenStream(), "English");
-        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        IOffsetAttribute offsetAtt = filter.GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        ITypeAttribute typeAtt = filter.GetAttribute<ITypeAttribute>(typeof(ITypeAttribute));
-        IPayloadAttribute payloadAtt = filter.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
-        IPositionIncrementAttribute posIncAtt = filter.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt = filter.GetAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>();
+        IOffsetAttribute offsetAtt = filter.GetAttribute<IOffsetAttribute>();
+        ITypeAttribute typeAtt = filter.GetAttribute<ITypeAttribute>();
+        IPayloadAttribute payloadAtt = filter.GetAttribute<IPayloadAttribute>();
+        IPositionIncrementAttribute posIncAtt = filter.GetAttribute<IPositionIncrementAttribute>();
+        Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt = filter.GetAttribute<TokenAttributes.IFlagsAttribute>();
         filter.IncrementToken();
         AssertEquals("accent", termAtt.ToString());
         AssertEquals(2, offsetAtt.StartOffset);
@@ -53,12 +53,12 @@ public class TestSnowball : BaseTokenStreamTestCase
         private readonly Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt;
         internal TestTokenStream() : base()
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-            typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
-            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
-            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-            flagsAtt = AddAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            offsetAtt = AddAttribute<IOffsetAttribute>();
+            typeAtt = AddAttribute<ITypeAttribute>();
+            payloadAtt = AddAttribute<IPayloadAttribute>();
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>();
+            flagsAtt = AddAttribute<TokenAttributes.IFlagsAttribute>();
         }
 
         public override bool IncrementToken()

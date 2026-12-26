@@ -65,7 +65,7 @@ public class Test2BPostings : LuceneTestCase
 
         public MyTokenStream()
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()

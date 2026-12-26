@@ -100,10 +100,10 @@ public class NGramTokenizer : Tokenizer
     private readonly IOffsetAttribute offsetAtt;
     internal NGramTokenizer(int minGram, int maxGram, bool edgesOnly)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>();
+        posLenAtt = AddAttribute<IPositionLengthAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
         Init(minGram, maxGram, edgesOnly);
     }
 
@@ -118,10 +118,10 @@ public class NGramTokenizer : Tokenizer
 
     internal NGramTokenizer(AttributeFactory factory, int minGram, int maxGram, bool edgesOnly) : base(factory)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>();
+        posLenAtt = AddAttribute<IPositionLengthAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
         Init(minGram, maxGram, edgesOnly);
     }
 

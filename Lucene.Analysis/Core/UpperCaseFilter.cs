@@ -21,7 +21,7 @@ public sealed class UpperCaseFilter : TokenFilter
     /// <param name="in">TokenStream to filter</param>
     public UpperCaseFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

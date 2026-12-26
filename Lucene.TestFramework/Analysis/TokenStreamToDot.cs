@@ -21,12 +21,12 @@ public class TokenStreamToDot
         this.@in = @in;
         this.@out = @out;
         this.inputText = inputText;
-        termAtt = @in.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncAtt = @in.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLengthAtt = @in.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        if (@in.HasAttribute(typeof(IOffsetAttribute)))
+        termAtt = @in.AddAttribute<ICharTermAttribute>();
+        posIncAtt = @in.AddAttribute<IPositionIncrementAttribute>();
+        posLengthAtt = @in.AddAttribute<IPositionLengthAttribute>();
+        if (@in.HasAttribute<IOffsetAttribute>())
         {
-            offsetAtt = @in.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            offsetAtt = @in.AddAttribute<IOffsetAttribute>();
         }
         else
         {

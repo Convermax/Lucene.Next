@@ -513,8 +513,8 @@ public class TestMoreLikeThis : LuceneTestCase
 
         public AnonymousTokenFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            tfAtt = AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            tfAtt = AddAttribute<ITermFrequencyAttribute>();
         }
 
         public override bool IncrementToken()

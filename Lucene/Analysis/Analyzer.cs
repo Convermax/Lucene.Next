@@ -224,7 +224,7 @@ public abstract class Analyzer : IDisposable
             BytesRef term;
             try
             {
-                ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+                ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>();
                 ts.Reset();
                 if (ts.IncrementToken() == false)
                 {
@@ -455,8 +455,8 @@ public abstract class Analyzer : IDisposable
         private readonly IOffsetAttribute offsetAttribute;
         internal StringTokenStream(AttributeFactory attributeFactory, string value, int length) : base(attributeFactory)
         {
-            termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            termAttribute = AddAttribute<ICharTermAttribute>();
+            offsetAttribute = AddAttribute<IOffsetAttribute>();
             this.value = value;
             this.length = length;
         }

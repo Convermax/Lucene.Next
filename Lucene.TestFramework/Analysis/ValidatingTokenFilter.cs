@@ -26,10 +26,10 @@ public sealed class ValidatingTokenFilter : TokenFilter
     public ValidatingTokenFilter(TokenStream @in, string name) : base(@in)
     {
         this.name = name;
-        posIncAtt = GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAtt = GetAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        offsetAtt = GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        termAtt = GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncAtt = GetAttribute<IPositionIncrementAttribute>();
+        posLenAtt = GetAttribute<IPositionLengthAttribute>();
+        offsetAtt = GetAttribute<IOffsetAttribute>();
+        termAtt = GetAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

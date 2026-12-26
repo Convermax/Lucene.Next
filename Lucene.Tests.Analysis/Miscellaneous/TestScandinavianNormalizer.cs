@@ -99,7 +99,7 @@ public class TestScandinavianNormalizer : BaseTokenStreamTestCase
 
         public AnonymousTokenFilter(TokenStream input, ISet<Foldings> foldings) : base(input)
         {
-            charTermAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            charTermAttribute = AddAttribute<ICharTermAttribute>();
             normalizer = new ScandinavianNormalizer(foldings);
         }
 

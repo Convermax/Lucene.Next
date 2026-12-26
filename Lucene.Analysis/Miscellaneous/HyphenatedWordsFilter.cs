@@ -48,8 +48,8 @@ public sealed class HyphenatedWordsFilter : TokenFilter
     /// <param name="in">TokenStream that will be filtered</param>
     public HyphenatedWordsFilter(TokenStream @in) : base(@in)
     {
-        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>();
+        offsetAttribute = AddAttribute<IOffsetAttribute>();
     }
 
     public override bool IncrementToken()

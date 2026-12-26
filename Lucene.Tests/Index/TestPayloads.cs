@@ -369,8 +369,8 @@ public class TestPayloads : LuceneTestCase
         {
             this.fieldToData = fieldToData;
             this.fieldName = fieldName;
-            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
-            termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            payloadAtt = AddAttribute<IPayloadAttribute>();
+            termAttribute = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()
@@ -500,8 +500,8 @@ public class TestPayloads : LuceneTestCase
             this.pclass.GenerateRandomData(payload);
             term = Encoding.UTF8.GetString(payload);
             first = true;
-            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            payloadAtt = AddAttribute<IPayloadAttribute>();
+            termAtt = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()
@@ -596,7 +596,7 @@ public class TestPayloads : LuceneTestCase
         Token withPayload = new Token("withPayload", 0, 11);
         withPayload.Payload = new BytesRef("test");
         ts = new CannedTokenStream(withPayload);
-        AssertTrue(ts.HasAttribute(typeof(IPayloadAttribute)));
+        AssertTrue(ts.HasAttribute<IPayloadAttribute>());
         field.SetTokenStream(ts);
         writer.AddDocument(doc);
         ts = new MockTokenizer(MockTokenizer.Whitespace, true);
@@ -631,7 +631,7 @@ public class TestPayloads : LuceneTestCase
         Token withPayload = new Token("withPayload", 0, 11);
         withPayload.Payload = new BytesRef("test");
         ts = new CannedTokenStream(withPayload);
-        AssertTrue(ts.HasAttribute(typeof(IPayloadAttribute)));
+        AssertTrue(ts.HasAttribute<IPayloadAttribute>());
         Field field2 = new Field("field", ts, TextField.TypeNotStored);
         doc.Add(field2);
         ts = new MockTokenizer(MockTokenizer.Whitespace, true);

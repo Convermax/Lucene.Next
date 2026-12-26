@@ -53,8 +53,8 @@ public sealed class NGramTokenFilter : TokenFilter
     ///     minGram or longer than maxGram</param>
     public NGramTokenFilter(TokenStream input, int minGram, int maxGram, bool preserveOriginal) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
         if (minGram < 1)
         {
             throw new ArgumentException("minGram must be greater than zero");

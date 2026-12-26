@@ -46,7 +46,7 @@ public class LikeThisQueryBuilder : IQueryBuilder
                 try
                 {
                     using TokenStream ts = analyzer.GetTokenStream(field, stopWords);
-                    ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+                    ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>();
                     ts.Reset();
                     while (ts.IncrementToken())
                     {

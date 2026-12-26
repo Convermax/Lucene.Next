@@ -18,8 +18,8 @@ public sealed class BulgarianStemFilter : TokenFilter
     private readonly IKeywordAttribute keywordAttr;
     public BulgarianStemFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAttr = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

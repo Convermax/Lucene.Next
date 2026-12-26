@@ -16,7 +16,7 @@ public abstract class FilteringTokenFilter : TokenFilter
     /// <param name="in">the <see cref="Lucene.Analysis.TokenStream"/> to consume</param>
     public FilteringTokenFilter(TokenStream @in) : base(@in)
     {
-        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
     }
 
     /// <summary>

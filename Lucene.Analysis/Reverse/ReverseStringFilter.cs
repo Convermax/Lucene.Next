@@ -58,7 +58,7 @@ public sealed class ReverseStringFilter : TokenFilter
     /// <param name="marker">A character used to mark reversed tokens</param>
     public ReverseStringFilter(TokenStream @in, char marker) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
         this.marker = marker;
     }
 

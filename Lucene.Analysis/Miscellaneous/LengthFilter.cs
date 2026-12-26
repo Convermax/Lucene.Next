@@ -24,7 +24,7 @@ public sealed class LengthFilter : FilteringTokenFilter
     /// <param name="max">the maximum length</param>
     public LengthFilter(TokenStream @in, int min, int max) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
         if (min < 0)
         {
             throw new ArgumentException("minimum length must be greater than or equal to zero");

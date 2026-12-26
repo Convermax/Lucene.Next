@@ -19,8 +19,8 @@ public sealed class ArabicStemFilter : TokenFilter
     private readonly IKeywordAttribute keywordAttr;
     public ArabicStemFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAttr = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

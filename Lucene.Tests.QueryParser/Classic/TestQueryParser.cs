@@ -370,8 +370,8 @@ public class TestQueryParser : QueryParserTestBase
         internal bool addSynonym = false;
         public MockCJKSynonymFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>();
         }
 
         public override bool IncrementToken()
@@ -805,7 +805,7 @@ public class TestQueryParser : QueryParserTestBase
         internal readonly ICharTermAttribute termAtt;
         public FoldingFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()

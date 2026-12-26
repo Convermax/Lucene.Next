@@ -23,7 +23,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         public AssertingLowerCaseFilter(TestConditionalTokenFilter pclass, TokenStream @in) : base(@in)
         {
             this.pclass = pclass;
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()
@@ -65,7 +65,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         internal SkipMatchingFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory, string termRegex) : base(input, inputFactory)
         {
             pattern = new Regex(termRegex, RegexOptions.Compiled);
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
         }
 
         protected override bool ShouldFilter()
@@ -91,7 +91,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         internal string half;
         public TokenSplitter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()
@@ -128,7 +128,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         internal readonly IOffsetAttribute offsetAtt;
         public EndTrimmingFilter(TokenStream @in) : base(@in)
         {
-            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            offsetAtt = AddAttribute<IOffsetAttribute>();
         }
 
         protected override bool Accept()
@@ -361,7 +361,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         internal readonly IPositionIncrementAttribute posIncAtt;
         public PositionAssertingTokenFilter(TokenStream input) : base(input)
         {
-            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>();
         }
 
         public override void Reset()

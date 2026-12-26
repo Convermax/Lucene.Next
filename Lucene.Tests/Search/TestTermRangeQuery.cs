@@ -240,7 +240,7 @@ public class TestTermRangeQuery : LuceneTestCase
             internal ICharTermAttribute termAtt;
             public SingleCharTokenizer() : base()
             {
-                termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+                termAtt = AddAttribute<ICharTermAttribute>();
             }
 
             public override bool IncrementToken()

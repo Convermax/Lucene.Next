@@ -27,7 +27,7 @@ public class TermsQueryBuilder : IQueryBuilder
         try
         {
             using TokenStream ts = analyzer.GetTokenStream(fieldName, text);
-            ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+            ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>();
             ts.Reset();
             while (ts.IncrementToken())
             {

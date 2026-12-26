@@ -122,11 +122,11 @@ public sealed class ShingleFilter : TokenFilter
     /// <param name="maxShingleSize">maximum shingle size produced by the filter.</param>
     public ShingleFilter(TokenStream input, int minShingleSize, int maxShingleSize) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
+        posLenAtt = AddAttribute<IPositionLengthAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>();
         SetMaxShingleSize(maxShingleSize);
         SetMinShingleSize(minShingleSize);
     }
@@ -433,8 +433,8 @@ public sealed class ShingleFilter : TokenFilter
                 if (numFillerTokensToInsert > 0)
                 {
                     nextInputStreamToken = new AttributeSource(AttributeFactory);
-                    nextInputStreamToken.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-                    IOffsetAttribute newOffsetAtt = nextInputStreamToken.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+                    nextInputStreamToken.AddAttribute<ICharTermAttribute>();
+                    IOffsetAttribute newOffsetAtt = nextInputStreamToken.AddAttribute<IOffsetAttribute>();
                     newOffsetAtt.SetOffset(offsetAtt.EndOffset, offsetAtt.EndOffset);
                     // Recurse/loop just once:
                     return GetNextToken(target);
@@ -642,8 +642,8 @@ public sealed class ShingleFilter : TokenFilter
         public InputWindowToken(AttributeSource attSource)
         {
             this.attSource = attSource;
-            this.termAtt = attSource.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            this.offsetAtt = attSource.GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            this.termAtt = attSource.GetAttribute<ICharTermAttribute>();
+            this.offsetAtt = attSource.GetAttribute<IOffsetAttribute>();
         }
     }
 }

@@ -44,10 +44,10 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
 
     protected CompoundWordTokenFilterBase(TokenStream input, CharArraySet dictionary, int minWordSize, int minSubwordSize, int maxSubwordSize, bool onlyLongestMatch) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>();
         this.tokens = new ArrayDeque<CompoundToken>();
         if (minWordSize < 0)
         {

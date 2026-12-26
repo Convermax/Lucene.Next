@@ -36,8 +36,8 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         /// </summary>
         public QPTestFilter(TokenStream @in) : base(@in)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            offsetAtt = AddAttribute<IOffsetAttribute>();
         }
 
         private bool inPhrase = false;

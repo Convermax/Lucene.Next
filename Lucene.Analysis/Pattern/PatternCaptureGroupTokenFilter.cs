@@ -54,8 +54,8 @@ public sealed class PatternCaptureGroupTokenFilter : TokenFilter
     /// <param name="patterns">an array of <c>Pattern</c> objects to match against each token</param>
     public PatternCaptureGroupTokenFilter(TokenStream input, bool preserveOriginal, params Regex[] patterns) : base(input)
     {
-        charTermAttr = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posAttr = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        charTermAttr = AddAttribute<ICharTermAttribute>();
+        posAttr = AddAttribute<IPositionIncrementAttribute>();
         this.preserveOriginal = preserveOriginal;
         this.matchers = new Matcher[patterns.Length];
         this.groupCounts = new int[patterns.Length];

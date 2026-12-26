@@ -31,9 +31,9 @@ public sealed class ThaiRepeatFilter : TokenFilter
     /// <param name="input">the input <see cref="TokenStream"/></param>
     public ThaiRepeatFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>();
     }
 
     public override bool IncrementToken()

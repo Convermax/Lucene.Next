@@ -20,7 +20,7 @@ public sealed class MockFixedLengthPayloadFilter : TokenFilter
         this.random = random;
         this.bytes = new byte[length];
         this.payload = new BytesRef(bytes);
-        payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        payloadAtt = AddAttribute<IPayloadAttribute>();
     }
 
     public override bool IncrementToken()

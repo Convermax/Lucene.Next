@@ -74,11 +74,11 @@ public class MinHashFilter : TokenFilter
     /// <param name="withRotation">whether rotate or not hashes while incrementing tokens</param>
     public MinHashFilter(TokenStream input, int hashCount, int bucketCount, int hashSetSize, bool withRotation) : base(input)
     {
-        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        typeAttribute = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
-        posIncAttribute = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAttribute = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>();
+        offsetAttribute = AddAttribute<IOffsetAttribute>();
+        typeAttribute = AddAttribute<ITypeAttribute>();
+        posIncAttribute = AddAttribute<IPositionIncrementAttribute>();
+        posLenAttribute = AddAttribute<IPositionLengthAttribute>();
         if (hashCount <= 0)
         {
             throw new ArgumentException("hashCount must be greater than zero");

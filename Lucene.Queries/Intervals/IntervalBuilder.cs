@@ -22,9 +22,9 @@ internal sealed class IntervalBuilder
     {
         if (Asserts.Enabled && !(stream != null))
             throw new InvalidOperationException("stream!=null");
-        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-        IPositionIncrementAttribute posIncAtt = stream.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        IPositionLengthAttribute posLenAtt = stream.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>();
+        IPositionIncrementAttribute posIncAtt = stream.AddAttribute<IPositionIncrementAttribute>();
+        IPositionLengthAttribute posLenAtt = stream.AddAttribute<IPositionLengthAttribute>();
         if (termAtt == null)
         {
             return NoIntervals;
@@ -82,7 +82,7 @@ internal sealed class IntervalBuilder
 
     private static IntervalsSource AnalyzeTerm(TokenStream ts)
     {
-        ITermToBytesRefAttribute bytesAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+        ITermToBytesRefAttribute bytesAtt = ts.AddAttribute<ITermToBytesRefAttribute>();
         ts.Reset();
         ts.IncrementToken();
         return Intervals.Term(BytesRef.DeepCopyOf(bytesAtt.BytesRef));
@@ -118,8 +118,8 @@ internal sealed class IntervalBuilder
     private static IList<IntervalsSource> AnalyzeTerms(TokenStream ts)
     {
         IList<IntervalsSource> terms = new List<IntervalsSource>();
-        ITermToBytesRefAttribute bytesAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-        IPositionIncrementAttribute posAtt = ts.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        ITermToBytesRefAttribute bytesAtt = ts.AddAttribute<ITermToBytesRefAttribute>();
+        IPositionIncrementAttribute posAtt = ts.AddAttribute<IPositionIncrementAttribute>();
         ts.Reset();
         while (ts.IncrementToken())
         {
@@ -146,8 +146,8 @@ internal sealed class IntervalBuilder
     {
         IList<IntervalsSource> terms = new List<IntervalsSource>();
         IList<IntervalsSource> synonyms = new List<IntervalsSource>();
-        ITermToBytesRefAttribute bytesAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-        IPositionIncrementAttribute posAtt = ts.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        ITermToBytesRefAttribute bytesAtt = ts.AddAttribute<ITermToBytesRefAttribute>();
+        IPositionIncrementAttribute posAtt = ts.AddAttribute<IPositionIncrementAttribute>();
         ts.Reset();
         int spaces = 0;
         while (ts.IncrementToken())

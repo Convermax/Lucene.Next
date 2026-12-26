@@ -205,7 +205,7 @@ public class TestQueryBuilder : LuceneTestCase
         private ICharTermAttribute termAtt;
         public SimpleCJKTokenizer() : base()
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()
@@ -266,8 +266,8 @@ public class TestQueryBuilder : LuceneTestCase
         internal bool addSynonym = false;
         public MockCJKSynonymFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>();
         }
 
         public override bool IncrementToken()
@@ -462,8 +462,8 @@ public class TestQueryBuilder : LuceneTestCase
         internal readonly ICharTermAttribute termAtt;
         public MockBoostTokenFilter(TokenStream input) : base(input)
         {
-            boostAtt = AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            boostAtt = AddAttribute<IBoostAttribute>();
+            termAtt = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()

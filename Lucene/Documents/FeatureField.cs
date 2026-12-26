@@ -166,8 +166,8 @@ public sealed class FeatureField : Field
         private int freq = 0;
         internal FeatureTokenStream()
         {
-            termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            freqAttribute = AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
+            termAttribute = AddAttribute<ICharTermAttribute>();
+            freqAttribute = AddAttribute<ITermFrequencyAttribute>();
         }
 
         /// <summary>

@@ -81,9 +81,9 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                     {
                         buffer = new CachingTokenFilter(source);
                         buffer.Reset();
-                        if (buffer.HasAttribute(typeof(IPositionIncrementAttribute)))
+                        if (buffer.HasAttribute<IPositionIncrementAttribute>())
                         {
-                            posIncrAtt = buffer.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+                            posIncrAtt = buffer.GetAttribute<IPositionIncrementAttribute>();
                         }
 
                         try
@@ -124,12 +124,12 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                     throw new Exception(e.Message, e);
                 }
 
-                if (!buffer.HasAttribute(typeof(ICharTermAttribute)))
+                if (!buffer.HasAttribute<ICharTermAttribute>())
                 {
                     return new NoTokenFoundQueryNode();
                 }
 
-                ICharTermAttribute termAtt = buffer.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+                ICharTermAttribute termAtt = buffer.GetAttribute<ICharTermAttribute>();
                 if (numTokens == 0)
                 {
                     return new NoTokenFoundQueryNode();

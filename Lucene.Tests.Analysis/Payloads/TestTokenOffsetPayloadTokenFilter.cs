@@ -11,8 +11,8 @@ public class TestTokenOffsetPayloadTokenFilter : BaseTokenStreamTestCase
         string test = "The quick red fox jumped over the lazy brown dogs";
         TokenOffsetPayloadTokenFilter nptf = new TokenOffsetPayloadTokenFilter(WhitespaceMockTokenizer(test));
         int count = 0;
-        IPayloadAttribute payloadAtt = nptf.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
-        IOffsetAttribute offsetAtt = nptf.GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        IPayloadAttribute payloadAtt = nptf.GetAttribute<IPayloadAttribute>();
+        IOffsetAttribute offsetAtt = nptf.GetAttribute<IOffsetAttribute>();
         nptf.Reset();
         while (nptf.IncrementToken())
         {

@@ -118,10 +118,10 @@ public class AutomatonToTokenStream
         private IOffsetAttribute offAttr;
         public TopoTokenStream(IList<IList<EdgeToken>> edgesByPos)
         {
-            charAttr = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            incAttr = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-            lenAttr = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-            offAttr = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            charAttr = AddAttribute<ICharTermAttribute>();
+            incAttr = AddAttribute<IPositionIncrementAttribute>();
+            lenAttr = AddAttribute<IPositionLengthAttribute>();
+            offAttr = AddAttribute<IOffsetAttribute>();
             this.edgesByPos = edgesByPos;
         }
 

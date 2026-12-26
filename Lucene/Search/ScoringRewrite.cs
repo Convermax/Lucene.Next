@@ -119,7 +119,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
         public override void SetNextEnum(TermsEnum termsEnum)
         {
             this.termsEnum = termsEnum;
-            this.boostAtt = termsEnum.Attributes.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+            this.boostAtt = termsEnum.Attributes.AddAttribute<IBoostAttribute>();
         }
 
         public override bool Collect(BytesRef bytes)

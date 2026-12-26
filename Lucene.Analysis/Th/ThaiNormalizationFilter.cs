@@ -13,8 +13,8 @@ public sealed class ThaiNormalizationFilter : TokenFilter
 
     public ThaiNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAtt = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

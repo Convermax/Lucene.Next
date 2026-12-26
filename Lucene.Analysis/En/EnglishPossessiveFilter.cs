@@ -10,7 +10,7 @@ public sealed class EnglishPossessiveFilter : TokenFilter
     private readonly ICharTermAttribute termAtt;
     public EnglishPossessiveFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

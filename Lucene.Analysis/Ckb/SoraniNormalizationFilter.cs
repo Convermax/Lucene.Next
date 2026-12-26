@@ -11,7 +11,7 @@ public sealed class SoraniNormalizationFilter : TokenFilter
     private readonly ICharTermAttribute termAtt;
     public SoraniNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

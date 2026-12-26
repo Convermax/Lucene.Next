@@ -120,8 +120,8 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
         private IPositionIncrementAttribute posIncAtt;
         public LargePosIncTokenFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>();
         }
 
         public override bool IncrementToken()
@@ -235,7 +235,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
 
         public AnonymousKeywordMarkerFilter(TokenStream @in) : base(@in)
         {
-            term = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            term = AddAttribute<ICharTermAttribute>();
         }
 
         protected override bool IsKeyword()

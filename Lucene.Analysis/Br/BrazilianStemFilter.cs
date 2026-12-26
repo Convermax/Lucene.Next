@@ -27,8 +27,8 @@ public sealed class BrazilianStemFilter : TokenFilter
     /// <param name="in">the source <see cref="Lucene.Analysis.TokenStream"/></param>
     public BrazilianStemFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAttr = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

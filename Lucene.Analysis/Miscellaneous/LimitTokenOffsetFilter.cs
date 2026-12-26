@@ -31,7 +31,7 @@ public sealed class LimitTokenOffsetFilter : TokenFilter
 
     public LimitTokenOffsetFilter(TokenStream input, int maxStartOffset, bool consumeAllTokens) : base(input)
     {
-        offsetAttrib = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        offsetAttrib = AddAttribute<IOffsetAttribute>();
         if (maxStartOffset < 0)
         {
             throw new ArgumentException("maxStartOffset must be >= zero");

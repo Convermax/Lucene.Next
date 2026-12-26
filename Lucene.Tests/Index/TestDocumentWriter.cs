@@ -177,9 +177,9 @@ public class TestDocumentWriter : LuceneTestCase
 
         public AnonymousTokenFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
-            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            payloadAtt = AddAttribute<IPayloadAttribute>();
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
         }
     }
 
@@ -232,7 +232,7 @@ public class TestDocumentWriter : LuceneTestCase
 
         public AnonymousTokenStream()
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()

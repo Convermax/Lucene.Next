@@ -19,7 +19,7 @@ public sealed class PatternKeywordMarkerFilter : KeywordMarkerFilter
     /// <param name="pattern">the pattern to apply to the incoming term buffer</param>
     public PatternKeywordMarkerFilter(TokenStream @in, Regex pattern) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
         this.matcher = pattern.Matcher("");
     }
 

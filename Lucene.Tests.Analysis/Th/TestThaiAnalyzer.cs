@@ -79,7 +79,7 @@ public class TestThaiAnalyzer : BaseTokenStreamTestCase
         AssertTokenStreamContents(ts, new string[] { "ภาษา", "ไทย" });
         // this consumer adds flagsAtt, which this analyzer does not use.
         ts = analyzer.GetTokenStream("dummy", "ภาษาไทย");
-        ts.AddAttribute<Lucene.Analysis.TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
+        ts.AddAttribute<Lucene.Analysis.TokenAttributes.IFlagsAttribute>();
         AssertTokenStreamContents(ts, new string[] { "ภาษา", "ไทย" });
         analyzer.Dispose();
     }

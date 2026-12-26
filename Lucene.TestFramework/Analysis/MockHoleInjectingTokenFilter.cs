@@ -15,8 +15,8 @@ public sealed class MockHoleInjectingTokenFilter : TokenFilter
     public MockHoleInjectingTokenFilter(Random random, TokenStream @in) : base(@in)
     {
         randomSeed = random.NextLong();
-        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        posLenAtt = AddAttribute<IPositionLengthAttribute>();
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>();
     }
 
     public override void Reset()

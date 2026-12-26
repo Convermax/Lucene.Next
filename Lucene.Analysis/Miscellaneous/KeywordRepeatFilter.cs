@@ -17,8 +17,8 @@ public sealed class KeywordRepeatFilter : TokenFilter
     /// </summary>
     public KeywordRepeatFilter(TokenStream input) : base(input)
     {
-        keywordAttribute = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
-        posIncAttr = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        keywordAttribute = AddAttribute<IKeywordAttribute>();
+        posIncAttr = AddAttribute<IPositionIncrementAttribute>();
     }
 
     public override bool IncrementToken()

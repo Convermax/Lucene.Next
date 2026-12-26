@@ -38,11 +38,11 @@ public class FingerprintFilter : TokenFilter
     /// <param name="separator">the character used to separate tokens combined into the single output token</param>
     public FingerprintFilter(TokenStream input, int maxOutputTokenSize, char separator) : base(input)
     {
-        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
+        posLenAtt = AddAttribute<IPositionLengthAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>();
         this.maxOutputTokenSize = maxOutputTokenSize;
         this.separator = separator;
     }

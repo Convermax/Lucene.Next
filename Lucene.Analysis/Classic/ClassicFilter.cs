@@ -12,8 +12,8 @@ public class ClassicFilter : TokenFilter
     /// </summary>
     public ClassicFilter(TokenStream @in) : base(@in)
     {
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        typeAtt = AddAttribute<ITypeAttribute>();
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     private static readonly string ApostropheType = ClassicTokenizer.TokenTypes[ClassicTokenizer.Apostrophe];

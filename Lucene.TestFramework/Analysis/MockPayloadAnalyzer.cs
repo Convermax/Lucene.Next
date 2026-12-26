@@ -27,9 +27,9 @@ internal sealed class MockPayloadFilter : TokenFilter
         this.fieldName = fieldName;
         pos = 0;
         i = 0;
-        posIncrAttr = input.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        payloadAttr = input.AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
-        termAttr = input.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        posIncrAttr = input.AddAttribute<IPositionIncrementAttribute>();
+        payloadAttr = input.AddAttribute<IPayloadAttribute>();
+        termAttr = input.AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

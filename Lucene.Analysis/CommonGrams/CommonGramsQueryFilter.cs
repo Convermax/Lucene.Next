@@ -34,9 +34,9 @@ public sealed class CommonGramsQueryFilter : TokenFilter
     /// <param name="input">CommonGramsFilter the QueryFilter will use</param>
     public CommonGramsQueryFilter(CommonGramsFilter input) : base(input)
     {
-        typeAttribute = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
-        posIncAttribute = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLengthAttribute = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        typeAttribute = AddAttribute<ITypeAttribute>();
+        posIncAttribute = AddAttribute<IPositionIncrementAttribute>();
+        posLengthAttribute = AddAttribute<IPositionLengthAttribute>();
     }
 
     public override void Reset()

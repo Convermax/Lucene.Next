@@ -20,7 +20,7 @@ namespace Lucene.Analysis.Miscellaneous;
 public class DateRecognizerFilter : FilteringTokenFilter
 {
     public static readonly string DateType = "date";
-    private readonly ICharTermAttribute termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+    private readonly ICharTermAttribute termAtt = AddAttribute<ICharTermAttribute>();
     private readonly DateFormat dateFormat;
     /// <summary>
     /// Uses <c>DateFormat.DEFAULT</c> and <c>Locale.ENGLISH</c> to create a <c>DateFormat</c>

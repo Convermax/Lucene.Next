@@ -93,10 +93,10 @@ public class TokenStreamToAutomaton
     {
         Automaton.Builder builder = new Automaton.Builder();
         builder.CreateState();
-        ITermToBytesRefAttribute termBytesAtt = @in.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-        IPositionIncrementAttribute posIncAtt = @in.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        IPositionLengthAttribute posLengthAtt = @in.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        IOffsetAttribute offsetAtt = @in.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        ITermToBytesRefAttribute termBytesAtt = @in.AddAttribute<ITermToBytesRefAttribute>();
+        IPositionIncrementAttribute posIncAtt = @in.AddAttribute<IPositionIncrementAttribute>();
+        IPositionLengthAttribute posLengthAtt = @in.AddAttribute<IPositionLengthAttribute>();
+        IOffsetAttribute offsetAtt = @in.AddAttribute<IOffsetAttribute>();
         @in.Reset();
         RollingBuffer<Position> positions = new Positions();
         int pos = -1;

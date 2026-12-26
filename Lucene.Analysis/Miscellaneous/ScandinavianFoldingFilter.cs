@@ -37,7 +37,7 @@ public sealed class ScandinavianFoldingFilter : TokenFilter
 {
     public ScandinavianFoldingFilter(TokenStream input) : base(input)
     {
-        charTermAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        charTermAttribute = AddAttribute<ICharTermAttribute>();
     }
 
     private readonly ICharTermAttribute charTermAttribute;

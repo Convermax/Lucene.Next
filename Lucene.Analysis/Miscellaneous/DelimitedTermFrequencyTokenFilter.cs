@@ -30,8 +30,8 @@ public sealed class DelimitedTermFrequencyTokenFilter : TokenFilter
 
     public DelimitedTermFrequencyTokenFilter(TokenStream input, char delimiter) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        tfAtt = AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        tfAtt = AddAttribute<ITermFrequencyAttribute>();
         this.delimiter = delimiter;
     }
 

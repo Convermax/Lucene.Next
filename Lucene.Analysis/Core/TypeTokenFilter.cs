@@ -19,7 +19,7 @@ public sealed class TypeTokenFilter : FilteringTokenFilter
     ///     they will be filtered out</param>
     public TypeTokenFilter(TokenStream input, ISet<string> stopTypes, bool useWhiteList) : base(input)
     {
-        typeAttribute = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        typeAttribute = AddAttribute<ITypeAttribute>();
         this.stopTypes = Objects.RequireNonNull(stopTypes, "stopTypes");
         this.useWhiteList = useWhiteList;
     }

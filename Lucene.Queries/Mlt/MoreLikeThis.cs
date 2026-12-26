@@ -713,8 +713,8 @@ public sealed class MoreLikeThis
         {
             int tokenCount = 0;
             // for every token
-            ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            ITermFrequencyAttribute tfAtt = ts.AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
+            ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>();
+            ITermFrequencyAttribute tfAtt = ts.AddAttribute<ITermFrequencyAttribute>();
             ts.Reset();
             while (ts.IncrementToken())
             {

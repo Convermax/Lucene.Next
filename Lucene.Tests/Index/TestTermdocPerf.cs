@@ -21,7 +21,7 @@ internal class RepeatingTokenizer : Tokenizer
         this.random = random;
         this.percentDocs = percentDocs;
         this.maxTF = maxTF;
-        this.termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        this.termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

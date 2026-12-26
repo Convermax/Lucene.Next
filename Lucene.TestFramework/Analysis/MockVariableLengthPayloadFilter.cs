@@ -15,7 +15,7 @@ public sealed class MockVariableLengthPayloadFilter : TokenFilter
     {
         this.random = random;
         this.payload = new BytesRef(bytes);
-        payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        payloadAtt = AddAttribute<IPayloadAttribute>();
     }
 
     public override bool IncrementToken()

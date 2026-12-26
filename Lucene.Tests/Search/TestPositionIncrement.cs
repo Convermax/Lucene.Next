@@ -125,9 +125,9 @@ public class TestPositionIncrement : LuceneTestCase
 
         public AnonymousTokenizer()
         {
-            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
+            termAtt = AddAttribute<ICharTermAttribute>();
+            offsetAtt = AddAttribute<IOffsetAttribute>();
         }
 
         public override bool IncrementToken()

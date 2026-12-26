@@ -70,9 +70,9 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// <exception cref="TooComplexToDeterminizeException">if the tokenStream graph has more than <c>maxGraphExpansions</c> expansions</exception>
     public ConcatenateGraphFilter(TokenStream inputTokenStream, Rune? tokenSeparator, bool preservePositionIncrements, int maxGraphExpansions)
     {
-        bytesAtt = AddAttribute<IBytesRefBuilderTermAttribute>(typeof(IBytesRefBuilderTermAttribute));
-        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        bytesAtt = AddAttribute<IBytesRefBuilderTermAttribute>();
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
         // Don't call the super(input) ctor - this is a true delegate and has a new attribute source
         // since we consume
         // the input stream entirely in the first call to incrementToken
@@ -114,10 +114,10 @@ public sealed class ConcatenateGraphFilter : TokenStream
         base.Reset();
         // we only capture this if we really need it to save the UTF-8 to UTF-16 conversion
         // may return null
-        charTermAttribute = GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        charTermAttribute = GetAttribute<ICharTermAttribute>();
         // make sure the TermToBytesRefAttribute attribute is implemented by our class, not via
         // CharTermAttribute's
-        if (Asserts.Enabled && !(GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute)) is BytesRefBuilderTermAttribute))
+        if (Asserts.Enabled && !(GetAttribute<ITermToBytesRefAttribute>() is BytesRefBuilderTermAttribute))
             throw new InvalidOperationException("GetAttribute(typeof(ITermToBytesRefAttribute)) is BytesRefBuilderTermAttribute");
         wasReset = true;
     }
@@ -137,7 +137,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
             finiteStrings = new LimitedFiniteStringsIterator(automaton, maxGraphExpansions);
             // note: would be nice to know the startOffset but toAutomaton doesn't capture it.  We'll
             // assume 0
-            endOffset = inputTokenStream.GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)).EndOffset;
+            endOffset = inputTokenStream.GetAttribute<IOffsetAttribute>().EndOffset;
         }
 
         IntsRef @string = finiteStrings.Next();

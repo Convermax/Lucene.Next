@@ -22,10 +22,10 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
 
         public GraphTokenizer()
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-            posLengthAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            offsetAtt = AddAttribute<IOffsetAttribute>();
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
+            posLengthAtt = AddAttribute<IPositionLengthAttribute>();
         }
 
         public override void Reset()
@@ -200,8 +200,8 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         private readonly IPositionIncrementAttribute posIncAtt;
         public RemoveATokens(TokenStream @in) : base(@in)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            posIncAtt = AddAttribute<IPositionIncrementAttribute>();
         }
 
         public override void Reset()

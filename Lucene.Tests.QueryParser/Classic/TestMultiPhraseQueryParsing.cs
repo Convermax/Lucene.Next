@@ -36,8 +36,8 @@ public class TestMultiPhraseQueryParsing : LuceneTestCase
         public CannedTokenizer(TokenAndPos[] tokens) : base()
         {
             this.tokens = tokens;
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
         }
 
         public override bool IncrementToken()

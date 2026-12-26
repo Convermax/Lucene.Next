@@ -28,7 +28,7 @@ public sealed class GermanNormalizationFilter : TokenFilter
     private readonly ICharTermAttribute termAtt;
     public GermanNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

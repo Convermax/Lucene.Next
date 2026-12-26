@@ -451,9 +451,9 @@ public class TestPayloadSpans : LuceneTestCase
             entities.Add("one");
             nopayload.Add("nopayload");
             nopayload.Add("np");
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
+            payloadAtt = AddAttribute<IPayloadAttribute>();
         }
 
         public override bool IncrementToken()

@@ -43,8 +43,8 @@ public abstract class GraphTokenFilter : TokenFilter
     /// </summary>
     public GraphTokenFilter(TokenStream input) : base(input)
     {
-        this.posIncAtt = input.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        this.offsetAtt = input.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        this.posIncAtt = input.AddAttribute<IPositionIncrementAttribute>();
+        this.offsetAtt = input.AddAttribute<IOffsetAttribute>();
     }
 
     /// <summary>
@@ -265,9 +265,9 @@ public abstract class GraphTokenFilter : TokenFilter
         internal Token(AttributeSource attSource)
         {
             this.attSource = attSource;
-            this.posIncAtt = attSource.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-            bool hasLengthAtt = attSource.HasAttribute(typeof(IPositionLengthAttribute));
-            this.lengthAtt = hasLengthAtt ? attSource.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute)) : null;
+            this.posIncAtt = attSource.AddAttribute<IPositionIncrementAttribute>();
+            bool hasLengthAtt = attSource.HasAttribute<IPositionLengthAttribute>();
+            this.lengthAtt = hasLengthAtt ? attSource.AddAttribute<IPositionLengthAttribute>() : null;
         }
 
         internal virtual int PosInc()

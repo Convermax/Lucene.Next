@@ -17,7 +17,7 @@ public class StopFilter : FilteringTokenFilter
     /// <seealso cref="MakeStopSet(string[])"/>
     public StopFilter(TokenStream @in, CharArraySet stopWords) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
         this.stopWords = Objects.RequireNonNull(stopWords, "stopWords");
     }
 

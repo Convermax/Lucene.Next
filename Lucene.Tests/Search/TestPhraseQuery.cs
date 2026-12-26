@@ -535,7 +535,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
 
                     using (TokenStream ts = analyzer.GetTokenStream("ignore", term))
                     {
-                        ICharTermAttribute termAttr = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+                        ICharTermAttribute termAttr = ts.AddAttribute<ICharTermAttribute>();
                         ts.Reset();
                         while (ts.IncrementToken())
                         {

@@ -18,7 +18,7 @@ public class CaseFoldingFilter : TokenFilter
     /// <param name="in">TokenStream to filter</param>
     public CaseFoldingFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public sealed override bool IncrementToken()

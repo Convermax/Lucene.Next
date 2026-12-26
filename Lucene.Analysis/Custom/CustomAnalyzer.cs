@@ -580,7 +580,7 @@ public sealed class CustomAnalyzer : Analyzer
 
             public AnonymousConditionalTokenFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory, Predicate<ICharSequence> predicate) : base(input, inputFactory)
             {
-                termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+                termAtt = AddAttribute<ICharTermAttribute>();
                 this.predicate = predicate;
             }
 

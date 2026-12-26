@@ -25,7 +25,7 @@ public sealed class TurkishLowerCaseFilter : TokenFilter
     /// <param name="in">TokenStream to filter</param>
     public TurkishLowerCaseFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

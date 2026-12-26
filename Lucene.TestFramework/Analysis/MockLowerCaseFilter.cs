@@ -11,7 +11,7 @@ public sealed class MockLowerCaseFilter : TokenFilter
     /// </summary>
     public MockLowerCaseFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

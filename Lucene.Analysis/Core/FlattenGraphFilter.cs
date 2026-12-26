@@ -142,9 +142,9 @@ public sealed class FlattenGraphFilter : TokenFilter
     private int lastStartOffset;
     public FlattenGraphFilter(TokenStream @in) : base(@in)
     {
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>();
+        posLenAtt = AddAttribute<IPositionLengthAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
     }
 
     private bool ReleaseBufferedToken()

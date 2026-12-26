@@ -12,8 +12,8 @@ public sealed class BengaliStemFilter : TokenFilter
     private readonly BengaliStemmer bengaliStemmer = new BengaliStemmer();
     public BengaliStemFilter(TokenStream input) : base(input)
     {
-        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttribute = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>();
+        keywordAttribute = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

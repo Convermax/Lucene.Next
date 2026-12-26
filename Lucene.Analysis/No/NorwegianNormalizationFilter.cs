@@ -20,7 +20,7 @@ public sealed class NorwegianNormalizationFilter : TokenFilter
     private readonly ScandinavianNormalizer normalizer;
     public NorwegianNormalizationFilter(TokenStream input) : base(input)
     {
-        charTermAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        charTermAttribute = AddAttribute<ICharTermAttribute>();
         this.normalizer = new ScandinavianNormalizer(EnumSet<Foldings>.Of(Foldings.Ae, Foldings.Oe, Foldings.Aa));
     }
 

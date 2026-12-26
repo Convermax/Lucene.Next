@@ -55,8 +55,8 @@ public sealed class PatternTokenizer : Tokenizer
     /// </summary>
     public PatternTokenizer(AttributeFactory factory, Regex pattern, int group) : base(factory)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
         this.group = group;
         // Use "" instead of str so don't consume chars
         // (fillBuffer) from the input on throwing IAE below:

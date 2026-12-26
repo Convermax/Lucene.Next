@@ -690,8 +690,8 @@ public class TestIndexWriter : LuceneTestCase
 
         public AnonymousTokenStream()
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
         }
 
         public override bool IncrementToken()
@@ -1463,7 +1463,7 @@ public class TestIndexWriter : LuceneTestCase
         private readonly ICharTermAttribute termAtt;
         public StringSplitTokenizer() : base()
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()

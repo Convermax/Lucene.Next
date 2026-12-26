@@ -52,7 +52,7 @@ public class TestPayloadTermQuery : LuceneTestCase
         public PayloadFilter(TokenStream input, string fieldName) : base(input)
         {
             this.fieldName = fieldName;
-            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+            payloadAtt = AddAttribute<IPayloadAttribute>();
         }
 
         public override bool IncrementToken()

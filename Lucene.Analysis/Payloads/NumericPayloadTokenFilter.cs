@@ -14,8 +14,8 @@ public class NumericPayloadTokenFilter : TokenFilter
     private readonly ITypeAttribute typeAtt;
     public NumericPayloadTokenFilter(TokenStream input, float payload, string typeMatch) : base(input)
     {
-        payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        payloadAtt = AddAttribute<IPayloadAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>();
         this.typeMatch = Objects.RequireNonNull(typeMatch, "typeMatch");
         // Need to encode the payload
         this.thePayload = new BytesRef(PayloadHelper.EncodeFloat(payload));

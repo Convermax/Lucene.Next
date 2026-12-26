@@ -30,8 +30,8 @@ public sealed class IndonesianStemFilter : TokenFilter
     public IndonesianStemFilter(TokenStream input, bool stemDerivational) : base(input)
     {
         this.stemDerivational = stemDerivational;
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAtt = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

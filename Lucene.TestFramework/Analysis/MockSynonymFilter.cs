@@ -15,11 +15,11 @@ public class MockSynonymFilter : TokenFilter
     internal bool endOfInput = false;
     public MockSynonymFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
+        posLenAtt = AddAttribute<IPositionLengthAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>();
     }
 
     public override void Reset()

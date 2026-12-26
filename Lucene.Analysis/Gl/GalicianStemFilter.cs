@@ -18,8 +18,8 @@ public sealed class GalicianStemFilter : TokenFilter
     private readonly IKeywordAttribute keywordAttr;
     public GalicianStemFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAttr = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

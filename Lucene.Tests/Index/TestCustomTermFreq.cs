@@ -23,8 +23,8 @@ public class TestCustomTermFreq : LuceneTestCase
         {
             this.terms = terms;
             this.termFreqs = termFreqs;
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            termFreqAtt = AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            termFreqAtt = AddAttribute<ITermFrequencyAttribute>();
             if (Asserts.Enabled && !(terms.Length == termFreqs.Length))
                 throw new InvalidOperationException("terms.length==termFreqs.length");
         }

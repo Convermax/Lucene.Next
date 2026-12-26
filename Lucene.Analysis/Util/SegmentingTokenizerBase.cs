@@ -78,7 +78,7 @@ public abstract class SegmentingTokenizerBase : Tokenizer
         {
             throw new ArgumentException("bufferSize must be > 0");
         }
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>();
         this.buffer = new char[bufferSize];
         this.iterator = iterator;
     }

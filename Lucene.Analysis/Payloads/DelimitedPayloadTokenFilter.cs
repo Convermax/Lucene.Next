@@ -28,8 +28,8 @@ public sealed class DelimitedPayloadTokenFilter : TokenFilter
     private readonly IPayloadEncoder encoder;
     public DelimitedPayloadTokenFilter(TokenStream input, char delimiter, IPayloadEncoder encoder) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        payAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        payAtt = AddAttribute<IPayloadAttribute>();
         this.delimiter = delimiter;
         this.encoder = Objects.RequireNonNull(encoder, "encoder");
     }

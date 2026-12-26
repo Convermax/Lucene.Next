@@ -45,8 +45,8 @@ public class TestQPHelper : LuceneTestCase
         /// </summary>
         public QPTestFilter(TokenStream @in) : base(@in)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            offsetAtt = AddAttribute<IOffsetAttribute>();
         }
 
         private bool inPhrase = false;
@@ -286,7 +286,7 @@ public class TestQPHelper : LuceneTestCase
         private ICharTermAttribute termAtt;
         public SimpleCJKTokenizer() : base()
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()
@@ -1021,8 +1021,8 @@ public class TestQPHelper : LuceneTestCase
         private readonly ICharTermAttribute term;
         public CannedTokenizer() : base()
         {
-            posIncr = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-            term = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            posIncr = AddAttribute<IPositionIncrementAttribute>();
+            term = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()

@@ -29,8 +29,8 @@ public sealed class KStemFilter : TokenFilter
     private readonly IKeywordAttribute keywordAtt;
     public KStemFilter(TokenStream @in) : base(@in)
     {
-        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>();
+        keywordAtt = AddAttribute<IKeywordAttribute>();
     }
 
     /// <summary>

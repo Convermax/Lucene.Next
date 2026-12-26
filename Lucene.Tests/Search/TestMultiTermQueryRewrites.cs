@@ -167,7 +167,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
         public AnonymousFilteredTermsEnum(TermsEnum tenum) : base(tenum)
         {
-            boostAtt = Attributes.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+            boostAtt = Attributes.AddAttribute<IBoostAttribute>();
         }
 
         protected override AcceptStatus Accept(BytesRef term)

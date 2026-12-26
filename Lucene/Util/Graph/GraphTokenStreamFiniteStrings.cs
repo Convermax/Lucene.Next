@@ -106,7 +106,7 @@ public sealed class GraphTokenStreamFiniteStrings
     /// </summary>
     public Term[] GetTerms(string field, int state)
     {
-        return GetTerms(state).Stream().Map((s) => new Term(field, s.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute)).BytesRef)).ToArray();
+        return GetTerms(state).Stream().Map((s) => new Term(field, s.AddAttribute<ITermToBytesRefAttribute>().BytesRef)).ToArray();
     }
 
     /// <summary>
@@ -207,8 +207,8 @@ public sealed class GraphTokenStreamFiniteStrings
     private Lucene.Util.Automaton.Automaton Build(TokenStream @in)
     {
         Automaton.Automaton.Builder builder = new Automaton.Automaton.Builder();
-        IPositionIncrementAttribute posIncAtt = @in.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        IPositionLengthAttribute posLengthAtt = @in.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        IPositionIncrementAttribute posIncAtt = @in.AddAttribute<IPositionIncrementAttribute>();
+        IPositionLengthAttribute posLengthAtt = @in.AddAttribute<IPositionLengthAttribute>();
         @in.Reset();
         int pos = -1;
         int prevIncr = 1;
@@ -253,11 +253,11 @@ public sealed class GraphTokenStreamFiniteStrings
             pos += gap;
             // we always produce linear token graphs from getFiniteStrings(), so we need to adjust
             // posLength and posIncrement accordingly
-            tokens[id].AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute)).PositionLength = 1;
+            tokens[id].AddAttribute<IPositionLengthAttribute>().PositionLength = 1;
             if (currentIncr == 0)
             {
                 // stacked token should have the same increment as original token at this position
-                tokens[id].AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute)).PositionIncrement = prevIncr;
+                tokens[id].AddAttribute<IPositionIncrementAttribute>().PositionIncrement = prevIncr;
             }
 
             // only save last increment on non-zero increment in case we have multiple stacked tokens

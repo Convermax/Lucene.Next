@@ -18,7 +18,7 @@ public sealed class SetKeywordMarkerFilter : KeywordMarkerFilter
     /// <param name="keywordSet">the keywords set to lookup the current termbuffer</param>
     public SetKeywordMarkerFilter(TokenStream @in, CharArraySet keywordSet) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
         this.keywordSet = Objects.RequireNonNull(keywordSet, "keywordSet");
     }
 

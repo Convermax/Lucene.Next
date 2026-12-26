@@ -194,12 +194,12 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
     {
         left.Reset();
         right.Reset();
-        ICharTermAttribute leftTerm = left.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        ICharTermAttribute rightTerm = right.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        IOffsetAttribute leftOffset = left.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        IOffsetAttribute rightOffset = right.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        IPositionIncrementAttribute leftPos = left.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        IPositionIncrementAttribute rightPos = right.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        ICharTermAttribute leftTerm = left.AddAttribute<ICharTermAttribute>();
+        ICharTermAttribute rightTerm = right.AddAttribute<ICharTermAttribute>();
+        IOffsetAttribute leftOffset = left.AddAttribute<IOffsetAttribute>();
+        IOffsetAttribute rightOffset = right.AddAttribute<IOffsetAttribute>();
+        IPositionIncrementAttribute leftPos = left.AddAttribute<IPositionIncrementAttribute>();
+        IPositionIncrementAttribute rightPos = right.AddAttribute<IPositionIncrementAttribute>();
         while (left.IncrementToken())
         {
             AssertTrue("wrong number of tokens for input: " + s, right.IncrementToken());

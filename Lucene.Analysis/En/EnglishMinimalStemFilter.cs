@@ -18,8 +18,8 @@ public sealed class EnglishMinimalStemFilter : TokenFilter
     private readonly IKeywordAttribute keywordAttr;
     public EnglishMinimalStemFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAttr = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

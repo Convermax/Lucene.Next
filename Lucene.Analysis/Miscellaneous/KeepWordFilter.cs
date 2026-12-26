@@ -24,7 +24,7 @@ public sealed class KeepWordFilter : FilteringTokenFilter
     /// <param name="words">the words to keep</param>
     public KeepWordFilter(TokenStream @in, CharArraySet words) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
         this.words = Objects.RequireNonNull(words, "words");
     }
 

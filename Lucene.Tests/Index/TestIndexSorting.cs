@@ -2501,9 +2501,9 @@ public class TestIndexSorting : LuceneTestCase
         private int pos, off;
         public PositionsTokenStream()
         {
-            term = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            payload = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
-            offset = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            term = AddAttribute<ICharTermAttribute>();
+            payload = AddAttribute<IPayloadAttribute>();
+            offset = AddAttribute<IOffsetAttribute>();
         }
 
         public override bool IncrementToken()

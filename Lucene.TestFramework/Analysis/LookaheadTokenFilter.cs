@@ -64,9 +64,9 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
 {
     protected LookaheadTokenFilter(TokenStream input) : base(input)
     {
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>();
+        posLenAtt = AddAttribute<IPositionLengthAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
         positions = new AnonymousRollingBuffer(this);
     }
 

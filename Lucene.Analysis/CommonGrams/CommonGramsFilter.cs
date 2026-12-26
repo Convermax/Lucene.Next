@@ -41,11 +41,11 @@ public sealed class CommonGramsFilter : TokenFilter
     public CommonGramsFilter(TokenStream input, CharArraySet commonWords) : base(input)
     {
         this.commonWords = commonWords;
-        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        typeAttribute = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
-        posIncAttribute = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAttribute = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>();
+        offsetAttribute = AddAttribute<IOffsetAttribute>();
+        typeAttribute = AddAttribute<ITypeAttribute>();
+        posIncAttribute = AddAttribute<IPositionIncrementAttribute>();
+        posLenAttribute = AddAttribute<IPositionLengthAttribute>();
     }
 
     /// <summary>

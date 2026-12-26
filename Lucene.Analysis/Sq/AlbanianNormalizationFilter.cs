@@ -14,8 +14,8 @@ public sealed class AlbanianNormalizationFilter : TokenFilter
 
     public AlbanianNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAtt = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

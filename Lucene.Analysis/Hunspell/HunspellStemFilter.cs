@@ -53,9 +53,9 @@ public sealed class HunspellStemFilter : TokenFilter
     /// <param name="longestOnly">true if only the longest term should be output.</param>
     public HunspellStemFilter(TokenStream input, Dictionary dictionary, bool dedup, bool longestOnly) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>();
+        keywordAtt = AddAttribute<IKeywordAttribute>();
 
         // don't waste time deduping if longestOnly is set
         this.dedup = dedup && longestOnly == false;

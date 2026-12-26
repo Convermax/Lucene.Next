@@ -102,8 +102,8 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
     {
         TeeSinkTokenFilter source = new TeeSinkTokenFilter(WhitespaceMockTokenizer(buffer1.ToString()));
         TokenStream sink = source.NewSinkTokenStream();
-        source.AddAttribute<ICheckClearAttributesAttribute>(typeof(ICheckClearAttributesAttribute));
-        sink.AddAttribute<ICheckClearAttributesAttribute>(typeof(ICheckClearAttributesAttribute));
+        source.AddAttribute<ICheckClearAttributesAttribute>();
+        sink.AddAttribute<ICheckClearAttributesAttribute>();
         AssertTokenStreamContents(source, tokens1);
         AssertTokenStreamContents(sink, tokens1);
     }
@@ -112,7 +112,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
     {
         TeeSinkTokenFilter tee1 = new TeeSinkTokenFilter(WhitespaceMockTokenizer(buffer1.ToString()));
         TokenStream source1 = new CachingTokenFilter(tee1);
-        tee1.AddAttribute<ICheckClearAttributesAttribute>(typeof(ICheckClearAttributesAttribute));
+        tee1.AddAttribute<ICheckClearAttributesAttribute>();
         MockTokenizer tokenizer = new MockTokenizer(tee1.AttributeFactory, MockTokenizer.Whitespace, false);
         tokenizer.SetReader(new StringReader(buffer2.ToString()));
         TeeSinkTokenFilter tee2 = new TeeSinkTokenFilter(tokenizer);
@@ -173,8 +173,8 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
             TokenStream sink = new ModuloTokenFilter(teeStream.NewSinkTokenStream(), 100);
             teeStream.ConsumeAllTokens();
             TokenStream stream = new ModuloTokenFilter(StandardTokenizer(buffer), 100);
-            ICharTermAttribute tfTok = stream.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            ICharTermAttribute sinkTok = sink.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            ICharTermAttribute tfTok = stream.AddAttribute<ICharTermAttribute>();
+            ICharTermAttribute sinkTok = sink.AddAttribute<ICharTermAttribute>();
             for (int i = 0; stream.IncrementToken(); i++)
             {
                 AssertTrue(sink.IncrementToken());
@@ -189,14 +189,14 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                 for (int i = 0; i < 20; i++)
                 {
                     stream = StandardTokenizer(buffer);
-                    IPositionIncrementAttribute posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+                    IPositionIncrementAttribute posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>();
                     while (stream.IncrementToken())
                     {
                         tfPos += posIncrAtt.PositionIncrement;
                     }
 
                     stream = new ModuloTokenFilter(StandardTokenizer(buffer), modCounts[j]);
-                    posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+                    posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>();
                     while (stream.IncrementToken())
                     {
                         tfPos += posIncrAtt.PositionIncrement;
@@ -212,14 +212,14 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                 {
                     teeStream = new TeeSinkTokenFilter(StandardTokenizer(buffer));
                     sink = new ModuloTokenFilter(teeStream.NewSinkTokenStream(), modCounts[j]);
-                    IPositionIncrementAttribute posIncrAtt = teeStream.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+                    IPositionIncrementAttribute posIncrAtt = teeStream.GetAttribute<IPositionIncrementAttribute>();
                     while (teeStream.IncrementToken())
                     {
                         sinkPos += posIncrAtt.PositionIncrement;
                     }
 
                     // System.out.println("Modulo--------");
-                    posIncrAtt = sink.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+                    posIncrAtt = sink.GetAttribute<IPositionIncrementAttribute>();
                     while (sink.IncrementToken())
                     {
                         sinkPos += posIncrAtt.PositionIncrement;

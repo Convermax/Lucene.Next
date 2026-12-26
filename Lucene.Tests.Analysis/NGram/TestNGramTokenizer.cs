@@ -153,10 +153,10 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
 
         Tokenizer grams = new AnonymousNGramTokenizer(minGram, maxGram, edgesOnly, nonTokenChars);
         grams.SetReader(new StringReader(s));
-        ICharTermAttribute termAtt = grams.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        IPositionIncrementAttribute posIncAtt = grams.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        IPositionLengthAttribute posLenAtt = grams.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        IOffsetAttribute offsetAtt = grams.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        ICharTermAttribute termAtt = grams.AddAttribute<ICharTermAttribute>();
+        IPositionIncrementAttribute posIncAtt = grams.AddAttribute<IPositionIncrementAttribute>();
+        IPositionLengthAttribute posLenAtt = grams.AddAttribute<IPositionLengthAttribute>();
+        IOffsetAttribute offsetAtt = grams.AddAttribute<IOffsetAttribute>();
         grams.Reset();
         for (int start = 0; start < codePoints.Length; ++start)
         {

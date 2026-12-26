@@ -13,8 +13,8 @@ public sealed class TeluguStemFilter : TokenFilter
     private readonly TeluguStemmer teluguStemmer = new TeluguStemmer();
     public TeluguStemFilter(TokenStream input) : base(input)
     {
-        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttribute = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>();
+        keywordAttribute = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

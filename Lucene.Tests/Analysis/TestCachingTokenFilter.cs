@@ -90,8 +90,8 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
         private readonly AtomicInt32 resetCount;
         public AnonymousTokenStream(TestCachingTokenFilter pclass, AtomicInt32 resetCount)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            offsetAtt = AddAttribute<IOffsetAttribute>();
             this.pclass = pclass;
             this.resetCount = resetCount;
         }
@@ -115,7 +115,7 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
     private void CheckTokens(TokenStream stream)
     {
         int count = 0;
-        ICharTermAttribute termAtt = stream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute termAtt = stream.GetAttribute<ICharTermAttribute>();
         while (stream.IncrementToken())
         {
             AssertTrue(count < tokens.Length);

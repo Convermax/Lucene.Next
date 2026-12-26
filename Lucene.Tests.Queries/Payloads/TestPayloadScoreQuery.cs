@@ -170,7 +170,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
         private readonly IPayloadAttribute payAtt;
         public PayloadFilter(TokenStream input) : base(input)
         {
-            payAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+            payAtt = AddAttribute<IPayloadAttribute>();
         }
 
         public override bool IncrementToken()

@@ -86,10 +86,10 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         this.terms = terms;
         this.atts = atts;
         this.term = term;
-        this.maxBoostAtt = atts.AddAttribute<IMaxNonCompetitiveBoostAttribute>(typeof(IMaxNonCompetitiveBoostAttribute));
-        this.boostAtt = atts.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+        this.maxBoostAtt = atts.AddAttribute<IMaxNonCompetitiveBoostAttribute>();
+        this.boostAtt = atts.AddAttribute<IBoostAttribute>();
         atts.AddAttributeImpl(new AutomatonAttribute());
-        IAutomatonAttribute aa = atts.AddAttribute<IAutomatonAttribute>(typeof(IAutomatonAttribute));
+        IAutomatonAttribute aa = atts.AddAttribute<IAutomatonAttribute>();
         aa.Init(automatonBuilder);
         this.automata = aa.GetAutomata();
         this.termLength = aa.TermLength;

@@ -40,12 +40,12 @@ public sealed class CannedBinaryTokenStream : TokenStream
     public CannedBinaryTokenStream(params BinaryToken[] tokens) : base(Token.TokenAttributeFactory)
     {
         this.tokens = tokens;
-        if (Asserts.Enabled && !(termAtt == GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute))))
+        if (Asserts.Enabled && !(termAtt == GetAttribute<ITermToBytesRefAttribute>()))
             throw new InvalidOperationException("termAtt==GetAttribute(typeof(TermToBytesRefAttribute))");
-        termAtt = AddAttribute<IBytesTermAttribute>(typeof(IBytesTermAttribute));
-        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLengthAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        termAtt = AddAttribute<IBytesTermAttribute>();
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
+        posLengthAtt = AddAttribute<IPositionLengthAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
     }
 
     public override bool IncrementToken()

@@ -9,8 +9,8 @@ public class TestDelimitedTermFrequencyTokenFilter : BaseTokenStreamTestCase
     {
         string test = "The quick|40 red|4 fox|06 jumped|1 over the lazy|2 brown|123 dogs|1024";
         DelimitedTermFrequencyTokenFilter filter = new DelimitedTermFrequencyTokenFilter(WhitespaceMockTokenizer(test));
-        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        ITermFrequencyAttribute tfAtt = filter.GetAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>();
+        ITermFrequencyAttribute tfAtt = filter.GetAttribute<ITermFrequencyAttribute>();
         filter.Reset();
         AssertTermEquals("The", filter, termAtt, tfAtt, 1);
         AssertTermEquals("quick", filter, termAtt, tfAtt, 40);
@@ -31,8 +31,8 @@ public class TestDelimitedTermFrequencyTokenFilter : BaseTokenStreamTestCase
     {
         string test = "foo bar|-20";
         DelimitedTermFrequencyTokenFilter filter = new DelimitedTermFrequencyTokenFilter(WhitespaceMockTokenizer(test));
-        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        ITermFrequencyAttribute tfAtt = filter.GetAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>();
+        ITermFrequencyAttribute tfAtt = filter.GetAttribute<ITermFrequencyAttribute>();
         filter.Reset();
         AssertTermEquals("foo", filter, termAtt, tfAtt, 1);
         ArgumentException iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => filter.IncrementToken());
@@ -43,8 +43,8 @@ public class TestDelimitedTermFrequencyTokenFilter : BaseTokenStreamTestCase
     {
         string test = "foo bar|1.2";
         DelimitedTermFrequencyTokenFilter filter = new DelimitedTermFrequencyTokenFilter(WhitespaceMockTokenizer(test));
-        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        ITermFrequencyAttribute tfAtt = filter.GetAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>();
+        ITermFrequencyAttribute tfAtt = filter.GetAttribute<ITermFrequencyAttribute>();
         filter.Reset();
         AssertTermEquals("foo", filter, termAtt, tfAtt, 1);
         ExpectThrows<NumberFormatException>(typeof(NumberFormatException), () => filter.IncrementToken());

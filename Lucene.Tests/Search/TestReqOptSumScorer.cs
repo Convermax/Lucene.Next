@@ -351,8 +351,8 @@ public class TestReqOptSumScorer : LuceneTestCase
         {
             this.term = term;
             this.termFreq = termFreq;
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            termFreqAtt = AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            termFreqAtt = AddAttribute<ITermFrequencyAttribute>();
         }
 
         public override bool IncrementToken()

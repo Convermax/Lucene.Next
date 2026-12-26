@@ -15,7 +15,7 @@ public sealed class GreekLowerCaseFilter : TokenFilter
     /// <param name="in">TokenStream to filter</param>
     public GreekLowerCaseFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

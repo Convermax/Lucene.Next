@@ -58,8 +58,8 @@ public sealed class ASCIIFoldingFilter : TokenFilter
     ///     position increment from the folded tokens?</param>
     public ASCIIFoldingFilter(TokenStream input, bool preserveOriginal) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncAttr = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        posIncAttr = AddAttribute<IPositionIncrementAttribute>();
         this.preserveOriginal = preserveOriginal;
     }
 

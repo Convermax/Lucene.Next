@@ -14,7 +14,7 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
     public MockGraphTokenFilter(Random random, TokenStream input) : base(input)
     {
         seed = random.NextLong();
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     protected override Position NewPosition()

@@ -97,11 +97,11 @@ public sealed class SynonymGraphFilter : TokenFilter
     ///     create the <see cref="SynonymMap"/></param>
     public SynonymGraphFilter(TokenStream input, SynonymMap synonyms, bool ignoreCase) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncrAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        posIncrAtt = AddAttribute<IPositionIncrementAttribute>();
+        posLenAtt = AddAttribute<IPositionLengthAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
         this.synonyms = synonyms;
         this.fst = synonyms.Fst;
         if (fst == null)

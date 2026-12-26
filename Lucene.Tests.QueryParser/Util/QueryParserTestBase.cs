@@ -29,8 +29,8 @@ public abstract class QueryParserTestBase : LuceneTestCase
         /// </summary>
         public QPTestFilter(TokenStream @in) : base(@in)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            offsetAtt = AddAttribute<IOffsetAttribute>();
         }
 
         internal bool inPhrase = false;
@@ -206,7 +206,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         private ICharTermAttribute termAtt;
         public SimpleCJKTokenizer() : base()
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()
@@ -1072,7 +1072,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         private readonly ICharTermAttribute termAtt;
         public MockCollationFilter(TokenStream input) : base(input)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
         }
 
         public override bool IncrementToken()

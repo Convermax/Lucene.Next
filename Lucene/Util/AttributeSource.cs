@@ -218,8 +218,7 @@ public class AttributeSource
     /// an instance of that class is already in this AttributeSource and returns it. Otherwise a new
     /// instance is created, added to this AttributeSource and returned.
     /// </summary>
-    public T AddAttribute<T>(Type attClass)
-        where T : IAttribute
+    public IAttribute AddAttribute(Type attClass)
     {
         AttributeImpl attImpl = attributes.GetValueOrDefault(attClass);
         if (attImpl == null)
@@ -232,13 +231,17 @@ public class AttributeSource
             AddAttributeImpl(attImpl = this.factory.CreateAttributeInstance(attClass));
         }
 
-        return attClass.Cast<T>(attImpl);
+        return attClass.Cast<IAttribute>(attImpl);
     }
 
+    /// <summary>
+    /// Checks if an instance of <typeparamref name="T"/> is already in this AttributeSource and returns it.
+    /// Otherwise a new instance is created, added to this AttributeSource and returned.
+    /// </summary>
     public T AddAttribute<T>()
         where T : IAttribute
     {
-        return AddAttribute<T>(typeof(T));
+        return (T)AddAttribute(typeof(T));
     }
 
     /// <summary>
@@ -256,6 +259,15 @@ public class AttributeSource
     }
 
     /// <summary>
+    /// Returns true, iff this AttributeSource contains <typeparamref name="T"/>.
+    /// </summary>
+    public bool HasAttribute<T>()
+        where T : IAttribute
+    {
+        return HasAttribute(typeof(T));
+    }
+
+    /// <summary>
     /// <para>
     /// Returns the instance of the passed in Attribute contained in this AttributeSource
     /// </para>
@@ -264,15 +276,23 @@ public class AttributeSource
     /// </para>
     /// </summary>
     /// <returns>instance of the passed in Attribute, or <c>null</c> if this AttributeSource does not
-    ///     contain the Attribute. It is recommended to always use <see cref="AddAttribute()"/> even in
+    ///     contain the Attribute. It is recommended to always use <see cref="AddAttribute{T}()"/> even in
     ///     consumers of TokenStreams, because you cannot know if a specific TokenStream really uses a
-    ///     specific Attribute. <see cref="AddAttribute()"/> will automatically make the attribute available.
+    ///     specific Attribute. <see cref="AddAttribute{T}()"/> will automatically make the attribute available.
     ///     If you want to only use the attribute, if it is available (to optimize consuming), use
-    ///     <see cref="HasAttribute"/>.</returns>
-    public T GetAttribute<T>(Type attClass)
+    ///     <see cref="HasAttribute{T}()"/>.</returns>
+    public IAttribute GetAttribute(Type attClass)
+    {
+        return attClass.Cast<IAttribute>(attributes.GetValueOrDefault(attClass));
+    }
+
+    /// <summary>
+    /// Returns the instance of <typeparamref name="T"/> contained in this AttributeSource, or <c>null</c> if absent.
+    /// </summary>
+    public T GetAttribute<T>()
         where T : IAttribute
     {
-        return attClass.Cast<T>(attributes.GetValueOrDefault(attClass));
+        return (T)GetAttribute(typeof(T));
     }
 
     private State GetCurrentState()

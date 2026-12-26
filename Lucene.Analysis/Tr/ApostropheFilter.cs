@@ -18,7 +18,7 @@ public sealed class ApostropheFilter : TokenFilter
     private readonly ICharTermAttribute termAtt;
     public ApostropheFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

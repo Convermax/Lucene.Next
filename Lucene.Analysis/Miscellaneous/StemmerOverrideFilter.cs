@@ -28,8 +28,8 @@ public sealed class StemmerOverrideFilter : TokenFilter
     /// </summary>
     public StemmerOverrideFilter(TokenStream input, StemmerOverrideMap stemmerOverrideMap) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAtt = AddAttribute<IKeywordAttribute>();
         this.stemmerOverrideMap = stemmerOverrideMap;
         fstReader = stemmerOverrideMap.GetBytesReader();
     }

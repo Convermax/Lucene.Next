@@ -14,7 +14,7 @@ public sealed class TrimFilter : TokenFilter
     /// <param name="in">the stream to consume</param>
     public TrimFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

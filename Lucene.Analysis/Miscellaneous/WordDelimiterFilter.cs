@@ -175,11 +175,11 @@ public sealed class WordDelimiterFilter : TokenFilter
     {
         concat = new WordDelimiterConcatenation(this);
         concatAll = new WordDelimiterConcatenation(this);
-        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttribute = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
-        offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        posIncAttribute = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        typeAttribute = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>();
+        keywordAttribute = AddAttribute<IKeywordAttribute>();
+        offsetAttribute = AddAttribute<IOffsetAttribute>();
+        posIncAttribute = AddAttribute<IPositionIncrementAttribute>();
+        typeAttribute = AddAttribute<ITypeAttribute>();
         this.flags = configurationFlags;
         this.protWords = protWords;
         this.iterator = new WordDelimiterIterator(charTypeTable, Has(SplitOnCaseChange), Has(SplitOnNumerics), Has(StemEnglishPossessive));

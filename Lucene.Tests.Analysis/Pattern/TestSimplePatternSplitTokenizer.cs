@@ -33,7 +33,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
 
         b.Append('b');
         Tokenizer t = new SimplePatternSplitTokenizer(b.ToString());
-        ICharTermAttribute termAtt = t.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute termAtt = t.GetAttribute<ICharTermAttribute>();
         b = new StringBuilder();
         for (int i = 0; i < 200; i++)
         {
@@ -50,7 +50,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     public virtual void TestNoTokens()
     {
         Tokenizer t = new SimplePatternSplitTokenizer(".*");
-        t.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        t.GetAttribute<ICharTermAttribute>();
         string s;
         do
         {
@@ -65,7 +65,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     public virtual void TestEmptyStringPatternNoMatch()
     {
         Tokenizer t = new SimplePatternSplitTokenizer("a*");
-        ICharTermAttribute termAtt = t.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute termAtt = t.GetAttribute<ICharTermAttribute>();
         t.SetReader(new StringReader("bbb"));
         t.Reset();
         AssertTrue(t.IncrementToken());
@@ -76,7 +76,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     public virtual void TestSplitSingleCharWhitespace()
     {
         Tokenizer t = new SimplePatternSplitTokenizer("[ \t\r\n]");
-        t.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        t.GetAttribute<ICharTermAttribute>();
         t.SetReader(new StringReader("a \tb   c"));
         AssertTokenStreamContents(t, new string[] { "a", "b", "c" }, new int[] { 0, 3, 7 }, new int[] { 1, 4, 8 });
     }
@@ -84,7 +84,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     public virtual void TestSplitMultiCharWhitespace()
     {
         Tokenizer t = new SimplePatternSplitTokenizer("[ \t\r\n]*");
-        t.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        t.GetAttribute<ICharTermAttribute>();
         t.SetReader(new StringReader("a \tb   c"));
         AssertTokenStreamContents(t, new string[] { "a", "b", "c" }, new int[] { 0, 3, 7 }, new int[] { 1, 4, 8 });
     }
@@ -92,7 +92,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     public virtual void TestLeadingNonToken()
     {
         Tokenizer t = new SimplePatternSplitTokenizer("[ \t\r\n]*");
-        t.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        t.GetAttribute<ICharTermAttribute>();
         t.SetReader(new StringReader("    a c"));
         AssertTokenStreamContents(t, new string[] { "a", "c" }, new int[] { 4, 6 }, new int[] { 5, 7 });
     }
@@ -100,7 +100,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     public virtual void TestTrailingNonToken()
     {
         Tokenizer t = new SimplePatternSplitTokenizer("[ \t\r\n]*");
-        t.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        t.GetAttribute<ICharTermAttribute>();
         t.SetReader(new StringReader("a c   "));
         AssertTokenStreamContents(t, new string[] { "a", "c" }, new int[] { 0, 2 }, new int[] { 1, 3 });
     }
@@ -108,7 +108,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     public virtual void TestEmptyStringPatternOneMatch()
     {
         Tokenizer t = new SimplePatternSplitTokenizer("a*");
-        t.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        t.GetAttribute<ICharTermAttribute>();
         t.SetReader(new StringReader("bbab"));
         AssertTokenStreamContents(t, new string[] { "bb", "b" }, new int[] { 0, 3 }, new int[] { 2, 4 });
     }
@@ -116,8 +116,8 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     public virtual void TestEndOffset()
     {
         Tokenizer t = new SimplePatternSplitTokenizer("a+");
-        ICharTermAttribute termAtt = t.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        IOffsetAttribute offsetAtt = t.GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        ICharTermAttribute termAtt = t.GetAttribute<ICharTermAttribute>();
+        IOffsetAttribute offsetAtt = t.GetAttribute<IOffsetAttribute>();
         t.SetReader(new StringReader("aaabbb"));
         t.Reset();
         AssertTrue(t.IncrementToken());
@@ -235,7 +235,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     private static string TsToString(TokenStream @in)
     {
         StringBuilder @out = new StringBuilder();
-        ICharTermAttribute termAtt = @in.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute termAtt = @in.AddAttribute<ICharTermAttribute>();
         // extra safety to enforce, that the state is not preserved and also
         // assign bogus values
         @in.ClearAttributes();

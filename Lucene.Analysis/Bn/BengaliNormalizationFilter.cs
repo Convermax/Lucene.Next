@@ -19,8 +19,8 @@ public sealed class BengaliNormalizationFilter : TokenFilter
     private readonly IKeywordAttribute keywordAtt;
     public BengaliNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAtt = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

@@ -20,8 +20,8 @@ public sealed class TeluguNormalizationFilter : TokenFilter
     private readonly IKeywordAttribute keywordAtt;
     public TeluguNormalizationFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAtt = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAtt = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

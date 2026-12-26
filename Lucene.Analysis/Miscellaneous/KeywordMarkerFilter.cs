@@ -15,7 +15,7 @@ public abstract class KeywordMarkerFilter : TokenFilter
     /// <param name="in">the input stream</param>
     protected KeywordMarkerFilter(TokenStream @in) : base(@in)
     {
-        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        keywordAttr = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

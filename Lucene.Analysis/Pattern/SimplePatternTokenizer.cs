@@ -47,8 +47,8 @@ public sealed class SimplePatternTokenizer : Tokenizer
     /// </summary>
     public SimplePatternTokenizer(AttributeFactory factory, Automaton automaton) : base(factory)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
         if (automaton.IsDeterministic)
         {
             runDFA = new CharacterRunAutomaton(automaton);

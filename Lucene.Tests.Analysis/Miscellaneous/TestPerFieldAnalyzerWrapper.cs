@@ -15,7 +15,7 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
         PerFieldAnalyzerWrapper analyzer = new PerFieldAnalyzerWrapper(defaultAnalyzer, analyzerPerField.ToDictionary());
         using (TokenStream tokenStream = analyzer.GetTokenStream("field", text))
         {
-            ICharTermAttribute termAtt = tokenStream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            ICharTermAttribute termAtt = tokenStream.GetAttribute<ICharTermAttribute>();
             tokenStream.Reset();
             AssertTrue(tokenStream.IncrementToken());
             AssertEquals("WhitespaceAnalyzer does not lowercase", "Qwerty", termAtt.ToString());
@@ -25,7 +25,7 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
 
         using (TokenStream tokenStream = analyzer.GetTokenStream("special", text))
         {
-            ICharTermAttribute termAtt = tokenStream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            ICharTermAttribute termAtt = tokenStream.GetAttribute<ICharTermAttribute>();
             tokenStream.Reset();
             AssertTrue(tokenStream.IncrementToken());
             AssertEquals("SimpleAnalyzer lowercases", "qwerty", termAtt.ToString());

@@ -11,8 +11,8 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
     {
         string test = "The quick|JJ red|JJ fox|NN jumped|VB over the lazy|JJ brown|JJ dogs|NN";
         DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), DelimitedPayloadTokenFilter.DefaultDelimiter, new IdentityEncoder());
-        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        IPayloadAttribute payAtt = filter.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>();
+        IPayloadAttribute payAtt = filter.GetAttribute<IPayloadAttribute>();
         filter.Reset();
         AssertTermEquals("The", filter, termAtt, payAtt, null);
         AssertTermEquals("quick", filter, termAtt, payAtt, "JJ".GetBytes(Encoding.UTF8));
@@ -53,8 +53,8 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
     {
         string test = "The quick|1.0 red|2.0 fox|3.5 jumped|0.5 over the lazy|5 brown|99.3 dogs|83.7";
         DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), '|', new FloatEncoder());
-        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        IPayloadAttribute payAtt = filter.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>();
+        IPayloadAttribute payAtt = filter.GetAttribute<IPayloadAttribute>();
         filter.Reset();
         AssertTermEquals("The", filter, termAtt, payAtt, null);
         AssertTermEquals("quick", filter, termAtt, payAtt, PayloadHelper.EncodeFloat(1.0F));
@@ -75,8 +75,8 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
     {
         string test = "The quick|1 red|2 fox|3 jumped over the lazy|5 brown|99 dogs|83";
         DelimitedPayloadTokenFilter filter = new DelimitedPayloadTokenFilter(WhitespaceMockTokenizer(test), '|', new IntegerEncoder());
-        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        IPayloadAttribute payAtt = filter.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        ICharTermAttribute termAtt = filter.GetAttribute<ICharTermAttribute>();
+        IPayloadAttribute payAtt = filter.GetAttribute<IPayloadAttribute>();
         filter.Reset();
         AssertTermEquals("The", filter, termAtt, payAtt, null);
         AssertTermEquals("quick", filter, termAtt, payAtt, PayloadHelper.EncodeInt(1));
@@ -95,8 +95,8 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
 
     internal virtual void AssertTermEquals(string expected, TokenStream stream, byte[] expectPay)
     {
-        ICharTermAttribute termAtt = stream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        IPayloadAttribute payloadAtt = stream.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        ICharTermAttribute termAtt = stream.GetAttribute<ICharTermAttribute>();
+        IPayloadAttribute payloadAtt = stream.GetAttribute<IPayloadAttribute>();
         AssertTrue(stream.IncrementToken());
         AssertEquals(expected, termAtt.ToString());
         BytesRef payload = payloadAtt.Payload;

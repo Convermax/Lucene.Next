@@ -13,8 +13,8 @@ public class TokenOffsetPayloadTokenFilter : TokenFilter
     private readonly IPayloadAttribute payAtt;
     public TokenOffsetPayloadTokenFilter(TokenStream input) : base(input)
     {
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        payAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        offsetAtt = AddAttribute<IOffsetAttribute>();
+        payAtt = AddAttribute<IPayloadAttribute>();
     }
 
     public override bool IncrementToken()

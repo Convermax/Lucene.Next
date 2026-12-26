@@ -190,10 +190,10 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         tokensIn.End();
         tokensIn.Dispose();
         tokensOut = new SynonymFilter(tokensIn, b.Build(), true);
-        termAtt = tokensOut.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncrAtt = tokensOut.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAtt = tokensOut.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        offsetAtt = tokensOut.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        termAtt = tokensOut.AddAttribute<ICharTermAttribute>();
+        posIncrAtt = tokensOut.AddAttribute<IPositionIncrementAttribute>();
+        posLenAtt = tokensOut.AddAttribute<IPositionLengthAttribute>();
+        offsetAtt = tokensOut.AddAttribute<IOffsetAttribute>();
         Verify("a b c", "a/bar b/fee c");
         // syn output extends beyond input tokens
         Verify("x a b c d", "x a/bar b/fee c/dog d/harness holder extras");
@@ -439,10 +439,10 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         tokensIn.End();
         tokensIn.Dispose();
         tokensOut = new SynonymFilter(tokensIn, b.Build(), true);
-        termAtt = tokensOut.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncrAtt = tokensOut.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAtt = tokensOut.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        offsetAtt = tokensOut.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        termAtt = tokensOut.AddAttribute<ICharTermAttribute>();
+        posIncrAtt = tokensOut.AddAttribute<IPositionIncrementAttribute>();
+        posLenAtt = tokensOut.AddAttribute<IPositionLengthAttribute>();
+        offsetAtt = tokensOut.AddAttribute<IOffsetAttribute>();
         if (dedup)
         {
             PruneDups(syns);
@@ -736,10 +736,10 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         tokensIn.End();
         tokensIn.Dispose();
         tokensOut = new SynonymFilter(tokensIn, b.Build(), true);
-        termAtt = tokensOut.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncrAtt = tokensOut.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAtt = tokensOut.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        offsetAtt = tokensOut.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        termAtt = tokensOut.AddAttribute<ICharTermAttribute>();
+        posIncrAtt = tokensOut.AddAttribute<IPositionIncrementAttribute>();
+        posLenAtt = tokensOut.AddAttribute<IPositionLengthAttribute>();
+        offsetAtt = tokensOut.AddAttribute<IOffsetAttribute>();
         if (keepOrig)
         {
             Verify("xyzzy bbb pot of gold", "xyzzy bbb/bbbb1 pot/bbbb2 of gold");
@@ -914,10 +914,10 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         tokensIn.End();
         tokensIn.Dispose();
         tokensOut = new SynonymFilter(tokensIn, b.Build(), true);
-        termAtt = tokensOut.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncrAtt = tokensOut.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        offsetAtt = tokensOut.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        posLenAtt = tokensOut.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        termAtt = tokensOut.AddAttribute<ICharTermAttribute>();
+        posIncrAtt = tokensOut.AddAttribute<IPositionIncrementAttribute>();
+        offsetAtt = tokensOut.AddAttribute<IOffsetAttribute>();
+        posLenAtt = tokensOut.AddAttribute<IPositionLengthAttribute>();
         // Make sure endOffset inherits from previous input token:
         Verify("a", "a b:1");
     }

@@ -17,8 +17,8 @@ public sealed class RemoveDuplicatesTokenFilter : TokenFilter
     /// <param name="in">TokenStream that will be filtered</param>
     public RemoveDuplicatesTokenFilter(TokenStream @in) : base(@in)
     {
-        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        posIncAttribute = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>();
+        posIncAttribute = AddAttribute<IPositionIncrementAttribute>();
     }
 
     public override bool IncrementToken()

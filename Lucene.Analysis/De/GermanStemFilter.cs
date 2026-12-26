@@ -30,8 +30,8 @@ public sealed class GermanStemFilter : TokenFilter
     /// <param name="in">the source <see cref="Lucene.Analysis.TokenStream"/></param>
     public GermanStemFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAttr = AddAttribute<IKeywordAttribute>();
     }
 
     /// <summary>

@@ -30,8 +30,8 @@ public sealed class NorwegianLightStemFilter : TokenFilter
     public NorwegianLightStemFilter(TokenStream input, int flags) : base(input)
     {
         stemmer = new NorwegianLightStemmer(flags);
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        keywordAttr = AddAttribute<IKeywordAttribute>();
     }
 
     public override bool IncrementToken()

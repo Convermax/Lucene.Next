@@ -17,8 +17,8 @@ public class TypeAsPayloadTokenFilter : TokenFilter
     private readonly ITypeAttribute typeAtt;
     public TypeAsPayloadTokenFilter(TokenStream input) : base(input)
     {
-        payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        payloadAtt = AddAttribute<IPayloadAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>();
     }
 
     public override bool IncrementToken()

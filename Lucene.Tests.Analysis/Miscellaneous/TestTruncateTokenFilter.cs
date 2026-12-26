@@ -28,9 +28,9 @@ public class TestTruncateTokenFilter : BaseTokenStreamTestCase
             var truncateLength = rnd.NextInt(5) + 1;
             string text = TestUtil.RandomAnalysisString(rnd, 200, false);
             TokenStream ts1 = WhitespaceMockTokenizer(text);
-            ICharTermAttribute termAtt1 = ts1.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            ICharTermAttribute termAtt1 = ts1.AddAttribute<ICharTermAttribute>();
             TokenStream ts2 = TruncateTokenFilter.TruncateAfterCodePoints(WhitespaceMockTokenizer(text), truncateLength);
-            ICharTermAttribute termAtt2 = ts2.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+            ICharTermAttribute termAtt2 = ts2.AddAttribute<ICharTermAttribute>();
             ts1.Reset();
             ts2.Reset();
             while (ts2.IncrementToken())

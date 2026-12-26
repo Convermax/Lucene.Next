@@ -350,8 +350,8 @@ public class SynonymMap
             TokenStream ts = analyzer.GetTokenStream("", text);
             try
             {
-                ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-                IPositionIncrementAttribute posIncAtt = ts.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+                ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>();
+                IPositionIncrementAttribute posIncAtt = ts.AddAttribute<IPositionIncrementAttribute>();
                 ts.Reset();
                 reuse.Clear();
                 while (ts.IncrementToken())

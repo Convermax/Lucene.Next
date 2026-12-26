@@ -106,7 +106,7 @@ public class TestWikipediaTokenizer : BaseTokenStreamTestCase
             0,
             0
         };
-        Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt = tf.AddAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
+        Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt = tf.AddAttribute<TokenAttributes.IFlagsAttribute>();
         tf.Reset();
         for (int i = 0; i < expectedFlags.Length; i++)
         {

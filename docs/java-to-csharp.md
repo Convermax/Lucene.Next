@@ -19,6 +19,7 @@ How Java became C# here, where the translation goes wrong, and what is different
 | `"type=" + type`, `Mode.valueOf(text)` | `type.Name()`, `EnumUtils.ValueOf<Mode>(text)`. They keep Java's spelling, which messages and some files of the index have |
 | `interface Collector` | `ICollector`, still in `Collector.cs`. `IOContext` begins with an `I` already |
 | `CharTermAttribute`, `CharTermAttributeImpl` | `ICharTermAttribute`, `CharTermAttribute`. The attribute factory takes the `I` off to find the class |
+| `addAttribute(X.class)`, `getAttribute(X.class)`, `hasAttribute(X.class)` | `AddAttribute<IX>()`, `GetAttribute<IX>()`, `HasAttribute<IX>()`. When the type is known only at run time, the `(Type)` overload stays and returns `IAttribute` (or `bool` for `HasAttribute`) |
 | `SortField.Type`, and other types whose name a property of their class needs | Outside of the class: `SortFieldType`, `StoredValueType`, `TotalHitsRelation`, `RegExpKind`, `CheckIndexLevel`, `UsageContext` for `IOContext.Context`; `Occur`, `OpenMode`, `ReuseStrategy`, `RewriteMethod`, `SizeUnit`, `ScalarEncoding`, `Density`, `NumericKind` |
 | `scoreMode.needsScores()`: a method of an enum | An extension in a class called after the enum, `ScoreModeExtensions`: a property if it is a getter |
 | `add_escapes()`, `jj_consume_token()` and the like, from JavaCC and JFlex | `AddEscapes()`, `JjConsumeToken()`. Where digits count something the underscore stays: `Jj_2_1()` |

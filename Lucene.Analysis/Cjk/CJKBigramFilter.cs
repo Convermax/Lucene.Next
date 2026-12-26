@@ -112,11 +112,11 @@ public sealed class CJKBigramFilter : TokenFilter
     ///     bigram.</param>
     public CJKBigramFilter(TokenStream @in, int flags, bool outputUnigrams) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute)); doHan = (flags & Han) == 0 ? No : HanType;
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)); doHiragana = (flags & Hiragana) == 0 ? No : HiraganaType;
-        posIncAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute)); doKatakana = (flags & Katakana) == 0 ? No : KatakanaType;
-        posLengthAtt = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute)); doHangul = (flags & Hangul) == 0 ? No : HangulType;
+        termAtt = AddAttribute<ICharTermAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>(); doHan = (flags & Han) == 0 ? No : HanType;
+        offsetAtt = AddAttribute<IOffsetAttribute>(); doHiragana = (flags & Hiragana) == 0 ? No : HiraganaType;
+        posIncAtt = AddAttribute<IPositionIncrementAttribute>(); doKatakana = (flags & Katakana) == 0 ? No : KatakanaType;
+        posLengthAtt = AddAttribute<IPositionLengthAttribute>(); doHangul = (flags & Hangul) == 0 ? No : HangulType;
         this.outputUnigrams = outputUnigrams;
     }
 

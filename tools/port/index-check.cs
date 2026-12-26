@@ -83,8 +83,8 @@ sealed class Words : TokenStream
     private readonly string[] words; private int i, at;
     public Words(string[] words)
     {
-        this.words = words; term = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute)); gap = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        offset = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)); payload = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+        this.words = words; term = AddAttribute<ICharTermAttribute>(); gap = AddAttribute<IPositionIncrementAttribute>();
+        offset = AddAttribute<IOffsetAttribute>(); payload = AddAttribute<IPayloadAttribute>();
     }
 
     public override bool IncrementToken()
@@ -391,7 +391,7 @@ static class Reading
         foreach (string line in File.ReadLines(file))
         {
             using TokenStream t = analyzer.GetTokenStream("f", new StringReader(line));
-            var term = t.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute)); var offset = t.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)); var gap = t.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute)); var type = t.AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+            var term = t.AddAttribute<ICharTermAttribute>(); var offset = t.AddAttribute<IOffsetAttribute>(); var gap = t.AddAttribute<IPositionIncrementAttribute>(); var type = t.AddAttribute<ITypeAttribute>();
             t.Reset();
             while (t.IncrementToken()) { all.Add(term.ToString()!); all.Add(offset.StartOffset); all.Add(offset.EndOffset); all.Add(gap.PositionIncrement); all.Add(type.Type); }
             t.End();

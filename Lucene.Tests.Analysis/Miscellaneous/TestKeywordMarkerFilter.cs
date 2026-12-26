@@ -64,8 +64,8 @@ public class TestKeywordMarkerFilter : BaseTokenStreamTestCase
         private readonly IKeywordAttribute keywordAttr;
         public LowerCaseFilterMock(TokenStream @in) : base(@in)
         {
-            termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-            keywordAttr = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
+            termAtt = AddAttribute<ICharTermAttribute>();
+            keywordAttr = AddAttribute<IKeywordAttribute>();
         }
 
         public override bool IncrementToken()

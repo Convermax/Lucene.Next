@@ -14,7 +14,7 @@ public sealed class IrishLowerCaseFilter : TokenFilter
     /// </summary>
     public IrishLowerCaseFilter(TokenStream @in) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

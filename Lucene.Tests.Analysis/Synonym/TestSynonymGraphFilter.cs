@@ -1277,9 +1277,9 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
 
     private Automaton ToAutomaton(TokenStream ts)
     {
-        IPositionIncrementAttribute posIncAtt = ts.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        IPositionLengthAttribute posLenAtt = ts.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
-        ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        IPositionIncrementAttribute posIncAtt = ts.AddAttribute<IPositionIncrementAttribute>();
+        IPositionLengthAttribute posLenAtt = ts.AddAttribute<IPositionLengthAttribute>();
+        ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>();
         ts.Reset();
         Automaton a = new Automaton();
         int srcNode = -1;

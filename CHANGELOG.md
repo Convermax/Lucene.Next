@@ -6,6 +6,7 @@ What a program notices, version by version. Until 11.0.0 names and the format of
 
 - `Lucene.Store.AlreadyClosedException` is gone. Nothing ever threw it: whatever is used after it was closed throws .NET's `ObjectDisposedException`.
 - The chainable `SetX` methods of `IndexWriterConfig`, `LiveIndexWriterConfig`, `TieredMergePolicy` and `TemporalMergePolicy` are read/write properties now (`OpenMode`, `RAMBufferSizeMB`, `SegmentsPerTier`, `TemporalField` and the rest), and `IndexWriterConfig.SetInfoStream(TextWriter)` is gone (assign `new PrintStreamInfoStream(writer)` to `InfoStream`). Builders and `ICharTermAttribute.SetEmpty` / `SetLength` keep their methods.
+- `AttributeSource.AddAttribute<T>(Type)` and `GetAttribute<T>(Type)` are gone. Write `AddAttribute<T>()`, `GetAttribute<T>()` and `HasAttribute<T>()`. The non-generic `AddAttribute(Type)`, `GetAttribute(Type)` and `HasAttribute(Type)` overloads remain for runtime types and return `IAttribute` / `bool`.
 
 ## 11.0.0-beta.2 (2026-12-26)
 

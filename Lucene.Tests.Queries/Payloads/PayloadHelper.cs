@@ -55,7 +55,7 @@ public class PayloadHelper
         {
             this.pclass = pclass;
             this.fieldName = fieldName;
-            payloadAtt = AddAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+            payloadAtt = AddAttribute<IPayloadAttribute>();
         }
 
         public override bool IncrementToken()

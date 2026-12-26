@@ -21,9 +21,9 @@ public class PatternTypingFilter : TokenFilter
     private readonly ITypeAttribute typeAtt;
     public PatternTypingFilter(TokenStream input, params PatternTypingRule[] replacementAndFlagByPattern) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        flagAtt = AddAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        flagAtt = AddAttribute<TokenAttributes.IFlagsAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>();
         if (replacementAndFlagByPattern == null || Stream<PatternTypingRule>.Of(replacementAndFlagByPattern).AnyMatch(Objects.IsNull))
         {
             throw new NullReferenceException("replacementAndFlagByPattern");

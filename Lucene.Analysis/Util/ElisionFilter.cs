@@ -19,7 +19,7 @@ public sealed class ElisionFilter : TokenFilter
     public ElisionFilter(TokenStream input, CharArraySet articles) : base(input)
     {
         this.articles = Objects.RequireNonNull(articles, "articles");
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     /// <summary>

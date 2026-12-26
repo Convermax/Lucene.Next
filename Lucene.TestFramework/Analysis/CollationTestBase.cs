@@ -105,7 +105,7 @@ public abstract class CollationTestBase : LuceneTestCase
             string term = TestUtil.RandomSimpleString(Random());
             using (TokenStream ts = analyzer.GetTokenStream("fake", term))
             {
-                ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+                ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>();
                 ts.Reset();
                 AssertTrue(ts.IncrementToken());
                 // ensure we make a copy of the actual bytes too
@@ -144,7 +144,7 @@ public abstract class CollationTestBase : LuceneTestCase
                     BytesRef expected = mapping.GetValue();
                     using (TokenStream ts = analyzer.GetTokenStream("fake", term))
                     {
-                        ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+                        ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>();
                         ts.Reset();
                         AssertTrue(ts.IncrementToken());
                         AssertEquals(expected, termAtt.BytesRef);

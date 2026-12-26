@@ -181,11 +181,11 @@ public sealed class WordDelimiterGraphFilter : TokenFilter
     {
         concat = new WordDelimiterConcatenation(this);
         concatAll = new WordDelimiterConcatenation(this);
-        termAttribute = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        keywordAttribute = AddAttribute<IKeywordAttribute>(typeof(IKeywordAttribute));
-        offsetAttribute = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        posIncAttribute = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        posLenAttribute = AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+        termAttribute = AddAttribute<ICharTermAttribute>();
+        keywordAttribute = AddAttribute<IKeywordAttribute>();
+        offsetAttribute = AddAttribute<IOffsetAttribute>();
+        posIncAttribute = AddAttribute<IPositionIncrementAttribute>();
+        posLenAttribute = AddAttribute<IPositionLengthAttribute>();
         if ((configurationFlags & ~(GenerateWordParts | GenerateNumberParts | CatenateWords | CatenateNumbers | CatenateAll | PreserveOriginal | SplitOnCaseChange | SplitOnNumerics | StemEnglishPossessive | IgnoreKeywords)) != 0)
         {
             throw new ArgumentException("flags contains unrecognized flag: " + configurationFlags);

@@ -277,9 +277,9 @@ public class QueryBuilder
             bool closed = false;
             try
             {
-                ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-                IPositionIncrementAttribute posIncAtt = stream.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-                IPositionLengthAttribute posLenAtt = stream.AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute));
+                ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>();
+                IPositionIncrementAttribute posIncAtt = stream.AddAttribute<IPositionIncrementAttribute>();
+                IPositionLengthAttribute posLenAtt = stream.AddAttribute<IPositionLengthAttribute>();
                 if (termAtt == null)
                 {
                     return null;
@@ -385,8 +385,8 @@ public class QueryBuilder
     /// </summary>
     protected virtual Query AnalyzeTerm(string field, TokenStream stream)
     {
-        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-        IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>();
+        IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>();
         stream.Reset();
         if (!stream.IncrementToken())
         {
@@ -401,8 +401,8 @@ public class QueryBuilder
     /// </summary>
     protected virtual Query AnalyzeBoolean(string field, TokenStream stream)
     {
-        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-        IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>();
+        IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>();
         stream.Reset();
         IList<TermAndBoost> terms = new List<TermAndBoost>();
         while (stream.IncrementToken())
@@ -437,9 +437,9 @@ public class QueryBuilder
     {
         BooleanQuery.Builder q = NewBooleanQuery();
         IList<TermAndBoost> currentQuery = new List<TermAndBoost>();
-        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-        IPositionIncrementAttribute posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>();
+        IPositionIncrementAttribute posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>();
+        IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>();
         stream.Reset();
         while (stream.IncrementToken())
         {
@@ -463,9 +463,9 @@ public class QueryBuilder
     {
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         builder.SetSlop(slop);
-        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-        IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
-        IPositionIncrementAttribute posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>();
+        IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>();
+        IPositionIncrementAttribute posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>();
         int position = -1;
         float phraseBoost = DefaultBoost;
         stream.Reset();
@@ -500,8 +500,8 @@ public class QueryBuilder
     {
         MultiPhraseQuery.Builder mpqb = NewMultiPhraseQueryBuilder();
         mpqb.SetSlop(slop);
-        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-        IPositionIncrementAttribute posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+        ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>();
+        IPositionIncrementAttribute posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>();
         int position = -1;
         IList<Term> multiTerms = new List<Term>();
         stream.Reset();
@@ -572,8 +572,8 @@ public class QueryBuilder
                 IList<AttributeSource> attributes = graph.GetTerms(start);
                 TermAndBoost[] terms = attributes.Stream().Map((s) =>
                 {
-                    ITermToBytesRefAttribute t = s.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-                    IBoostAttribute b = s.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+                    ITermToBytesRefAttribute t = s.AddAttribute<ITermToBytesRefAttribute>();
+                    IBoostAttribute b = s.AddAttribute<IBoostAttribute>();
                     return new TermAndBoost(t.BytesRef, b.Boost);
                 }).ToArray();
                 if (Asserts.Enabled && !(terms.Length > 0))

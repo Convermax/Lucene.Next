@@ -42,7 +42,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     public virtual void TestOneToken()
     {
         Tokenizer t = new SimplePatternTokenizer(".*");
-        ICharTermAttribute termAtt = t.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute termAtt = t.GetAttribute<ICharTermAttribute>();
         string s;
         do
         {
@@ -66,7 +66,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     public virtual void TestEmptyStringPatternOneMatch()
     {
         Tokenizer t = new SimplePatternTokenizer("a*");
-        ICharTermAttribute termAtt = t.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute termAtt = t.GetAttribute<ICharTermAttribute>();
         t.SetReader(new StringReader("bbab"));
         t.Reset();
         AssertTrue(t.IncrementToken());
@@ -77,8 +77,8 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     public virtual void TestEndOffset()
     {
         Tokenizer t = new SimplePatternTokenizer("a+");
-        ICharTermAttribute termAtt = t.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        IOffsetAttribute offsetAtt = t.GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        ICharTermAttribute termAtt = t.GetAttribute<ICharTermAttribute>();
+        IOffsetAttribute offsetAtt = t.GetAttribute<IOffsetAttribute>();
         t.SetReader(new StringReader("aaabbb"));
         t.Reset();
         AssertTrue(t.IncrementToken());
@@ -219,8 +219,8 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
 
     private static void AssertSameTokens(Tokenizer expected, Tokenizer actual, string input)
     {
-        ICharTermAttribute termAtt = expected.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        IOffsetAttribute offsetAtt = expected.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+        ICharTermAttribute termAtt = expected.AddAttribute<ICharTermAttribute>();
+        IOffsetAttribute offsetAtt = expected.AddAttribute<IOffsetAttribute>();
         List<string> terms = new List<string>();
         List<int> startOffsets = new List<int>();
         List<int> endOffsets = new List<int>();
@@ -265,7 +265,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     private static string TsToString(TokenStream @in)
     {
         StringBuilder @out = new StringBuilder();
-        ICharTermAttribute termAtt = @in.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        ICharTermAttribute termAtt = @in.AddAttribute<ICharTermAttribute>();
         // extra safety to enforce, that the state is not preserved and also
         // assign bogus values
         @in.ClearAttributes();

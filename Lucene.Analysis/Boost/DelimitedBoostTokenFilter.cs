@@ -26,8 +26,8 @@ public sealed class DelimitedBoostTokenFilter : TokenFilter
     public DelimitedBoostTokenFilter(TokenStream input, char delimiter) : base(input)
     {
         this.delimiter = delimiter;
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        boostAtt = AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
+        boostAtt = AddAttribute<IBoostAttribute>();
     }
 
     public override bool IncrementToken()

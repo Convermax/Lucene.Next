@@ -89,7 +89,7 @@ public sealed class CJKWidthFilter : TokenFilter
     };
     public CJKWidthFilter(TokenStream input) : base(input)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
     }
 
     public override bool IncrementToken()

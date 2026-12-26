@@ -81,7 +81,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, ITopTermsRe
             // lazy init the initial ScoreTerm because comparator is not known on ctor:
             if (st == null)
                 st = new ScoreTerm(new TermStates(topReaderContext));
-            boostAtt = termsEnum.Attributes.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+            boostAtt = termsEnum.Attributes.AddAttribute<IBoostAttribute>();
         }
 
         // for assert:
@@ -93,7 +93,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, ITopTermsRe
         {
             this.stQueue = stQueue;
             this.maxSize = maxSize;
-            maxBoostAtt = Attributes.AddAttribute<IMaxNonCompetitiveBoostAttribute>(typeof(IMaxNonCompetitiveBoostAttribute));
+            maxBoostAtt = Attributes.AddAttribute<IMaxNonCompetitiveBoostAttribute>();
         }
 
         private bool CompareToLastTerm(BytesRef t)

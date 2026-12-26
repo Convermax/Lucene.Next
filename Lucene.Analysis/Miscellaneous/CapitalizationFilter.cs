@@ -52,7 +52,7 @@ public sealed class CapitalizationFilter : TokenFilter
     /// <param name="maxTokenLength">???</param>
     public CapitalizationFilter(TokenStream @in, bool onlyFirstWord, CharArraySet keep, bool forceFirstLetter, ICollection<char[]> okPrefix, int minWordLength, int maxWordCount, int maxTokenLength) : base(@in)
     {
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
+        termAtt = AddAttribute<ICharTermAttribute>();
         this.onlyFirstWord = onlyFirstWord;
         this.keep = keep;
         this.forceFirstLetter = forceFirstLetter;

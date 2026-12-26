@@ -55,10 +55,10 @@ public sealed class FixedShingleFilter : GraphTokenFilter
     /// <param name="fillerToken">a String to use to represent gaps in the input stream (due to eg stopwords)</param>
     public FixedShingleFilter(TokenStream input, int shingleSize, string tokenSeparator, string fillerToken) : base(input)
     {
-        incAtt = AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-        offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
-        typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
+        incAtt = AddAttribute<IPositionIncrementAttribute>();
+        offsetAtt = AddAttribute<IOffsetAttribute>();
+        termAtt = AddAttribute<ICharTermAttribute>();
+        typeAtt = AddAttribute<ITypeAttribute>();
         buffer = new CharTermAttribute();
         if (shingleSize <= 1 || shingleSize > MaxShingleSize)
         {
