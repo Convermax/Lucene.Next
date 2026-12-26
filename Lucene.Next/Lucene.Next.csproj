@@ -29,6 +29,7 @@
     <ProjectReference Include="..\Lucene.Codecs\Lucene.Codecs.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Lucene.Extensions\Lucene.Extensions.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Lucene.Facet\Lucene.Facet.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Lucene.Memory\Lucene.Memory.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Lucene.Misc\Lucene.Misc.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Lucene.Queries\Lucene.Queries.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Lucene.QueryParser\Lucene.QueryParser.csproj" PrivateAssets="all" />
