@@ -22,11 +22,12 @@ Lucene.Next follows the line of Java Lucene that is going to be version 11, comm
 - **Facets.** Taxonomy, sorted-set, numeric range, range-on-range, facet sets, associations and drill sideways.
 - **Highlighting.** Unified, fast vector, match and original highlighters, plus the single-document `MemoryIndex`.
 - **Joins and grouping.** Block joins (parent-child), query-time joins by terms, points or global ordinals, and grouping by field, value source or range.
+- **Suggestions and spell checking.** Analyzing, fuzzy, infix, blended infix, free-text and FST/WFST/TST suggesters, document completion postings, and spell checkers.
 - **While you write.** Many threads add documents, and new ones can be searched before they are committed. When a commit returns, it is on the disk.
 - **Files that Java reads.** An index from Java Lucene at the same commit opens here, and the other way round.
 - **At home in .NET.** `reader.MaxDoc`, `ICollector` and `Occur.Must`, not `maxDoc()`, `Collector` and `MUST`. One package, with documentation and symbols, and a single dependency, Microsoft's `System.IO.Hashing`.
 
-Not in it, among others: Java's modules for suggestions, expressions and monitoring, the analyzers with large dictionaries (Kuromoji, Nori, Smart Chinese), and `backward-codecs`, which reads the indexes of older versions.
+Not in it, among others: Java's modules for expressions and monitoring, the analyzers with large dictionaries (Kuromoji, Nori, Smart Chinese), and `backward-codecs`, which reads the indexes of older versions.
 
 ## Getting started
 
@@ -102,7 +103,7 @@ The example needs 11.0.0-beta.2 or newer. beta.1 still had the names of Java, su
 | Facets | Yes | Yes |
 | Highlighting | Yes | Yes |
 | Joins and grouping | Yes | Yes |
-| Suggestions | No | Yes |
+| Suggestions | Yes | Yes |
 | Index files | Those of Java 11 | Those of Java 4.8 |
 
 Take Lucene.NET if you need one of its modules, an older .NET, or a project with a foundation behind it. Take Lucene.Next if you want what Lucene has learned since 2014 and can live with a beta.
@@ -145,8 +146,8 @@ Most of the distance to 4.8 is what Lucene has learned since. Then it looked at 
 
 ## How we know that it works
 
-- **Java's own tests** are ported with the code: more than 14,000 run on Windows and Linux.
-- **Java itself.** Both libraries write the same documents and read each other's index. Every term, position, value, vector, stored field, facet count, highlighted passage, join and group has to agree, and so do the hits of 33 queries.
+- **Java's own tests** are ported with the code: more than 15,000 run on Windows and Linux.
+- **Java itself.** Both libraries write the same documents and read each other's index. Every term, position, value, vector, stored field, facet count, highlighted passage, join, group, completion posting and suggestion has to agree, and so do the hits of 33 queries.
 - **Brute force.** Random documents are searched with thirteen kinds of queries, and the hits compared with an answer that was worked out the slow way.
 - **The JDK.** Some of its classes had to be rebuilt for the port. 800,000 calls to them are compared with JDK 21.
 

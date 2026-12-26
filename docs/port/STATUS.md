@@ -8,7 +8,7 @@ Updated 2026-12-26.
 | Runs on | `net11.0` |
 | Tests | 14,315 of 14,791 pass on Linux, 14,308 on Windows, none fails, the rest are skipped (12 projects). At night 3,609 pass, none fails. 24 of Java's 26 largest tests pass |
 | `query-check`, 12 seeds, on Windows and Linux | 10,405 of 10,405 |
-| Against Java's own Lucene | Each reads the index of the other: same terms, values, hits, facet counts, highlighted passages, `MemoryIndex` scores, joins and groups, 1,475 lines ([../testing.md](../testing.md)) |
+| Against Java's own Lucene | Each reads the index of the other: same terms, values, hits, facet counts, highlighted passages, `MemoryIndex` scores, joins, groups, completion postings and suggestions, 1,505 lines ([../testing.md](../testing.md)) |
 | Published | `Lucene.Next` 11.0.0-beta.2, on 2026-12-26 |
 
 ## What the build leaves out
@@ -181,7 +181,7 @@ This was with `NIOFSDirectory` and a beta of 2026-12-24.
 
 ## The ledger
 
-Done. 344 Java commits touched a ported module between the base and the pin (317 before `facet`, 5 for `facet`, 4 for `highlighter`, 9 for `join`, 9 for `grouping`), about 34,500 changed library lines without the generated ones. 325 are ported with their tests, 17 are skipped because they touch nothing we build, 2 cancel each other out.
+Done. 345 Java commits touched a ported module between the base and the pin (317 before `facet`, 5 for `facet`, 4 for `highlighter`, 9 for `join`, 9 for `grouping`, 1 for `suggest`), about 34,500 changed library lines without the generated ones. 326 are ported with their tests, 17 are skipped because they touch nothing we build, 2 cancel each other out.
 
 The last two regenerate the Snowball stemmers and add an analyzer on top of them. `tools/port/snowball2cs.cs` translates what Java's generator wrote, so nobody needs Snowball itself. All 39 stemmers were compared with Java's: 10.4 million words, no difference. Our earlier ones, from Snowball's generator for C#, had stemmed 69 of 280,000 English words differently, "international" among them.
 
@@ -191,7 +191,7 @@ New with it: merges that write several segments, incremental doc-values updates,
 
 ## Ahead of Java
 
-On 2026-12-24 every open issue and pull request of Java Lucene got a verdict, with the commits that only Java's `main` has and the open items of Lucene.NET: 2,873 rows in [upstream.tsv](upstream.tsv) (76 facet rows, 71 highlighter/memory rows and 63 join/grouping rows re-judged on 2026-12-26). 2,295 are nothing for us, 304 we have or never had the problem, 245 wait for Java or for a measurement, 3 are marked `take` (none ported yet). 26 rows stand for 22 changes we made before Java. [upstream.md](upstream.md) says how to keep it up.
+On 2026-12-24 every open issue and pull request of Java Lucene got a verdict, with the commits that only Java's `main` has and the open items of Lucene.NET: 2,873 rows in [upstream.tsv](upstream.tsv) (76 facet rows, 71 highlighter/memory rows, 63 join/grouping rows and 52 suggest rows re-judged on 2026-12-26). 2,291 are nothing for us, 306 we have or never had the problem, 247 wait for Java or for a measurement, 3 are marked `take` (none ported yet). 26 rows stand for 22 changes we made before Java. [upstream.md](upstream.md) says how to keep it up.
 
 What they mean for a program:
 

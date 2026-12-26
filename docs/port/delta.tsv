@@ -19,7 +19,7 @@ a759a950f7b	2026-06-30	core	72	670	ported		Optimize cached-filter conjunction ba
 cf72e8dfd67	2026-06-30	test-framework	0	186	ported		Replace SimpleCollector driver with explicit leaf iteration in QueryUtils (#16266)
 97c2b11ba7c	2026-06-30	grouping	3	0	ported		Fix java doc for TopGroups.mergeBlockGroups (#16302)
 b614a53936e	2026-06-30	grouping	19	0	ported		Alter TopGroups.merge() to not return null if no groups (#16305)
-b6ca26f1212	2026-06-30	codecs,core,test-framework	394	165	ported		Check if merge is aborted during file integrity checksums (#16281)
+b6ca26f1212	2026-06-30	codecs,core,suggest,test-framework	399	165	ported		Check if merge is aborted during file integrity checksums (#16281)
 b843b4c6c39	2026-06-30	core,test-framework	177	172	ported		Add bulk BinaryDocValues#binaryValues API (#16286)
 88f79193b18	2026-07-01	core	0	1	ported		Fix flaky test TestIndexOptions > testMultiValueForcesDeoptimization (#16315)
 d87b4f38815	2026-07-01	core	5	0	ported		Lazily allocate DocAndScoreAccBuffer in MaxScoreBulkScorer (#16316)
@@ -259,7 +259,7 @@ daa54f2e0cd	2026-11-13	core	136	243	ported		Delay and cap the prefetch backoff i
 57f96b20d32	2026-11-15	core	39	0	ported		Clarify in IndexInput and RandomAccessInput Javadocs that IOException/EOFException leaves stream in undetermined state (#17026)
 a40bef9a787	2026-11-16	core	1	0	ported		Remove stale bytes copy when cloning CharTermAttributeImpl (#17020)
 9d2b5a15427	2026-11-16	analysis/common,core	74	0	ported		bump com.ibm.icu:icu4j from 78.3 to 79.1, Unicode constant to 18.0.0. (#17010)
-8114dc91c57	2026-11-17	analysis/common,codecs,core,facet,grouping,highlighter,join,memory,misc,queries,queryparser,test-framework	893	3670	skipped	only the layout of the source	Reformat sources with google-java-format 2.0.0 (backport 11x).
+8114dc91c57	2026-11-17	analysis/common,codecs,core,facet,grouping,highlighter,join,memory,misc,queries,queryparser,suggest,test-framework	978	3777	skipped	only the layout of the source	Reformat sources with google-java-format 2.0.0 (backport 11x).
 71d5b1160a6	2026-11-17	analysis/common,core,queryparser	10	0	skipped	only checksums of the Java build	Update checksums for regenerated resources.
 b98f116b317	2026-11-18	core	6	0	ported		Skip unused window cardinality in DenseConjunctionBulkScorer (#17021)
 f1b0f8e7c68	2026-11-19	analysis/common,core	26	0	skipped	only Java build files and JFlex header comments	Speed up Jflex regeneration by an order of magnitude (#17035)
@@ -311,12 +311,13 @@ b41bd6734c9	2026-12-07	core	3	22	ported		Fix tessellator failure when a hole's l
 2baf321f520	2026-12-08	join	123	72	ported		Fix lost hits and scores in single-segment global ordinal joins with concurrent slices (#17028)
 726fdca222d	2026-12-08	facet	252	611	ported		Support timeouts and intra-segment concurrency in DrillSideways (#16981)
 3cd55eca22b	2026-12-08	core	2	0	skipped	class javadoc absent in C#	Fix IBSimilarity javadoc distribution list (#17055)
-894b4eb7dee	2026-12-08	core	2	0	skipped	only a word in comments that are not here	Fix javadoc typos in BufferedUpdates, ArrayIntroSorter, AnalyzingInfixSuggester and DocumentDictionary (#16875)
+894b4eb7dee	2026-12-08	core,suggest	6	0	skipped	only a word in comments that are not here	Fix javadoc typos in BufferedUpdates, ArrayIntroSorter, AnalyzingInfixSuggester and DocumentDictionary (#16875)
 3d86b54a222	2026-12-08	core	4	0	ported		Avoid O(n²) field lookups in PerFieldMergeState.FilterFieldsProducer (#16890)
 4df4c5fbbd0	2026-12-08	core	0	4	ported		Allow float rounding in TestColumnBatchVectorColumn.testDenseBatchesMatchAddDocument score comparison (#17040)
 28d9233c3e5	2026-12-08	core	0	1	ported		Re-enable TestScorerUtil#testLikelyImpactsEnum (#17043)
 ac84a915e73	2026-12-08	core	33	73	ported		SortingCodecReader: support copy() of its vector values (#16986)
 9f23857b438	2026-12-08	core	221	452	ported		Restore per-query LRUQueryCache callbacks (#17056) (#17138)
+f393b3ff5a9	2026-12-08	suggest	16	20	ported		Preserve distinct suggestions when a duplicate arrives (#16993)
 5dd9c6535c6	2026-12-08	core	0	5	ported		Remove flaky assertion from TestSynonymQuery.testBoosts (#16870)
 aae5d67189d	2026-12-09	core	7	0	ported		Add next version constant (10.6.2).
 e6672d2327c	2026-12-09	core	0	8	ported		Fix testCleanUpDoesNotRaceWithCacheInserts to populate the cache (#17143)
@@ -324,7 +325,7 @@ e6672d2327c	2026-12-09	core	0	8	ported		Fix testCleanUpDoesNotRaceWithCacheInser
 cdd2934bf89	2026-12-10	core,test-framework	89	1046	ported		Adding DocIdStream#fork API to allow bulk collection in MultiCollector (#17075)
 524b9f9d38c	2026-12-11	core,test-framework	3	20	ported		Change SerialIOCountingDirectory to not use CloseableThreadLocal with a value type (java.lang.Boolean). Add a warning to Javadocs (#17152)
 00f2742dcf6	2026-12-14	codecs	0	24	ported		Suppress nightly DV fuzz tests for SimpleTextCodec (#17146)
-cbd5220da21	2026-12-14	analysis/common,core,facet,grouping,highlighter,join,misc,queries,test-framework	0	584	ported		Avoid random tiny index buffers when using NoMergePolicy (#17151)
+cbd5220da21	2026-12-14	analysis/common,core,facet,grouping,highlighter,join,misc,queries,suggest,test-framework	0	592	ported		Avoid random tiny index buffers when using NoMergePolicy (#17151)
 f29608e52c5	2026-12-15	queries	600	467	ported		Push Intervals.maxGaps() filtering directly into ordered and unordered sources (#17148)
 eb8a9738821	2026-12-15	core	22	45	ported		Collect sparse constant-score iterators one doc at a time (#17029)
 0cda575efcd	2026-12-15	core	4	86	ported		Fix NPE when copying merged vector values with segments that have no vectors (#17161)

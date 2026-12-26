@@ -70,6 +70,14 @@ For programs that move here from Lucene.Net 4.8. What does not compile is easily
 | `JoinUtil.CreateJoinQuery` | Takes `multipleValuesPerDocument` (or an `OrdinalMap` overload for global ordinals) and `ScoreMode` |
 | `TermFirstPassGroupingCollector`, `TermSecondPassGroupingCollector`, `TermAllGroupsCollector`, `TermAllGroupHeadsCollector`, `Function*` | Generic collectors parameterized by a `GroupSelector<T>` (`TermGroupSelector`, `ValueSourceGroupSelector`, `DoubleRangeGroupSelector`, `LongRangeGroupSelector`), or `GroupingSearch`; `*CollectorManager` variants support concurrent search |
 
+## Suggestions and spell checking
+
+| In 4.8 | Now |
+| --- | --- |
+| `Lookup.Lookup(...)` | `Lookup.DoLookup(...)` (renamed to avoid clashing with the `Lookup` class name) |
+| `AnalyzingSuggester`, `FuzzySuggester`, `TSTLookup`, `FSTCompletionLookup` | Take a temp `Directory` and file prefix for external sorting; `AnalyzingInfixSuggester` takes an index `Directory` directly |
+| Document completions | New since 4.8: `SuggestField`, `ContextSuggestField`, `Completion104PostingsFormat`, `CompletionAnalyzer`, `SuggestIndexSearcher`, `PrefixCompletionQuery`, `FuzzyCompletionQuery`, `RegexCompletionQuery`, `ContextQuery` |
+
 ## Checking a move
 
 Tests that compare the new version with itself find none of this. Ask the old and the new version the same questions and compare the answers, on real data: [port/STATUS.md](port/STATUS.md) has the result of such a comparison. The same goes for speed. Measured against its own earlier versions a program only got faster; measured against the one with 4.8 it turned out to be slower.
