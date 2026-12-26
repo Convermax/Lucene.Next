@@ -5,14 +5,14 @@
 // Measures how long indexing and the usual searches take, on made-up products whose words are distributed as in real text.
 //
 // usage: dotnet build tools/port/speed-check.cs -o <folder> [-p:LucenePackage=<version>]     this checkout, or that package
-//        dotnet <folder>/speed-check.dll [--docs 200000] [--only <regex>] [--mmap] [--no-vectors] [--threads 1] [--loop <seconds>] [--out <file.tsv>] [--index <folder>]
+//        dotnet <folder>/speed-check.dll [--docs 200000] [--only <regex>] [--mmap] [--no-vectors] [--sorted] [--threads 1] [--loop <seconds>] [--out <file.tsv>] [--index <folder>]
 //        dotnet <folder>/speed-check.dll compare <before.tsv,...> <after.tsv,...>            the fastest run of each
 //
 // Run two builds in turn, three times or more, and compare all runs of each. --threads lets others search the same at the same
 // time: what they share shows as time. --loop repeats what --only names, for a profiler:
 // dotnet-trace collect -p <process> --profile dotnet-sampled-thread-time
 //
-// --index keeps the index, or takes the one that is there, and then builds it once more. index-check/SpeedCheck.java does the same on the same index
+// --index keeps the index, or takes the one that is there, and then builds it once more, sorted by price with --sorted. index-check/SpeedCheck.java does the same on the same index
 // with Java's own Lucene, and speed-check-4.8.cs with Lucene.NET 4.8 on an index of the same products: docs/performance.md.
 
 using System.Diagnostics;
@@ -179,6 +179,7 @@ End();
 IndexWriterConfig Config()
 {
     var config = new IndexWriterConfig(new StandardAnalyzer()); config.SetOpenMode(OpenMode.Create); config.SetRAMBufferSizeMB(64); config.SetMergeScheduler(new SerialMergeScheduler());
+    if (Has("--sorted")) config.SetIndexSort(new Sort(new SortField("price", SortFieldType.Int)));
     return config;
 }
 

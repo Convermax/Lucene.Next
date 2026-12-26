@@ -110,8 +110,11 @@ On 2026-12-25, all with the same 200,000 made-up products, in turn on one core o
 | Every fifth document of a frequent word | 68 | 70 | 163 | 219 | 132 |
 | A term vector | 13 | 14 | 14 | 19 | 11 |
 | Taking a page of 150 words apart | 5.3 | 4.9 | 6.0 | 6.1 | 6.3 |
+| Indexing a document, where the index is sorted by price | 19 | 16 | n/a | n/a | n/a |
+| Merging such an index, per document | 29 | 27 | n/a | n/a | n/a |
 
 - **Indexing is without vectors here,** which 4.8 does not have. The next table has it with them.
+- **Merging a sorted index costs ten times as much,** in Java too: its documents are taken one by one. More than half of the time goes into term vectors, whose block of up to 128 documents is decoded anew for each of them.
 - **4.8 looks at every match and counts them all.** Since then Lucene skips what cannot get among the best twenty, and stops counting at 1,000.
 - **4.8 is faster in two places:** where a program walks over all words that start with a text without `ConstantScoreRewrite` ([../performance.md](../performance.md), "What a program can do"), and where it reads every position of a word. Its sources of December also read a term vector faster.
 

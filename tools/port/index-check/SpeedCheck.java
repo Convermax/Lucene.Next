@@ -1,6 +1,6 @@
 // The Java side of speed-check.cs: the same measures, by the same names, on an index that speed-check.cs has built and kept with --index.
 //
-// java -cp <classes> SpeedCheck <index> [--only <regex>] [--mmap] [--out <file.tsv>]
+// java -cp <classes> SpeedCheck <index> [--only <regex>] [--mmap] [--sorted] [--out <file.tsv>]
 //
 // Warms up longer than the C# does, because the second compiler of Java starts later. What it allocates and reads is not measured.
 
@@ -38,7 +38,7 @@ public class SpeedCheck {
     try (Directory directory = open(path, mapped); DirectoryReader reader = DirectoryReader.open(directory)) {
       System.out.println("Java's Lucene on Java " + Runtime.version() + ", " + reader.maxDoc() + " documents, process " + ProcessHandle.current().pid());
       search(path, reader);
-      if (only.matcher("index again").find()) again(path, reader, mapped);
+      if (only.matcher("index again").find()) again(path, reader, mapped, Arrays.asList(args).contains("--sorted"));
     }
     if (option(args, "--out", null) != null) Files.write(Path.of(option(args, "--out", null)), results);
   }
@@ -146,7 +146,7 @@ public class SpeedCheck {
     });
   }
 
-  static void again(Path path, DirectoryReader reader, boolean mapped) throws IOException {
+  static void again(Path path, DirectoryReader reader, boolean mapped, boolean sorted) throws IOException {
     LeafReader leaf = reader.leaves().get(0).reader();
     FieldType stored = new FieldType(TextField.TYPE_STORED);
     stored.setStoreTermVectors(true);
@@ -180,6 +180,7 @@ public class SpeedCheck {
         config.setOpenMode(IndexWriterConfig.OpenMode.CREATE);
         config.setRAMBufferSizeMB(64);
         config.setMergeScheduler(new SerialMergeScheduler());
+        if (sorted) config.setIndexSort(new Sort(new SortField("price", SortField.Type.INT)));
         System.gc();
         long start = System.nanoTime(), added;
         try (IndexWriter writer = new IndexWriter(copy, config)) {
