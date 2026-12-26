@@ -43,7 +43,7 @@ The nightly tests ran to their end for the first time on 2026-12-25, at `0f78e6c
 
 Java's monsters, first run on 2026-12-25: 17 of 26 pass, among them stored fields of more than 4 GB and two billion positions, values and bytes of postings. `TestLucene90LiveDocsFormat.TestOverflow` and `Test2BDocs` fail through two faults of Java's own, which Java's code shows too ([README.md](README.md), "Faults elsewhere"). The other seven take hours and have not been through yet.
 
-One race is Java's own and stays: `DocumentsWriterFlushControl.nextPendingFlush` reads `fullFlush` without the lock, in the newest Java too. An assert reports it as `expected: DWDQ`, sometimes with `pendingNumDocs n != n-1` after it, about once in a thousand runs of an extreme stress test (`writer-check documents`).
+One race was Java's own: `DocumentsWriterFlushControl.nextPendingFlush` checks out a writer without looking again whether a full flush has begun in the meantime. An assert reported it as `expected: DWDQ`, about once in a thousand runs of an extreme stress test (`writer-check documents`), and in every run once the gap between the two looks was made longer. Here the second look is under the lock, and 420 runs with the long gap had no error. Java still has it.
 
 ## Speed
 

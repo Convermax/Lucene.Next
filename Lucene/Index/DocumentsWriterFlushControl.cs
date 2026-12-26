@@ -527,9 +527,14 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
                     {
                         try
                         {
-                            if (perThreadPool.IsRegistered(next))
+                            // Ahead of Java: a full flush may have begun since the lock was given back. A writer that belongs to the time after it must not be
+                            // flushed before it is over
+                            lock (this)
                             {
-                                return CheckOutForFlush(next);
+                                if (this.fullFlush == false && perThreadPool.IsRegistered(next))
+                                {
+                                    return CheckOutForFlush(next);
+                                }
                             }
                         }
                         finally

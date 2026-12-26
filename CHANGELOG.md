@@ -32,6 +32,10 @@ Faster:
 - Price ranges and the like over points: a third less time.
 - Small searches: a rare word takes a third less time and half the memory.
 
+Repaired:
+
+- Documents that are added while another thread commits could get into that commit although it had begun before them. A race, which Java has too.
+
 ## 11.0.0-beta.2 (2026-12-26)
 
 **Most names are new.** The library now has the names of .NET, so a program that uses beta.1 does not compile without changes. The usual ones:
