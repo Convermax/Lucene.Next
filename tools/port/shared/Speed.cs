@@ -87,6 +87,11 @@ static class Speed
         bytes = GC.GetAllocatedBytesForCurrentThread() - bytes; reads = Reads() - reads;
         Volatile.Write(ref stop, true); others.ForEach(thread => thread.Join());
         Report(name, rounds.Min(), (double)bytes / perRound / rounds.Length, (double)reads / perRound / rounds.Length);
+
+        // an exception takes two microseconds, whoever catches it
+        int thrown = 0; EventHandler<System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs> count = (_, _) => thrown++;
+        AppDomain.CurrentDomain.FirstChanceException += count; for (int i = 0; i < 10; i++) sink += action(); AppDomain.CurrentDomain.FirstChanceException -= count;
+        if (thrown >= 10) Console.WriteLine($"{"",36}{thrown / 10,10} exceptions thrown and caught");
         if (sink == int.MinValue) Console.WriteLine();
     }
 

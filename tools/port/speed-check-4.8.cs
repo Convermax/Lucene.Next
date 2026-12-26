@@ -2,6 +2,7 @@
 #:package Lucene.Net@4.8.0-beta00018
 #:package Lucene.Net.Analysis.Common@4.8.0-beta00018
 #:package Lucene.Net.Facet@4.8.0-beta00018
+#:package Lucene.Net.QueryParser@4.8.0-beta00018
 #:include shared/Speed.cs
 
 // Lucene.NET 4.8 beside speed-check.cs: the same measures, by the same names, on an index of the same products. The measures that need something
@@ -23,6 +24,7 @@ using Lucene.Net.Facet.SortedSet;
 using Lucene.Net.Facet.Taxonomy;
 using Lucene.Net.Facet.Taxonomy.Directory;
 using Lucene.Net.Index;
+using Lucene.Net.QueryParsers.Classic;
 using Lucene.Net.Search;
 using Lucene.Net.Search.Similarities;
 using Lucene.Net.Store;
@@ -138,6 +140,8 @@ using (LDir directory = Open(keep))
     {
         int sum = 0; using var stream = analyzer.GetTokenStream("text", page); stream.Reset(); while (stream.IncrementToken()) sum++; stream.End(); return sum;
     });
+    string typed = $"+{often} +brand:{medium} -{rare} \"{often2} {medium}\"~2";
+    Measure("parsing a query", () => new QueryParser(LuceneVersion.LUCENE_48, "text", analyzer).Parse(typed).GetHashCode());
 
     FacetsCollector Hits() { var hits = new FacetsCollector(); searcher.Search(Term(often), hits); return hits; }
     Int64Range[] prices = [new("<10k", 0, true, 10_000, false), new("10k-25k", 10_000, true, 25_000, false), new("25k-50k", 25_000, true, 50_000, false), new("50k-75k", 50_000, true, 75_000, false), new(">=75k", 75_000, true, 100_000, true)];

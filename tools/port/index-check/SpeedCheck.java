@@ -21,6 +21,7 @@ import org.apache.lucene.facet.sortedset.*;
 import org.apache.lucene.facet.taxonomy.*;
 import org.apache.lucene.facet.taxonomy.directory.*;
 import org.apache.lucene.index.*;
+import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.*;
 import org.apache.lucene.search.grouping.GroupingSearch;
 import org.apache.lucene.search.grouping.TopGroups;
@@ -115,6 +116,7 @@ public class SpeedCheck {
     oneByOne("prefix as a set", one, reader, new PrefixQuery(new Term("text", medium.substring(0, 3)), MultiTermQuery.CONSTANT_SCORE_REWRITE));
 
     measure("count, and", () -> searcher.count(bool(filter, often, often2)));
+    measure("count, one word", () -> searcher.count(new TermQuery(new Term("text", often))));
     measure("doc values, numbers", () -> { NumericDocValues v = leaf.getNumericDocValues("price"); long sum = 0; for (int doc = v.nextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = v.nextDoc()) sum += v.longValue(); return (int) sum; });
     measure("doc values, ordinals", () -> { SortedDocValues v = leaf.getSortedDocValues("brand"); int sum = 0; for (int doc = v.nextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = v.nextDoc()) sum += v.ordValue(); return sum; });
     for (String word : new String[] {often, medium}) {
@@ -146,6 +148,8 @@ public class SpeedCheck {
     measure("match all", () -> (int) searcher.search(all, 20).totalHits.value());
     StandardAnalyzer analyzer = new StandardAnalyzer();
     measure("analysis", () -> { int sum = 0; try (TokenStream stream = analyzer.tokenStream("text", page)) { stream.reset(); while (stream.incrementToken()) sum++; stream.end(); } return sum; });
+    String typed = "+" + often + " +brand:" + medium + " -" + rare + " \"" + often2 + " " + medium + "\"~2";
+    measure("parsing a query", () -> { try { return new QueryParser("text", analyzer).parse(typed).hashCode(); } catch (Exception e) { throw new RuntimeException(e); } });
     facets(path, reader, searcher, leaf, term(often), mapped);
     measure("grouping, sorted field", () -> {
       GroupingSearch gs = new GroupingSearch("brand").setGroupDocsLimit(3);

@@ -7,6 +7,7 @@
 #:project ../../Lucene.Grouping/Lucene.Grouping.csproj
 #:project ../../Lucene.Analysis/Lucene.Analysis.csproj
 #:project ../../Lucene.Suggest/Lucene.Suggest.csproj
+#:project ../../Lucene.QueryParser/Lucene.QueryParser.csproj
 #:include shared/Speed.cs
 
 // Measures how long indexing and the usual searches take, on made-up products whose words are distributed as in real text.
@@ -34,6 +35,7 @@ using Lucene.Facet.SortedSet;
 using Lucene.Facet.Taxonomy;
 using Lucene.Facet.Taxonomy.Directories;
 using Lucene.Index;
+using Lucene.QueryParsers.Classic;
 using Lucene.Search;
 using Lucene.Search.Grouping;
 using Lucene.Search.Join;
@@ -119,6 +121,7 @@ using (LDir directory = Open(folder))
             return (int)sum;
         });
     Measure("count, and", () => searcher.Count(Bool(Occur.Filter, often, often2)));
+    Measure("count, one word", () => searcher.Count(new TermQuery(new Term("text", often))));
     Measure("doc values, numbers", () =>
     {
         NumericDocValues values = leaf.GetNumericDocValues("price"); long sum = 0;
@@ -160,6 +163,8 @@ using (LDir directory = Open(folder))
     {
         int sum = 0; using var stream = analyzer.GetTokenStream("text", page); stream.Reset(); while (stream.IncrementToken()) sum++; stream.End(); return sum;
     });
+    string typed = $"+{often} +brand:{medium} -{rare} \"{often2} {medium}\"~2";
+    Measure("parsing a query", () => new QueryParser("text", analyzer).Parse(typed).GetHashCode());
     Query oftenQuery = Term(often);
     Lucene.Facet.Ranges.LongRange[] priceRanges =
     [
