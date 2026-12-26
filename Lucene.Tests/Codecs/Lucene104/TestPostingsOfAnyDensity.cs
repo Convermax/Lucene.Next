@@ -51,11 +51,6 @@ public class TestPostingsOfAnyDensity : LuceneTestCase
 
         using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { Codec = TestUtil.GetDefaultCodec(), MergePolicy = new LogDocMergePolicy() }))
         {
-            foreach (IndexOptions options in new[] { IndexOptions.Docs, IndexOptions.DocsAndFreqs, IndexOptions.DocsAndFreqsAndPositions })
-            {
-                // one after the other, so that the lists of a field lie together
-            }
-
             FieldType docs = Type(IndexOptions.Docs), withFreqs = Type(IndexOptions.DocsAndFreqs), withPositions = Type(IndexOptions.DocsAndFreqsAndPositions);
             for (int doc = 0; doc < maxDoc; doc++)
             {

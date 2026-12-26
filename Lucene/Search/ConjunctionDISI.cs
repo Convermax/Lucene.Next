@@ -144,6 +144,8 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 
     internal readonly DocIdSetIterator lead1, lead2;
     internal readonly DocIdSetIterator[] others;
+    // many at a time, if all of them are postings
+    private readonly CommonPostings common;
     private ConjunctionDISI(IList<DocIdSetIterator> iterators) : base(iterators[0])
     {
         if (Asserts.Enabled && !(iterators.Count >= 2))
@@ -151,6 +153,24 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         lead1 = iterators[0];
         lead2 = iterators[1];
         others = iterators.SubList(2, iterators.Count).ToArray();
+        common = CommonPostings.Create(iterators);
+    }
+
+    private int AdvanceCommon(int target)
+    {
+        int doc = common.Advance(target);
+        if (doc == -1)
+        {
+            if (target <= common.KnownUpTo)
+            {
+                target = common.KnownUpTo == NoMoreDocs ? NoMoreDocs : common.KnownUpTo + 1;
+            }
+
+            doc = DoNext(lead1.Advance(target));
+            common.LookAhead(doc);
+        }
+
+        return doc;
     }
 
     private int DoNext(int doc)
@@ -199,14 +219,14 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
     {
         if (Asserts.Enabled && !AssertItersOnSameDoc())
             throw new InvalidOperationException("Sub-iterators of ConjunctionDISI are not on the same document!");
-        return DoNext(lead1.Advance(target));
+        return common != null ? AdvanceCommon(target) : DoNext(lead1.Advance(target));
     }
 
     public override int NextDoc()
     {
         if (Asserts.Enabled && !AssertItersOnSameDoc())
             throw new InvalidOperationException("Sub-iterators of ConjunctionDISI are not on the same document!");
-        return DoNext(lead1.NextDoc());
+        return common != null ? AdvanceCommon(DocID + 1) : DoNext(lead1.NextDoc());
     }
 
     // Returns {@code true} if all sub-iterators are on the same doc ID, {@code false} otherwise

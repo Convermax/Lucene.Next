@@ -1,5 +1,9 @@
-using Lucene.Search.Similarities;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
+using BlockPostingsEnum = Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum;
 using Lucene.Index;
+using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Search;
@@ -23,6 +27,11 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
     }
 
     private readonly PostingsAndPosition[] postings;
+    // The postings, if they give their positions all at once. Then those are compared many at a time, where Java takes one step in one list after the other
+    private readonly BlockPostingsEnum[] blocks;
+    // where the first word of each match is
+    private int[] matches = [], positions = [];
+    private int matchCount, match;
     private readonly DocIdSetIterator approximation;
     private readonly ImpactsDISI impactsApproximation;
     private bool freqsLoaded;
@@ -53,6 +62,10 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         }
 
         this.postings = postingsAndPositions.ToArray();
+        if (Array.TrueForAll(this.postings, posting => posting.postings is BlockPostingsEnum { HasPositionsOnly: true }))
+        {
+            blocks = Array.ConvertAll(this.postings, posting => (BlockPostingsEnum)posting.postings);
+        }
     }
 
     internal override DocIdSetIterator Approximation => approximation;
@@ -67,6 +80,17 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         // Load freqs eagerly so maxFreq() can be called before resetPositions() in TopScores
         // mode. PhraseScorer uses this to short-circuit non-competitive documents
         // before paying the cost of resetPositions() + nextMatch().
+        if (blocks != null)
+        {
+            int min = int.MaxValue;
+            foreach (BlockPostingsEnum block in blocks)
+            {
+                min = Math.Min(min, block.Freq);
+            }
+
+            return min;
+        }
+
         int minFreq = postings[0].postings.Freq;
         postings[0].freq = minFreq;
         for (int i = 1; i < postings.Length; i++)
@@ -82,7 +106,12 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
     public override void ResetPositions()
     {
-        if (freqsLoaded)
+        if (blocks != null)
+        {
+            match = -1;
+            FindMatches();
+        }
+        else if (freqsLoaded)
         {
             // Freqs already loaded by maxFreq(). Only reset position state.
             freqsLoaded = false;
@@ -102,6 +131,44 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
                 posting.upTo = 0;
             }
         }
+    }
+
+    private void FindMatches()
+    {
+        int count = blocks[0].AllPositions(ref matches);
+        for (int i = 1; i < blocks.Length && count > 0; i++)
+        {
+            blocks[i].AllPositions(ref positions);
+            count = Keep(matches.AsSpan(0, count), positions, postings[i].offset - postings[0].offset);
+        }
+
+        matchCount = count;
+    }
+
+    /// <summary>
+    /// Keeps those matches at whose distance there is a position.
+    /// </summary>
+    private static int Keep(Span<int> matches, int[] positions, int distance)
+    {
+        ref int all = ref MemoryMarshal.GetArrayDataReference(positions);
+        nint at = 0;
+        int kept = 0;
+        foreach (int match in matches)
+        {
+            // behind the last position there is a vector of int.MaxValue
+            int expected = match + distance;
+            while (Unsafe.Add(ref all, at + Vector128<int>.Count - 1) < expected)
+            {
+                at += Vector128<int>.Count;
+            }
+
+            // What the processor cannot foresee is no branch
+            bool found = Vector128.EqualsAny(Vector128.LoadUnsafe(ref Unsafe.Add(ref all, at)), Vector128.Create(expected)) & expected != int.MaxValue;
+            matches[kept] = match;
+            kept += found ? 1 : 0;
+        }
+
+        return kept;
     }
 
     /// <summary>
@@ -127,6 +194,11 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
     public override bool NextMatch()
     {
+        if (blocks != null)
+        {
+            return ++match < matchCount;
+        }
+
         PostingsAndPosition lead = postings[0];
         if (lead.upTo < lead.freq)
         {
@@ -178,9 +250,9 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         return 1;
     }
 
-    internal override int StartPosition => postings[0].pos;
+    internal override int StartPosition => blocks != null ? matches[match] : postings[0].pos;
 
-    internal override int EndPosition => postings[postings.Length - 1].pos;
+    internal override int EndPosition => blocks != null ? matches[match] + postings[^1].offset - postings[0].offset : postings[postings.Length - 1].pos;
 
     internal override int StartOffset => postings[0].postings.StartOffset;
 

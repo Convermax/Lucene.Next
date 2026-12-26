@@ -246,6 +246,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         return new BlockPostingsEnum(fieldInfo, flags, true, this).Reset((IntBlockTermState)state, flags);
     }
 
+    // for the lengths of payloads. Frequencies have running sums
     private static int SumOverRange(int[] arr, int start, int end)
     {
         int res = 0;
@@ -314,6 +315,9 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
         // Shared and read-only (AllOnesFreqs) if frequencies are not needed.
         private int[] freqBuffer;
+        // How many positions the documents of the block before each one have, only if positions are asked for. Java adds up the frequencies in between anew
+        // for every document whose positions are read
+        private int[] freqSums;
         private readonly int[] posDeltaBuffer;
         private readonly int[] payloadLengthBuffer;
         private readonly int[] offsetStartDeltaBuffer;
@@ -464,6 +468,11 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 {
                     freqBuffer = new int[room];
                 }
+
+                if (needsPos)
+                {
+                    freqSums = new int[room + 1];
+                }
             }
 
             if (needsImpacts)
@@ -611,6 +620,16 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             docIn.Seek(freqFP);
             pforUtil.Decode(docInUtil, freqBuffer);
             freqFP = -1;
+            if (needsPos)
+            {
+                SumFreqs(BlockSize);
+            }
+        }
+
+        private void SumFreqs(int count)
+        {
+            Array.Copy(freqBuffer, 0, freqSums, 1, count);
+            PrefixSum(freqSums, count + 1, 0);
         }
 
         private void RefillFullBlock<T>(ref T docIn)
@@ -714,6 +733,11 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 freqFP = -1L;
                 docBufferSize = docCountLeft;
                 docCountLeft = 0;
+            }
+
+            if (needsPos)
+            {
+                SumFreqs(docBufferSize);
             }
 
             docBufferUpto = 0;
@@ -822,7 +846,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 {
                     if (Asserts.Enabled && !(freqFP == -1L))
                         throw new InvalidOperationException("freqFP==-1L");
-                    posPendingCount += SumOverRange(freqBuffer, posDocBufferUpto, BlockSize);
+                    posPendingCount += freqSums[BlockSize] - freqSums[posDocBufferUpto];
                 }
             }
 
@@ -929,7 +953,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
             else
             {
-                posPendingCount += SumOverRange(freqBuffer, posDocBufferUpto, BlockSize);
+                posPendingCount += freqSums[BlockSize] - freqSums[posDocBufferUpto];
             }
         }
 
@@ -1378,6 +1402,56 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             return found;
         }
 
+        /// <summary>
+        /// The last document of the block, <see cref="DocIdSetIterator.NoMoreDocs"/> for the last block of all.
+        /// </summary>
+        internal int LastOfBlock => level0LastDocID;
+
+        /// <summary>
+        /// The documents of the block behind the current one, up to <c>last</c>: those in <c>docs</c> from <c>start</c> to before <c>end</c>.
+        /// </summary>
+        /// <param name="docs">an array of a block's size. The one that comes back is not to be written to</param>
+        /// <returns>what has to be added to a place in <c>docs</c> to know the place in the block</returns>
+        internal int RestOfBlock(int last, ref int[] docs, out int start, out int end)
+        {
+            if (encoding == DeltaEncoding.Packed)
+            {
+                docs = docBuffer;
+                start = docBufferUpto;
+                end = last >= level0LastDocID ? docBufferSize : VectorUtil.FindNextGEQ(docBuffer, last + 1, start, docBufferSize);
+                return 0;
+            }
+
+            start = 0;
+            end = docBitSet.IntoArray(doc + 1 - docBitSetBase, Math.Min(last, level0LastDocID) + 1 - docBitSetBase, docBitSetBase, docs);
+            return docBufferUpto;
+        }
+
+        /// <summary>
+        /// Which of the documents, that are in order, behind the current one and not behind <see cref="LastOfBlock"/>, are in this list: gives the place
+        /// of each in <c>docs</c> and in the block. Nothing moves.
+        /// </summary>
+        /// <returns>how many there are</returns>
+        internal int IntersectBlock(int[] docs, int start, int end, int[] places, int[] indexes)
+        {
+            int found = 0;
+            if (encoding == DeltaEncoding.Unary)
+                IntersectBits(docs, start, end, places, indexes, ref found);
+            else
+                IntersectBuffer(docs, start, end, places, indexes, ref found);
+            return found;
+        }
+
+        /// <summary>
+        /// Goes to a document of the block whose place there is known, as <see cref="Advance"/> would.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal void Place(int doc, int index)
+        {
+            this.doc = doc;
+            docBufferUpto = index + 1;
+        }
+
         private int IntersectBits(int[] docs, int i, int size, int[] places, int[] indexes, ref int found)
         {
             long[] bits = docBitSet.Bits;
@@ -1672,7 +1746,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         {
             // trigger lazy decoding of freqs
             int freq = Freq;
-            posPendingCount += SumOverRange(freqBuffer, posDocBufferUpto, docBufferUpto);
+            posPendingCount += freqSums[docBufferUpto] - freqSums[posDocBufferUpto];
             posDocBufferUpto = docBufferUpto;
             if (Asserts.Enabled && !(posPendingCount > 0))
                 throw new InvalidOperationException("posPendingCount>0");
@@ -1734,6 +1808,63 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             posBufferUpto++;
             posPendingCount--;
             return position;
+        }
+
+        /// <summary>
+        /// Whether <see cref="AllPositions"/> gives everything there is to know about a position.
+        /// </summary>
+        internal bool HasPositionsOnly => needsPos && !needsOffsetsOrPayloads;
+
+        /// <summary>
+        /// The positions of the current document, of which none was asked for yet, all at once. Behind the last one is as much of
+        /// <c>int.MaxValue</c> as goes into a vector.
+        /// </summary>
+        /// <returns>how many there are</returns>
+        internal int AllPositions(ref int[] positions)
+        {
+            DecodeFreqs();
+            int[] sums = freqSums, deltas = posDeltaBuffer;
+            int before = sums[docBufferUpto - 1], freq = sums[docBufferUpto] - before, skipped = posPendingCount + before - sums[posDocBufferUpto];
+            if (positions.Length < freq + 2 * Vector128<int>.Count)
+            {
+                positions = new int[ArrayUtil.Oversize(freq + 2 * Vector128<int>.Count, sizeof(int))];
+            }
+
+            posDocBufferUpto = docBufferUpto;
+            int from = posBufferUpto + skipped;
+            if (freq <= Vector128<int>.Count && from <= BlockSize - Vector128<int>.Count)
+            {
+                // Nearly always, and without a branch for how many they are: each number is added to the next one, then each two to the next two
+                Vector128<int> sum = Vector128.Create(deltas, from);
+                sum += Vector128.Shuffle(sum, Vector128.Create(4, 0, 1, 2));
+                sum += Vector128.Shuffle(sum, Vector128.Create(4, 4, 0, 1));
+                Vector128<int> none = Vector128.Create(int.MaxValue);
+                Vector128.ConditionalSelect(Vector128.LessThan(Vector128<int>.Indices, Vector128.Create(freq)), sum, none).CopyTo(positions);
+                none.CopyTo(positions, Vector128<int>.Count);
+                posPendingCount = 0;
+                posBufferUpto = from + freq;
+                return freq;
+            }
+
+            posPendingCount = skipped + freq;
+            SkipPositions(freq);
+            from = posBufferUpto;
+            for (int i = 0, position = 0; i < freq; i++)
+            {
+                if (from == BlockSize)
+                {
+                    RefillPositions();
+                    from = 0;
+                }
+
+                position += deltas[from++];
+                positions[i] = position;
+            }
+
+            posPendingCount = 0;
+            posBufferUpto = from;
+            Vector128.Create(int.MaxValue).CopyTo(positions, freq);
+            return freq;
         }
 
         public override int StartOffset

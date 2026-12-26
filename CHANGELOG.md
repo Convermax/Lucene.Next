@@ -24,6 +24,7 @@ Faster:
 - A range over doc values without an index on them, where every document has a value: a tenth of the time or less.
 - Reading postings, above all where a query jumps through a long list: a frequent and a rare word together take a third less time, counting what two words match a quarter less.
 - Scoring frequent words with BM25 or the classic similarity: alone, or two to five of them together, a third to a half less time.
+- Phrases: half the time, with a slop two thirds. Walking over the documents that several words have in common, one by one: two thirds.
 - A frequent word with a filter, or sorted by a text: half to a third of the time.
 - Queries that give every document the same score, such as ranges and "all documents": what cannot get among the best hits any more is only counted, not collected. All documents of an index with 200,000 take less than a microsecond.
 - Price ranges and the like over points: a third less time.
