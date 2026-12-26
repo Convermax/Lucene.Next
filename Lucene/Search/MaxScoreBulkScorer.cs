@@ -26,6 +26,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     private readonly DisiWrapper filter;
     private readonly FixedBitSet windowMatches = new FixedBitSet(InnerWindowSize);
     private readonly double[] windowScores = new double[InnerWindowSize];
+    private byte[] marks; // for FixedBitSet.SetInOrder
     private OffsetBits filterMatchesBits = null;
     private readonly DocAndFloatFeatureBuffer docAndScoreBuffer = new DocAndFloatFeatureBuffer();
     private readonly DocAndScoreAccBuffer docAndScoreAccBuffer = new DocAndScoreAccBuffer();
@@ -317,15 +318,15 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         {
             for (top.Scorer.NextDocsAndScores(innerWindowMax, acceptDocs, docAndScoreBuffer); docAndScoreBuffer.Size > 0; top.Scorer.NextDocsAndScores(innerWindowMax, acceptDocs, docAndScoreBuffer))
             {
-                for (int index = 0; index < docAndScoreBuffer.Size; ++index)
+                ReadOnlySpan<int> docs = docAndScoreBuffer.Docs.AsSpan(0, docAndScoreBuffer.Size);
+                ReadOnlySpan<float> scores = docAndScoreBuffer.Features.AsSpan(0, docs.Length);
+                double[] windowScores = this.windowScores;
+                for (int index = 0; index < docs.Length; ++index)
                 {
-                    int doc = docAndScoreBuffer.Docs[index];
-
-                    float score = docAndScoreBuffer.Features[index];
-                    int i = doc - innerWindowMin;
-                    windowMatches.Set(i);
-                    windowScores[i] += score;
+                    windowScores[docs[index] - innerWindowMin] += scores[index];
                 }
+
+                windowMatches.SetInOrder(docs, innerWindowMin, ref marks);
             }
 
             top.Doc = top.Iterator.DocID;
@@ -341,14 +342,25 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     {
         docAndScoreAccBuffer.GrowNoCopy(innerWindowSize);
         docAndScoreAccBuffer.Size = 0;
-        windowMatches.ForEach(0, innerWindowSize, 0, (index) =>
+        int[] docs = docAndScoreAccBuffer.Docs;
+        double[] scores = docAndScoreAccBuffer.Scores, windowScores = this.windowScores;
+        int size = 0, base_ = innerWindowMin;
+        foreach (ref long bits in windowMatches.Bits.AsSpan(0, FixedBitSet.Bits2words(innerWindowSize)))
         {
-            docAndScoreAccBuffer.Docs[docAndScoreAccBuffer.Size] = innerWindowMin + index;
-            docAndScoreAccBuffer.Scores[docAndScoreAccBuffer.Size] = windowScores[index];
-            docAndScoreAccBuffer.Size++;
-            windowScores[index] = 0D;
-        });
-        windowMatches.Clear(0, innerWindowSize);
+            for (long word = bits; word != 0; word &= word - 1)
+            {
+                int index = LongUtils.NumberOfTrailingZeros(word);
+                ref double score = ref windowScores[base_ - innerWindowMin + index];
+                docs[size] = base_ + index;
+                scores[size++] = score;
+                score = 0D;
+            }
+
+            bits = 0;
+            base_ += sizeof(long) * 8;
+        }
+
+        docAndScoreAccBuffer.Size = size;
     }
 
     private void ScoreInnerWindowSingleEssentialClause(ILeafCollector collector, IBits acceptDocs, int upTo)

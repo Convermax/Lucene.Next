@@ -115,6 +115,49 @@ internal abstract class NormsAhead
         }
 
         /// <summary>
+        /// For each document what <c>table</c> has for its norm.
+        /// </summary>
+        internal void Look(ReadOnlySpan<int> docs, float[] table, Span<float> factors)
+        {
+            ref float first = ref table.AsSpan(0, 1 << 8)[0]; // so that no byte leads out of it
+            if (slice is MemorySegmentIndexInput.SingleSegmentImpl { curSegment: { } segment })
+            {
+                using MemorySegment.Access memory = segment.Open();
+                ref byte norms = ref Unsafe.AsRef(in memory.Start);
+                uint known = (uint)Math.Min(memory.Size, count);
+                factors = factors.Slice(0, docs.Length);
+                for (int i = 0; i < factors.Length; i++)
+                {
+                    uint doc = (uint)docs[i];
+                    if (doc >= known)
+                    {
+                        throw new IndexOutOfRangeException();
+                    }
+
+                    factors[i] = Unsafe.Add(ref first, (nuint)Unsafe.Add(ref norms, doc));
+                }
+
+                return;
+            }
+
+            const int together = 64;
+            for (; docs.Length > 0; docs = docs.Slice(Math.Min(together, docs.Length)), factors = factors.Slice(Math.Min(together, factors.Length)))
+            {
+                int size = Math.Min(together, docs.Length), from = docs[0], span = docs[size - 1] - from + 1;
+                bool close = span <= 32 * size;
+                if (close)
+                {
+                    Read(from, span);
+                }
+
+                for (int i = 0; i < size; i++)
+                {
+                    factors[i] = Unsafe.Add(ref first, (nuint)(close ? norms[docs[i] - from] : slice.ReadByte(docs[i])));
+                }
+            }
+        }
+
+        /// <summary>
         /// Some that follow each other, at most <see cref="Few"/>. The <see cref="Padding"/> bytes behind them can be read too, but mean nothing.
         /// </summary>
         internal ref byte Get(int first, int size)

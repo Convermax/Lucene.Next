@@ -28,6 +28,13 @@ public sealed class TermScorer : Scorer
     private readonly NormsAhead directNorms; // null also if the field has no norms
     private readonly float[] rawTable, normTable; // the factors of a score by frequency and by norm, if the similarity has them
 
+    // The scores of many documents at once, see ScoreBlock()
+    private readonly NormsAhead.Dense blockNorms;
+    private readonly BM25Similarity.BM25Scorer bm25;
+    private readonly TFIDFSimilarity.TFIDFScorer tfidf;
+    private float[] factors = [], scores = [];
+    private int[] places = [], freqs = [], docs = [];
+
     /// <summary>
     /// Construct a <see cref="TermScorer"/> that will iterate all documents.
     /// </summary>
@@ -41,6 +48,9 @@ public sealed class TermScorer : Scorer
         this.norms = norms;
         this.bulkScorer = scorer.AsBulkSimScorer();
         (directPostings, directNorms, rawTable, normTable) = FindDirectWay(postingsEnum, scorer, norms);
+        bm25 = scorer as BM25Similarity.BM25Scorer;
+        tfidf = scorer as TFIDFSimilarity.TFIDFScorer;
+        blockNorms = bm25 != null || tfidf != null ? directNorms as NormsAhead.Dense : null;
     }
 
     /// <summary>
@@ -66,6 +76,9 @@ public sealed class TermScorer : Scorer
         this.norms = norms;
         this.bulkScorer = scorer.AsBulkSimScorer();
         (directPostings, directNorms, rawTable, normTable) = FindDirectWay(postingsEnum, scorer, norms);
+        bm25 = scorer as BM25Similarity.BM25Scorer;
+        tfidf = scorer as TFIDFSimilarity.TFIDFScorer;
+        blockNorms = bm25 != null || tfidf != null ? directNorms as NormsAhead.Dense : null;
     }
 
     private static (Lucene104PostingsReader.BlockPostingsEnum, NormsAhead, float[], float[]) FindDirectWay(PostingsEnum postingsEnum, Similarity.SimScorer scorer, NumericDocValues norms)
@@ -194,6 +207,12 @@ public sealed class TermScorer : Scorer
         }
 
         int size = buffer.Size;
+        if (blockNorms != null)
+        {
+            ScoreBlock(buffer.Docs.AsSpan(0, size), buffer.Features.AsSpan(0, size));
+            return;
+        }
+
         if (normValues.Length < size)
         {
             normValues = new long[ArrayUtil.Oversize(size, sizeof(long))];
@@ -209,5 +228,82 @@ public sealed class TermScorer : Scorer
         }
 
         bulkScorer.Score(buffer.Size, buffer.Features, normValues, buffer.Features);
+    }
+
+    /// <summary>
+    /// Turns the frequencies of these documents into their scores. Java collects the norms as numbers of 64 bits first, then their factors.
+    /// </summary>
+    private void ScoreBlock(ReadOnlySpan<int> docs, Span<float> freqs)
+    {
+        if (factors.Length < docs.Length)
+        {
+            factors = new float[ArrayUtil.Oversize(docs.Length, sizeof(float))];
+        }
+
+        Span<float> ofNorms = factors.AsSpan(0, docs.Length);
+        if (bm25 != null)
+        {
+            blockNorms.Look(docs, bm25.NormInverses, ofNorms);
+            bm25.Score(freqs, ofNorms);
+        }
+        else
+        {
+            blockNorms.Look(docs, tfidf.normTable, ofNorms);
+            tfidf.Score(freqs, ofNorms);
+        }
+    }
+
+    /// <summary>
+    /// Whether this scores what <c>iterator</c> stands on, and can add its scores to those of many documents at once.
+    /// </summary>
+    internal bool CanAddScores(DocIdSetIterator iterator)
+    {
+        return blockNorms != null && ReferenceEquals(iterator, directPostings);
+    }
+
+    /// <summary>
+    /// Adds the score to each document of the buffer that has the word, and takes the others out if it is required. Java advances to each document and
+    /// asks for its score.
+    /// </summary>
+    internal void AddScores(DocAndScoreAccBuffer buffer, bool required)
+    {
+        int size = buffer.Size;
+        if (places.Length < size)
+        {
+            places = new int[ArrayUtil.Oversize(size, sizeof(int))];
+            freqs = new int[places.Length];
+            docs = new int[places.Length];
+            scores = new float[places.Length];
+        }
+
+        int found = directPostings.Intersect(buffer.Docs, size, places, freqs);
+        ReadOnlySpan<int> places_ = places.AsSpan(0, found);
+        Span<int> matches = docs.AsSpan(0, found);
+        Span<float> added = scores.AsSpan(0, found);
+        for (int i = 0; i < places_.Length; i++)
+        {
+            matches[i] = buffer.Docs[places_[i]];
+            added[i] = freqs[i];
+        }
+
+        ScoreBlock(matches, added);
+        double[] sums = buffer.Scores;
+        if (required)
+        {
+            for (int i = 0; i < places_.Length; i++)
+            {
+                buffer.Docs[i] = matches[i];
+                sums[i] = sums[places_[i]] + added[i];
+            }
+
+            buffer.Size = found;
+        }
+        else
+        {
+            for (int i = 0; i < places_.Length; i++)
+            {
+                sums[places_[i]] += added[i];
+            }
+        }
     }
 }

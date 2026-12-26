@@ -93,8 +93,10 @@ public class TestPostingsOfAnyDensity : LuceneTestCase
                     int flags = field == "docs" || Random().NextBoolean() ? PostingsEnum.None : field == "freqs" || Random().NextBoolean() ? PostingsEnum.Freqs : PostingsEnum.Positions;
                     IntoBitSet(reuse = terms.GetPostings(reuse, flags), expected);
                     Walk(reuse = terms.GetPostings(reuse, flags), expected, flags);
+                    Intersect(reuse = terms.GetPostings(reuse, flags), expected, flags);
                     if (flags != PostingsEnum.None)
                     {
+                        Intersect(terms.GetImpacts(PostingsEnum.Freqs), expected, PostingsEnum.Freqs);
                         NextPostings(reuse = terms.GetPostings(reuse, PostingsEnum.Freqs), expected);
                         Walk(terms.GetImpacts(PostingsEnum.Freqs), expected, PostingsEnum.Freqs);
                         NextPostings(terms.GetImpacts(PostingsEnum.Freqs), expected);
@@ -159,6 +161,37 @@ public class TestPostingsOfAnyDensity : LuceneTestCase
             for (int i = 0; i < found.Length; i++)
                 AssertEquals("document " + (offset + i), before[i] || offset + i >= doc && offset + i < upTo && freqs[offset + i] > 0, found[i]);
             AssertEquals(Next(freqs, upTo), doc = postings.DocID);
+        }
+    }
+
+    // lists of documents, close together or far apart, some of which are in the postings
+    private static void Intersect(PostingsEnum postings, int[] freqs, int flags)
+    {
+        Lucene104PostingsReader.BlockPostingsEnum block = (Lucene104PostingsReader.BlockPostingsEnum)postings;
+        int gap = 1 << TestUtil.NextInt(Random(), 0, 11);
+        int[] docs = new int[TestUtil.NextInt(Random(), 1, 600)], places = new int[docs.Length], found = new int[docs.Length];
+        for (int doc = 0; doc < freqs.Length;)
+        {
+            if (Random().NextInt(4) == 0 && postings.DocID < doc)
+                postings.Advance(doc);
+            else if (Random().NextInt(4) == 0 && postings is ImpactsEnum impacts && postings.DocID < doc)
+                impacts.AdvanceShallow(doc);
+            int size = 0;
+            for (; size < docs.Length && doc < freqs.Length; doc += 1 + Random().NextInt(gap))
+                docs[size++] = doc;
+            int count = block.Intersect(docs, size, places, found), k = 0;
+            for (int i = 0; i < size; i++)
+            {
+                if (freqs[docs[i]] == 0)
+                    continue;
+                AssertTrue("document " + docs[i], k < count);
+                AssertEquals("document " + docs[i], i, places[k]);
+                AssertEquals("document " + docs[i], flags == PostingsEnum.None ? 1 : freqs[docs[i]], found[k++]);
+            }
+
+            AssertEquals(count, k);
+            AssertEquals(Next(freqs, docs[size - 1]), postings.DocID);
+            doc = Math.Max(doc, docs[size - 1] + 1);
         }
     }
 

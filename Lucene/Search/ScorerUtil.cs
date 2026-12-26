@@ -153,6 +153,12 @@ internal class ScorerUtil
     /// </summary>
     internal static void ApplyRequiredClause(DocAndScoreAccBuffer buffer, DocIdSetIterator iterator, Scorable scorable)
     {
+        if (scorable is TermScorer term && term.CanAddScores(iterator))
+        {
+            term.AddScores(buffer, true);
+            return;
+        }
+
         int intersectionSize = 0;
         int curDoc = iterator.DocID;
         for (int i = 0; i < buffer.Size; ++i)
@@ -184,6 +190,12 @@ internal class ScorerUtil
     /// </summary>
     internal static void ApplyOptionalClause(DocAndScoreAccBuffer buffer, DocIdSetIterator iterator, Scorable scorable)
     {
+        if (scorable is TermScorer term && term.CanAddScores(iterator))
+        {
+            term.AddScores(buffer, false);
+            return;
+        }
+
         int curDoc = iterator.DocID;
         for (int i = 0; i < buffer.Size; ++i)
         {

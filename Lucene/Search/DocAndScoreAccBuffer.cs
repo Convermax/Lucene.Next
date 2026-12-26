@@ -1,3 +1,4 @@
+using System.Runtime.Intrinsics;
 using Lucene.Util;
 
 namespace Lucene.Search;
@@ -62,7 +63,18 @@ public sealed class DocAndScoreAccBuffer
     {
         GrowNoCopy(buffer.Size);
         Array.Copy(buffer.Docs, 0, Docs, 0, buffer.Size);
-        for (int i = 0; i < buffer.Size; ++i)
+        int upTo = 0;
+        if (Vector256.IsHardwareAccelerated)
+        {
+            for (; upTo <= buffer.Size - Vector256<float>.Count; upTo += Vector256<float>.Count)
+            {
+                (Vector256<double> lower, Vector256<double> upper) = Vector256.Widen(Vector256.Create(buffer.Features, upTo));
+                lower.CopyTo(Scores, upTo);
+                upper.CopyTo(Scores, upTo + Vector256<double>.Count);
+            }
+        }
+
+        for (int i = upTo; i < buffer.Size; ++i)
         {
             Scores[i] = buffer.Features[i];
         }

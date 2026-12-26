@@ -278,8 +278,6 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         /* Variables that store the content of a block and the current position within this block */
         /* Shared variables */
         private DeltaEncoding encoding;
-        // the bits of a delta in a packed block, more than any has where they are not packed
-        private int docBits;
         // doc we last read
         private int doc;
         /* Variables when the block is stored as packed deltas (Frame Of Reference) */
@@ -594,15 +592,25 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         {
             get
             {
-                if (freqFP != -1)
-                {
-                    docIn.Seek(freqFP);
-                    pforUtil.Decode(docInUtil, freqBuffer);
-                    freqFP = -1;
-                }
-
+                DecodeFreqs();
                 return freqBuffer[docBufferUpto - 1];
             }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void DecodeFreqs()
+        {
+            if (freqFP != -1)
+            {
+                DecodeFreqBlock();
+            }
+        }
+
+        private void DecodeFreqBlock()
+        {
+            docIn.Seek(freqFP);
+            pforUtil.Decode(docInUtil, freqBuffer);
+            freqFP = -1;
         }
 
         private void RefillFullBlock<T>(ref T docIn)
@@ -615,7 +623,6 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 forUtil.Decode(bitsPerValue, ref docIn, docBuffer);
                 PrefixSum(docBuffer, BlockSize, prevDocID);
                 encoding = DeltaEncoding.Packed;
-                docBits = bitsPerValue;
             }
             else
             {
@@ -691,7 +698,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                     freqBuffer[0] = (int)totalTermFreq;
                 }
 
-                docBuffer[1] = NoMoreDocs;
+                docBuffer.AsSpan(1, Vector256<int>.Count - 1).Fill(NoMoreDocs);
                 if (Asserts.Enabled && !(freqFP == -1))
                     throw new InvalidOperationException("freqFP==-1");
                 docCountLeft = 0;
@@ -702,7 +709,8 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 // Read vInts:
                 PostingsUtil.ReadVIntBlock(ref docIn, docBuffer, freqBuffer, docCountLeft, indexHasFreq, needsFreq);
                 PrefixSum(docBuffer, docCountLeft, prevDocID);
-                docBuffer[docCountLeft] = NoMoreDocs;
+                // up to the end of a vector, for IntersectBuffer
+                docBuffer.AsSpan(docCountLeft, Vector256<int>.Count - docCountLeft % Vector256<int>.Count).Fill(NoMoreDocs);
                 freqFP = -1L;
                 docBufferSize = docCountLeft;
                 docCountLeft = 0;
@@ -711,7 +719,6 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             docBufferUpto = 0;
             posDocBufferUpto = 0;
             encoding = DeltaEncoding.Packed;
-            docBits = sizeof(int) * 8;
             if (Asserts.Enabled && !(docBuffer[docBufferSize] == NoMoreDocs))
                 throw new InvalidOperationException("docBuffer[docBufferSize]==NO_MORE_DOCS");
         }
@@ -1264,7 +1271,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             // Only return docs from the current block
             // +1 to make FixedBitSet#intoArray perform a bit faster, it uses a slower path if it doesn't
             // have a free slot after the last element
-            buffer.GrowNoCopy(docBufferSize + 1);
+            buffer.GrowNoCopy(docBufferSize < BlockSize ? docBufferSize + 1 : BlockSize + 80);
             upTo = (int)Math.Min(upTo, level0LastDocID + 1L);
             // Frequencies are decoded lazily, calling Freq makes sure that the freq block is decoded
             _ = Freq;
@@ -1317,73 +1324,126 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
         }
 
-        /// <summary>
-        /// Java sets one bit after the other. Many go into the word of the bit before, and the processor can only read a word again when it has been
-        /// written.
-        /// </summary>
-        private void BufferIntoBitSet(int start, int end, FixedBitSet bitSet, int offset)
-        {
-            ReadOnlySpan<int> docs = docBuffer.AsSpan(start, end - start);
-            if (docs.IsEmpty)
-            {
-                return;
-            }
-
-            int firstWord = (docs[0] - offset) >> 6, words = ((docs[^1] - offset) >> 6) - firstWord + 1;
-            if (Vector256.IsHardwareAccelerated && words <= docs.Length / 4 && docBits <= 16)
-            {
-                MarkedIntoWords(docs, offset + (firstWord << 6), bitSet.Bits.AsSpan(firstWord, words));
-                return;
-            }
-
-            // Four parts of the buffer in turn: they are in different words
-            long[] bits = bitSet.Bits;
-            int part = docs.Length / 4;
-            ReadOnlySpan<int> second = docs.Slice(part, part), third = docs.Slice(2 * part, part), fourth = docs.Slice(3 * part, part);
-            for (int i = 0; i < second.Length; i++)
-            {
-                SetBit(bits, docs[i] - offset);
-                SetBit(bits, second[i] - offset);
-                SetBit(bits, third[i] - offset);
-                SetBit(bits, fourth[i] - offset);
-            }
-
-            for (int i = 4 * part; i < docs.Length; i++)
-            {
-                SetBit(bits, docs[i] - offset);
-            }
-        }
-
-        // one byte for every bit, all zero
+        // for FixedBitSet.SetInOrder
         private byte[] marks;
 
-        /// <summary>
-        /// Where many share a word, each first gets a byte of its own, which nobody has to read before. Then a vector makes the words. No byte is checked:
-        /// 256 gaps of 16 bits cannot overflow and end behind their beginning, so not even in a damaged index is a document outside of these words.
-        /// </summary>
-        private void MarkedIntoWords(ReadOnlySpan<int> docs, int offset, Span<long> words)
+        private void BufferIntoBitSet(int start, int end, FixedBitSet bitSet, int offset)
         {
-            // at most a quarter as many words as documents
-            ref byte marks = ref MemoryMarshal.GetArrayDataReference(this.marks ??= new byte[BlockSize / 4 * 64]);
-            foreach (int doc in docs)
-            {
-                Unsafe.Add(ref marks, (nuint)(uint)(doc - offset)) = 0xFF;
-            }
-
-            for (int i = 0; i < words.Length; i++)
-            {
-                ref byte ofWord = ref Unsafe.Add(ref marks, i * 64);
-                ulong lower = Vector256.LoadUnsafe(ref ofWord).ExtractMostSignificantBits(), upper = Vector256.LoadUnsafe(ref ofWord, 32).ExtractMostSignificantBits();
-                Vector256<byte>.Zero.StoreUnsafe(ref ofWord);
-                Vector256<byte>.Zero.StoreUnsafe(ref ofWord, 32);
-                words[i] |= (long)(lower | upper << 32);
-            }
+            bitSet.SetInOrder(docBuffer.AsSpan(start, end - start), offset, ref marks);
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void SetBit(long[] bits, int index)
+        /// <summary>
+        /// Which of the documents, which are in order, are in this list: gives the place of each in <c>docs</c> and its frequency, and how many there are. Then
+        /// this stands where <see cref="Advance"/> to the last one would have led. Java advances to each of them.
+        /// </summary>
+        internal int Intersect(int[] docs, int size, int[] places, int[] freqs)
         {
-            bits[index >> 6] |= 1L << index;
+            int found = 0, i = 0;
+            for (; i < size && docs[i] <= doc; i++)
+            {
+                if (docs[i] == doc)
+                {
+                    places[found] = i;
+                    freqs[found++] = Freq;
+                }
+            }
+
+            while (i < size)
+            {
+                if (docs[i] > level0LastDocID || needsRefilling)
+                {
+                    Read(docs[i] > level0LastDocID ? Step.AdvanceAndRefill : Step.RefillBlock, docs[i]);
+                    needsRefilling = false;
+                }
+
+                // Here freqs first gets where in the block each one is
+                int before = found;
+                i = encoding == DeltaEncoding.Unary ? IntersectBits(docs, i, size, places, freqs, ref found) : IntersectBuffer(docs, i, size, places, freqs, ref found);
+                if (found > before)
+                {
+                    DecodeFreqs();
+                    int[] freqBuffer = this.freqBuffer;
+                    foreach (ref int freq in freqs.AsSpan(before, found - before))
+                    {
+                        freq = freqBuffer[freq];
+                    }
+                }
+            }
+
+            if (size > 0 && doc < docs[size - 1])
+            {
+                Advance(docs[size - 1]);
+            }
+
+            return found;
+        }
+
+        private int IntersectBits(int[] docs, int i, int size, int[] places, int[] indexes, ref int found)
+        {
+            long[] bits = docBitSet.Bits;
+            int from = found, to = from, last = level0LastDocID, offset = docBitSetBase;
+            for (; i < size && docs[i] <= last; i++)
+            {
+                // what the processor cannot foresee is no branch
+                int bit = docs[i] - offset;
+                places[to] = i;
+                to += (int)(bits[bit >> 6] >>> bit) & 1;
+            }
+
+            if (needsFreq)
+            {
+                for (int k = from; k < to; k++)
+                {
+                    int bit = docs[places[k]] - offset;
+                    indexes[k] = docCumulativeWordPopCounts[bit >> 6] - LongUtils.BitCount(bits[bit >> 6] >>> bit);
+                }
+            }
+            else
+            {
+                // all frequencies are 1
+                indexes.AsSpan(from, to - from).Clear();
+            }
+
+            found = to;
+            return i;
+        }
+
+        private int IntersectBuffer(int[] docs, int i, int size, int[] places, int[] indexes, ref int found)
+        {
+            int[] docBuffer = this.docBuffer;
+            int last = level0LastDocID, at = docBufferUpto, end = docBufferSize;
+            if (Vector256.IsHardwareAccelerated && docBuffer.Length >= Vector256<int>.Count)
+            {
+                // the end of a list is filled up with NoMoreDocs, see RefillRemainder
+                at &= -Vector256<int>.Count;
+                for (; i < size && docs[i] <= last; i++)
+                {
+                    int target = docs[i];
+                    while (docBuffer[at + Vector256<int>.Count - 1] < target)
+                    {
+                        at += Vector256<int>.Count;
+                    }
+
+                    uint same = Vector256.Equals(Vector256.Create(docBuffer, at), Vector256.Create(target)).ExtractMostSignificantBits();
+                    places[found] = i;
+                    indexes[found] = at + BitOperations.TrailingZeroCount(same);
+                    found += same == 0 ? 0 : 1;
+                }
+
+                return i;
+            }
+
+            for (; i < size && docs[i] <= last; i++)
+            {
+                at = VectorUtil.FindNextGEQ(docBuffer, docs[i], at, end);
+                if (docBuffer[at] == docs[i])
+                {
+                    places[found] = i;
+                    indexes[found++] = at;
+                }
+            }
+
+            return i;
         }
 
         public override int DocIDRunEnd

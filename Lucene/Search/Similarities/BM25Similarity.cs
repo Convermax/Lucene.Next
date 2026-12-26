@@ -242,7 +242,7 @@ public class BM25Similarity : Similarity
     /// <summary>
     /// Field statistics for the BM25 model.
     /// </summary>
-    private class BM25Scorer : Similarity.SimScorer
+    internal sealed class BM25Scorer : Similarity.SimScorer
     {
         /// <summary>
         /// query boost
@@ -281,6 +281,26 @@ public class BM25Similarity : Similarity
             this.b = b;
             this.cache = cache;
             this.weight = boost * idf.Value.FloatValue;
+        }
+
+        internal float[] NormInverses => cache;
+
+        /// <summary>
+        /// Turns frequencies into scores, for documents of which the inverse norms are known.
+        /// </summary>
+        internal void Score(Span<float> freqs, ReadOnlySpan<float> normInverses)
+        {
+            int i = 0;
+            Vector<float> weights = new Vector<float>(weight);
+            for (; i <= freqs.Length - Vector<float>.Count; i += Vector<float>.Count)
+            {
+                (weights - weights / (Vector<float>.One + new Vector<float>(freqs.Slice(i)) * new Vector<float>(normInverses.Slice(i)))).CopyTo(freqs.Slice(i));
+            }
+
+            for (; i < freqs.Length; i++)
+            {
+                freqs[i] = DoScore(freqs[i], normInverses[i]);
+            }
         }
 
         private float DoScore(float freq, float normInverse)

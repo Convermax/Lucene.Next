@@ -1,3 +1,5 @@
+using System.Numerics;
+using System.Runtime.Intrinsics;
 using Lucene.Util;
 
 namespace Lucene.Search;
@@ -33,6 +35,19 @@ internal class BatchScoreBulkScorer : BulkScorer
         {
             for (int i = 0, size = buffer.Size; i < size; i++)
             {
+                // most cannot get among the best any more
+                if (Vector256.IsHardwareAccelerated && i <= size - Vector256<float>.Count)
+                {
+                    uint competitive = Vector256.GreaterThanOrEqual(Vector256.Create(buffer.Features, i), Vector256.Create(scorable.minCompetitiveScore)).ExtractMostSignificantBits();
+                    if (competitive == 0)
+                    {
+                        i += Vector256<float>.Count - 1;
+                        continue;
+                    }
+
+                    i += BitOperations.TrailingZeroCount(competitive);
+                }
+
                 float score = scorable.score = buffer.Features[i];
                 if (score >= scorable.minCompetitiveScore)
                 {

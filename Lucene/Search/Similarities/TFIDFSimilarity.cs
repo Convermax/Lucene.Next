@@ -476,6 +476,20 @@ public abstract class TFIDFSimilarity : Similarity
             }
         }
 
+        /// <summary>
+        /// Turns frequencies into scores, for documents of which the factors by norm are known.
+        /// </summary>
+        internal void Score(Span<float> freqs, ReadOnlySpan<float> factors)
+        {
+            float[] raws = rawTable;
+            for (int i = 0; i < freqs.Length; i++)
+            {
+                uint freq = (uint)freqs[i];
+                float raw = freq < (uint)raws.Length ? raws[freq] : this.pclass.Tf(freqs[i]) * queryWeight;
+                freqs[i] = raw * factors[i];
+            }
+        }
+
         public override float Score(float freq, long norm)
         {
             // compute tf(f)*weight
