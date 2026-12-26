@@ -171,6 +171,7 @@ Known to do less, and accepted:
 - `BufferedIndexInput.DefaultBufferSize` is 4096, like .NET's own file buffers, not 1024.
 - A text that `IOUtils.GetDecodingReader` reads from a stream may begin with a byte order mark, which is dropped. In Java it stays, and the first word of such a list is one that nothing matches.
 - The query parsers look ahead without an exception, as JavaCC lets them do in C++, and their `ICharStream` can say that it is at the end. `DateFormat.TryParse` says that a text is no date.
+- A pattern that a program gives is a regular expression of .NET, also in the settings of a factory such as that of `PatternTokenizer`. There `\w`, `\d`, `\s` and `\b` mean the letters, digits and spaces of all languages, in Java only those of ASCII.
 - `ByteSlicePool` and `ByteSliceReader` are public, and `FST.Arc.Output` can be set, for programs that write an index of their own or walk over an FST themselves.
 - A test gets 60 seconds. One second, as it was, failed hundreds of sound tests.
 - `MemorySegmentIndexInput.BuildSlice` says "Already closed" when another thread closes the file at that very moment. Java lets a `NullPointerException` out. A search for vectors takes a slice for every query, so `writer-check vectors` met it.

@@ -18,8 +18,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import org.apache.lucene.analysis.Analyzer;
-import org.apache.lucene.analysis.TokenStream;
+import org.apache.lucene.analysis.*;
+import org.apache.lucene.analysis.core.WhitespaceTokenizer;
 import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.analysis.tokenattributes.*;
 import org.apache.lucene.codecs.KnnVectorsFormat;
@@ -96,6 +96,7 @@ public class IndexCheck {
       case "write" -> { for (String kind : new String[] {"plain", "sorted"}) write(Path.of(args[1], kind), kind.equals("sorted")); writeFacets(Path.of(args[1], "facets")); writeHighlight(Path.of(args[1], "highlight")); writeJoin(Path.of(args[1], "join")); writeSuggest(Path.of(args[1], "suggest")); }
       case "read" -> { for (String kind : new String[] {"plain", "sorted"}) { out.println("=== " + kind); read(Path.of(args[1], kind)); } out.println("=== facets"); readFacets(Path.of(args[1], "facets")); out.println("=== highlight"); readHighlight(Path.of(args[1], "highlight")); out.println("=== join"); readJoin(Path.of(args[1], "join")); out.println("=== suggest"); readSuggest(Path.of(args[1], "suggest")); }
       case "parse" -> parse();
+      case "tokens" -> tokens(Path.of(args[1]));
       case "analyze" -> analyze(Path.of(args[1]));
       default -> throw new IllegalArgumentException(args[0]);
     }
@@ -134,6 +135,52 @@ public class IndexCheck {
     String outcome;
     try { outcome = parse.call().toString(); } catch (Throwable e) { outcome = e.getClass().getSimpleName().endsWith("ParseException") ? "! " + e.getMessage() : "another exception"; }
     out.println((parser + " [" + text + "] " + outcome).replace("\r", "").replace("\n", "\\n"));
+  }
+
+  // ---- what every analyzer, tokenizer and filter makes of the same texts
+
+  static void tokens(Path folder) throws Exception {
+    Locale.setDefault(Locale.ROOT);
+    List<String> texts = List.of(Files.readString(folder.resolve("texts.txt"), StandardCharsets.UTF_8).split("\n"));
+    for (String line : Files.readAllLines(folder.resolve("names.txt"))) {
+      Analyzer analyzer;
+      try { analyzer = make(line.split(" ")); } catch (Throwable e) { out.println(line + ": cannot be made"); continue; }
+      for (int i = 0; i < texts.size(); i++) out.println(line + ": " + i + tokens(analyzer, texts.get(i)));
+    }
+  }
+
+  static <T> T informed(T factory) throws IOException { if (factory instanceof ResourceLoaderAware aware) aware.inform(new ClasspathResourceLoader(IndexCheck.class)); return factory; }
+
+  static Analyzer make(String[] parts) throws Exception {
+    Map<String, String> settings = new java.util.HashMap<>();
+    for (int i = 2; i < parts.length; i++) { int at = parts[i].indexOf('='); settings.put(parts[i].substring(0, at), parts[i].substring(at + 1)); }
+    switch (parts[0]) {
+      case "analyzer": return (Analyzer) Class.forName("org.apache.lucene.analysis." + parts[1]).getConstructor().newInstance();
+      case "tokenizer": TokenizerFactory tokenizer = informed(TokenizerFactory.forName(parts[1], settings)); return new Chain(null, () -> new Analyzer.TokenStreamComponents(tokenizer.create()));
+      case "filter": TokenFilterFactory filter = informed(TokenFilterFactory.forName(parts[1], settings)); return new Chain(null, () -> { Tokenizer source = new WhitespaceTokenizer(); return new Analyzer.TokenStreamComponents(source, filter.create(source)); });
+      default: CharFilterFactory chars = informed(CharFilterFactory.forName(parts[1], settings)); return new Chain(chars, () -> new Analyzer.TokenStreamComponents(new WhitespaceTokenizer()));
+    }
+  }
+
+  static String tokens(Analyzer analyzer, String text) {
+    StringBuilder s = new StringBuilder();
+    try (TokenStream stream = analyzer.tokenStream("f", new StringReader(text))) {
+      CharTermAttribute term = stream.addAttribute(CharTermAttribute.class); OffsetAttribute offset = stream.addAttribute(OffsetAttribute.class); PositionIncrementAttribute gap = stream.addAttribute(PositionIncrementAttribute.class);
+      PositionLengthAttribute length = stream.addAttribute(PositionLengthAttribute.class); TypeAttribute type = stream.addAttribute(TypeAttribute.class); FlagsAttribute flags = stream.addAttribute(FlagsAttribute.class);
+      PayloadAttribute payload = stream.addAttribute(PayloadAttribute.class); stream.reset();
+      while (stream.incrementToken()) s.append(" " + term + "/" + offset.startOffset() + "-" + offset.endOffset() + "/" + gap.getPositionIncrement() + "/" + length.getPositionLength() + "/" + type.type() + "/" + flags.getFlags() + "/" + (payload.getPayload() == null ? "" : payload.getPayload()));
+      stream.end(); s.append(" end " + offset.endOffset() + "/" + gap.getPositionIncrement());
+    } catch (Exception e) { s.append(" an exception"); }
+    StringBuilder escaped = new StringBuilder();
+    for (char c : s.toString().toCharArray()) escaped.append(c < ' ' || c > '~' ? String.format("\\u%04x", (int) c) : c);
+    return escaped.toString();
+  }
+
+  static final class Chain extends Analyzer {
+    final CharFilterFactory chars; final java.util.function.Supplier<TokenStreamComponents> make;
+    Chain(CharFilterFactory chars, java.util.function.Supplier<TokenStreamComponents> make) { this.chars = chars; this.make = make; }
+    @Override protected java.io.Reader initReader(String field, java.io.Reader reader) { return chars == null ? reader : chars.create(reader); }
+    @Override protected TokenStreamComponents createComponents(String field) { return make.get(); }
   }
 
   // ---- what both languages count alike

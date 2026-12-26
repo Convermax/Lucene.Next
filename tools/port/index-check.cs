@@ -13,11 +13,14 @@
 // Compares this library with Java's own Lucene, by the files of an index and by what is found in them. index-check/IndexCheck.java is the same
 // program in Java: both write 6,000 made-up documents with every kind of field, once plain, once sorted, compressed and merged into one compound
 // file, with deleted documents and updated values; both put everything that an index holds into checksums and ask 33 queries, each in four orders.
-// And both let four query parsers take 4,000 random texts apart, half of which are wrong: the queries and the messages have to be the same.
+// And both let four query parsers take 4,000 random texts apart, half of which are wrong: the queries and the messages have to be the same. And every
+// analyzer, tokenizer and filter another 150, of words of all languages.
 //
 // usage: dotnet index-check.cs write <folder>                          writes the two indexes
 //        dotnet index-check.cs read <folder>                           checks them, prints the checksums and the hits
 //        dotnet index-check.cs parse                                   what the query parsers make of random texts
+//        dotnet index-check.cs texts <folder>                          writes random texts, and the names of all analyzers, tokenizers and filters
+//        dotnet index-check.cs tokens <folder>                         what these make of the texts
 //        dotnet index-check.cs analyze <file>                          the checksum of the tokens of a file of texts
 //        dotnet index-check.cs java <jdk 25> <lucene checkout> <folder>
 //             compiles Java's core and lets both write and read. Whatever they find has to be the same in both indexes, whoever reads
@@ -26,9 +29,11 @@
 // floats depends on the processor too. So do the files: most are the same to the byte, the rest is listed.
 
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Lucene.Analysis;
+using Lucene.Analysis.Core;
 using Lucene.Analysis.Standard;
 using Lucene.Analysis.TokenAttributes;
 using Lucene.Codecs;
@@ -69,9 +74,11 @@ switch (args)
     case ["write", var folder]: foreach (string kind in new[] { "plain", "sorted" }) Writing.Write(Path.Combine(folder, kind), kind == "sorted"); Writing.WriteFacets(Path.Combine(folder, "facets")); Writing.WriteHighlight(Path.Combine(folder, "highlight")); Writing.WriteJoin(Path.Combine(folder, "join")); Writing.WriteSuggest(Path.Combine(folder, "suggest")); return 0;
     case ["read", var folder]: foreach (string kind in new[] { "plain", "sorted" }) { Console.WriteLine("=== " + kind); Reading.Read(Path.Combine(folder, kind)); } Console.WriteLine("=== facets"); Reading.ReadFacets(Path.Combine(folder, "facets")); Console.WriteLine("=== highlight"); Reading.ReadHighlight(Path.Combine(folder, "highlight")); Console.WriteLine("=== join"); Reading.ReadJoin(Path.Combine(folder, "join")); Console.WriteLine("=== suggest"); Reading.ReadSuggest(Path.Combine(folder, "suggest")); return 0;
     case ["parse"]: Parsing.Parse(); return 0;
+    case ["texts", var folder]: Analyzing.Write(folder); return 0;
+    case ["tokens", var folder]: Analyzing.Run(folder); return 0;
     case ["analyze", var file]: Reading.Analyze(file); return 0;
     case ["java", var jdk, var lucene, var folder]: return Both.Compare(jdk, lucene, folder);
-    default: Console.Error.WriteLine("index-check write | read | parse | analyze | java"); return 1;
+    default: Console.Error.WriteLine("index-check write | read | parse | texts | tokens | analyze | java"); return 1;
 }
 
 // ---- what both languages count alike
@@ -150,6 +157,133 @@ static class Parsing
         try { outcome = parse().ToString()!; }
         catch (Exception e) { outcome = e.GetType().Name.EndsWith("ParseException") ? "! " + e.Message : "another exception"; }
         Console.WriteLine($"{parser} [{text}] {outcome}".Replace("\r", "").Replace("\n", "\\n"));
+    }
+}
+
+// ---- what every analyzer, tokenizer and filter makes of the same texts
+
+static class Analyzing
+{
+    private static readonly string[] Odd =
+    [
+        "12", "3.14", "1,000", "WiFi", "wi-fi", "O'Neil's", "l'avion", "foo@bar.com", "http://x.org/a?b=c", "U.S.A.", "C++", "#tag", "a_b", "don't", "日本語", "東京タワー", "ｶﾞｷﾞ", "カタカナ", "한국어", "ไทย", "😀",
+        "👩‍👩‍👧", "é", "e\u0301", "ﬁ", "ß", "İstanbul", "ıI", "ǅ", "\u200b", "\u00ad", "“q”", "—", "½", "①", "Ⅷ", "\u0640", "\ud83d\ude00x", "ﷺ", "<b>x</b>", "&amp;", "&eacute;t&eacute;", "<!-- c -->", "x²", "٣٤", "१२"
+    ];
+
+    // Whatever cannot be made without settings. Classes like \w are left out of the patterns: they mean more in .NET
+    private const string WithSettings = """
+        filter edgeNGram minGramSize=1 maxGramSize=4
+        filter edgeNGram minGramSize=2 maxGramSize=3 preserveOriginal=true
+        filter nGram minGramSize=2 maxGramSize=3
+        filter length min=2 max=6
+        filter codepointCount min=1 max=5
+        filter patternReplace pattern=[aeiou]+ replacement=_
+        filter patternReplace pattern=([a-z])([a-z]) replacement=$2$1 replace=first
+        filter patternCaptureGroup pattern=(\p{Lu}+) preserve_original=false
+        filter limitTokenCount maxTokenCount=3
+        filter limitTokenOffset maxStartOffset=12
+        filter limitTokenPosition maxTokenPosition=4
+        filter numericPayload payload=24 typeMatch=word
+        filter delimitedPayload encoder=identity delimiter=e
+        filter wordDelimiterGraph generateWordParts=1 catenateAll=1 preserveOriginal=1 splitOnCaseChange=0 stemEnglishPossessive=0
+        filter wordDelimiterGraph generateWordParts=0 catenateWords=1 catenateNumbers=1 splitOnNumerics=0
+        filter wordDelimiter generateWordParts=1 catenateAll=1 preserveOriginal=1 generateNumberParts=0
+        filter capitalization onlyFirstWord=false keep=a
+        filter asciiFolding preserveOriginal=true
+        filter shingle minShingleSize=2 maxShingleSize=3 outputUnigrams=false
+        filter shingle maxShingleSize=2 tokenSeparator= fillerToken=X
+        filter dateRecognizer datePattern=M/d/yyyy locale=en-US
+        filter cjkBigram outputUnigrams=true han=true
+        filter fingerprint maxOutputTokenSize=50 separator=+
+        filter minHash hashCount=2 bucketCount=4 hashSetSize=1
+        tokenizer pattern pattern=\s+
+        tokenizer simplePattern pattern=[a-z]+
+        tokenizer simplePatternSplit pattern=[\s.]+
+        tokenizer edgeNGram minGramSize=1 maxGramSize=5
+        tokenizer nGram minGramSize=2 maxGramSize=3
+        tokenizer standard maxTokenLength=4
+        tokenizer whitespace rule=unicode maxTokenLen=6
+        tokenizer keyword maxTokenLen=10
+        tokenizer letter maxTokenLen=5
+        tokenizer pathHierarchy delimiter=e replace=X skip=1
+        tokenizer pathHierarchy delimiter=. reverse=true
+        tokenizer uax29UrlEmail maxTokenLength=8
+        char patternReplace pattern=[aeiou] replacement=
+        char htmlStrip escapedTags=b
+        """;
+
+    public static void Write(string folder)
+    {
+        System.Reflection.Assembly analysis = typeof(LowerCaseFilterFactory).Assembly; Dice dice = new(11); IODir.CreateDirectory(folder);
+        string[] words = [.. analysis.GetManifestResourceNames().Where(name => name.Contains("stop")).SelectMany(name => new StreamReader(analysis.GetManifestResourceStream(name)!).ReadToEnd().Split('\n'))
+            .SelectMany(line => line.Split('|', '#')[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).Where(word => word.Length > 1).Distinct().Order(StringComparer.Ordinal)];
+        string Word()
+        {
+            string word = words[dice.Next(words.Length)];
+            return dice.Next(8) switch { 0 => word + words[dice.Next(words.Length)], 1 => word[..(1 + dice.Next(word.Length))], 2 => char.ToUpperInvariant(word[0]) + word[1..], 3 => word.ToUpperInvariant(), 4 => Odd[dice.Next(Odd.Length)], 5 => word + word[dice.Next(word.Length)..], _ => word };
+        }
+
+        StringBuilder texts = new();
+        for (int i = 0; i < 150; i++)
+        {
+            string between = dice.Next(12) == 0 ? "," : " ";
+            for (int k = 1 + dice.Next(13); k > 0; k--) texts.Append(Word()).Append(dice.Next(9) == 0 ? ".,;:!?)('\"-/"[dice.Next(12)].ToString() : "").Append(k > 1 ? between : "\n");
+        }
+
+        File.WriteAllText(Path.Combine(folder, "texts.txt"), texts.ToString());
+        IEnumerable<string> analyzers = new[] { typeof(StandardAnalyzer).Assembly, analysis }.SelectMany(assembly => assembly.GetTypes()).Where(type => type.IsPublic && !type.IsAbstract && type.IsSubclassOf(typeof(Analyzer)) && type.GetConstructor([]) != null && type.Name != "ThaiAnalyzer")
+            .Select(type => $"analyzer {type.Namespace!["Lucene.Analysis.".Length..].ToLowerInvariant()}.{type.Name}").Order(StringComparer.Ordinal);
+        IEnumerable<string> stemmers = typeof(Snowball.SnowballStemmer).Assembly.GetTypes().Where(type => type.IsPublic && !type.IsAbstract && type.Name.EndsWith("Stemmer")).Select(type => "filter snowballPorter language=" + type.Name[..^"Stemmer".Length]).Order(StringComparer.Ordinal);
+        // the Thai ones need a dictionary of the JDK
+        File.WriteAllLines(Path.Combine(folder, "names.txt"), [.. analyzers, .. TokenizerFactory.AvailableTokenizers.Where(name => name != "thai").Order(StringComparer.Ordinal).Select(name => "tokenizer " + name),
+            .. TokenFilterFactory.AvailableTokenFilters.Order(StringComparer.Ordinal).Select(name => "filter " + name), .. CharFilterFactory.AvailableCharFilters.Order(StringComparer.Ordinal).Select(name => "char " + name),
+            .. stemmers, .. WithSettings.Split('\n', StringSplitOptions.TrimEntries)]);
+    }
+
+    public static void Run(string folder)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        string[] texts = File.ReadAllText(Path.Combine(folder, "texts.txt")).TrimEnd('\n').Split('\n'); using StreamWriter output = new(Console.OpenStandardOutput());
+        foreach (string line in File.ReadAllLines(Path.Combine(folder, "names.txt")))
+        {
+            Analyzer analyzer;
+            try { analyzer = Make(line.Split(' ')); } catch (Exception) { output.Write(line + ": cannot be made\n"); continue; }
+            for (int i = 0; i < texts.Length; i++) output.Write($"{line}: {i}{Tokens(analyzer, texts[i])}\n");
+        }
+    }
+
+    private static Analyzer Make(string[] parts)
+    {
+        Dictionary<string, string> settings = parts[2..].ToDictionary(s => s[..s.IndexOf('=')], s => s[(s.IndexOf('=') + 1)..]);
+        T Informed<T>(T factory) { if (factory is IResourceLoaderAware aware) aware.Inform(new ClasspathResourceLoader(typeof(LowerCaseFilterFactory).Assembly)); return factory; }
+        switch (parts[0])
+        {
+            case "analyzer": return (Analyzer)Activator.CreateInstance(new[] { typeof(StandardAnalyzer).Assembly, typeof(LowerCaseFilterFactory).Assembly }.SelectMany(a => a.GetTypes()).First(type => type.IsPublic && type.Name == parts[1].Split('.')[^1]))!;
+            case "tokenizer": TokenizerFactory tokenizer = Informed(TokenizerFactory.ForName(parts[1], settings)); return new Chain(null, () => new(tokenizer.Create()));
+            case "filter": TokenFilterFactory filter = Informed(TokenFilterFactory.ForName(parts[1], settings)); return new Chain(null, () => { WhitespaceTokenizer source = new(); return new(source, filter.Create(source)); });
+            default: CharFilterFactory chars = Informed(CharFilterFactory.ForName(parts[1], settings)); return new Chain(chars.Create, () => new(new WhitespaceTokenizer()));
+        }
+    }
+
+    private static string Tokens(Analyzer analyzer, string text)
+    {
+        StringBuilder s = new();
+        try
+        {
+            using TokenStream stream = analyzer.GetTokenStream("f", new StringReader(text));
+            var term = stream.AddAttribute<ICharTermAttribute>(); var offset = stream.AddAttribute<IOffsetAttribute>(); var gap = stream.AddAttribute<IPositionIncrementAttribute>(); var length = stream.AddAttribute<IPositionLengthAttribute>();
+            var type = stream.AddAttribute<ITypeAttribute>(); var flags = stream.AddAttribute<IFlagsAttribute>(); var payload = stream.AddAttribute<IPayloadAttribute>(); stream.Reset();
+            while (stream.IncrementToken()) s.Append($" {term.Span}/{offset.StartOffset}-{offset.EndOffset}/{gap.PositionIncrement}/{length.PositionLength}/{type.Type}/{flags.Flags}/{payload.Payload}");
+            stream.End(); s.Append($" end {offset.EndOffset}/{gap.PositionIncrement}");
+        }
+        catch (Exception) { s.Append(" an exception"); }
+        return string.Concat(s.ToString().Select(c => c is < ' ' or > '~' ? $"\\u{(int)c:x4}" : c.ToString()));
+    }
+
+    private sealed class Chain(Func<TextReader, TextReader>? chars, Func<Analyzer.TokenStreamComponents> make) : Analyzer
+    {
+        protected override TextReader InitReader(string fieldName, TextReader reader) => chars == null ? reader : chars(reader);
+        public override TokenStreamComponents CreateComponents(string fieldName) => make();
     }
 }
 
@@ -1216,6 +1350,8 @@ static class Both
         Same("our index, read by Java and by us", Java("read", byUs), oursByOurs, true);
         Same("Java's index and ours, each read by its own", javaByJava, oursByOurs, false);
         Same("random texts, taken apart by Java's query parsers and by ours", Java("parse"), Ours("parse"), true);
+        string texts = Path.Combine(folder, "texts"); Ours("texts", texts);
+        Same("random texts, analyzed by all of Java's analyzers, tokenizers and filters and by ours", Java("tokens", texts), Ours("tokens", texts), true);
         foreach (string kind in new[] { "plain", "sorted" }) Files(kind, Path.Combine(byJava, kind), Path.Combine(byUs, kind));
         Files("facets/index", Path.Combine(byJava, "facets", "index"), Path.Combine(byUs, "facets", "index"));
         Files("facets/taxo", Path.Combine(byJava, "facets", "taxo"), Path.Combine(byUs, "facets", "taxo"));
