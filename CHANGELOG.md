@@ -35,6 +35,7 @@ Faster:
 Repaired:
 
 - Documents that are added while another thread commits could get into that commit although it had begun before them. A race, which Java has too.
+- Segments with more than 2,147,482,624 documents: their deletions can be written, and `CheckIndex` does not call them broken any more. Java fails there.
 
 ## 11.0.0-beta.2 (2026-12-26)
 

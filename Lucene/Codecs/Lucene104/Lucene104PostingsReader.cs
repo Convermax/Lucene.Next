@@ -1574,7 +1574,9 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                     if (level0IsDense)
                     {
                         int level0DocCountUpto = docFreq - docCountLeft;
-                        bool level1IsDense = level1LastDocID - level0LastDocID == level1DocCountUpto - level0DocCountUpto;
+                        // Ahead of Java: behind the last level 1 block, of which only NoMoreDocs is known, there is no document. Where the segment is all but
+                        // full the numbers agree by chance
+                        bool level1IsDense = level1LastDocID != NoMoreDocs && level1LastDocID - level0LastDocID == level1DocCountUpto - level0DocCountUpto;
                         if (level1IsDense)
                         {
                             return level1LastDocID + 1;

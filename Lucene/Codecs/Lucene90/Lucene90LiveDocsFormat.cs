@@ -175,8 +175,10 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
         // Copy bits in batches of 1024 bits at once using Bits#applyMask, which is faster than checking
         // bits one by one.
         FixedBitSet copy = new FixedBitSet(1024);
-        for (int offset = 0; offset < bits.Length; offset += copy.Length)
+        // Ahead of Java, where this is an int: it overflows behind the last batch of a segment that is all but full
+        for (long start = 0; start < bits.Length; start += copy.Length)
         {
+            int offset = (int)start;
             int numBitsToCopy = Math.Min(bits.Length - offset, copy.Length);
             copy.Set(0, copy.Length);
             if (numBitsToCopy < copy.Length)
