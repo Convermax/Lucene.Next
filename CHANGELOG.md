@@ -43,6 +43,7 @@ Faster:
 - Small searches: a rare word takes a third less time and half the memory.
 - Indexing vectors of floats: a sixth less time.
 - Counting the documents that have a field: at once also where some are deleted, if all of a segment had it.
+- Prefix, wildcard and fuzzy queries: two microseconds less for each segment. An exception had ended the walk through the terms.
 - The first use, in an application of many assemblies: codecs, formats and analyzers are looked for only where they can be. With 195 assemblies a quarter of a second instead of 1.1.
 
 Repaired:

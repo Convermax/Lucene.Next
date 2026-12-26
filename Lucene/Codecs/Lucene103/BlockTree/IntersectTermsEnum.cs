@@ -312,6 +312,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
             throw new InvalidOperationException("false");
     }
 
+    // currentFrame is null afterwards if there are no more terms. In Java that is an exception, but .NET takes two microseconds for it
     private bool PopPushNext()
     {
         // Pop finished frames
@@ -327,7 +328,8 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
             {
                 if (currentFrame.ord == 0)
                 {
-                    throw NoMoreTermsException.Instance;
+                    currentFrame = null;
+                    return false;
                 }
 
                 long lastFP = currentFrame.fpOrig;
@@ -341,34 +343,9 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         return currentFrame.Next();
     }
 
-    // Only used internally when there are no more terms in next():
-    private sealed class NoMoreTermsException : Exception
-    {
-        // Only used internally when there are no more terms in next():
-        public static readonly NoMoreTermsException Instance = new NoMoreTermsException();
-        private NoMoreTermsException()
-        {
-        }
-
-        public Exception FillInStackTrace()
-        {
-            // Do nothing:
-            return this;
-        }
-    }
-
     public override BytesRef Next()
     {
-        try
-        {
-            return hasMatchAllSuffixStates ? _nextWithMatchAllSuffix() : _next();
-        }
-        catch (NoMoreTermsException)
-        {
-            // Provoke NPE if we are (illegally!) called again:
-            currentFrame = null;
-            return null;
-        }
+        return hasMatchAllSuffixStates ? _nextWithMatchAllSuffix() : _next();
     }
 
     private BytesRef _next()
@@ -376,6 +353,11 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         bool isSubBlock = PopPushNext();
         while (true)
         {
+            if (currentFrame == null)
+            {
+                return null;
+            }
+
             if (queryTimeout != null && (++scanSteps & NumScanStepsPerTimeoutCheckMask) == 0 && queryTimeout())
             {
                 throw new ExitingReaderException("The request took too long to intersect terms. Timeout: " + queryTimeout);
@@ -568,6 +550,11 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
     nextTerm:
         while (true)
         {
+            if (currentFrame == null)
+            {
+                return null;
+            }
+
             // Match sub block's entry directly.
             if (currentFrame.matchAllSuffix)
             {
