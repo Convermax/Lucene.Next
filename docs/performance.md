@@ -85,6 +85,7 @@ To compare how fast they index, leave out the vectors, which 4.8 does not have: 
 | `assert` on every step | Runs always, unless it hangs on a switch the JIT can drop | `if (Asserts.Enabled && ...)`; see [java-to-csharp.md](java-to-csharp.md) |
 | `MemorySegment.get` | `MemoryMappedViewAccessor` counts a reference on the shared handle for each value. With four threads that is seventy times slower | Pointers behind `MemorySegment`, whose arena waits for the readers |
 | A `record` made for each value or vector | Puts it on the heap. HotSpot dissolves it | `readonly record struct`: `QuantizationResult` was 1.6 MB of garbage for one search of 50,000 vectors |
+| `FileChannel.read(buffer, position)` | `FileStream.SafeFileHandle` moves the position of the file each time it is asked: a second system call, which takes a lock where several threads read the file. It cost a rare word three tenths of its time, and two fifths with eight threads | Ask once and keep it: `FileChannelImpl` |
 | `new byte[n]` for a buffer that is filled at once | Clears it first | `GC.AllocateUninitializedArray` |
 | Large buffers dropped and taken anew for every document | Clears each of them: 64 KB for term vectors took a sixth of the time of indexing | Keep the first one: `TermVectorsConsumer.FinishDocument` |
 | A stand-in for something the JVM knows by itself, such as `VarHandle` | What we wrote. This one put every number it read on the heap as an `object`: a price range took 85 µs instead of 50 | Types instead of `Type` and `object`: `VarHandle<int>` |
@@ -111,7 +112,7 @@ Not true any more, now that both are done with vectors: that scoring a stretch o
 
 ## What a program can do
 
-- **Use `MMapDirectory`.** Most searches take a fifth to a half less time than with `NIOFSDirectory`, rare terms a third and vectors a tenth of it. Reading doc values one by one takes about the same. On Windows `NIOFSDirectory` also slows down with more threads, because there reads of one file wait for each other.
+- **Use `MMapDirectory`.** With `NIOFSDirectory` reading costs more than searching: most searches take one and a half to three and a half times as long, a rare word fourteen times. On Windows `NIOFSDirectory` also slows down with more threads, because there reads of one file wait for each other.
 - **Get `reader.GetStoredFields()` once per request**, not per document, and load each document once. Documents that lie next to each other come from the same compressed block, and only the object that decompressed it knows that.
 - **A program that walks the matches itself**, with `weight.GetScorer(leaf)`, should give prefix and wildcard queries `MultiTermQuery.ConstantScoreRewrite`. The default keeps sixteen terms apart and merges them for each document: three to four times slower there.
 - **Let the cheapest iterator lead** when you intersect some of your own, and leave out one that matches everything.

@@ -80,18 +80,21 @@ public abstract class FileChannel : IDisposable
 internal class FileChannelImpl : FileChannel
 {
     private FileStream stream;
+    // Asked for its handle, a FileStream first moves the position of the file, a system call that takes a lock where threads share the file
+    private readonly SafeFileHandle handle;
     private bool open = true;
 
     public FileChannelImpl(FileStream stream)
     {
         this.stream = stream;
+        this.handle = stream.SafeFileHandle;
     }
 
     public override long Count => stream.Length;
 
     public override void Force(bool v)
     {
-        RandomAccess.FlushToDisk(stream.SafeFileHandle);
+        RandomAccess.FlushToDisk(handle);
     }
 
     public override FileLock Lock(long position, long size, bool shared)
@@ -122,7 +125,7 @@ internal class FileChannelImpl : FileChannel
             return 0;
         // Java's positional read leaves the channel position alone, so index inputs that share one
         // channel can read concurrently, and it returns -1 at end of file.
-        var result = RandomAccess.Read(stream.SafeFileHandle, b.Array.AsSpan(b.ArrayOffset + b.Position, b.Remaining), pos);
+        var result = RandomAccess.Read(handle, b.Array.AsSpan(b.ArrayOffset + b.Position, b.Remaining), pos);
         if (result == 0)
         {
             return -1;
@@ -216,7 +219,7 @@ internal class FileChannelImpl : FileChannel
         int remaining = src.Remaining;
         if (remaining == 0)
             return 0;
-        RandomAccess.Write(stream.SafeFileHandle, src.Array.AsSpan(src.ArrayOffset + src.Position, remaining), position);
+        RandomAccess.Write(handle, src.Array.AsSpan(src.ArrayOffset + src.Position, remaining), position);
         src.Position += remaining;
         return remaining;
     }
