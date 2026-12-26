@@ -212,17 +212,7 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
 
     public virtual string Escape(string text, CultureInfo locale, IEscapeQuerySyntax.Type type)
     {
-        if (text == null || text.Length == 0)
-            return text;
-        text = new UnescapedCharSequence(text).ToStringEscaped(wildcardChars);
-        if (type == IEscapeQuerySyntax.Type.String)
-        {
-            return EscapeQuoted(text, locale);
-        }
-        else
-        {
-            return EscapeTerm(text, locale);
-        }
+        return text == null ? null : Escape(new UnescapedCharSequence(text), locale, type);
     }
 
     public virtual string Escape(UnescapedCharSequence text, CultureInfo locale, IEscapeQuerySyntax.Type type)

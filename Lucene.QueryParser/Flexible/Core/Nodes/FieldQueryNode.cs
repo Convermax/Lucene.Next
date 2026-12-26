@@ -1,6 +1,5 @@
 using Lucene.QueryParsers.Flexible.Core.Parser;
 using Lucene.QueryParsers.Flexible.Core.Util;
-using Lucene.QueryParsers.Flexible.Standard.Parser;
 using System.Globalization;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
@@ -70,15 +69,15 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<string>, I
 
     public virtual string GetTermEscaped(IEscapeQuerySyntax escaper)
     {
-        if (this.unescapedText != null && escaper is EscapeQuerySyntaxImpl impl)
-            return impl.Escape(this.unescapedText, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.Normal);
+        if (this.unescapedText != null)
+            return escaper.Escape(this.unescapedText, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.Normal);
         return escaper.Escape(this.text, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.Normal);
     }
 
     protected virtual string GetTermEscapeQuoted(IEscapeQuerySyntax escaper)
     {
-        if (this.unescapedText != null && escaper is EscapeQuerySyntaxImpl impl)
-            return impl.Escape(this.unescapedText, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.String);
+        if (this.unescapedText != null)
+            return escaper.Escape(this.unescapedText, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.String);
         return escaper.Escape(this.text, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.String);
     }
 
