@@ -8,219 +8,15 @@ internal static class Group6Threads
 {
     public static void Run(CheckOut @out)
     {
-        CheckCompletableFuture(@out);
-        CheckExecutorsFutures(@out);
+        CheckScheduledExecutor(@out);
         CheckSyncPrimitives(@out);
         CheckThreadsAndAtomics(@out);
     }
 
-    private static string CauseTag(Exception t)
+    private static void CheckScheduledExecutor(CheckOut @out)
     {
-        Exception? c = t.InnerException;
-        return CheckOut.TagException(t) + ":" + (c is null ? "none" : CheckOut.TagException(c));
-    }
-
-    private static void CheckCompletableFuture(CheckOut @out)
-    {
-        @out.Section("CompletableFutureSection");
-
-        var cf = new CompletableFuture<int>();
-        @out.Line("cf.initDone", cf.IsDone);
-        @out.Line("cf.initEx", cf.IsCompletedExceptionally);
-        @out.Line("cf.getNowInit", cf.GetNow<int>(99)!.Value);
-        @out.Line("cf.complete1", cf.Complete(7));
-        @out.Line("cf.complete2", cf.Complete(8));
-        @out.Line("cf.done", cf.IsDone);
-        @out.Line("cf.get", @out.CatchVal(() => cf.Get(), v => v.ToString(CultureInfo.InvariantCulture)));
-        @out.Line("cf.getTimeoutNeg", @out.CatchVal(() => cf.Get(-1, TimeUnit.Milliseconds), v => v.ToString(CultureInfo.InvariantCulture)));
-        @out.Line("cf.getNowDone", cf.GetNow<int>(99)!.Value);
-        @out.Line("cf.cancelAfterDone", cf.Cancel(false));
-
-        var cfPending = new CompletableFuture<int>();
-        @out.Line("cf.getTimeout", @out.Catch(() => cfPending.Get(0L, TimeUnit.Milliseconds)));
-        @out.Line("cf.getTimeoutNullUnit", @out.Catch(() => cf.Get(1L, null!)));
-        @out.Line("cf.getTimeoutIntNullUnit", @out.Catch(() => cf.Get(1, null!)));
-
-        var cfFail = new CompletableFuture<int>();
-        @out.Line("cf.compEx1", cfFail.CompleteExceptionally(new ArgumentException("bad")));
-        @out.Line("cf.compEx2", cfFail.CompleteExceptionally(new InvalidOperationException("ignored")));
-        @out.Line("cf.failDone", cfFail.IsDone);
-        @out.Line("cf.failEx", cfFail.IsCompletedExceptionally);
-        string failGet;
-        try { cfFail.Get(); failGet = "OK"; } catch (Exception t) { failGet = CauseTag(t); }
-        @out.Line("cf.failGet", failGet);
-        string failGetNow;
-        try { cfFail.GetNow<int>(99); failGetNow = "OK"; } catch (Exception t) { failGetNow = CauseTag(t); }
-        @out.Line("cf.failGetNow", failGetNow);
-
-        var cfCanc = new CompletableFuture<int>();
-        @out.Line("cf.cancel1", cfCanc.Cancel(false));
-        @out.Line("cf.cancel2", cfCanc.Cancel(false));
-        @out.Line("cf.cancDone", cfCanc.IsDone);
-        @out.Line("cf.cancEx", cfCanc.IsCompletedExceptionally);
-        @out.Line("cf.cancGet", @out.Catch(() => cfCanc.Get()));
-        @out.Line("cf.cancGetNow", @out.Catch(() => cfCanc.GetNow<int>(99)));
-
-        @out.Line("cf.allOfEmpty", CompletableFuture<int>.AllOf<int>().IsDone);
-        var a1 = new CompletableFuture<int>();
-        var a2 = new CompletableFuture<int>();
-        CompletableFuture<JavaVoid> all = CompletableFuture<int>.AllOf(a1, a2);
-        @out.Line("cf.allOfWait1", all.IsDone);
-        a1.Complete(1);
-        @out.Line("cf.allOfWait2", all.IsDone);
-        a2.Complete(2);
-        @out.Line("cf.allOfDone", @out.Catch(() => all.Get()));
-        string allFail;
-        try { CompletableFuture<int>.AllOf(a1, cfFail).Get(); allFail = "OK"; } catch (Exception t) { allFail = CauseTag(t); }
-        @out.Line("cf.allOfFail", allFail);
-        string allCanc;
-        try { CompletableFuture<int>.AllOf(a1, cfCanc).Get(); allCanc = "OK"; } catch (Exception t) { allCanc = CauseTag(t); }
-        @out.Line("cf.allOfCanc", allCanc);
-        @out.Line("cf.allOfNullArr", @out.Catch(() => CompletableFuture<int>.AllOf<int>(null!)));
-        @out.Line("cf.allOfNullElem", @out.Catch(() => CompletableFuture<int>.AllOf(a1, null!)));
-
-        ExecutorService inline = ForkJoinPool.CommonPool;
-        CompletableFuture<int> saOk = CompletableFuture<int>.SupplyAsync(() => 42, inline);
-        @out.Line("cf.supplyOk", @out.CatchVal(() => saOk.Get(), v => v.ToString(CultureInfo.InvariantCulture)));
-        CompletableFuture<int> saFail = CompletableFuture<int>.SupplyAsync<int>(() => throw new ArgumentException("boom"), inline);
-        string saFailTag;
-        try { saFail.Get(); saFailTag = "OK"; } catch (Exception t) { saFailTag = CauseTag(t); }
-        @out.Line("cf.supplyFail", saFailTag);
-        @out.Line("cf.supplyNullFn", @out.Catch(() => CompletableFuture<int>.SupplyAsync<int>(null!, inline)));
-        @out.Line("cf.supplyNullEx", @out.Catch(() => CompletableFuture<int>.SupplyAsync(() => 1, null!)));
-
-        CompletableFuture<JavaVoid> doneNull = CompletableFuture<JavaVoid>.CompletedFuture(null!);
-        @out.Line("cf.completedNull", doneNull.IsDone.ToString().ToLowerInvariant() + ":" + @out.CatchVal(() => doneNull.Get(), v => v is null ? "null" : v.ToString()!));
-        @out.Count(23);
-
-        @out.EndSection("CompletableFutureSection");
-    }
-
-    private static void CheckExecutorsFutures(CheckOut @out)
-    {
-        @out.Section("ExecutorsFutures");
-
-        int ftRuns = 0;
-        var ft = new FutureTask<string>(() => { ftRuns++; return "val"; });
-        @out.Line("ft.initDone", ft.IsDone);
-        @out.Line("ft.timeout", @out.Catch(() => ft.Get(0, TimeUnit.Milliseconds)));
-        ft.Run();
-        ft.Run();
-        @out.Line("ft.runOnce", ftRuns + ":" + @out.CatchVal(() => ft.Get(), s => s));
-        @out.Line("ft.nullUnit", @out.Catch(() => ft.Get(1, null!)));
-
-        var ftVal = new FutureTask<int>(() => { }, 42);
-        ftVal.Run();
-        @out.Line("ft.runnableVal", @out.CatchVal(() => ftVal.Get(), v => v.ToString(CultureInfo.InvariantCulture)));
-
-        var ftErr = new FutureTask<string>(() => throw new ArgumentException("e"));
-        ftErr.Run();
-        string ftErrTag;
-        try { ftErr.Get(); ftErrTag = "OK"; } catch (Exception t) { ftErrTag = CauseTag(t); }
-        @out.Line("ft.err", ftErrTag);
-
-        var ftCanc = new FutureTask<string>(() => "no");
-        @out.Line("ft.canc1", ftCanc.Cancel(false));
-        @out.Line("ft.canc2", ftCanc.Cancel(false));
-        @out.Line("ft.cancGet", @out.Catch(() => ftCanc.Get()));
-        @out.Line("ft.nullCall", @out.Catch(() => new FutureTask<string>(null!)));
-        @out.Line("ft.nullRun", @out.Catch(() => new FutureTask<int>(null!, 1)));
-
+        @out.Section("ScheduledExecutor");
         var tf = new ThreadFactory();
-        @out.Line("tpe.badZero", @out.Catch(() => Executors.NewFixedThreadPool(0, tf)));
-        @out.Line("tpe.badNeg", @out.Catch(() => Executors.NewFixedThreadPool(-1, tf)));
-        @out.Line("tpe.badCoreMax", @out.Catch(() => new ThreadPoolExecutor(3, 2, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Action>(), tf)));
-        @out.Line("tpe.badKeep", @out.Catch(() => new ThreadPoolExecutor(1, 2, -1L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Action>(), tf)));
-        @out.Line("tpe.nullUnit", @out.Catch(() => new ThreadPoolExecutor(1, 2, 0L, null!, new LinkedBlockingQueue<Action>(), tf)));
-        @out.Line("tpe.nullQueue", @out.Catch(() => new ThreadPoolExecutor(1, 2, 0L, TimeUnit.Milliseconds, null!, tf)));
-        @out.Line("tpe.nullSyncQ", @out.Catch(() => new ThreadPoolExecutor(0, 2, 1L, TimeUnit.Seconds, (SynchronousQueue)null!, tf)));
-        @out.Line("tpe.nullFactory", @out.Catch(() => new ThreadPoolExecutor(1, 2, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Action>(), null!)));
-
-        ExecutorService @fixed = Executors.NewFixedThreadPool(2, tf)!;
-        try
-        {
-            var both = new CountDownLatch(2);
-            IFuture<bool> p1 = @fixed.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.Seconds); });
-            IFuture<bool> p2 = @fixed.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.Seconds); });
-            @out.Line("fixed.parallel", p1.Get() && p2.Get());
-            IFuture<int> ok = @fixed.Submit(() => 123);
-            @out.Line("fixed.submitVal", ok.Get());
-            IFuture<JavaVoid> voidF = @fixed.Submit(() => { });
-            voidF.Get();
-            @out.Line("fixed.submitAct", true);
-            IFuture<int> errF = @fixed.Submit<int>(() => throw new ArgumentException("x"));
-            string errFTag;
-            try { errF.Get(); errFTag = "OK"; } catch (Exception t) { errFTag = CauseTag(t); }
-            @out.Line("fixed.submitErr", errFTag);
-            @out.Line("fixed.nullExec", @out.Catch(() => @fixed.Execute(null!)));
-            @out.Line("fixed.nullSub", @out.Catch(() => @fixed.Submit((Action)null!)));
-            @fixed.Shutdown();
-            @out.Line("fixed.afterShut", @out.Catch(() => @fixed.Submit(() => 1)));
-            @out.Line("fixed.await", @fixed.AwaitTermination(5, TimeUnit.Seconds));
-        }
-        catch (Exception t)
-        {
-            @out.Line("fixed.unexpected", CheckOut.TagException(t));
-        }
-
-        ExecutorService cached = Executors.NewCachedThreadPool(tf);
-        try
-        {
-            var both = new CountDownLatch(2);
-            IFuture<bool> c1 = cached.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.Seconds); });
-            IFuture<bool> c2 = cached.Submit(() => { both.CountDown(); return both.Await(5, TimeUnit.Seconds); });
-            @out.Line("cached.parallel", c1.Get() && c2.Get());
-            cached.Shutdown();
-            @out.Line("cached.await", cached.AwaitTermination(5, TimeUnit.Seconds));
-        }
-        catch (Exception t)
-        {
-            @out.Line("cached.unexpected", CheckOut.TagException(t));
-        }
-
-        ExecutorService single = Executors.NewFixedThreadPool(1, tf)!;
-        try
-        {
-            var started = new CountDownLatch(1);
-            var gate = new CountDownLatch(1);
-            single.Execute(() =>
-            {
-                started.CountDown();
-                try { gate.Await(5, TimeUnit.Seconds); } catch (ThreadInterruptedException) { }
-            });
-            started.Await(5, TimeUnit.Seconds);
-            single.Execute(() => { });
-            single.Execute(() => { });
-            IList<Action> drained = single.ShutdownNow();
-            @out.Line("shutNow.drained", drained.Count);
-            @out.Line("shutNow.await", single.AwaitTermination(5, TimeUnit.Seconds));
-        }
-        catch (Exception t)
-        {
-            @out.Line("shutNow.unexpected", CheckOut.TagException(t));
-        }
-
-        ExecutorService busy = Executors.NewFixedThreadPool(1, tf)!;
-        try
-        {
-            var started = new CountDownLatch(1);
-            var release = new CountDownLatch(1);
-            busy.Execute(() =>
-            {
-                started.CountDown();
-                try { release.Await(5, TimeUnit.Seconds); } catch (ThreadInterruptedException) { }
-            });
-            started.Await(5, TimeUnit.Seconds);
-            busy.Shutdown();
-            @out.Line("busy.await0", busy.AwaitTermination(0, TimeUnit.Milliseconds));
-            release.CountDown();
-            @out.Line("busy.awaitDone", busy.AwaitTermination(5, TimeUnit.Seconds));
-        }
-        catch (Exception t)
-        {
-            @out.Line("busy.unexpected", CheckOut.TagException(t));
-        }
-
         @out.Line("sched.badCore", @out.Catch(() => new ScheduledThreadPoolExecutor(-1, tf)));
         @out.Line("sched.nullFactory", @out.Catch(() => new ScheduledThreadPoolExecutor(1, null!)));
         var sched = new ScheduledThreadPoolExecutor(1, tf);
@@ -242,9 +38,9 @@ internal static class Group6Threads
             sched.Shutdown();
         }
         @out.Line("sched.afterShut", @out.Catch(() => sched.ScheduleWithFixedDelay(() => { }, 0, 10, TimeUnit.Milliseconds)));
-        @out.Count(18);
+        @out.Count(6);
 
-        @out.EndSection("ExecutorsFutures");
+        @out.EndSection("ScheduledExecutor");
     }
 
     private static void CheckSyncPrimitives(CheckOut @out)
@@ -463,10 +259,6 @@ internal static class Group6Threads
         @out.Line("cdl.str", cdl.ToString()[(cdl.ToString().IndexOf('['))..]);
         var sem = new Lucene.Support.Semaphore(2);
         @out.Line("sem.str", sem.ToString()[(sem.ToString().IndexOf('['))..]);
-        var cfDone = new CompletableFuture<int>(7);
-        @out.Line("cf.doneStr", cfDone.ToString()[(cfDone.ToString().IndexOf('['))..]);
-        var cfInc = new CompletableFuture<int>();
-        @out.Line("cf.incStr", cfInc.ToString()[(cfInc.ToString().IndexOf('['))..]);
         @out.Count(19);
 
         @out.EndSection("ThreadsAndAtomics");

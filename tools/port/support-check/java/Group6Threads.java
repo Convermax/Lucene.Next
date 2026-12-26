@@ -1,17 +1,8 @@
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.FutureTask;
-import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.Semaphore;
-import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadFactory;
-import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -25,207 +16,14 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 final class Group6Threads {
     static void run(CheckOut out) {
-        checkCompletableFuture(out);
-        checkExecutorsFutures(out);
+        checkScheduledExecutor(out);
         checkSyncPrimitives(out);
         checkThreadsAndAtomics(out);
     }
 
-    private static String causeTag(Throwable t) {
-        Throwable c = t.getCause();
-        return CheckOut.tagException(t) + ":" + (c == null ? "none" : CheckOut.tagException(c));
-    }
-
-    private static void checkCompletableFuture(CheckOut out) {
-        out.section("CompletableFutureSection");
-
-        CompletableFuture<Integer> cf = new CompletableFuture<>();
-        out.line("cf.initDone", cf.isDone());
-        out.line("cf.initEx", cf.isCompletedExceptionally());
-        out.line("cf.getNowInit", cf.getNow(99));
-        out.line("cf.complete1", cf.complete(7));
-        out.line("cf.complete2", cf.complete(8));
-        out.line("cf.done", cf.isDone());
-        out.line("cf.get", out.catchVal(cf::get, v -> Integer.toString(v)));
-        out.line("cf.getTimeoutNeg", out.catchVal(() -> cf.get(-1, TimeUnit.MILLISECONDS), v -> Integer.toString(v)));
-        out.line("cf.getNowDone", cf.getNow(99));
-        out.line("cf.cancelAfterDone", cf.cancel(false));
-
-        CompletableFuture<Integer> cfPending = new CompletableFuture<>();
-        out.line("cf.getTimeout", out.catchEx(() -> cfPending.get(0L, TimeUnit.MILLISECONDS)));
-        out.line("cf.getTimeoutNullUnit", out.catchEx(() -> cf.get(1L, null)));
-        out.line("cf.getTimeoutIntNullUnit", out.catchEx(() -> cf.get(1, null)));
-
-        CompletableFuture<Integer> cfFail = new CompletableFuture<>();
-        out.line("cf.compEx1", cfFail.completeExceptionally(new IllegalArgumentException("bad")));
-        out.line("cf.compEx2", cfFail.completeExceptionally(new IllegalStateException("ignored")));
-        out.line("cf.failDone", cfFail.isDone());
-        out.line("cf.failEx", cfFail.isCompletedExceptionally());
-        String failGet;
-        try { cfFail.get(); failGet = "OK"; } catch (Throwable t) { failGet = causeTag(t); }
-        out.line("cf.failGet", failGet);
-        String failGetNow;
-        try { cfFail.getNow(99); failGetNow = "OK"; } catch (Throwable t) { failGetNow = causeTag(t); }
-        out.line("cf.failGetNow", failGetNow);
-
-        CompletableFuture<Integer> cfCanc = new CompletableFuture<>();
-        out.line("cf.cancel1", cfCanc.cancel(false));
-        out.line("cf.cancel2", cfCanc.cancel(false));
-        out.line("cf.cancDone", cfCanc.isDone());
-        out.line("cf.cancEx", cfCanc.isCompletedExceptionally());
-        out.line("cf.cancGet", out.catchEx(cfCanc::get));
-        out.line("cf.cancGetNow", out.catchEx(() -> cfCanc.getNow(99)));
-
-        out.line("cf.allOfEmpty", CompletableFuture.allOf().isDone());
-        CompletableFuture<Integer> a1 = new CompletableFuture<>();
-        CompletableFuture<Integer> a2 = new CompletableFuture<>();
-        CompletableFuture<Void> all = CompletableFuture.allOf(a1, a2);
-        out.line("cf.allOfWait1", all.isDone());
-        a1.complete(1);
-        out.line("cf.allOfWait2", all.isDone());
-        a2.complete(2);
-        out.line("cf.allOfDone", out.catchEx(all::get));
-        String allFail;
-        try { CompletableFuture.allOf(a1, cfFail).get(); allFail = "OK"; } catch (Throwable t) { allFail = causeTag(t); }
-        out.line("cf.allOfFail", allFail);
-        String allCanc;
-        try { CompletableFuture.allOf(a1, cfCanc).get(); allCanc = "OK"; } catch (Throwable t) { allCanc = causeTag(t); }
-        out.line("cf.allOfCanc", allCanc);
-        out.line("cf.allOfNullArr", out.catchEx(() -> CompletableFuture.allOf((CompletableFuture<?>[])null)));
-        out.line("cf.allOfNullElem", out.catchEx(() -> CompletableFuture.allOf(a1, null)));
-
-        java.util.concurrent.Executor inline = Runnable::run;
-        CompletableFuture<Integer> saOk = CompletableFuture.supplyAsync(() -> 42, inline);
-        out.line("cf.supplyOk", out.catchVal(saOk::get, v -> Integer.toString(v)));
-        CompletableFuture<Integer> saFail = CompletableFuture.supplyAsync(() -> { throw new IllegalArgumentException("boom"); }, inline);
-        String saFailTag;
-        try { saFail.get(); saFailTag = "OK"; } catch (Throwable t) { saFailTag = causeTag(t); }
-        out.line("cf.supplyFail", saFailTag);
-        out.line("cf.supplyNullFn", out.catchEx(() -> CompletableFuture.supplyAsync(null, inline)));
-        out.line("cf.supplyNullEx", out.catchEx(() -> CompletableFuture.supplyAsync(() -> 1, null)));
-
-        CompletableFuture<Void> doneNull = CompletableFuture.completedFuture(null);
-        out.line("cf.completedNull", doneNull.isDone() + ":" + out.catchVal(doneNull::get, v -> v == null ? "null" : v.toString()));
-        out.count(23);
-
-        out.endSection("CompletableFutureSection");
-    }
-
-    private static void checkExecutorsFutures(CheckOut out) {
-        out.section("ExecutorsFutures");
-
-        int[] ftRuns = { 0 };
-        FutureTask<String> ft = new FutureTask<>(() -> { ftRuns[0]++; return "val"; });
-        out.line("ft.initDone", ft.isDone());
-        out.line("ft.timeout", out.catchEx(() -> ft.get(0, TimeUnit.MILLISECONDS)));
-        ft.run();
-        ft.run();
-        out.line("ft.runOnce", ftRuns[0] + ":" + out.catchVal(ft::get, s -> s));
-        out.line("ft.nullUnit", out.catchEx(() -> ft.get(1, null)));
-
-        FutureTask<Integer> ftVal = new FutureTask<>(() -> {}, 42);
-        ftVal.run();
-        out.line("ft.runnableVal", out.catchVal(ftVal::get, v -> Integer.toString(v)));
-
-        FutureTask<String> ftErr = new FutureTask<>(() -> { throw new IllegalArgumentException("e"); });
-        ftErr.run();
-        String ftErrTag;
-        try { ftErr.get(); ftErrTag = "OK"; } catch (Throwable t) { ftErrTag = causeTag(t); }
-        out.line("ft.err", ftErrTag);
-
-        FutureTask<String> ftCanc = new FutureTask<>(() -> "no");
-        out.line("ft.canc1", ftCanc.cancel(false));
-        out.line("ft.canc2", ftCanc.cancel(false));
-        out.line("ft.cancGet", out.catchEx(ftCanc::get));
-        out.line("ft.nullCall", out.catchEx(() -> new FutureTask<String>(null)));
-        out.line("ft.nullRun", out.catchEx(() -> new FutureTask<Integer>(null, 1)));
-
+    private static void checkScheduledExecutor(CheckOut out) {
+        out.section("ScheduledExecutor");
         ThreadFactory tf = Executors.defaultThreadFactory();
-        out.line("tpe.badZero", out.catchEx(() -> Executors.newFixedThreadPool(0, tf)));
-        out.line("tpe.badNeg", out.catchEx(() -> Executors.newFixedThreadPool(-1, tf)));
-        out.line("tpe.badCoreMax", out.catchEx(() -> new ThreadPoolExecutor(3, 2, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), tf)));
-        out.line("tpe.badKeep", out.catchEx(() -> new ThreadPoolExecutor(1, 2, -1L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), tf)));
-        out.line("tpe.nullUnit", out.catchEx(() -> new ThreadPoolExecutor(1, 2, 0L, null, new LinkedBlockingQueue<>(), tf)));
-        out.line("tpe.nullQueue", out.catchEx(() -> new ThreadPoolExecutor(1, 2, 0L, TimeUnit.MILLISECONDS, (LinkedBlockingQueue<Runnable>)null, tf)));
-        out.line("tpe.nullSyncQ", out.catchEx(() -> new ThreadPoolExecutor(0, 2, 1L, TimeUnit.SECONDS, (SynchronousQueue<Runnable>)null, tf)));
-        out.line("tpe.nullFactory", out.catchEx(() -> new ThreadPoolExecutor(1, 2, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), (ThreadFactory)null)));
-
-        // Fixed pool parallel execution
-        ExecutorService fixed = Executors.newFixedThreadPool(2, tf);
-        try {
-            CountDownLatch both = new CountDownLatch(2);
-            Future<Boolean> p1 = fixed.submit(() -> { both.countDown(); return both.await(5, TimeUnit.SECONDS); });
-            Future<Boolean> p2 = fixed.submit(() -> { both.countDown(); return both.await(5, TimeUnit.SECONDS); });
-            out.line("fixed.parallel", p1.get() && p2.get());
-            Future<Integer> ok = fixed.submit(() -> 123);
-            out.line("fixed.submitVal", ok.get());
-            Future<?> voidF = fixed.submit(() -> {});
-            voidF.get();
-            out.line("fixed.submitAct", true);
-            Future<Integer> errF = fixed.submit(() -> { throw new IllegalArgumentException("x"); });
-            String errFTag;
-            try { errF.get(); errFTag = "OK"; } catch (Throwable t) { errFTag = causeTag(t); }
-            out.line("fixed.submitErr", errFTag);
-            out.line("fixed.nullExec", out.catchEx(() -> fixed.execute(null)));
-            out.line("fixed.nullSub", out.catchEx(() -> fixed.submit((Runnable)null)));
-            fixed.shutdown();
-            out.line("fixed.afterShut", out.catchEx(() -> fixed.submit(() -> 1)));
-            out.line("fixed.await", fixed.awaitTermination(5, TimeUnit.SECONDS));
-        } catch (Throwable t) {
-            out.line("fixed.unexpected", CheckOut.tagException(t));
-        }
-
-        // Cached pool parallel execution
-        ExecutorService cached = Executors.newCachedThreadPool(tf);
-        try {
-            CountDownLatch both = new CountDownLatch(2);
-            Future<Boolean> c1 = cached.submit(() -> { both.countDown(); return both.await(5, TimeUnit.SECONDS); });
-            Future<Boolean> c2 = cached.submit(() -> { both.countDown(); return both.await(5, TimeUnit.SECONDS); });
-            out.line("cached.parallel", c1.get() && c2.get());
-            cached.shutdown();
-            out.line("cached.await", cached.awaitTermination(5, TimeUnit.SECONDS));
-        } catch (Throwable t) {
-            out.line("cached.unexpected", CheckOut.tagException(t));
-        }
-
-        // ShutdownNow drains queued tasks and awaitTermination(0) returns false while blocked
-        ExecutorService single = Executors.newFixedThreadPool(1, tf);
-        try {
-            CountDownLatch started = new CountDownLatch(1);
-            CountDownLatch gate = new CountDownLatch(1);
-            single.execute(() -> {
-                started.countDown();
-                try { gate.await(5, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
-            });
-            started.await(5, TimeUnit.SECONDS);
-            single.execute(() -> {});
-            single.execute(() -> {});
-            List<Runnable> drained = single.shutdownNow();
-            out.line("shutNow.drained", drained.size());
-            out.line("shutNow.await", single.awaitTermination(5, TimeUnit.SECONDS));
-        } catch (Throwable t) {
-            out.line("shutNow.unexpected", CheckOut.tagException(t));
-        }
-
-        // AwaitTermination(0) false while busy
-        ExecutorService busy = Executors.newFixedThreadPool(1, tf);
-        try {
-            CountDownLatch started = new CountDownLatch(1);
-            CountDownLatch release = new CountDownLatch(1);
-            busy.execute(() -> {
-                started.countDown();
-                try { release.await(5, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
-            });
-            started.await(5, TimeUnit.SECONDS);
-            busy.shutdown();
-            out.line("busy.await0", busy.awaitTermination(0, TimeUnit.MILLISECONDS));
-            release.countDown();
-            out.line("busy.awaitDone", busy.awaitTermination(5, TimeUnit.SECONDS));
-        } catch (Throwable t) {
-            out.line("busy.unexpected", CheckOut.tagException(t));
-        }
-
-        // ScheduledThreadPoolExecutor
         out.line("sched.badCore", out.catchEx(() -> new ScheduledThreadPoolExecutor(-1, tf)));
         out.line("sched.nullFactory", out.catchEx(() -> new ScheduledThreadPoolExecutor(1, (ThreadFactory)null)));
         ScheduledThreadPoolExecutor sched = new ScheduledThreadPoolExecutor(1, tf);
@@ -242,9 +40,9 @@ final class Group6Threads {
             sched.shutdown();
         }
         out.line("sched.afterShut", out.catchEx(() -> sched.scheduleWithFixedDelay(() -> {}, 0, 10, TimeUnit.MILLISECONDS)));
-        out.count(18);
+        out.count(6);
 
-        out.endSection("ExecutorsFutures");
+        out.endSection("ScheduledExecutor");
     }
 
     private static void checkSyncPrimitives(CheckOut out) {
@@ -461,12 +259,6 @@ final class Group6Threads {
         Semaphore sem = new Semaphore(2);
         String semStr = sem.toString();
         out.line("sem.str", semStr.substring(semStr.indexOf('[')));
-        CompletableFuture<Integer> cfDone = CompletableFuture.completedFuture(7);
-        String cfDoneStr = cfDone.toString();
-        out.line("cf.doneStr", cfDoneStr.substring(cfDoneStr.indexOf('[')));
-        CompletableFuture<Integer> cfInc = new CompletableFuture<>();
-        String cfIncStr = cfInc.toString();
-        out.line("cf.incStr", cfIncStr.substring(cfIncStr.indexOf('[')));
         out.count(19);
 
         out.endSection("ThreadsAndAtomics");

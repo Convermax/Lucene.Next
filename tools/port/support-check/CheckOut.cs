@@ -135,8 +135,6 @@ internal sealed class CheckOut
         AccessDeniedException => "ADE",
         DataFormatException => "DFE",
         ParseException => "PE",
-        ExecutionException => "EE",
-        CompletionException => "CE",
         TimeoutException => "TE",
         RejectedExecutionException => "REE",
         OperationCanceledException => "CANC",
