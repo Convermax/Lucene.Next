@@ -359,7 +359,12 @@ static partial class Layout
             if (x is { Text: "{", Kind: Kind.Operator })
             {
                 string p = previous?.Text ?? "";
-                if (p is "=" or "{" or "," or "]" or "(" or "return" || stack[^1].Kind == Brace.Init)
+                if (x.Mark == "init")
+                {
+                    current = current.TrimEnd() + " { ";
+                    stack.Add((Brace.Init, depth, pad));
+                }
+                else if (p is "=" or "{" or "," or "]" or "(" or "return" || stack[^1].Kind == Brace.Init)
                 {
                     bool nested = stack[^1].Kind == Brace.Init && p is "{" or ",";
                     current += p == "=" ? " new[] " : nested ? "new[] " : "";
@@ -1240,11 +1245,6 @@ sealed partial class Translator
                 return Put(movedNested, x, i + 3);
             }
 
-            if (name is "addAttribute" or "getAttribute" && n == "(" && t[i + 3].Text == "." && t[i + 4].Text == "class")
-            {
-                return Put($"{Capitalized(name)}<{translator.TypeName(t[i + 2].Text)}>", x, i + 1);
-            }
-
             if (Boxed.TryGetValue(name, out string? primitive) && n == ".")
             {
                 string c = t[i + 2].Text;
@@ -1389,6 +1389,7 @@ sealed partial class Translator
             bool call = x.Mark != "delegate" && (n == "(" || n == "<" && t[i + 1].Mark == "gen") && char.IsLower(name[0]);
             if (call && !(output.Count > 0 && output[^1].Text == "new"))
             {
+                if (n == "(" && TryAttributeGeneric(i, x) is { } attrAfter) return attrAfter;
                 if (n == "(" && translator.Library is not null && !IsDeclarationHeader(i))
                 {
                     int argCount = Arguments(t, i + 1);
@@ -1663,6 +1664,8 @@ sealed partial class Translator
                     }
 
                     if (open <= 0 || output[open - 1].Kind != Kind.Name) break;
+                    if (chain.Count == 0 && open >= 2 && output[open - 2].Text == "new")
+                        return new Declared(output[open - 1].Text, false, output[open - 1].Text);
                     chain.Add((output[open - 1].Text, true));
                     k = open - 2;
                 }
@@ -1788,6 +1791,7 @@ sealed partial class Translator
 
             if (n == "(")
             {
+                if (TryAttributeGeneric(i, x) is { } attrAfter) return attrAfter;
                 int count = Arguments(t, i + 1);
                 bool range = name == "substring" && count == 2 || name == "append" && count == 3;
                 if (range && !(types.TryGetValue(t[i + 2].Text, out Declared first) && first.IsArray))
@@ -1816,11 +1820,7 @@ sealed partial class Translator
 
                     if (resolved.Kind == CallKind.Setter && count == 1)
                     {
-                        int close = t.Close(i + 1);
-                        Word(resolved.Name, x);
-                        Sign("=");
-                        output.AddRange(Inner(i + 2, close));
-                        return close + 1;
+                        return EmitSetterChain(i, x, recv, name, resolved.Name);
                     }
 
                     if (resolved.Kind == CallKind.Method) return Put(resolved.Name, x, i + 1);
@@ -1852,6 +1852,182 @@ sealed partial class Translator
             }
 
             return Put(Escaped(name), x, i + 1);
+        }
+
+        private int? TryAttributeGeneric(int i, Token x)
+        {
+            if (x.Text is not ("addAttribute" or "getAttribute" or "hasAttribute")) return null;
+            if (Arguments(t, i + 1) != 1) return null;
+            int close = t.Close(i + 1);
+            if (close == i + 5 && t[i + 2].Kind == Kind.Name && t[i + 3].Text == "." && t[i + 4].Text == "class")
+            {
+                Word(MethodName(x.Text), x);
+                Emit(Kind.Operator, "<", mark: "gen");
+                Word(translator.TypeName(t[i + 2].Text));
+                Emit(Kind.Operator, ">", mark: "gen");
+                Sign("(");
+                Sign(")");
+                return close + 1;
+            }
+
+            return null;
+        }
+
+        private bool IsPrintStreamArg(int argStart, int argEnd)
+        {
+            if (argEnd - argStart == 3 && t[argStart].Text == "System" && t[argStart + 1].Text == "." && t[argStart + 2].Text is "out" or "err")
+                return true;
+            if (argEnd - argStart >= 3 && t[argStart].Text == "new" && t[argStart + 1].Text == "PrintStream")
+                return true;
+            if (argEnd - argStart == 1 && types.TryGetValue(t[argStart].Text, out Declared d) && d.Type is "PrintStream" or "StreamWriter" or "TextWriter")
+                return true;
+            return false;
+        }
+
+        private int EmitSetterChain(int i, Token x, string? recv, string firstJavaName, string firstProp)
+        {
+            List<(string Prop, List<Token> Arg)> steps = [];
+            int cur = i;
+            string curJava = firstJavaName, curProp = firstProp;
+            int nextAfter;
+            while (true)
+            {
+                int close = t.Close(cur + 1);
+                List<Token> argTokens = Inner(cur + 2, close);
+                if (curJava == "setInfoStream" && recv is "IndexWriterConfig" or "LiveIndexWriterConfig" or null && IsPrintStreamArg(cur + 2, close))
+                    argTokens = [TokenList.Name("new"), TokenList.Name("PrintStreamInfoStream"), TokenList.Operator("("), .. argTokens, TokenList.Operator(")")];
+                steps.Add((curProp, argTokens));
+                nextAfter = close + 1;
+                if (nextAfter + 2 < t.Count && t[nextAfter].Text == "." && t[nextAfter + 1].Kind == Kind.Name && t[nextAfter + 2].Text == "(" && Arguments(t, nextAfter + 2) == 1)
+                {
+                    string nextJava = t[nextAfter + 1].Text;
+                    CallMatch nextMatch = translator.Library!.ResolveCall(recv, nextJava, 1, translator.hints);
+                    if (nextMatch.Kind == CallKind.Setter)
+                    {
+                        cur = nextAfter + 1;
+                        curJava = nextJava;
+                        curProp = nextMatch.Name;
+                        continue;
+                    }
+                }
+
+                break;
+            }
+
+            // Object initializer on `new Type(...).setX(...).setY(...)`
+            int dotIdx = output.Count - 1;
+            if (dotIdx >= 3 && output[dotIdx].Text == "." && output[dotIdx - 1].Text == ")")
+            {
+                int open = dotIdx - 1;
+                for (int depth = 0; open >= 0; open--)
+                {
+                    depth += TokenList.Nesting(output[open].Text, ")", "(");
+                    if (depth == 0) break;
+                }
+
+                if (open >= 2 && output[open - 1].Kind == Kind.Name && output[open - 2].Text == "new")
+                {
+                    output.RemoveAt(dotIdx);
+                    Emit(Kind.Operator, "{", mark: "init");
+                    for (int s = 0; s < steps.Count; s++)
+                    {
+                        if (s > 0) Sign(",");
+                        Word(steps[s].Prop, s == 0 ? x : null);
+                        Sign("=");
+                        output.AddRange(steps[s].Arg);
+                    }
+
+                    Sign("}");
+                    return nextAfter;
+                }
+            }
+
+            // Find start of receiver expression immediately before the trailing dot
+            int recvStart = dotIdx;
+            int pd = 0;
+            while (recvStart > 0)
+            {
+                Token prev = output[recvStart - 1];
+                if (prev.Text is ")" or "]") pd++;
+                else if (prev.Text is "(" or "[")
+                {
+                    if (pd == 0) break;
+                    pd--;
+                }
+                else if (pd == 0 && prev.Text is ";" or "{" or "}" or "=" or "=>" or "," or "return") break;
+                recvStart--;
+            }
+
+            // Split declaration or assignment `x = expr.setX(1).setY(2)` into statements on `x`
+            if (recvStart >= 2 && output[recvStart - 1].Text == "=" && output[recvStart - 2].Kind == Kind.Name && (steps.Count > 1 || output[recvStart].Kind == Kind.Name && recvStart < dotIdx - 1))
+            {
+                int eqIdx = recvStart - 1;
+                string lhsName = output[eqIdx - 1].Text;
+                bool isStmtAssign = eqIdx == 1
+                    || output[eqIdx - 2].Text is ";" or "{" or "}"
+                    || output[eqIdx - 2].Kind == Kind.Name
+                    || output[eqIdx - 2].Text is "]" or ">";
+                if (isStmtAssign)
+                {
+                    output.RemoveAt(dotIdx);
+                    foreach (var step in steps)
+                    {
+                        Sign(";");
+                        Word(lhsName);
+                        output[^1].First = true;
+                        Sign(".");
+                        Word(step.Prop);
+                        Sign("=");
+                        output.AddRange(step.Arg);
+                    }
+
+                    return nextAfter;
+                }
+            }
+
+            if (steps.Count == 1)
+            {
+                Word(steps[0].Prop, x);
+                Sign("=");
+                output.AddRange(steps[0].Arg);
+                return nextAfter;
+            }
+
+            List<Token> recvTokens = [.. output.Between(recvStart, dotIdx).Copies()];
+            if (recvStart > 0 && output[recvStart - 1].Text == "=>")
+            {
+                output.RemoveRange(recvStart, output.Count - recvStart);
+                Sign("{");
+                foreach (var step in steps)
+                {
+                    output.AddRange(recvTokens.Copies());
+                    Sign(".");
+                    Word(step.Prop);
+                    Sign("=");
+                    output.AddRange(step.Arg);
+                    Sign(";");
+                }
+
+                Sign("}");
+                return nextAfter;
+            }
+
+            Word(steps[0].Prop, x);
+            Sign("=");
+            output.AddRange(steps[0].Arg);
+            for (int s = 1; s < steps.Count; s++)
+            {
+                Sign(";");
+                List<Token> copy = [.. recvTokens.Copies()];
+                if (copy.Count > 0) copy[0].First = true;
+                output.AddRange(copy);
+                Sign(".");
+                Word(steps[s].Prop);
+                Sign("=");
+                output.AddRange(steps[s].Arg);
+            }
+
+            return nextAfter;
         }
 
         private static bool IsOurLength(Declared? holder) =>

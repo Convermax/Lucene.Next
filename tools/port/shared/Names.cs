@@ -627,6 +627,8 @@ sealed partial class Names
                         return new(CallKind.Setter, setProp.Name, setProp.Type);
                     if (t.Properties.TryGetValue("Is" + setStem, out PropInfo isSetProp) && isSetProp.HasSetter)
                         return new(CallKind.Setter, isSetProp.Name, isSetProp.Type);
+                    if (javaMethod == "setCheckPendingFlushUpdate" && t.Properties.TryGetValue("IsCheckPendingFlushOnUpdate", out PropInfo flushProp) && flushProp.HasSetter)
+                        return new(CallKind.Setter, flushProp.Name, flushProp.Type);
                 }
                 else
                 {
@@ -701,6 +703,8 @@ sealed partial class Names
         }
         else if (isSetterShape)
         {
+            if (javaMethod == "setCheckPendingFlushUpdate" && globalPropSetterCount.GetValueOrDefault("IsCheckPendingFlushOnUpdate") > 0)
+                return new(CallKind.Setter, "IsCheckPendingFlushOnUpdate");
             int m = globalMethodCount.GetValueOrDefault(cap);
             int ps = globalPropSetterCount.GetValueOrDefault(setStem);
             if (ps > 0 && m == 0) return new(CallKind.Setter, setStem);
