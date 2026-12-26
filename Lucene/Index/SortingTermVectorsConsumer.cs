@@ -8,7 +8,8 @@ namespace Lucene.Index;
 
 internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
 {
-    private static readonly TermVectorsFormat TempTermVectorsFormat = new Lucene90CompressingTermVectorsFormat("TempTermVectors", "", SortingStoredFieldsConsumer.NoCompression, 8 * 1024, 128, 10);
+    // One document in a block, where Java has up to 128: they are read in another order than they are written, and to read one its whole block is decoded
+    private static readonly TermVectorsFormat TempTermVectorsFormat = new Lucene90CompressingTermVectorsFormat("TempTermVectors", "", SortingStoredFieldsConsumer.NoCompression, 8 * 1024, 1, 10);
     internal TrackingTmpOutputDirectoryWrapper tmpDirectory;
     internal SortingTermVectorsConsumer(IntBlockPool.Allocator intBlockAllocator, ByteBlockPool.Allocator byteBlockAllocator, Directory directory, SegmentInfo info, Codec codec) : base(intBlockAllocator, byteBlockAllocator, directory, info, codec)
     {
@@ -27,9 +28,17 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
             try
             {
                 reader.CheckIntegrity(null);
+                TermVectorsBlock block = writer is Lucene90CompressingTermVectorsWriter ? new TermVectorsBlock((Lucene90CompressingTermVectorsReader)reader) : null;
                 for (int docID = 0; docID < state.SegmentInfo.MaxDoc; docID++)
                 {
-                    Fields vectors = reader[sortMap == null ? docID : sortMap.NewToOld(docID)];
+                    int oldDocID = sortMap == null ? docID : sortMap.NewToOld(docID);
+                    if (block != null)
+                    {
+                        ((Lucene90CompressingTermVectorsWriter)writer).AddDocVectors(block, oldDocID);
+                        continue;
+                    }
+
+                    Fields vectors = reader[oldDocID];
                     WriteTermVectors(writer, vectors, state.FieldInfos);
                 }
 

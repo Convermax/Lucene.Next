@@ -893,9 +893,9 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
         int docID = fromDocID;
         FieldsIndex index = reader.IndexReader;
         // copy docs that belong to the previous chunk
-        while (docID < toDocID && reader.IsLoaded(docID))
+        while (docID < toDocID && sub.block.IsLoaded(docID))
         {
-            AddAllDocVectors(reader[docID++], mergeState);
+            AddDocVectors(sub.block, docID++);
         }
 
         if (docID >= toDocID)
@@ -971,11 +971,49 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
         }
 
         // copy leftover docs that don't form a complete chunk
-        if (Asserts.Enabled && !(reader.IsLoaded(docID) == false))
-            throw new InvalidOperationException("reader.IsLoaded(docID)==false");
+        if (Asserts.Enabled && !(sub.block.IsLoaded(docID) == false))
+            throw new InvalidOperationException("sub.block.IsLoaded(docID)==false");
         while (docID < toDocID)
         {
-            AddAllDocVectors(reader[docID++], mergeState);
+            AddDocVectors(sub.block, docID++);
+        }
+    }
+
+    /// <summary>
+    /// Adds a document as <see cref="TermVectorsWriter.AddAllDocVectors"/> does, with the same result. Its fields must have the same numbers here as in the block.
+    /// </summary>
+    internal void AddDocVectors(TermVectorsBlock block, int docID)
+    {
+        int doc = block.Load(docID), end = block.FirstField(doc + 1);
+        StartDocument(end - block.FirstField(doc));
+        for (int field = block.FirstField(doc); field < end; field++)
+        {
+            int flags = block.Flags(field);
+            ReadOnlySpan<int> freqs = block.Freqs(field);
+            FieldData data = curDoc.AddField(block.Number(field), freqs.Length, (flags & positions) != 0, (flags & Offsets) != 0, (flags & Payloads) != 0);
+            freqs.CopyTo(data.freqs);
+            block.PrefixLengths(field).CopyTo(data.prefixLengths);
+            block.SuffixLengths(field).CopyTo(data.suffixLengths);
+            data.ord = freqs.Length;
+            data.totalPositions = Math.Max(block.Positions(field).Length, block.StartOffsets(field).Length);
+            Copy(block.Positions(field), ref positionsBuf, data.posStart);
+            Copy(block.StartOffsets(field), ref startOffsetsBuf, data.offStart);
+            Copy(block.Lengths(field), ref lengthsBuf, data.offStart);
+            Copy(block.PayloadLengths(field), ref payloadLengthsBuf, data.payStart);
+        }
+
+        BytesRef bytes = block.Bytes(doc);
+        termSuffixes.WriteBytes(bytes.Bytes, bytes.Offset, bytes.Length);
+        FinishDocument();
+
+        static void Copy(ReadOnlySpan<int> from, ref int[] to, int start)
+        {
+            if (start + from.Length > to.Length)
+            {
+                to = ArrayUtil.Grow(to, start + from.Length);
+            }
+
+            from.CopyTo(to.AsSpan(start));
         }
     }
 
@@ -994,7 +1032,9 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
             }
 
             bool bulkMerge = CanPerformBulkMerge(mergeState, matchingReaders, i);
-            subs.Add(new CompressingTermVectorsSub(mergeState, bulkMerge, i));
+            // one that cannot be merged by the block, because it is sorted or has deletions, still does not need to spell out its terms
+            TermVectorsBlock block = BulkMergeEnabled && matchingReaders.matchingReaders[i] && reader is Lucene90CompressingTermVectorsReader compressing ? new TermVectorsBlock(compressing) : null;
+            subs.Add(new CompressingTermVectorsSub(mergeState, bulkMerge, i, block));
         }
 
         int docCount = 0;
@@ -1020,6 +1060,12 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
                 ++toDocID;
                 CopyChunks(mergeState, current, fromDocID, toDocID);
                 docCount += toDocID - fromDocID;
+            }
+            else if (sub.block != null)
+            {
+                AddDocVectors(sub.block, sub.docID);
+                ++docCount;
+                sub = docIDMerger.Next();
             }
             else
             {
@@ -1068,9 +1114,11 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, IA
         internal readonly int maxDoc;
         internal readonly int readerIndex;
         internal readonly bool canPerformBulkMerge;
+        internal readonly TermVectorsBlock block;
         internal int docID = -1;
-        internal CompressingTermVectorsSub(MergeState mergeState, bool canPerformBulkMerge, int readerIndex) : base(mergeState.DocMaps[readerIndex])
+        internal CompressingTermVectorsSub(MergeState mergeState, bool canPerformBulkMerge, int readerIndex, TermVectorsBlock block) : base(mergeState.DocMaps[readerIndex])
         {
+            this.block = block;
             this.maxDoc = mergeState.MaxDocs[readerIndex];
             this.readerIndex = readerIndex;
             this.canPerformBulkMerge = canPerformBulkMerge;

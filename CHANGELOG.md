@@ -18,6 +18,10 @@ What a program notices, version by version. Until 11.0.0 names and the format of
 - `ICharSequence`, `IAppendable`, `CharBuffer` and their helpers (`TextUtils.AsCharSequence`, `TextUtils.RegionMatches(..., ICharSequence, ...)`, `Matcher(Regex, ICharSequence)` / `Reset(ICharSequence)`, `RegexUtils.Matcher` / `Matches` for `ICharSequence`, `Character.CodePointAt` / `CodePointCount` for `ICharSequence`, `StringUtils.SubSequence`, `CollectionUtils.CharAt(ICharSequence, int)`, `JavaUtils.CompareTo(ICharSequence, string)`) are removed from `Lucene.Support`.
 - `Lucene.Facet` is ported from Java's `lucene/facet` at `02ea8d1dd88`: taxonomy, sorted-set, range, range-on-range, facet sets, string/long value facets, associations and drill sideways. Namespaces use .NET plural names (`Lucene.Facet.Ranges`, `Lucene.Facet.Taxonomy.Directories`), settings are properties, and concurrent `DrillSideways` takes `TaskScheduler`.
 
+Faster:
+
+- Merging a sorted index, or segments with deletions, when there are term vectors: a quarter to a third of the time.
+
 ## 11.0.0-beta.2 (2026-12-26)
 
 **Most names are new.** The library now has the names of .NET, so a program that uses beta.1 does not compile without changes. The usual ones:
