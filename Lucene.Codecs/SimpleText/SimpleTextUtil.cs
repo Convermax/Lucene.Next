@@ -11,7 +11,7 @@ internal class SimpleTextUtil
     internal static readonly BytesRef checksum = new BytesRef("checksum ");
     public static void Write(DataOutput @out, string s, BytesRefBuilder scratch)
     {
-        scratch.CopyChars(CharBuffer.Wrap(s), 0, s.Length);
+        scratch.CopyChars(s);
         Write(@out, scratch.Get());
     }
 

@@ -136,19 +136,10 @@ public class BytesRefBuilder
     /// Replace the content of this buffer with UTF-8 encoded bytes that would represent the provided
     /// text.
     /// </summary>
-    public virtual void CopyChars(ICharSequence text)
+    public virtual void CopyChars(ReadOnlySpan<char> text)
     {
-        CopyChars(text, 0, text.Length);
-    }
-
-    /// <summary>
-    /// Replace the content of this buffer with UTF-8 encoded bytes that would represent the provided
-    /// text.
-    /// </summary>
-    public virtual void CopyChars(ICharSequence text, int off, int len)
-    {
-        GrowNoCopy(UnicodeUtil.MaxUTF8Length(len));
-        @ref.Length = UnicodeUtil.UTF16toUTF8(text, off, len, @ref.Bytes);
+        GrowNoCopy(UnicodeUtil.MaxUTF8Length(text.Length));
+        @ref.Length = UnicodeUtil.UTF16toUTF8(text, @ref.Bytes);
     }
 
     /// <summary>

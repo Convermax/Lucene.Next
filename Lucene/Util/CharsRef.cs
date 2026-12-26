@@ -5,7 +5,7 @@ namespace Lucene.Util;
 /// member should never be null; use <c>EmptyChars</c> if necessary.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
+public sealed class CharsRef : IComparable<CharsRef>, ICloneable
 {
     /// <summary>
     /// An empty character array for convenience
@@ -79,9 +79,13 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     ///     specification</returns>
     public static int StringHashCode(char[] chars, int offset, int length)
     {
-        int end = offset + length;
+        return StringHashCode(chars.AsSpan(offset, length));
+    }
+
+    public static int StringHashCode(ReadOnlySpan<char> chars)
+    {
         int result = 0;
-        for (int i = offset; i < end; i++)
+        for (int i = 0; i < chars.Length; i++)
         {
             result = 31 * result + chars[i];
         }
@@ -122,21 +126,21 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
         return new string(Chars, Offset, Length);
     }
 
+    public ReadOnlySpan<char> AsSpan() => Chars.AsSpan(Offset, Length);
+
+    public ReadOnlyMemory<char> AsMemory() => Chars.AsMemory(Offset, Length);
+
     public char CharAt(int index)
     {
-        // NOTE: must do a real check here to meet the specs of CharSequence
         Objects.CheckIndex(index, Length);
         return Chars[Offset + index];
     }
 
-    public ICharSequence SubSequence(int start, int end)
+    public CharsRef SubSequence(int start, int end)
     {
-        // NOTE: must do a real check here to meet the specs of CharSequence
         Objects.CheckFromToIndex(start, end, Length);
         return new CharsRef(Chars, Offset + start, end - start);
     }
-
-    int ICharSequence.Length => Length;
 
     public char this[int index] => CharAt(index);
 
@@ -204,10 +208,5 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     object ICloneable.Clone()
     {
         return Clone();
-    }
-
-    public ICharSequence Subsequence(int startIndex, int length)
-    {
-        return SubSequence(startIndex, startIndex + length);
     }
 }

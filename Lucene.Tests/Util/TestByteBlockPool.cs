@@ -48,7 +48,7 @@ public class TestByteBlockPool : LuceneTestCase
             {
                 string value = TestUtil.RandomRealisticUnicodeString(Random(), maxLength);
                 list.Add(new BytesRef(value));
-                @ref.CopyChars(CharBuffer.Wrap(value));
+                @ref.CopyChars(value);
                 pool.Append(@ref.Get());
             }
 

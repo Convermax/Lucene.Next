@@ -96,11 +96,11 @@ public sealed class Util
         public T Output;
         public readonly IntsRefBuilder Input;
         public readonly float Boost;
-        public readonly ICharSequence Context;
+        public readonly string Context;
         // Custom int payload for consumers; the NRT suggester uses this to record if this path has
         // already enumerated a surface form
         public int Payload;
-        internal FSTPath(T output, FST.Arc<T> arc, IntsRefBuilder input, float boost, ICharSequence context, int payload)
+        internal FSTPath(T output, FST.Arc<T> arc, IntsRefBuilder input, float boost, string context, int payload)
         {
             this.Arc = new FST.Arc<T>().CopyFrom(arc);
             this.Output = output;
@@ -235,7 +235,7 @@ public sealed class Util
         /// Adds all leaving arcs, including 'finished' arc, if the node is final, from this node into
         /// the queue.
         /// </summary>
-        public virtual void AddStartPaths(FST.Arc<T> node, T startOutput, bool allowEmptyString, IntsRefBuilder input, float boost, ICharSequence context, int payload)
+        public virtual void AddStartPaths(FST.Arc<T> node, T startOutput, bool allowEmptyString, IntsRefBuilder input, float boost, string context, int payload)
         {
             // De-dup noOutput since it must be a singleton:
             if (startOutput.Equals(fst.Outputs.NoOutput))
@@ -730,10 +730,10 @@ public sealed class Util
     }
 
     /// <summary>
-    /// Decodes the Unicode codepoints from the provided CharSequence and places them in the provided
+    /// Decodes the Unicode codepoints from the provided characters and places them in the provided
     /// scratch IntsRef, which must not be null, returning it.
     /// </summary>
-    public static IntsRef ToUTF32(ICharSequence s, IntsRefBuilder scratch)
+    public static IntsRef ToUTF32(ReadOnlySpan<char> s, IntsRefBuilder scratch)
     {
         int charIdx = 0;
         int intIdx = 0;

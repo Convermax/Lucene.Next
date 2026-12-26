@@ -641,7 +641,7 @@ public class TestAutomaton : LuceneTestCase
         foreach (string s in strings)
         {
             IntsRefBuilder ints = new IntsRefBuilder();
-            expected.Add(Fst.Util.ToUTF32(CharBuffer.Wrap(s), ints));
+            expected.Add(Fst.Util.ToUTF32(s, ints));
         }
 
         AssertEquals(expected, TestOperations.GetFiniteStrings(a));
@@ -1391,7 +1391,7 @@ public class TestAutomaton : LuceneTestCase
             foreach (BytesRef term in terms)
             {
                 IntsRefBuilder intsRef = new IntsRefBuilder();
-                Fst.Util.ToUTF32(CharBuffer.Wrap(term.Utf8ToString()), intsRef);
+                Fst.Util.ToUTF32(term.Utf8ToString(), intsRef);
                 expected.Add(intsRef.ToIntsRef());
             }
 

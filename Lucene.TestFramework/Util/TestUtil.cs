@@ -2094,26 +2094,6 @@ public sealed class TestUtil
         return termsEnum.GetPostings(reuse, flags);
     }
 
-    public static ICharSequence StringToCharSequence(string @string, Random random)
-    {
-        return BytesToCharSequence(new BytesRef(@string), random);
-    }
-
-    public static ICharSequence BytesToCharSequence(BytesRef @ref, Random random)
-    {
-        switch (random.NextInt(5))
-        {
-            case 4:
-                char[] chars = new char[@ref.Length];
-                int len = UnicodeUtil.UTF8toUTF16(@ref.Bytes, @ref.Offset, @ref.Length, chars);
-                return new CharsRef(chars, 0, len);
-            case 3:
-                return CharBuffer.Wrap(@ref.Utf8ToString());
-            default:
-                return CharBuffer.Wrap(@ref.Utf8ToString());
-        }
-    }
-
     /// <summary>
     /// Returns a valid (compiling) Pattern instance with random stuff inside. Be careful when applying
     /// random patterns to longer strings as certain types of patterns may explode into exponential
@@ -2141,7 +2121,7 @@ public sealed class TestUtil
 
                 // Make sure the result of applying the pattern to a string with extended
                 // unicode characters is a valid utf16 string. See LUCENE-4078 for discussion.
-                if (replacement != null && UnicodeUtil.ValidUTF16String(CharBuffer.Wrap(replacement)))
+                if (replacement != null && UnicodeUtil.ValidUTF16String(replacement))
                 {
                     return p;
                 }

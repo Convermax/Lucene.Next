@@ -1152,7 +1152,7 @@ public class TestFSTs : LuceneTestCase
                     break;
                 }
 
-                term.CopyChars(CharBuffer.Wrap(w));
+                term.CopyChars(w);
                 fstCompiler.Add(Util.ToIntsRef(term.Get(), scratchIntsRef), nothing);
             }
 
@@ -1204,8 +1204,8 @@ public class TestFSTs : LuceneTestCase
     {
         PositiveIntOutputs outputs = PositiveIntOutputs.Singleton;
         FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.Byte4, outputs).Build();
-        fstCompiler.Add(Util.ToUTF32(CharBuffer.Wrap("slat"), new IntsRefBuilder()), 10L);
-        fstCompiler.Add(Util.ToUTF32(CharBuffer.Wrap("st"), new IntsRefBuilder()), 17L);
+        fstCompiler.Add(Util.ToUTF32("slat", new IntsRefBuilder()), 10L);
+        fstCompiler.Add(Util.ToUTF32("st", new IntsRefBuilder()), 17L);
         FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);
         // Writer w = new OutputStreamWriter(new FileOutputStream("/x/tmp3/out.dot"));
         StringWriter w = new StringWriter();

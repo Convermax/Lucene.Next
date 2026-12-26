@@ -718,7 +718,7 @@ public class Dictionary
         IntsRefBuilder scratch = new IntsRefBuilder();
         foreach (KeyValuePair<string, IntArrayList> entry in affixes.GetEntrySet())
         {
-            Lucene.Util.Fst.Util.ToUTF32(CharBuffer.Wrap(entry.GetKey()), scratch);
+            Lucene.Util.Fst.Util.ToUTF32(entry.GetKey(), scratch);
             IntArrayList entries = entry.GetValue();
             IntsRef output = new IntsRef(entries.Count);
             foreach (IntCursor c in entries)

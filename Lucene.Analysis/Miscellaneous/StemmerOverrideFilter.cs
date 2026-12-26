@@ -189,9 +189,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
             }
             else
             {
-                charsSpare.Grow(length);
-                input.CopyTo(charsSpare.Chars);
-                spare.CopyChars(charsSpare.Chars, 0, length);
+                spare.CopyChars(input);
             }
 
             if (hash.Add(spare.Get()) >= 0)

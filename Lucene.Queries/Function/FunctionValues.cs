@@ -81,7 +81,7 @@ public abstract class FunctionValues
             return false;
         }
 
-        target.CopyChars(CharBuffer.Wrap(s));
+        target.CopyChars(s);
         return true;
     }
 

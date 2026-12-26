@@ -69,7 +69,7 @@ public class TestCharsRef : LuceneTestCase
         }
     }
 
-    private void DoTestSequence(ICharSequence c)
+    private void DoTestSequence(CharsRef c)
     {
         // slice
         AssertEquals("a", c.SubSequence(0, 1).ToString());

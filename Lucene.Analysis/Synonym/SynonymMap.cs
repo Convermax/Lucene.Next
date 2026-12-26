@@ -317,7 +317,7 @@ public class SynonymMap
                 scratch.Length = scratchOutput.Position;
                 // System.out.println("  add input=" + input + " output=" + scratch + " offset=" +
                 // scratch.offset + " length=" + scratch.length + " count=" + count);
-                fstCompiler.Add(Lucene.Util.Fst.Util.ToUTF32(input, scratchIntsRef), scratch.ToBytesRef());
+                fstCompiler.Add(Lucene.Util.Fst.Util.ToUTF32(input.AsSpan(), scratchIntsRef), scratch.ToBytesRef());
             }
 
             FST<BytesRef> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);

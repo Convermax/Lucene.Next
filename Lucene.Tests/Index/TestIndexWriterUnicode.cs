@@ -180,7 +180,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
         for (int iter = 0; iter < num; iter++)
         {
             bool hasIllegal = FillUnicode(buffer, expected, 0, 20);
-            BytesRef utf8 = new BytesRef(CharBuffer.Wrap(buffer, 0, 20));
+            BytesRef utf8 = new BytesRef(buffer.AsSpan(0, 20));
             if (!hasIllegal)
             {
                 byte[] b = new string(buffer, 0, 20).GetBytes(Encoding.UTF8);
@@ -217,7 +217,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
                 chars[len++] = (char)(((ch - 0x0010000) & 0x3FFL) + UnicodeUtil.UniSurLowStart);
             }
 
-            BytesRef utf8 = new BytesRef(CharBuffer.Wrap(chars, 0, len));
+            BytesRef utf8 = new BytesRef(chars.AsSpan(0, len));
             string s1 = new string(chars, 0, len);
             string s2 = Encoding.UTF8.GetString(utf8.Bytes, 0, utf8.Length);
             AssertEquals("codepoint " + ch, s1, s2);

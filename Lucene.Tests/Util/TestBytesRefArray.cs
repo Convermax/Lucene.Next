@@ -23,7 +23,7 @@ public class TestBytesRefArray : LuceneTestCase
             for (int i = 0; i < entries; i++)
             {
                 string randomRealisticUnicodeString = TestUtil.RandomRealisticUnicodeString(random);
-                spare.CopyChars(CharBuffer.Wrap(randomRealisticUnicodeString));
+                spare.CopyChars(randomRealisticUnicodeString);
                 AssertEquals(i + initSize, list.Append(spare.Get()));
                 stringList.Add(randomRealisticUnicodeString);
             }
@@ -72,7 +72,7 @@ public class TestBytesRefArray : LuceneTestCase
             for (int subi = 0; subi < entries; subi++)
             {
                 string randomRealisticUnicodeString = TestUtil.RandomRealisticUnicodeString(random);
-                spare.CopyChars(CharBuffer.Wrap(randomRealisticUnicodeString));
+                spare.CopyChars(randomRealisticUnicodeString);
                 AssertEquals(initSize + subi, list.Append(spare.Get()));
                 stringList.Add(randomRealisticUnicodeString);
             }
@@ -117,7 +117,7 @@ public class TestBytesRefArray : LuceneTestCase
             for (int subi = 0; subi < entries; subi++)
             {
                 string randomRealisticUnicodeString = RandomPicks.RandomFrom(random, values);
-                spare.CopyChars(CharBuffer.Wrap(randomRealisticUnicodeString));
+                spare.CopyChars(randomRealisticUnicodeString);
                 AssertEquals(initSize + subi, list.Append(spare.Get()));
                 stringList.Add(randomRealisticUnicodeString);
             }

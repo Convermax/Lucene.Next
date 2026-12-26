@@ -103,9 +103,9 @@ public sealed class UnicodeUtil
     /// Encode characters from this String, starting at offset for length characters. It is the
     /// responsibility of the caller to make sure that the destination array is large enough.
     /// </summary>
-    public static int UTF16toUTF8(ICharSequence s, int offset, int length, byte[] @out)
+    public static int UTF16toUTF8(ReadOnlySpan<char> s, byte[] @out, int outOffset = 0)
     {
-        return UTF16toUTF8(s.ToString(), offset, length, @out, 0);
+        return outOffset + Encoding.UTF8.GetBytes(s, @out.AsSpan(outOffset));
     }
 
     /// <summary>
@@ -189,18 +189,18 @@ public sealed class UnicodeUtil
      }
      }
      */
-    public static bool ValidUTF16String(ICharSequence s)
+    public static bool ValidUTF16String(ReadOnlySpan<char> s)
     {
         int size = s.Length;
         for (int i = 0; i < size; i++)
         {
-            char ch = s.CharAt(i);
+            char ch = s[i];
             if (ch >= UniSurHighStart && ch <= UniSurHighEnd)
             {
                 if (i < size - 1)
                 {
                     i++;
-                    char nextCH = s.CharAt(i);
+                    char nextCH = s[i];
                     if (nextCH >= UniSurLowStart && nextCH <= UniSurLowEnd)
                     {
                     }

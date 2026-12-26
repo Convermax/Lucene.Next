@@ -1407,7 +1407,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         analyzer.Dispose();
         SynonymMap map = parser.Build();
         analyzer = GetFlattenAnalyzer(parser, true);
-        BytesRef value = Lucene.Util.Fst.Util.Get(map.Fst, Lucene.Util.Fst.Util.ToUTF32(new CharsRef("usa"), new IntsRefBuilder()));
+        BytesRef value = Lucene.Util.Fst.Util.Get(map.Fst, Lucene.Util.Fst.Util.ToUTF32("usa", new IntsRefBuilder()));
         ByteArrayDataInput bytesReader = new ByteArrayDataInput(value.Bytes, value.Offset, value.Length);
         int code = bytesReader.ReadVInt();
         int count = code >>> 1;

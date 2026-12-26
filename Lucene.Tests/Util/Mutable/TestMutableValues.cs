@@ -21,12 +21,12 @@ public class TestMutableValues : LuceneTestCase
         yyy.Exists = false;
         AssertEquality(xxx, yyy);
         xxx.Value.Clear();
-        xxx.Value.CopyChars(CharBuffer.Wrap("zzz"));
+        xxx.Value.CopyChars("zzz");
         xxx.Exists = true;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
         yyy.Value.Clear();
-        yyy.Value.CopyChars(CharBuffer.Wrap("aaa"));
+        yyy.Value.CopyChars("aaa");
         yyy.Exists = true;
         AssertSanity(yyy);
         AssertInEquality(xxx, yyy);

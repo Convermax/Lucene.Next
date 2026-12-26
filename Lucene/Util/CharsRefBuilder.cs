@@ -6,7 +6,7 @@ namespace Lucene.Util;
 /// A builder for <see cref="CharsRef"/> instances.
 /// </summary>
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-public class CharsRefBuilder : IAppendable
+public class CharsRefBuilder
 {
     private static readonly string NullString = "null";
     private readonly CharsRef @ref;
@@ -56,29 +56,15 @@ public class CharsRefBuilder : IAppendable
         @ref.Length = 0;
     }
 
-    public virtual CharsRefBuilder Append(ICharSequence csq)
+    public virtual ReadOnlySpan<char> AsSpan() => @ref.AsSpan();
+
+    public virtual CharsRefBuilder Append(ReadOnlySpan<char> value)
     {
-        if (csq == null)
-        {
-            return Append(NullString);
-        }
-
-        return Append(csq, 0, csq.Length);
-    }
-
-    public virtual CharsRefBuilder Append(ICharSequence csq, int start, int end)
-    {
-        if (csq == null)
-        {
-            return Append(NullString);
-        }
-
-        Grow(@ref.Length + end - start);
-        for (int i = start; i < end; ++i)
-        {
-            SetCharAt(@ref.Length++, csq.CharAt(i));
-        }
-
+        if (value.IsEmpty)
+            return this;
+        Grow(@ref.Length + value.Length);
+        value.CopyTo(@ref.Chars.AsSpan(@ref.Length));
+        @ref.Length += value.Length;
         return this;
     }
 
@@ -135,7 +121,7 @@ public class CharsRefBuilder : IAppendable
     /// <summary>
     /// Appends the given array to this CharsRef
     /// </summary>
-    public virtual IAppendable Append(char[] otherChars, int otherOffset, int otherLength)
+    public virtual CharsRefBuilder Append(char[] otherChars, int otherOffset, int otherLength)
     {
         int newLen = @ref.Length + otherLength;
         Grow(newLen);
@@ -180,18 +166,22 @@ public class CharsRefBuilder : IAppendable
 
     public CharsRefBuilder Append(string? value)
     {
-        return this.Append(CharBuffer.Wrap(value));
+        if (value == null)
+            return Append(NullString.AsSpan());
+        return Append(value.AsSpan());
     }
 
-    public IAppendable Append(string? value, int startIndex, int end)
-    {
-        return this.Append(CharBuffer.Wrap(value), startIndex, end);
-    }
-
-    public IAppendable Append(StringBuilder? value)
+    public CharsRefBuilder Append(string? value, int startIndex, int end)
     {
         if (value == null)
-            return Append(NullString);
+            return Append(NullString.AsSpan());
+        return Append(value.AsSpan(startIndex, end - startIndex));
+    }
+
+    public CharsRefBuilder Append(StringBuilder? value)
+    {
+        if (value == null)
+            return Append(NullString.AsSpan());
         int len = value.Length;
         Grow(@ref.Length + len);
         value.CopyTo(0, @ref.Chars, @ref.Length, len);
@@ -199,10 +189,10 @@ public class CharsRefBuilder : IAppendable
         return this;
     }
 
-    public IAppendable Append(StringBuilder? value, int start, int end)
+    public CharsRefBuilder Append(StringBuilder? value, int start, int end)
     {
         if (value == null)
-            return Append(NullString);
+            return Append(NullString.AsSpan());
         Objects.CheckFromToIndex(start, end, value.Length);
         int len = end - start;
         Grow(@ref.Length + len);
@@ -211,36 +201,8 @@ public class CharsRefBuilder : IAppendable
         return this;
     }
 
-    public IAppendable Append(char[]? value)
+    public CharsRefBuilder Append(char[]? value)
     {
-        return value == null ? Append(NullString) : Append(value, 0, value.Length);
-    }
-
-    IAppendable IAppendable.Append(char value)
-    {
-        return Append(value);
-    }
-
-    /// <summary>
-    /// Appends the given array to this CharsRef
-    /// </summary>
-    IAppendable IAppendable.Append(char[]? value, int startIndex, int count)
-    {
-        return Append(value, startIndex, count);
-    }
-
-    IAppendable IAppendable.Append(string? value)
-    {
-        return Append(value);
-    }
-
-    IAppendable IAppendable.Append(ICharSequence? value, int startIndex, int count)
-    {
-        return Append(value, startIndex, count);
-    }
-
-    IAppendable IAppendable.Append(ICharSequence? value)
-    {
-        return Append(value);
+        return value == null ? Append(NullString.AsSpan()) : Append(value, 0, value.Length);
     }
 }
