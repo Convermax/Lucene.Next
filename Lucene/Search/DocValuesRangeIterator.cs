@@ -25,6 +25,11 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             long v = values.LongValue;
             return v >= min && v <= max;
         });
+        if (skipper == null && values.HasBulkRange)
+        {
+            return new DenseNumericRangeIterator(values, check, 2, min, max);
+        }
+
         return skipper == null ? new DocValuesValueRangeIterator(values, check, 2) : new BulkNumericRangeIterator(values, new SkipBlockRangeIterator(skipper, min, max), check, 2, min, max);
     }
 
@@ -67,6 +72,11 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             long ord = values.OrdValue;
             return ord >= min && ord <= max;
         });
+        if (skipper == null && values.GetOrdsAhead() != null)
+        {
+            return new DenseSortedRangeIterator(values, check, 2, min, max);
+        }
+
         return skipper == null ? new DocValuesValueRangeIterator(values, check, 2) : new BulkSortedRangeIterator(values, new SkipBlockRangeIterator(skipper, min, max), check, 2, min, max);
     }
 
@@ -528,7 +538,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         }
     }
 
-    private sealed class DocValuesValueRangeIterator : DocValuesRangeIterator
+    private class DocValuesValueRangeIterator : DocValuesRangeIterator
     {
         private readonly IOBooleanSupplier predicate;
         private readonly float matchCost;
@@ -544,6 +554,86 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         }
 
         public override float MatchCost => matchCost;
+    }
+
+    /// <summary>
+    /// Not in Java, which looks at the documents one by one where there is no skip index: every document has a value, and the values are compared in
+    /// blocks.
+    /// </summary>
+    private abstract class DenseRangeIterator : DocValuesValueRangeIterator
+    {
+        private readonly DocIdSetIterator values;
+        private FixedBitSet inRange;
+        internal DenseRangeIterator(DocIdSetIterator values, IOBooleanSupplier predicate, float matchCost) : base(values, predicate, matchCost)
+        {
+            this.values = values;
+        }
+
+        internal abstract void RangeIntoBitSet(int from, int to, FixedBitSet bitSet, int offset);
+
+        public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
+        {
+            int from = values.DocID;
+            int to = (int)Math.Min(upTo, values.Cost);
+            if (from < to)
+            {
+                RangeIntoBitSet(from, to, bitSet, offset);
+                values.Advance(to);
+            }
+        }
+
+        public override void ApplyMask(int upTo, FixedBitSet bitSet, int offset)
+        {
+            int length = Math.Min(bitSet.Length, upTo - offset);
+            if (inRange == null || inRange.Length < length)
+            {
+                inRange = new FixedBitSet(length);
+            }
+
+            IntoBitSet(offset + length, inRange, offset);
+            FixedBitSet.AndRange(inRange, 0, bitSet, 0, length);
+            inRange.Clear(0, length);
+            if (values.DocID < upTo)
+            {
+                values.Advance(upTo);
+            }
+        }
+    }
+
+    private sealed class DenseNumericRangeIterator : DenseRangeIterator
+    {
+        private readonly NumericDocValues values;
+        private readonly long min;
+        private readonly long max;
+        internal DenseNumericRangeIterator(NumericDocValues values, IOBooleanSupplier predicate, float matchCost, long min, long max) : base(values, predicate, matchCost)
+        {
+            this.values = values;
+            this.min = min;
+            this.max = max;
+        }
+
+        internal override void RangeIntoBitSet(int from, int to, FixedBitSet bitSet, int offset)
+        {
+            values.RangeIntoBitSet(from, to, min, max, bitSet, offset);
+        }
+    }
+
+    private sealed class DenseSortedRangeIterator : DenseRangeIterator
+    {
+        private readonly SortedDocValues values;
+        private readonly long min;
+        private readonly long max;
+        internal DenseSortedRangeIterator(SortedDocValues values, IOBooleanSupplier predicate, float matchCost, long min, long max) : base(values, predicate, matchCost)
+        {
+            this.values = values;
+            this.min = min;
+            this.max = max;
+        }
+
+        internal override void RangeIntoBitSet(int from, int to, FixedBitSet bitSet, int offset)
+        {
+            values.OrdinalRangeIntoBitSet(from, to, min, max, bitSet, offset);
+        }
     }
 
     private sealed class EmptyRangeIterator : DocValuesRangeIterator

@@ -139,4 +139,10 @@ public abstract class NumericDocValues : DocValuesIterator
             }
         }
     }
+
+    /// <summary>
+    /// Whether every document has a value and <see cref="RangeIntoBitSet"/> compares many of them at once, so that it costs less than a look at every
+    /// thirtieth value.
+    /// </summary>
+    internal virtual bool HasBulkRange => false;
 }

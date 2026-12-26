@@ -60,7 +60,8 @@ public class TestDirectBlock : LuceneTestCase
         IDocValuesRangeSupport support = new SimdVectorizationProvider().DocValuesRangeSupport;
         foreach (int bitsPerValue in DirectWriter.SupportedBitsPerValue)
         {
-            int count = TestUtil.NextInt(Random(), 1, 3000);
+            // up to several times what is compared at once
+            int count = TestUtil.NextInt(Random(), 1, Random().NextBoolean() ? 300 : 12000);
             long[] numbers = Write(dir, "ranges" + bitsPerValue, bitsPerValue, count, 0);
             using IndexInput input = dir.OpenInput("ranges" + bitsPerValue, IOContext.Default);
             IRandomAccessInput slice = input.GetRandomAccessSlice(0, input.Length);
@@ -68,13 +69,31 @@ public class TestDirectBlock : LuceneTestCase
             for (int round = 0; round < 50; round++)
             {
                 int from = Random().NextInt(count), to = TestUtil.NextInt(Random(), from, count), offset = Random().NextInt(from + 1);
-                long a = numbers[Random().NextInt(count)], b = Random().NextInt(10) == 0 ? long.MaxValue : numbers[Random().NextInt(count)];
+                long a = Bound(numbers, bitsPerValue), b = Bound(numbers, bitsPerValue);
                 FixedBitSet found = new FixedBitSet(count - offset);
                 support.RangeIntoBitSet(reader, from, to, Math.Min(a, b), Math.Max(a, b), found, offset);
                 for (int doc = offset; doc < count; doc++)
                     AssertEquals(doc >= from && doc < to && numbers[doc] >= Math.Min(a, b) && numbers[doc] <= Math.Max(a, b), found[doc - offset]);
             }
         }
+    }
+
+    // one of the numbers or next to it, the smallest or the largest of this width, or one that is not of this width
+    private static long Bound(long[] numbers, int bitsPerValue)
+    {
+        long number = numbers[Random().NextInt(numbers.Length)], largest = bitsPerValue == 64 ? long.MaxValue : (1L << bitsPerValue) - 1;
+        return Random().NextInt(12) switch
+        {
+            0 => 0,
+            1 => largest,
+            2 => long.MaxValue,
+            3 => long.MinValue,
+            4 => -1,
+            5 => bitsPerValue == 64 ? number : largest + 1,
+            6 => number == long.MaxValue ? number : number + 1,
+            7 => number == long.MinValue ? number : number - 1,
+            _ => number
+        };
     }
 
     private static void Same(long[] numbers, LongValues reader, int index)

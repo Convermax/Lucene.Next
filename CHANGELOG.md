@@ -21,6 +21,7 @@ What a program notices, version by version. Until 11.0.0 names and the format of
 Faster:
 
 - Merging a sorted index, or segments with deletions, when there are term vectors: a quarter to a third of the time.
+- A range over doc values without an index on them, where every document has a value: a tenth of the time or less.
 
 ## 11.0.0-beta.2 (2026-12-26)
 

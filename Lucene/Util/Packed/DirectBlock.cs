@@ -76,6 +76,7 @@ internal static class DirectBlock
     {
         private const int Near = 16;
         private const int Several = 4;
+        private const int BlocksAtOnce = 64;
 
         private readonly IRandomAccessInput slice;
         private readonly MemorySegmentIndexInput.SingleSegmentImpl? mapped;
@@ -88,6 +89,7 @@ internal static class DirectBlock
         private int run;
         private long[]? values;
         private byte[]? bytes;
+        private byte[]? rangeBytes;
 
         internal Reader(IRandomAccessInput slice, int bitsPerValue, long offset)
         {
@@ -172,6 +174,51 @@ internal static class DirectBlock
             next = start + Size;
             block = values;
             return true;
+        }
+
+        /// <summary>
+        /// Sets the bits of the documents from <c>fromDoc</c> to before <c>toDoc</c> whose value is <c>min</c>, <c>max</c> or between them.
+        /// </summary>
+        internal void RangeIntoBitSet(int fromDoc, int toDoc, long min, long max, FixedBitSet bitSet, int bitOffset)
+        {
+            if (bitsPerValue < 64)
+            {
+                min = Math.Max(min, 0);
+                max = Math.Min(max, (long)mask);
+            }
+
+            if (min > max || fromDoc >= toDoc)
+                return;
+            Span<ulong> matches = stackalloc ulong[BlocksAtOnce];
+            for (int first = fromDoc & -Size; first < toDoc; first += matches.Length * Size)
+            {
+                matches = matches.Slice(0, Math.Min(matches.Length, (toDoc - first + Size - 1) >>> Shift));
+                MatchBlocks(first, toDoc, min, max, matches);
+                if (first < fromDoc)
+                    matches[0] &= ulong.MaxValue << fromDoc;
+                if (toDoc - first < matches.Length * Size)
+                    matches[^1] &= ulong.MaxValue >>> -toDoc;
+                bitSet.OrWords(first - bitOffset, matches);
+            }
+        }
+
+        private void MatchBlocks(int first, int toDoc, long min, long max, Span<ulong> matches)
+        {
+            int blockLength = Size / 8 * bitsPerValue;
+            long position = offset + (first >>> Shift) * (long)blockLength;
+            int length = matches.Length * blockLength;
+            if (mapped?.curSegment is { } segment && position + length + DirectRange.Padding <= segment.ByteSize)
+            {
+                using MemorySegment.Access memory = segment.Open();
+                DirectRange.Match(memory.Get<byte>(position, length + DirectRange.Padding), bitsPerValue, min, max, matches);
+                return;
+            }
+
+            if (rangeBytes == null || rangeBytes.Length < length + DirectRange.Padding)
+                rangeBytes = GC.AllocateUninitializedArray<byte>(length + DirectRange.Padding);
+            // the file may end within the last block. What is behind the last document is masked by the caller
+            slice.ReadBytes(position, rangeBytes, 0, (int)Math.Min(length, ((long)(toDoc - first) * bitsPerValue + 7) >>> 3));
+            DirectRange.Match(rangeBytes, bitsPerValue, min, max, matches);
         }
 
         /// <summary>

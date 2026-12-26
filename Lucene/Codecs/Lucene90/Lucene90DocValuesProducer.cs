@@ -1022,6 +1022,16 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
+        public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+        {
+            if (entry.minValue >= minValue && entry.minValue <= maxValue)
+            {
+                bitSet.Set(fromDoc - offset, toDoc - offset);
+            }
+        }
+
+        internal override bool HasBulkRange => true;
+
         private readonly NumericEntry entry;
         public AnonymousDenseNumericDocValues(int maxDoc, NumericEntry entry) : base(maxDoc)
         {
@@ -1070,6 +1080,25 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
+        public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+        {
+            // the table is in order, so the values of a range have places that follow each other
+            int first = 0, end = table.Length;
+            while (first < end && table[first] < minValue)
+            {
+                first++;
+            }
+
+            while (end > first && table[end - 1] > maxValue)
+            {
+                end--;
+            }
+
+            Lucene90DocValuesProducer.RangeIntoBitSet(values, fromDoc, toDoc, first, end - 1, bitSet, offset);
+        }
+
+        internal override bool HasBulkRange => values is DirectBlock.Reader;
+
         private readonly long[] table;
         private readonly Lucene.Util.LongValues values;
         private readonly IRandomAccessInput slice;
@@ -1110,6 +1139,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             // Bulk range evaluation via DocValuesRangeSupport
             Lucene90DocValuesProducer.RangeIntoBitSet(values, fromDoc, toDoc, minValue, maxValue, bitSet, offset);
         }
+
+        internal override bool HasBulkRange => values is DirectBlock.Reader;
 
         private readonly Lucene.Util.LongValues values;
         private readonly IRandomAccessInput slice;
@@ -1163,6 +1194,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 Lucene90DocValuesProducer.RangeIntoBitSet(decodedValues, fromDoc, toDoc, minValue, maxValue, bitSet, offset);
             }
         }
+
+        internal override bool HasBulkRange => values is DirectBlock.Reader;
 
         private sealed class AnonymousLongValues5(Lucene.Util.LongValues values, long mul, long delta) : Lucene.Util.LongValues
         {

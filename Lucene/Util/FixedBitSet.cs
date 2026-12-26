@@ -342,6 +342,31 @@ public sealed class FixedBitSet : BitSet, IBits
         }
     }
 
+    /// <summary>
+    /// Sets the bits that are set in <c>words</c>, the first of which begins at <c>startBit</c>. That may lie before this set, by less than a word, and the
+    /// last word may end behind it, as long as no bit is set there.
+    /// </summary>
+    internal void OrWords(int startBit, ReadOnlySpan<ulong> words)
+    {
+        long[] bits = this.bits;
+        int wordIndex = startBit >> 6;
+        int bitOffset = startBit & 63;
+        foreach (ulong word in words)
+        {
+            ulong low = word << bitOffset;
+            if (low != 0)
+            {
+                bits[wordIndex] |= (long)low;
+            }
+
+            wordIndex++;
+            if (bitOffset != 0 && word >>> (64 - bitOffset) is not 0 and ulong high)
+            {
+                bits[wordIndex] |= (long)high;
+            }
+        }
+    }
+
     public override bool GetAndSet(int index)
     {
         if (Asserts.Enabled && !(index >= 0 && index < numBits))
