@@ -251,42 +251,6 @@ public class Field : IIndexableField
     /// <exception cref="ArgumentException">if either the name, value or type is null, or if the field's
     ///     type is neither indexed() nor stored(), or if indexed() is false but storeTermVectors() is
     ///     true.</exception>
-    public Field(string name, ICharSequence value, IIndexableFieldType type)
-    {
-        if (name == null)
-        {
-            throw new ArgumentException("name must not be null");
-        }
-
-        if (value == null)
-        {
-            throw new ArgumentException("value must not be null");
-        }
-
-        if (type == null)
-        {
-            throw new ArgumentException("type must not be null");
-        }
-
-        if (type.IsStored == false && type.IndexOptions == IndexOptions.None)
-        {
-            throw new ArgumentException("it doesn't make sense to have a field that is neither indexed nor stored");
-        }
-
-        this.name = name;
-        this.fieldsData = value;
-        this.type = type;
-    }
-
-    /// <summary>
-    /// Create field with String value.
-    /// </summary>
-    /// <param name="name">field name</param>
-    /// <param name="value">string value</param>
-    /// <param name="type">field type</param>
-    /// <exception cref="ArgumentException">if either the name, value or type is null, or if the field's
-    ///     type is neither indexed() nor stored(), or if indexed() is false but storeTermVectors() is
-    ///     true.</exception>
     public Field(string name, string value, IIndexableFieldType type)
     {
         if (name == null)
@@ -326,7 +290,7 @@ public class Field : IIndexableField
             {
                 return sfd;
             }
-            else if (fieldsData is ICharSequence || fieldsData is Number)
+            else if (fieldsData is Number)
             {
                 return fieldsData.ToString();
             }
@@ -352,8 +316,6 @@ public class Field : IIndexableField
             }
         }
     }
-
-    public virtual ICharSequence CharSequenceValue => fieldsData is ICharSequence ? (ICharSequence)fieldsData : CharBuffer.Wrap(StringValue);
 
     /// <summary>
     /// The value of the field as a Reader, or null. If null, the String value or binary value is used.

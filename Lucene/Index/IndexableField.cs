@@ -40,10 +40,6 @@ public interface IIndexableField
     /// Non-null if this field has a string value
     /// </summary>
     string StringValue { get; }
-    /// <summary>
-    /// Non-null if this field has a string value
-    /// </summary>
-    ICharSequence CharSequenceValue => CharBuffer.Wrap(StringValue);
 
     /// <summary>
     /// Non-null if this field has a Reader value

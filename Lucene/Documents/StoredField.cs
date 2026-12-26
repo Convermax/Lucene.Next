@@ -134,17 +134,6 @@ public class StoredField : Field
     {
     }
 
-    /// <summary>
-    /// Expert: allows you to customize the <see cref="Lucene.Documents.FieldType"/>.
-    /// </summary>
-    /// <param name="name">field name</param>
-    /// <param name="value">CharSequence value</param>
-    /// <param name="type">custom <see cref="Lucene.Documents.FieldType"/> for this field</param>
-    /// <exception cref="ArgumentException">if the field name, value or type is null.</exception>
-    public StoredField(string name, ICharSequence value, FieldType type) : base(name, value, type)
-    {
-    }
-
     // TODO: not great but maybe not a big problem?
     /// <summary>
     /// Create a stored-only field with the given integer value.
