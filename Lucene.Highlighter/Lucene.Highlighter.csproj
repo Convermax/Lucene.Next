@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>preview</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Lucene\Lucene.csproj" />
+    <ProjectReference Include="..\Lucene.Memory\Lucene.Memory.csproj" />
+    <ProjectReference Include="..\Lucene.Queries\Lucene.Queries.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Lucene.Tests.Highlighter" />
+  </ItemGroup>
+</Project>

@@ -49,6 +49,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Memory", "Lucene.Mem
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Tests.Memory", "Lucene.Tests.Memory\Lucene.Tests.Memory.csproj", "{B8D4F923-6E5A-4C2F-9D30-A2E5C7F14B63}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Highlighter", "Lucene.Highlighter\Lucene.Highlighter.csproj", "{31A1BA76-3589-4F0C-BC91-F92B8322DDDE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -335,6 +337,18 @@ Global
 		{B8D4F923-6E5A-4C2F-9D30-A2E5C7F14B63}.Release|x64.Build.0 = Release|Any CPU
 		{B8D4F923-6E5A-4C2F-9D30-A2E5C7F14B63}.Release|x86.ActiveCfg = Release|Any CPU
 		{B8D4F923-6E5A-4C2F-9D30-A2E5C7F14B63}.Release|x86.Build.0 = Release|Any CPU
+		{31A1BA76-3589-4F0C-BC91-F92B8322DDDE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{31A1BA76-3589-4F0C-BC91-F92B8322DDDE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{31A1BA76-3589-4F0C-BC91-F92B8322DDDE}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{31A1BA76-3589-4F0C-BC91-F92B8322DDDE}.Debug|x64.Build.0 = Debug|Any CPU
+		{31A1BA76-3589-4F0C-BC91-F92B8322DDDE}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{31A1BA76-3589-4F0C-BC91-F92B8322DDDE}.Debug|x86.Build.0 = Debug|Any CPU
+		{31A1BA76-3589-4F0C-BC91-F92B8322DDDE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{31A1BA76-3589-4F0C-BC91-F92B8322DDDE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{31A1BA76-3589-4F0C-BC91-F92B8322DDDE}.Release|x64.ActiveCfg = Release|Any CPU
+		{31A1BA76-3589-4F0C-BC91-F92B8322DDDE}.Release|x64.Build.0 = Release|Any CPU
+		{31A1BA76-3589-4F0C-BC91-F92B8322DDDE}.Release|x86.ActiveCfg = Release|Any CPU
+		{31A1BA76-3589-4F0C-BC91-F92B8322DDDE}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
