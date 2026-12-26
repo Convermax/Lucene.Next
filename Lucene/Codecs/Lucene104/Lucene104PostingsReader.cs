@@ -354,9 +354,9 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         private int position;
         // value of docBufferUpto on the last doc ID when positions have been read
         private int posDocBufferUpto;
-        // how many positions "behind" we are; nextPosition must
-        // skip these to "catch up":
-        private int posPendingCount;
+        // Where the positions of the last doc whose positions were asked for end, counted from the beginning of the decoded block: behind its end if they are
+        // in a later one. Java counts how many positions "behind" we are, and has to write that down for each position
+        private int posEnd;
         // File pointer where the last (vInt encoded) pos delta
         // block is.  We need this to know whether to bulk
         // decode vs vInt decode the block:
@@ -462,8 +462,8 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             int room = blocks ? BlockSize : Math.Min(BlockSize, docFreq + 16 & ~15);
             if (docBuffer.Length < room)
             {
-                // Reuse docBuffer for cumulative pop counts of the words of the bit set.
-                docBuffer = docCumulativeWordPopCounts = new int[room];
+                // Reuse docBuffer for cumulative pop counts of the words of the bit set. It is longer than a block by what FixedBitSet.IntoArray writes at once
+                docBuffer = docCumulativeWordPopCounts = new int[blocks ? BlockSize + 80 : room];
                 if (needsFreq)
                 {
                     freqBuffer = new int[room];
@@ -549,7 +549,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             level1PayEndFP = payTermStartFP;
             level0PosEndFP = posTermStartFP;
             level0PayEndFP = payTermStartFP;
-            posPendingCount = 0;
+            posEnd = BlockSize;
             payloadByteUpto = 0;
             if (termState.TotalTermFreq < BlockSize)
             {
@@ -831,7 +831,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 if (level0PosEndFP >= posIn.FilePointer)
                 {
                     posIn.Seek(level0PosEndFP);
-                    posPendingCount = level0BlockPosUpto;
+                    posEnd = BlockSize + level0BlockPosUpto;
                     if (payIn != null)
                     {
                         if (Asserts.Enabled && !(level0PayEndFP >= payIn.FilePointer))
@@ -846,7 +846,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 {
                     if (Asserts.Enabled && !(freqFP == -1L))
                         throw new InvalidOperationException("freqFP==-1L");
-                    posPendingCount += freqSums[BlockSize] - freqSums[posDocBufferUpto];
+                    posEnd += freqSums[BlockSize] - freqSums[posDocBufferUpto];
                 }
             }
 
@@ -934,12 +934,12 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         {
             // If nextBlockPosFP is less than the current FP, it means that the block of positions for
             // the first docs of the next block are already decoded. In this case we just accumulate
-            // frequencies into posPendingCount instead of seeking backwards and decoding the same pos
+            // frequencies into posEnd instead of seeking backwards and decoding the same pos
             // block again.
             if (posFP >= posIn.FilePointer)
             {
                 posIn.Seek(posFP);
-                posPendingCount = posUpto;
+                posEnd = BlockSize + posUpto;
                 if (payIn != null)
                 {
                     // needs payloads or offsets
@@ -953,7 +953,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
             else
             {
-                posPendingCount += freqSums[BlockSize] - freqSums[posDocBufferUpto];
+                posEnd += freqSums[BlockSize] - freqSums[posDocBufferUpto];
             }
         }
 
@@ -1118,7 +1118,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
         public override int NextDoc()
         {
-            if (doc == level0LastDocID || needsRefilling)
+            if (this.doc == level0LastDocID || needsRefilling)
             {
                 if (needsRefilling)
                 {
@@ -1128,24 +1128,44 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 else
                 {
                     Read(Step.ToNextBlock);
+                    if (encoding == DeltaEncoding.Unary)
+                    {
+                        ListDocuments();
+                    }
                 }
             }
 
-            switch (encoding)
+            // In a variable of its own, here and in Advance: to read the field again, right after it was written, would take as long as the rest of the step
+            int doc;
+            if (encoding == DeltaEncoding.Packed)
             {
-                case DeltaEncoding.Packed:
-                    doc = docBuffer[docBufferUpto];
-                    break;
-                case DeltaEncoding.Unary:
-                    int next = docBitSet.NextSetBit(doc - docBitSetBase + 1);
-                    if (Asserts.Enabled && !(next != NoMoreDocs))
-                        throw new InvalidOperationException("next!=NO_MORE_DOCS");
-                    doc = docBitSetBase + next;
-                    break;
+                doc = docBuffer[docBufferUpto];
+            }
+            else
+            {
+                int next = docBitSet.NextSetBit(this.doc - docBitSetBase + 1);
+                if (Asserts.Enabled && !(next != NoMoreDocs))
+                    throw new InvalidOperationException("next!=NO_MORE_DOCS");
+                doc = docBitSetBase + next;
             }
 
             ++docBufferUpto;
-            return this.doc;
+            return this.doc = doc;
+        }
+
+        /// <summary>
+        /// Makes a list of a bit set. Who steps from the end of a block into the next one takes every document, and it is quicker to find all of them at once
+        /// than one bit after the other. A block without gaps stays as it is, for <see cref="DocIDRunEnd"/>.
+        /// </summary>
+        private void ListDocuments()
+        {
+            int length = level0LastDocID + 1 - docBitSetBase;
+            if (length > BlockSize)
+            {
+                // the array was in use for the sums that go with a bit set
+                docBitSet.IntoArray(0, length, docBitSetBase, docBuffer);
+                encoding = DeltaEncoding.Packed;
+            }
         }
 
         public override int Advance(int target)
@@ -1156,28 +1176,36 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 needsRefilling = false;
             }
 
+            int doc;
             switch (encoding)
             {
                 case DeltaEncoding.Packed:
                     {
                         int next = VectorUtil.FindNextGEQ(docBuffer, target, docBufferUpto, docBufferSize);
-                        this.doc = docBuffer[next];
+                        doc = docBuffer[next];
                         docBufferUpto = next + 1;
                     }
 
                     break;
-                case DeltaEncoding.Unary:
+                default:
                     {
-                        int next = docBitSet.NextSetBit(target - docBitSetBase);
-                        if (Asserts.Enabled && !(next != NoMoreDocs))
-                            throw new InvalidOperationException("next!=NO_MORE_DOCS");
-                        this.doc = docBitSetBase + next;
+                        // The search for the next bit is written out, because what it looks at last is needed once more
+                        long[] bits = docBitSet.Bits;
+                        int next = target - docBitSetBase, wordIndex = next >> 6;
+                        long rest = bits[wordIndex] >>> next;
+                        while (rest == 0)
+                        {
+                            // the last document of the block is there, so there is one more word
+                            rest = bits[++wordIndex];
+                            next = wordIndex << 6;
+                        }
+
+                        doc = docBitSetBase + next + BitOperations.TrailingZeroCount(rest);
                         if (needsFreq)
                         {
-                            int wordIndex = next >> 6;
                             // Take the cumulative pop count for the given word, and subtract bits on the left of
                             // the current doc.
-                            docBufferUpto = 1 + docCumulativeWordPopCounts[wordIndex] - LongUtils.BitCount(docBitSet.Bits[wordIndex] >>> next);
+                            docBufferUpto = 1 + docCumulativeWordPopCounts[wordIndex] - LongUtils.BitCount(rest);
                         }
                         else
                         {
@@ -1192,7 +1220,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                     break;
             }
 
-            return doc;
+            return this.doc = doc;
         }
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
@@ -1560,24 +1588,23 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
         }
 
-        private void SkipPositions(int freq)
+        /// <summary>
+        /// Skips positions now, up to where in the decoded block, or behind it, those of the current document begin.
+        /// </summary>
+        private void SkipPositions(int start)
         {
-            // Skip positions now:
-            int toSkip = posPendingCount - freq;
-            int leftInBlock = BlockSize - posBufferUpto;
-            if (toSkip < leftInBlock)
+            if (start < BlockSize)
             {
-                int end = posBufferUpto + toSkip;
                 if (needsPayloads)
                 {
-                    payloadByteUpto += SumOverRange(payloadLengthBuffer, posBufferUpto, end);
+                    payloadByteUpto += SumOverRange(payloadLengthBuffer, posBufferUpto, start);
                 }
 
-                posBufferUpto = end;
+                posBufferUpto = start;
             }
             else
             {
-                toSkip -= leftInBlock;
+                int toSkip = start - BlockSize;
                 while (toSkip >= BlockSize)
                 {
                     if (Asserts.Enabled && !(posIn.FilePointer != lastPosBlockFP))
@@ -1605,6 +1632,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 }
 
                 RefillPositions();
+                posEnd -= start - toSkip;
                 if (needsPayloads)
                 {
                     payloadByteUpto = SumOverRange(payloadLengthBuffer, 0, toSkip);
@@ -1745,15 +1773,17 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         private void AccumulatePendingPositions()
         {
             // trigger lazy decoding of freqs
-            int freq = Freq;
-            posPendingCount += freqSums[docBufferUpto] - freqSums[posDocBufferUpto];
-            posDocBufferUpto = docBufferUpto;
-            if (Asserts.Enabled && !(posPendingCount > 0))
-                throw new InvalidOperationException("posPendingCount>0");
-            if (posPendingCount > freq)
+            DecodeFreqs();
+            int[] sums = freqSums;
+            int docUpto = docBufferUpto, sum = sums[docUpto], freq = sum - sums[docUpto - 1];
+            posEnd += sum - sums[posDocBufferUpto];
+            posDocBufferUpto = docUpto;
+            if (Asserts.Enabled && !(posEnd - posBufferUpto > 0))
+                throw new InvalidOperationException("posEnd-posBufferUpto>0");
+            int start = posEnd - freq;
+            if (start != posBufferUpto)
             {
-                SkipPositions(freq);
-                posPendingCount = freq;
+                SkipPositions(start);
             }
         }
 
@@ -1785,6 +1815,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
             if (Asserts.Enabled && !(posDocBufferUpto <= docBufferUpto))
                 throw new InvalidOperationException("posDocBufferUpto<=docBufferUpto");
+            int position = this.position;
             if (posDocBufferUpto != docBufferUpto)
             {
                 // First position we're reading on this doc
@@ -1797,6 +1828,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             {
                 RefillPositions();
                 posBufferUpto = 0;
+                posEnd -= BlockSize;
             }
 
             position += posDeltaBuffer[posBufferUpto];
@@ -1806,8 +1838,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
 
             posBufferUpto++;
-            posPendingCount--;
-            return position;
+            return this.position = position;
         }
 
         /// <summary>
@@ -1824,30 +1855,29 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         {
             DecodeFreqs();
             int[] sums = freqSums, deltas = posDeltaBuffer;
-            int before = sums[docBufferUpto - 1], freq = sums[docBufferUpto] - before, skipped = posPendingCount + before - sums[posDocBufferUpto];
+            int docUpto = docBufferUpto, sum = sums[docUpto], freq = sum - sums[docUpto - 1];
             if (positions.Length < freq + 2 * Vector128<int>.Count)
             {
                 positions = new int[ArrayUtil.Oversize(freq + 2 * Vector128<int>.Count, sizeof(int))];
             }
 
-            posDocBufferUpto = docBufferUpto;
-            int from = posBufferUpto + skipped;
+            posEnd += sum - sums[posDocBufferUpto];
+            posDocBufferUpto = docUpto;
+            int from = posEnd - freq;
             if (freq <= Vector128<int>.Count && from <= BlockSize - Vector128<int>.Count)
             {
                 // Nearly always, and without a branch for how many they are: each number is added to the next one, then each two to the next two
-                Vector128<int> sum = Vector128.Create(deltas, from);
-                sum += Vector128.Shuffle(sum, Vector128.Create(4, 0, 1, 2));
-                sum += Vector128.Shuffle(sum, Vector128.Create(4, 4, 0, 1));
+                Vector128<int> ends = Vector128.Create(deltas, from);
+                ends += Vector128.Shuffle(ends, Vector128.Create(4, 0, 1, 2));
+                ends += Vector128.Shuffle(ends, Vector128.Create(4, 4, 0, 1));
                 Vector128<int> none = Vector128.Create(int.MaxValue);
-                Vector128.ConditionalSelect(Vector128.LessThan(Vector128<int>.Indices, Vector128.Create(freq)), sum, none).CopyTo(positions);
+                Vector128.ConditionalSelect(Vector128.LessThan(Vector128<int>.Indices, Vector128.Create(freq)), ends, none).CopyTo(positions);
                 none.CopyTo(positions, Vector128<int>.Count);
-                posPendingCount = 0;
                 posBufferUpto = from + freq;
                 return freq;
             }
 
-            posPendingCount = skipped + freq;
-            SkipPositions(freq);
+            SkipPositions(from);
             from = posBufferUpto;
             for (int i = 0, position = 0; i < freq; i++)
             {
@@ -1855,13 +1885,13 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 {
                     RefillPositions();
                     from = 0;
+                    posEnd -= BlockSize;
                 }
 
                 position += deltas[from++];
                 positions[i] = position;
             }
 
-            posPendingCount = 0;
             posBufferUpto = from;
             Vector128.Create(int.MaxValue).CopyTo(positions, freq);
             return freq;
