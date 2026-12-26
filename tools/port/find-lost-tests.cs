@@ -173,7 +173,7 @@ foreach (JavaClass c in allClasses.OrderBy(x => x.Module, StringComparer.Ordinal
         }
 
         checkedCount++;
-        if (!HasDiscoveredMethod(c, owner, method, hasParametersFactory, discovered, renamedMethods))
+        if (!HasDiscoveredMethod(c, owner, method, hasParametersFactory, discovered, renamedMethods, byFull))
             lost.Add(owner == c
                 ? $"{c.Module}\t{c.FullName}.{method}"
                 : $"{c.Module}\t{c.FullName}.{method} (inherited from {owner.SimpleName})");
@@ -196,7 +196,7 @@ static bool IsExcludedClass(JavaClass c, Dictionary<string, string> excludedClas
     return false;
 }
 
-static bool HasDiscoveredMethod(JavaClass c, JavaClass owner, string method, bool hasParametersFactory, Dictionary<string, HashSet<string>> discovered, Dictionary<string, string> renamedMethods)
+static bool HasDiscoveredMethod(JavaClass c, JavaClass owner, string method, bool hasParametersFactory, Dictionary<string, HashSet<string>> discovered, Dictionary<string, string> renamedMethods, Dictionary<string, JavaClass> byFull)
 {
     string? renamed = renamedMethods.GetValueOrDefault($"{c.FullName}.{method}")
         ?? renamedMethods.GetValueOrDefault($"{owner.FullName}.{method}");
@@ -209,20 +209,18 @@ static bool HasDiscoveredMethod(JavaClass c, JavaClass owner, string method, boo
             return Matches(methods);
     }
 
-    // Parameterized Java classes (@ParametersFactory) are expanded into suffixed C# subclasses.
-    if (hasParametersFactory)
+    // Parameterized Java classes (@ParametersFactory) are expanded into suffixed C# subclasses, and each of them has to have the test.
+    // TestUnifiedHighlighterMTQPostings is one of TestUnifiedHighlighterMTQ and not of TestUnifiedHighlighter: the longest name counts.
+    if (!hasParametersFactory) return false;
+    string[] names = [.. CandidateNames(c)];
+    bool IsVariant(string discClass)
     {
-        foreach (string candidate in CandidateNames(c))
-        {
-            foreach ((string discClass, HashSet<string> methods) in discovered)
-            {
-                if (discClass.StartsWith(candidate, StringComparison.OrdinalIgnoreCase) && Matches(methods))
-                    return true;
-            }
-        }
+        string? name = names.FirstOrDefault(n => discClass.StartsWith(n, StringComparison.Ordinal));
+        return name != null && !byFull.Values.Any(other => other != c && CandidateNames(other).Any(n => n.Length > name.Length && discClass.StartsWith(n, StringComparison.Ordinal)));
     }
 
-    return false;
+    HashSet<string>[] variants = [.. discovered.Where(d => IsVariant(d.Key)).Select(d => d.Value)];
+    return variants.Length > 0 && variants.All(Matches);
 }
 
 static IEnumerable<string> CandidateNames(JavaClass c)
@@ -339,6 +337,7 @@ static List<(string Module, bool IsSrcTest, string JavaPath, string Source)> Loa
         }
     }
 
+    if (fromDisk.Count == 0) throw Stop($"no tests of Java in {lucene}");
     return fromDisk;
 }
 

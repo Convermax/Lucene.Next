@@ -504,7 +504,7 @@ public class TestContextQuery : LuceneTestCase
             }
             else
             {
-                return o1.output.CompareTo(o2.output);
+                return string.CompareOrdinal(o1.output, o2.output);
             }
         }
     }
