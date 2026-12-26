@@ -35,14 +35,6 @@ public sealed class NumericUtils
     }
 
     /// <summary>
-    /// Converts IEEE 754 representation of a double to sortable order (or back to the original)
-    /// </summary>
-    private static long SortableDoubleBits(object value)
-    {
-        throw new NotImplementedException();
-    }
-
-    /// <summary>
     /// Converts a sortable <c>long</c> back to a <c>double</c>.
     /// </summary>
     /// <seealso cref="DoubleToSortableLong"/>
