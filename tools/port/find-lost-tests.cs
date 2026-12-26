@@ -60,7 +60,6 @@ Dictionary<string, string> excludedClasses = new(StringComparer.Ordinal)
     ["Lucene.Internal.Vectorization.TestNativeVectorUtilSupport"] = "Panama native vectorization is not ported",
     ["Lucene.Util.TestClassLoaderUtils"] = "tests Java ClassLoader hierarchy",
     ["Lucene.Misc.Store.TestDirectIODirectoryCopyFrom"] = "DirectIODirectory is not ported",
-    ["Lucene.Tests.Util.LuceneTestCaseJupiter"] = "JUnit Jupiter base class",
     ["Lucene.Tests.Util.TestLuceneTestCaseParentSanity"] = "checks JUnit package imports",
 };
 
@@ -68,6 +67,7 @@ Dictionary<string, string> excludedMethods = new(StringComparer.OrdinalIgnoreCas
 {
     ["Lucene.Analysis.CharFilters.TestMappingCharFilter.testReaderReset"] = ".NET TextReader has no Reset()",
     ["Lucene.Codecs.Lucene90.TestLucene90StoredFieldsFormatHighCompression.testInvalidOptions"] = "C# enum Mode cannot be null",
+    ["Lucene.Tests.Util.LuceneTestCaseJupiter.verifyTestAssertionStatus"] = "JUnit Jupiter base-class assertion check",
 };
 
 // Renames where C# forbids a method sharing its enclosing class name (beyond the standard Do<Method> prefix).
@@ -137,80 +137,53 @@ foreach (JavaClass c in allClasses)
     list.Add(c);
 }
 
-// Build reverse inheritance edges so abstract classes can check all concrete subclasses.
-Dictionary<JavaClass, List<JavaClass>> subclasses = [];
-foreach (JavaClass c in allClasses)
-{
-    if (c.ExtendsSimple == null) continue;
-    JavaClass? parent = ResolveParent(c, byFull, bySimple);
-    if (parent == null) continue;
-    if (!subclasses.TryGetValue(parent, out List<JavaClass>? kids))
-        subclasses[parent] = kids = [];
-    kids.Add(c);
-}
-
 List<string> lost = [];
 int checkedCount = 0;
 int excludedCount = 0;
-int noSubclassSkipped = 0;
 
 foreach (JavaClass c in allClasses.OrderBy(x => x.Module, StringComparer.Ordinal).ThenBy(x => x.FullName, StringComparer.Ordinal))
 {
-    if (c.Methods.Count == 0) continue;
+    if (!c.IsSrcTest || c.IsAbstract) continue;
+
+    Dictionary<string, JavaClass> effective = new(StringComparer.Ordinal);
+    HashSet<JavaClass> seen = [];
+    bool hasParametersFactory = false;
+    for (JavaClass? cur = c; cur != null && seen.Add(cur); cur = cur.ExtendsSimple != null ? ResolveParent(cur, byFull, bySimple) : null)
+    {
+        if (cur.HasParametersFactory) hasParametersFactory = true;
+        foreach (string method in cur.Methods)
+            effective.TryAdd(method, cur);
+    }
+
+    if (effective.Count == 0) continue;
     if (IsExcludedClass(c, excludedClasses))
     {
-        excludedCount += c.Methods.Count;
+        excludedCount += effective.Count;
         continue;
     }
 
-    if (c.IsAbstract)
+    foreach ((string method, JavaClass owner) in effective.OrderBy(kv => kv.Key, StringComparer.Ordinal))
     {
-        List<JavaClass> concretes = ConcreteSubclasses(c, subclasses)
-            .Where(sub => sub.IsSrcTest && !IsExcludedClass(sub, excludedClasses))
-            .ToList();
-        if (concretes.Count == 0)
+        string key = $"{c.FullName}.{method}";
+        string ownerKey = $"{owner.FullName}.{method}";
+        if (excludedMethods.ContainsKey(key) || excludedMethods.ContainsKey(ownerKey))
         {
-            noSubclassSkipped += c.Methods.Count;
+            excludedCount++;
             continue;
         }
 
-        foreach (string method in c.Methods.Order(StringComparer.Ordinal))
-        {
-            string key = $"{c.FullName}.{method}";
-            if (excludedMethods.ContainsKey(key))
-            {
-                excludedCount++;
-                continue;
-            }
-
-            checkedCount++;
-            bool found = concretes.Any(sub => HasDiscoveredMethod(sub, method, discovered, renamedMethods));
-            if (!found)
-                lost.Add($"{c.Module}\t{c.FullName}.{method} (abstract; {concretes.Count} concrete subclass(es))");
-        }
-    }
-    else if (c.IsSrcTest)
-    {
-        foreach (string method in c.Methods.Order(StringComparer.Ordinal))
-        {
-            string key = $"{c.FullName}.{method}";
-            if (excludedMethods.ContainsKey(key))
-            {
-                excludedCount++;
-                continue;
-            }
-
-            checkedCount++;
-            if (!HasDiscoveredMethod(c, method, discovered, renamedMethods))
-                lost.Add($"{c.Module}\t{c.FullName}.{method}");
-        }
+        checkedCount++;
+        if (!HasDiscoveredMethod(c, owner, method, hasParametersFactory, discovered, renamedMethods))
+            lost.Add(owner == c
+                ? $"{c.Module}\t{c.FullName}.{method}"
+                : $"{c.Module}\t{c.FullName}.{method} (inherited from {owner.SimpleName})");
     }
 }
 
 foreach (string line in lost)
     Console.WriteLine(line);
 
-Console.WriteLine($"{lost.Count} lost tests ({checkedCount} checked across {projectsListed} projects, {excludedCount} left out on purpose, {noSubclassSkipped} abstract base methods with no concrete subclass)");
+Console.WriteLine($"{lost.Count} lost tests ({checkedCount} checked across {projectsListed} projects, {excludedCount} left out on purpose)");
 return lost.Count == 0 ? 0 : 1;
 
 static bool IsExcludedClass(JavaClass c, Dictionary<string, string> excludedClasses)
@@ -223,10 +196,10 @@ static bool IsExcludedClass(JavaClass c, Dictionary<string, string> excludedClas
     return false;
 }
 
-static bool HasDiscoveredMethod(JavaClass c, string method, Dictionary<string, HashSet<string>> discovered, Dictionary<string, string> renamedMethods)
+static bool HasDiscoveredMethod(JavaClass c, JavaClass owner, string method, bool hasParametersFactory, Dictionary<string, HashSet<string>> discovered, Dictionary<string, string> renamedMethods)
 {
-    string key = $"{c.FullName}.{method}";
-    string? renamed = renamedMethods.GetValueOrDefault(key);
+    string? renamed = renamedMethods.GetValueOrDefault($"{c.FullName}.{method}")
+        ?? renamedMethods.GetValueOrDefault($"{owner.FullName}.{method}");
     bool Matches(HashSet<string> methods) =>
         methods.Contains(method) || methods.Contains("Do" + method) || (renamed != null && methods.Contains(renamed));
 
@@ -237,7 +210,7 @@ static bool HasDiscoveredMethod(JavaClass c, string method, Dictionary<string, H
     }
 
     // Parameterized Java classes (@ParametersFactory) are expanded into suffixed C# subclasses.
-    if (c.HasParametersFactory)
+    if (hasParametersFactory)
     {
         foreach (string candidate in CandidateNames(c))
         {
@@ -291,27 +264,6 @@ static JavaClass? ResolveParent(JavaClass c, Dictionary<string, JavaClass> byFul
     }
 
     return null;
-}
-
-static List<JavaClass> ConcreteSubclasses(JavaClass root, Dictionary<JavaClass, List<JavaClass>> subclasses)
-{
-    List<JavaClass> result = [];
-    HashSet<JavaClass> seen = [root];
-    Queue<JavaClass> queue = new();
-    queue.Enqueue(root);
-    while (queue.Count > 0)
-    {
-        JavaClass cur = queue.Dequeue();
-        if (!subclasses.TryGetValue(cur, out List<JavaClass>? kids)) continue;
-        foreach (JavaClass kid in kids)
-        {
-            if (!seen.Add(kid)) continue;
-            if (!kid.IsAbstract) result.Add(kid);
-            queue.Enqueue(kid);
-        }
-    }
-
-    return result;
 }
 
 static List<(string Module, bool IsSrcTest, string JavaPath, string Source)> LoadJavaFiles(
