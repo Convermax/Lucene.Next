@@ -106,7 +106,7 @@ public class DiversifyingChildrenByteKnnVectorQuery : KnnByteVectorQuery
     {
         StringBuilder buffer = new StringBuilder();
         buffer.Append(GetType().GetSimpleName() + ":");
-        buffer.Append(this.field + "[" + query[0] + ",...]");
+        buffer.Append(this.field + "[" + (sbyte)query[0] + ",...]");
         buffer.Append("[" + k + "]");
         if (this.filter != null)
         {

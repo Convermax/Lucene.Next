@@ -105,7 +105,7 @@ public class KnnByteVectorQuery : AbstractKnnVectorQuery
     {
         StringBuilder buffer = new StringBuilder();
         buffer.Append(GetType().GetSimpleName() + ":");
-        buffer.Append(this.field + "[" + target[0] + ",...]");
+        buffer.Append(this.field + "[" + (sbyte)target[0] + ",...]");
         buffer.Append("[" + k + "]");
         if (this.filter != null)
         {
