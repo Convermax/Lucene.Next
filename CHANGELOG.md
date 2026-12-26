@@ -54,6 +54,7 @@ Repaired:
 
 - `Lucene.Support.BreakIterator` finds words, sentences and lines as the JDK 25 does, but for rare chains of punctuation. Analyzers that split texts into sentences first are affected.
 - An application holding a class that could not be loaded, of whatever library, could not use Lucene at all: `ReflectionTypeLoadException` from the first index it opened.
+- Numbers in a text with a comma in them, such as the boost in `word|1,5` or the setting of a filter: an error, as in Java. `1,5` was 15. The slop in `"a b"~2,` is none, as in Java.
 - Documents that are added while another thread commits could get into that commit although it had begun before them. A race, which Java has too.
 - Segments with more than 2,147,482,624 documents: their deletions can be written, and `CheckIndex` does not call them broken any more. Java fails there.
 

@@ -166,12 +166,12 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
         else if (type == TypeFloat)
         {
             scratchUTF16.CopyUTF8Bytes(scratch.Bytes, value.Length, scratch.Length - value.Length);
-            visitor.FloatField(fieldInfo, float.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture));
+            visitor.FloatField(fieldInfo, float.Parse(scratchUTF16.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture));
         }
         else if (type == TypeDouble)
         {
             scratchUTF16.CopyUTF8Bytes(scratch.Bytes, value.Length, scratch.Length - value.Length);
-            visitor.DoubleField(fieldInfo, double.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture));
+            visitor.DoubleField(fieldInfo, double.Parse(scratchUTF16.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture));
         }
     }
 

@@ -71,7 +71,7 @@ public abstract class DoubleDocValues : FunctionValues
         }
         else
         {
-            lower = double.Parse(lowerVal, CultureInfo.InvariantCulture);
+            lower = double.Parse(lowerVal, NumberStyles.Float, CultureInfo.InvariantCulture);
         }
 
         if (upperVal == null)
@@ -80,7 +80,7 @@ public abstract class DoubleDocValues : FunctionValues
         }
         else
         {
-            upper = double.Parse(upperVal, CultureInfo.InvariantCulture);
+            upper = double.Parse(upperVal, NumberStyles.Float, CultureInfo.InvariantCulture);
         }
 
         double l = lower;

@@ -418,7 +418,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
-                value[i] = float.Parse(floatStrings[i], CultureInfo.InvariantCulture);
+                value[i] = float.Parse(floatStrings[i], NumberStyles.Float, CultureInfo.InvariantCulture);
             }
         }
 
@@ -639,7 +639,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
-                value[i] = (byte)(int)float.Parse(floatStrings[i], CultureInfo.InvariantCulture);
+                value[i] = (byte)(int)float.Parse(floatStrings[i], NumberStyles.Float, CultureInfo.InvariantCulture);
             }
         }
 

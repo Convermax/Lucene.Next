@@ -361,7 +361,7 @@ public class SimpleWKTShapeParser
             {
                 try
                 {
-                    return double.Parse(stream.StringValue, CultureInfo.InvariantCulture);
+                    return double.Parse(stream.StringValue, NumberStyles.Float, CultureInfo.InvariantCulture);
                 }
                 catch (Exception e) when (e is FormatException or OverflowException)
                 {

@@ -139,7 +139,7 @@ public class DOMUtils
     public static float GetAttribute(XmlElement element, string attributeName, float deflt)
     {
         string result = element.GetAttribute(attributeName);
-        return string.IsNullOrEmpty(result) ? deflt : float.Parse(result, CultureInfo.InvariantCulture);
+        return string.IsNullOrEmpty(result) ? deflt : float.Parse(result, NumberStyles.Float, CultureInfo.InvariantCulture);
     }
 
     public static int GetAttribute(XmlElement element, string attributeName, int deflt)

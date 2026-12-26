@@ -30,12 +30,12 @@ public class PointRangeQueryBuilder : IQueryBuilder
                     upperTerm == null ? long.MaxValue : long.Parse(upperTerm, CultureInfo.InvariantCulture)),
                 "double" => DoublePoint.NewRangeQuery(
                     field,
-                    lowerTerm == null ? double.NegativeInfinity : double.Parse(lowerTerm, CultureInfo.InvariantCulture),
-                    upperTerm == null ? double.PositiveInfinity : double.Parse(upperTerm, CultureInfo.InvariantCulture)),
+                    lowerTerm == null ? double.NegativeInfinity : double.Parse(lowerTerm, NumberStyles.Float, CultureInfo.InvariantCulture),
+                    upperTerm == null ? double.PositiveInfinity : double.Parse(upperTerm, NumberStyles.Float, CultureInfo.InvariantCulture)),
                 "float" => FloatPoint.NewRangeQuery(
                     field,
-                    lowerTerm == null ? float.NegativeInfinity : float.Parse(lowerTerm, CultureInfo.InvariantCulture),
-                    upperTerm == null ? float.PositiveInfinity : float.Parse(upperTerm, CultureInfo.InvariantCulture)),
+                    lowerTerm == null ? float.NegativeInfinity : float.Parse(lowerTerm, NumberStyles.Float, CultureInfo.InvariantCulture),
+                    upperTerm == null ? float.PositiveInfinity : float.Parse(upperTerm, NumberStyles.Float, CultureInfo.InvariantCulture)),
                 _ => throw new ParserException("type attribute must be one of: [long, int, double, float]"),
             };
         }

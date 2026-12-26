@@ -388,7 +388,7 @@ internal class SimpleGeoJSONPolygonParser
         // we only handle doubles
         try
         {
-            return double.Parse(b.ToString(), CultureInfo.InvariantCulture);
+            return double.Parse(b.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture);
         }
         catch (Exception e) when (e is FormatException or OverflowException)
         {

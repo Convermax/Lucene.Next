@@ -223,13 +223,13 @@ public abstract class AbstractAnalysisFactory
 
     protected float RequireFloat(Dictionary<string, string> args, string name)
     {
-        return float.Parse(Require(args, name), CultureInfo.InvariantCulture);
+        return float.Parse(Require(args, name), NumberStyles.Float, CultureInfo.InvariantCulture);
     }
 
     protected float GetFloat(Dictionary<string, string> args, string name, float defaultVal)
     {
         string s = args.RemoveAt(name);
-        return s == null ? defaultVal : float.Parse(s, CultureInfo.InvariantCulture);
+        return s == null ? defaultVal : float.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture);
     }
 
     public virtual char RequireChar(Dictionary<string, string> args, string name)
