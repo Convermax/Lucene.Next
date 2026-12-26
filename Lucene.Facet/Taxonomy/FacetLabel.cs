@@ -1,0 +1,215 @@
+using Lucene.Facet.Taxonomy.WriterCache;
+using static Lucene.Util.ByteBlockPool;
+
+namespace Lucene.Facet.Taxonomy;
+
+/// <summary>
+/// Holds a sequence of string components, specifying the hierarchical name of a category.
+/// </summary>
+/// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+public class FacetLabel : IComparable<FacetLabel>
+{
+    /*
+    * copied from DocumentWriterPerThread -- if a FacetLabel is resolved to a
+    * drill-down term which is encoded to a larger term than that length, it is
+    * silently dropped! Therefore, we limit the number of characters to MAX/4 to
+    * be on the safe side.
+    */
+    /// <summary>
+    /// The maximum number of characters a <see cref="FacetLabel"/> can have.
+    /// </summary>
+    public static readonly int MaxCategoryPathLength = (ByteBlockSize - 2) / 4;
+
+    /// <summary>
+    /// The components of this <see cref="FacetLabel"/>. Note that this array may be shared with other <see cref="FacetLabel"/> instances, e.g. as a result of <see cref="Subpath(int)"/>, therefore you should traverse
+    /// the array up to <see cref="Length"/> for this path's components.
+    /// </summary>
+    public readonly string[] Components;
+
+    /// <summary>
+    /// The number of components of this <see cref="FacetLabel"/>.
+    /// </summary>
+    public readonly int Length;
+
+    // Used by sub-path
+    private FacetLabel(FacetLabel copyFrom, int prefixLen)
+    {
+        // While the code which calls this method is safe, at some point a test
+        // tripped on AIOOBE in toString, but we failed to reproduce. Adding
+        // assert as a safety check.
+        if (Asserts.Enabled && !(prefixLen >= 0 && prefixLen <= copyFrom.Components.Length))
+            throw new InvalidOperationException("prefixLen cannot be negative nor larger than the given components' length: prefixLen=" + prefixLen + " components.length=" + copyFrom.Components.Length);
+        this.Components = copyFrom.Components;
+        Length = prefixLen;
+    }
+
+    /// <summary>
+    /// Construct from the given path components.
+    /// </summary>
+    public FacetLabel(params string[] components)
+    {
+        this.Components = components;
+        Length = components.Length;
+        CheckComponents();
+    }
+
+    /// <summary>
+    /// Construct from the dimension plus the given path components.
+    /// </summary>
+    public FacetLabel(string dim, string[] path)
+    {
+        Components = new string[1 + path.Length];
+        Components[0] = dim;
+        Array.Copy(path, 0, Components, 1, path.Length);
+        Length = Components.Length;
+        CheckComponents();
+    }
+
+    private void CheckComponents()
+    {
+        long len = 0;
+        foreach (string comp in Components)
+        {
+            if (comp == null || comp.IsEmpty())
+            {
+                throw new ArgumentException("empty or null components not allowed: " + Arrays.ToString(Components));
+            }
+
+            len += comp.Length;
+        }
+
+        len += Components.Length - 1; // add separators
+        if (len > MaxCategoryPathLength)
+        {
+            throw new ArgumentException("category path exceeds maximum allowed path length: max=" + MaxCategoryPathLength + " len=" + len + " path=" + Arrays.ToString(Components).SubstringFromTo(0, 30) + "...");
+        }
+    }
+
+    /// <summary>
+    /// Compares this path with another <see cref="FacetLabel"/> for lexicographic order.
+    /// </summary>
+    public virtual int CompareTo(FacetLabel other)
+    {
+        int len = Math.Min(Length, other.Length);
+        for (int i = 0, j = 0; i < len; i++, j++)
+        {
+            int cmp = string.CompareOrdinal(Components[i], other.Components[j]);
+            if (cmp < 0)
+            {
+                return -1; // this is 'before'
+            }
+
+            if (cmp > 0)
+            {
+                return 1; // this is 'after'
+            }
+        }
+
+        // one is a prefix of the other
+        return Length - other.Length;
+    }
+
+    public override bool Equals(object obj)
+    {
+        if (!(obj is FacetLabel other))
+        {
+            return false;
+        }
+
+        if (Length != other.Length)
+        {
+            return false; // not same length, cannot be equal
+        }
+
+        // CategoryPaths are more likely to differ at the last components, so start
+        // from last-first
+        for (int i = Length - 1; i >= 0; i--)
+        {
+            if (!Components[i].Equals(other.Components[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public override int GetHashCode()
+    {
+        if (Length == 0)
+        {
+            return 0;
+        }
+
+        int hash = Length;
+        for (int i = 0; i < Length; i++)
+        {
+            hash = hash * 31 + Components[i].HashCode();
+        }
+
+        return hash;
+    }
+
+    /// <summary>
+    /// Calculate a 64-bit hash function for this path. This is necessary for <see cref="NameHashIntCacheLRU"/> (the default cache impl for <see cref="LruTaxonomyWriterCache"/>) to reduce the
+    /// chance of "silent but deadly" collisions.
+    /// </summary>
+    public virtual long LongHashCode()
+    {
+        if (Length == 0)
+        {
+            return 0;
+        }
+
+        long hash = Length;
+        for (int i = 0; i < Length; i++)
+        {
+            hash = hash * 65599 + Components[i].HashCode();
+        }
+
+        return hash;
+    }
+
+    /// <summary>
+    /// Returns a sub-path of this path up to <c>length</c> components.
+    /// </summary>
+    public virtual FacetLabel Subpath(int length)
+    {
+        if (length >= this.Length || length < 0)
+        {
+            return this;
+        }
+        else
+        {
+            return new FacetLabel(this, length);
+        }
+    }
+
+    /// <summary>
+    /// Get the last component.
+    /// </summary>
+    public virtual string LastComponent()
+    {
+        if (Components.Length == 0)
+        {
+            throw new NotSupportedException("components is empty");
+        }
+
+        return Components[Components.Length - 1];
+    }
+
+    /// <summary>
+    /// Returns a string representation of the path.
+    /// </summary>
+    public override string ToString()
+    {
+        if (Length == 0)
+        {
+            return "FacetLabel: []";
+        }
+
+        string[] parts = new string[Length];
+        Array.Copy(Components, 0, parts, 0, Length);
+        return "FacetLabel: " + Arrays.ToString(parts);
+    }
+}
