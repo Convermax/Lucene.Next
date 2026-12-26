@@ -139,29 +139,20 @@ public class SpeedCheck {
     StandardAnalyzer analyzer = new StandardAnalyzer();
     measure("analysis", () -> { int sum = 0; try (TokenStream stream = analyzer.tokenStream("text", page)) { stream.reset(); while (stream.incrementToken()) sum++; stream.end(); } return sum; });
     facets(path, reader, searcher, leaf, term(often), mapped);
-    highlight(searcher, leaf, analyzer, often, medium);
+    highlight(Path.of(path + ".texts"), mapped, analyzer, often, medium);
   }
 
-  static void highlight(IndexSearcher searcher, LeafReader leaf, StandardAnalyzer analyzer, String often, String medium) throws IOException {
-    Query hlTextQuery = bool(BooleanClause.Occur.SHOULD, often, medium);
-    TopDocs hlTextHits = searcher.search(hlTextQuery, 20);
-    UnifiedHighlighter uhAnalysis = new UnifiedHighlighter(UnifiedHighlighter.builder(searcher, analyzer)) {
-      @Override protected OffsetSource getOffsetSource(String field) { return OffsetSource.ANALYSIS; }
-    };
-    measure("highlight, stored text", () -> {
-      int sum = 0;
-      for (String s : uhAnalysis.highlight("text", hlTextQuery, hlTextHits, 2)) sum += s.length();
-      return sum;
-    });
-    if (leaf.getFieldInfos().fieldInfo("text_offsets") != null) {
-      Query hlOffQuery = new BooleanQuery.Builder().add(new TermQuery(new Term("text_offsets", often)), BooleanClause.Occur.SHOULD).add(new TermQuery(new Term("text_offsets", medium)), BooleanClause.Occur.SHOULD).build();
-      TopDocs hlOffHits = searcher.search(hlOffQuery, 20);
-      UnifiedHighlighter uhPostings = UnifiedHighlighter.builder(searcher, analyzer).build();
-      measure("highlight, postings offsets", () -> {
-        int sum = 0;
-        for (String s : uhPostings.highlight("text_offsets", hlOffQuery, hlOffHits, 2)) sum += s.length();
-        return sum;
-      });
+  static void highlight(Path path, boolean mapped, StandardAnalyzer analyzer, String often, String medium) throws IOException {
+    if (!Files.isDirectory(path)) return;
+    try (Directory directory = open(path, mapped); DirectoryReader reader = DirectoryReader.open(directory)) {
+      IndexSearcher searcher = new IndexSearcher(reader);
+      searcher.setQueryCache(null);
+      for (String[] row : new String[][] {{"highlight, stored text", "text"}, {"highlight, postings offsets", "offsets"}}) {
+        Query query = new BooleanQuery.Builder().add(new TermQuery(new Term(row[1], often)), BooleanClause.Occur.SHOULD).add(new TermQuery(new Term(row[1], medium)), BooleanClause.Occur.SHOULD).build();
+        TopDocs hits = searcher.search(query, 20);
+        UnifiedHighlighter highlighter = UnifiedHighlighter.builder(searcher, analyzer).build();
+        measure(row[0], () -> { int sum = 0; for (String text : highlighter.highlight(row[1], query, hits, 2)) sum += text.length(); return sum; });
+      }
     }
   }
 

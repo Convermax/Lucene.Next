@@ -57,10 +57,10 @@ For programs that move here from Lucene.Net 4.8. What does not compile is easily
 
 | In 4.8 | Now |
 | --- | --- |
-| `new UnifiedHighlighter(searcher, analyzer)` and setters | `UnifiedHighlighter.GetBuilder(searcher, analyzer)` with builder methods and `.Build()` |
-| `TokenSources.GetAnyTokenStream` / `GetTokenStream` overloads taking `Document` or `TermFreqVector` | `TokenSources.GetTokenStream(field, termVectors, text, analyzer, maxStartOffset)` and `GetTermVectorTokenStreamOrNull` |
-| `MemoryIndex` without doc values or points | Supports doc values, points and `Freeze()`; call `Freeze()` before searching |
-| `BreakIterator` word/sentence/line boundaries | Full managed `BreakIterator` matching JDK 25 rules across scripts (e.g. `BreakIterator.GetSentenceInstance(Locale.Root)`) |
+| `PostingsHighlighter`, in Lucene.NET `ICUPostingsHighlighter` | Gone. `UnifiedHighlighter.GetBuilder(searcher, analyzer).Build()` takes the offsets from the postings, from term vectors, or analyzes the text again |
+| `TokenSources.GetAnyTokenStream`, `GetTokenStreamWithOffsets`, and `GetTokenStream` with `Terms`, a `Document` or a reader | `TokenSources.GetTokenStream(field, termVectors, text, analyzer, maxStartOffset)`, or `GetTermVectorTokenStreamOrNull` where there have to be term vectors |
+| `memoryIndex.AddField(name, stream, boost)` | Without the boost. It takes doc values and points too, and several threads may search it after `Freeze()` |
+| Words and sentences as ICU finds them | As the JDK 25 finds them, without a dictionary, so Thai is not taken apart |
 
 ## Checking a move
 

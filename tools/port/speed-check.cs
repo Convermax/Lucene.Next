@@ -194,29 +194,33 @@ using (LDir directory = Open(folder))
         });
     }
 
-    Query hlTextQuery = Bool(Occur.Should, often, medium);
-    TopDocs hlTextHits = searcher.Search(hlTextQuery, 20);
-    UnifiedHighlighter uhAnalysis = new AnalysisUnifiedHighlighter(UnifiedHighlighter.GetBuilder(searcher, analyzer));
-    Measure("highlight, stored text", () =>
-    {
-        int sum = 0;
-        foreach (string s in uhAnalysis.Highlight("text", hlTextQuery, hlTextHits, 2)) sum += s.Length;
-        return sum;
-    });
-    if (leaf.FieldInfos.GetFieldInfo("text_offsets") != null)
-    {
-        Query hlOffQuery = new BooleanQuery.Builder().Add(new TermQuery(new Term("text_offsets", often)), Occur.Should).Add(new TermQuery(new Term("text_offsets", medium)), Occur.Should).Build();
-        TopDocs hlOffHits = searcher.Search(hlOffQuery, 20);
-        UnifiedHighlighter uhPostings = UnifiedHighlighter.GetBuilder(searcher, analyzer).Build();
-        Measure("highlight, postings offsets", () =>
-        {
-            int sum = 0;
-            foreach (string s in uhPostings.Highlight("text_offsets", hlOffQuery, hlOffHits, 2)) sum += s.Length;
-            return sum;
-        });
-    }
-
+    if (Only.IsMatch("highlight, stored text") || Only.IsMatch("highlight, postings offsets")) Highlight(folder + ".texts");
     if (keep != null && Only.IsMatch("index again")) Again();
+
+    // Longer texts, in an index of their own: ten products make one, each of them a sentence
+    void Highlight(string path)
+    {
+        if (!System.IO.Directory.Exists(path))
+        {
+            var withOffsets = new FieldType(TextField.TypeStored) { IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets }; withOffsets.Freeze();
+            using LDir made = Open(path); using var writer = new IndexWriter(made, Config());
+            foreach (Product[] ten in Products(20_000).Chunk(10))
+            {
+                string text = string.Join(". ", ten.Select(product => char.ToUpperInvariant(product.Text[0]) + product.Text[1..])) + ".";
+                var doc = new Doc(); doc.Add(new TextField("text", text, Field.Store.Yes)); doc.Add(new Field("offsets", text, withOffsets)); writer.AddDocument(doc);
+            }
+
+            writer.ForceMerge(1);
+        }
+
+        using LDir texts = Open(path); using var opened = DirectoryReader.Open(texts); var search = new IndexSearcher(opened); search.QueryCache = null!;
+        foreach (var (name, field) in new[] { ("highlight, stored text", "text"), ("highlight, postings offsets", "offsets") })
+        {
+            Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term(field, often)), Occur.Should).Add(new TermQuery(new Term(field, medium)), Occur.Should).Build();
+            TopDocs hits = search.Search(query, 20); UnifiedHighlighter highlighter = UnifiedHighlighter.GetBuilder(search, analyzer).Build();
+            Measure(name, () => highlighter.Highlight(field, query, hits, 2).Sum(text => text.Length));
+        }
+    }
 
     void Again()
     {
@@ -244,12 +248,9 @@ using (LDir directory = Open(folder))
         using (var writer = new IndexWriter(directory, Config()))
         {
             int number = 0;
-            var withOffsets = new FieldType(TextField.TypeStored) { IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets };
-            withOffsets.Freeze();
             foreach (Product product in Products(count))
             {
                 Doc doc = Document(product, number);
-                doc.Add(new Field("text_offsets", product.Text, withOffsets));
                 doc.Add(new FacetField("brand", product.Brand));
                 doc.Add(new FacetField("category", $"c{number % 16}", $"s{number % 128}"));
                 doc.Add(new SortedSetDocValuesFacetField("ssdv_brand", product.Brand));
@@ -269,8 +270,7 @@ using (LDir directory = Open(folder))
 
 if (keep == null)
 {
-    System.IO.Directory.Delete(folder, true);
-    if (System.IO.Directory.Exists(taxoFolder)) System.IO.Directory.Delete(taxoFolder, true);
+    foreach (string made in new[] { folder, taxoFolder, folder + ".texts" }) if (System.IO.Directory.Exists(made)) System.IO.Directory.Delete(made, true);
 }
 End();
 
@@ -299,9 +299,4 @@ Doc Document(Product product, int number)
     doc.Add(new SortedDocValuesField("brand", new Lucene.Util.BytesRef(product.Brand)));
     if (withVectors && product.Vector is { } vector) doc.Add(new KnnFloatVectorField("vector", vector));
     return doc;
-}
-
-sealed class AnalysisUnifiedHighlighter(UnifiedHighlighter.Builder builder) : UnifiedHighlighter(builder)
-{
-    protected override OffsetSource GetOffsetSource(string field) => OffsetSource.Analysis;
 }
