@@ -18,7 +18,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 if (args.Length == 0) throw Usage();
 string root = Path.GetFullPath(args[0]);
-string[] libraries = ["Lucene", "Lucene.Analysis", "Lucene.Codecs", "Lucene.Facet", "Lucene.Misc", "Lucene.Queries", "Lucene.QueryParser"];
+string[] libraries = ["Lucene", "Lucene.Analysis", "Lucene.Codecs", "Lucene.Facet", "Lucene.Memory", "Lucene.Misc", "Lucene.Queries", "Lucene.QueryParser"];
 CSharpParseOptions parse = new(LanguageVersion.Preview);
 string framework = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
 string aspNet = framework.Replace("Microsoft.NETCore.App", "Microsoft.AspNetCore.App");
@@ -39,7 +39,12 @@ foreach (string library in args.Length > 1 ? args[1..] : [.. libraries, "Lucene.
         SemanticModel model = compilation.GetSemanticModel(tree);
         foreach (SyntaxNode node in tree.GetRoot().DescendantNodes())
         {
-            foreach (ExpressionSyntax part in Printed(node, model).Where(e => PrintsItsType(model.GetTypeInfo(e).Type))) Report("prints the name of its type, Java the content: JavaText.Format", part);
+            foreach (ExpressionSyntax part in Printed(node, model))
+            {
+                ITypeSymbol? partType = model.GetTypeInfo(part).Type;
+                if (PrintsItsType(partType)) Report("prints the name of its type, Java the content: JavaText.Format", part);
+                else if (InToString(node) && Unwrap(partType)?.SpecialType is SpecialType.System_Single or SpecialType.System_Double) Report("formats float/double in .NET culture and drops .0: JavaText.Format", part);
+            }
             if (node is CastExpressionSyntax cast && IsSmallInteger(model.GetTypeInfo(cast.Type).Type) && !model.GetConstantValue(cast.Expression).HasValue)
             {
                 ITypeSymbol? from = Unwrap(model.GetTypeInfo(cast.Expression).Type);
@@ -201,9 +206,13 @@ static IEnumerable<ExpressionSyntax> Printed(SyntaxNode node, SemanticModel mode
     InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "ToString" } member, ArgumentList.Arguments.Count: 0 } call
         when model.GetSymbolInfo(call).Symbol?.ContainingType.SpecialType == SpecialType.System_Object => [member.Expression],
     InvocationExpressionSyntax { ArgumentList.Arguments: [var only] } call
-        when model.GetSymbolInfo(call).Symbol is IMethodSymbol { Name: "Append" or "ToString" or "ValueOf", Parameters: [{ Type.SpecialType: SpecialType.System_Object }] } => [only.Expression],
+        when model.GetSymbolInfo(call).Symbol is IMethodSymbol { Name: "Append", Parameters: [{ Type.SpecialType: SpecialType.System_Object or SpecialType.System_Single or SpecialType.System_Double }] } => [only.Expression],
+    InvocationExpressionSyntax { ArgumentList.Arguments: [var only] } call
+        when model.GetSymbolInfo(call).Symbol is IMethodSymbol { Name: "ToString" or "ValueOf", Parameters: [{ Type.SpecialType: SpecialType.System_Object }] } => [only.Expression],
     _ => [],
 };
+
+static bool InToString(SyntaxNode node) => node.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault()?.Identifier.Text == "ToString";
 
 static bool PrintsItsType(ITypeSymbol? type)
 {

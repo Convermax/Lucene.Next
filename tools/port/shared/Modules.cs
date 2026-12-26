@@ -3,7 +3,7 @@ static class Modules
 {
     public static readonly OrderedDictionary<string, string> Projects = new()
     {
-        ["core"] = "Lucene", ["codecs"] = "Lucene.Codecs", ["facet"] = "Lucene.Facet", ["misc"] = "Lucene.Misc",
+        ["core"] = "Lucene", ["codecs"] = "Lucene.Codecs", ["facet"] = "Lucene.Facet", ["highlighter"] = "Lucene.Highlighter", ["memory"] = "Lucene.Memory", ["misc"] = "Lucene.Misc",
         ["queries"] = "Lucene.Queries", ["queryparser"] = "Lucene.QueryParser", ["analysis/common"] = "Lucene.Analysis",
         ["test-framework"] = "Lucene.TestFramework",
     };
@@ -16,12 +16,12 @@ static class Modules
     {
         ["bitvectors"] = "BitVectors", ["blockterms"] = "BlockTerms", ["blocktree"] = "BlockTree", ["blocktreeords"] = "BlockTreeOrds",
         ["charfilter"] = "CharFilters", ["charstream"] = "CharStreams", ["cheapbastard"] = "CheapBastard", ["column"] = "Columns", ["commongrams"] = "CommonGrams",
-        ["directory"] = "Directories", ["document"] = "Documents", ["docvalues"] = "DocValues", ["facetset"] = "FacetSets", ["intervalfn"] = "IntervalFn",
+        ["directory"] = "Directories", ["document"] = "Documents", ["docvalues"] = "DocValues", ["facetset"] = "FacetSets", ["intervalfn"] = "IntervalFn", ["matchhighlight"] = "MatchHighlight",
         ["minhash"] = "MinHash", ["mockfile"] = "MockFile", ["mockrandom"] = "MockRandom",
         ["ngram"] = "NGram", ["perfield"] = "PerField", ["queryparser"] = "QueryParsers", ["ramonly"] = "RamOnly", ["range"] = "Ranges",
         ["rangeonrange"] = "RangeOnRange", ["sharedterms"] = "SharedTerms", ["simpletext"] = "SimpleText", ["sortedset"] = "SortedSet",
-        ["tokenattributes"] = "TokenAttributes", ["uniformsplit"] = "UniformSplit", ["valuesource"] = "ValueSources",
-        ["word2vec"] = "Word2Vec", ["writercache"] = "WriterCache",
+        ["tokenattributes"] = "TokenAttributes", ["uhighlight"] = "UHighlight", ["uniformsplit"] = "UniformSplit", ["valuesource"] = "ValueSources",
+        ["vectorhighlight"] = "VectorHighlight", ["word2vec"] = "Word2Vec", ["writercache"] = "WriterCache",
     };
 
     /// <summary>Our namespace and folder for a package of Java, both without what is around them.</summary>
