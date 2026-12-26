@@ -1,4 +1,5 @@
 using Lucene.QueryParsers.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Core.Util;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
@@ -13,19 +14,23 @@ public class QuotedFieldQueryNode : FieldQueryNode
     /// <param name="text">- value</param>
     /// <param name="begin">- position in the query string</param>
     /// <param name="end">- position in the query string</param>
-    public QuotedFieldQueryNode(ICharSequence field, ICharSequence text, int begin, int end) : base(field, text, begin, end)
+    public QuotedFieldQueryNode(string field, string text, int begin, int end) : base(field, text, begin, end)
     {
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
+    public QuotedFieldQueryNode(string field, UnescapedCharSequence text, int begin, int end) : base(field, text, begin, end)
+    {
+    }
+
+    public override string ToQueryString(IEscapeQuerySyntax escaper)
     {
         if (IsDefaultField(this.field))
         {
-            return CharBuffer.Wrap("\"" + GetTermEscapeQuoted(escaper) + "\"");
+            return "\"" + GetTermEscapeQuoted(escaper) + "\"";
         }
         else
         {
-            return CharBuffer.Wrap(this.field + ":" + "\"" + GetTermEscapeQuoted(escaper) + "\"");
+            return this.field + ":" + "\"" + GetTermEscapeQuoted(escaper) + "\"";
         }
     }
 

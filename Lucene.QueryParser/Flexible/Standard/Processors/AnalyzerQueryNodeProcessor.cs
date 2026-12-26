@@ -66,7 +66,6 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
             FieldQueryNode fieldNode = (FieldQueryNode)node;
             string text = fieldNode.TextAsString;
             string field = fieldNode.FieldAsString;
-            ICharSequence fieldCs = field == null ? null : CharBuffer.Wrap(field);
             CachingTokenFilter buffer = null;
             IPositionIncrementAttribute posIncrAtt = null;
             int numTokens = 0;
@@ -149,7 +148,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                         // safe to ignore, because we know the number of tokens
                     }
 
-                    fieldNode.Text = term == null ? null : CharBuffer.Wrap(term);
+                    fieldNode.Text = term;
                     return fieldNode;
                 }
                 else if (severalTokensAtSamePosition || !(node is QuotedFieldQueryNode))
@@ -175,7 +174,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                     // safe to ignore, because we know the number of tokens
                                 }
 
-                                children.Add(new FieldQueryNode(fieldCs, term == null ? null : CharBuffer.Wrap(term), -1, -1));
+                                children.Add(new FieldQueryNode(field, term, -1, -1));
                             }
 
                             return new GroupQueryNode(new SynonymQueryNode(children));
@@ -209,7 +208,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                         ((BooleanQueryNode)currentQuery).Add(t);
                                     }
 
-                                    ((BooleanQueryNode)currentQuery).Add(new FieldQueryNode(fieldCs, term == null ? null : CharBuffer.Wrap(term), -1, -1));
+                                    ((BooleanQueryNode)currentQuery).Add(new FieldQueryNode(field, term, -1, -1));
                                 }
                                 else
                                 {
@@ -225,7 +224,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                         }
                                     }
 
-                                    currentQuery = new FieldQueryNode(fieldCs, term == null ? null : CharBuffer.Wrap(term), -1, -1);
+                                    currentQuery = new FieldQueryNode(field, term, -1, -1);
                                 }
                             }
 
@@ -297,7 +296,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                             }
 
                             position += positionIncrement;
-                            multiTerms.Add(new FieldQueryNode(fieldCs, term == null ? null : CharBuffer.Wrap(term), -1, -1));
+                            multiTerms.Add(new FieldQueryNode(field, term, -1, -1));
                         }
 
                         foreach (FieldQueryNode termNode in multiTerms)
@@ -341,7 +340,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                             // safe to ignore, because we know the number of tokens
                         }
 
-                        FieldQueryNode newFieldNode = new FieldQueryNode(fieldCs, term == null ? null : CharBuffer.Wrap(term), -1, -1);
+                        FieldQueryNode newFieldNode = new FieldQueryNode(field, term, -1, -1);
                         if (this.positionIncrementsEnabled)
                         {
                             position += positionIncrement;

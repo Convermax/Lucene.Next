@@ -15,10 +15,10 @@ public class QueryTreeBuilder : IQueryBuilder
     {
     }
 
-    public virtual void SetBuilder(ICharSequence fieldName, IQueryBuilder builder)
+    public virtual void SetBuilder(string fieldName, IQueryBuilder builder)
     {
         this.fieldNameBuilders ??= new Dictionary<string, IQueryBuilder>();
-        this.fieldNameBuilders[fieldName.ToString()] = builder;
+        this.fieldNameBuilders[fieldName] = builder;
     }
 
     public virtual void SetBuilder(Type queryNodeClass, IQueryBuilder builder)
@@ -53,8 +53,7 @@ public class QueryTreeBuilder : IQueryBuilder
         IQueryBuilder builder = null;
         if (this.fieldNameBuilders != null && node is IFieldableNode fieldableNode)
         {
-            ICharSequence field = fieldableNode.Field;
-            string fieldName = field?.ToString();
+            string fieldName = fieldableNode.Field;
             if (fieldName != null)
             {
                 this.fieldNameBuilders.TryGetValue(fieldName, out builder);

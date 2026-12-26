@@ -12,9 +12,9 @@ public class NoTokenFoundQueryNode : DeletedQueryNode
     {
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
+    public override string ToQueryString(IEscapeQuerySyntax escaper)
     {
-        return CharBuffer.Wrap("[NTF]");
+        return "[NTF]";
     }
 
     public override string ToString()

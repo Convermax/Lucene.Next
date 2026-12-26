@@ -25,13 +25,13 @@ public class ProximityType
 
 internal static class ProximityQueryNodeTypeExtensions
 {
-    internal static ICharSequence ToQueryString(this ProximityQueryNode.Type type)
+    internal static string ToQueryString(this ProximityQueryNode.Type type)
     {
         return type switch
         {
-            ProximityQueryNode.Type.Paragraph => CharBuffer.Wrap("WITHIN PARAGRAPH"),
-            ProximityQueryNode.Type.Sentence => CharBuffer.Wrap("WITHIN SENTENCE"),
-            ProximityQueryNode.Type.Number => CharBuffer.Wrap("WITHIN"),
+            ProximityQueryNode.Type.Paragraph => "WITHIN PARAGRAPH",
+            ProximityQueryNode.Type.Sentence => "WITHIN SENTENCE",
+            ProximityQueryNode.Type.Number => "WITHIN",
             _ => throw new ArgumentException($"Invalid ProximityQueryNode.Type: {type}")
         };
     }
@@ -62,7 +62,7 @@ public class ProximityQueryNode : BooleanQueryNode
     private Type proximityType;
     private int distance = -1;
     private readonly bool inorder;
-    private ICharSequence field;
+    private string field;
     /// <summary>
     /// </summary>
     /// <param name="clauses">- QueryNode children</param>
@@ -70,7 +70,7 @@ public class ProximityQueryNode : BooleanQueryNode
     /// <param name="type">- type of proximity query</param>
     /// <param name="distance">- positive integer that specifies the distance</param>
     /// <param name="inorder">- true, if the tokens should be matched in the order of the clauses</param>
-    public ProximityQueryNode(IList<IQueryNode> clauses, ICharSequence field, Type type, int distance, bool inorder) : base(clauses)
+    public ProximityQueryNode(IList<IQueryNode> clauses, string field, Type type, int distance, bool inorder) : base(clauses)
     {
         IsLeaf = false;
         this.proximityType = type;
@@ -97,11 +97,11 @@ public class ProximityQueryNode : BooleanQueryNode
     /// <param name="field">- field name</param>
     /// <param name="type">- type of proximity query</param>
     /// <param name="inorder">- true, if the tokens should be matched in the order of the clauses</param>
-    public ProximityQueryNode(IList<IQueryNode> clauses, ICharSequence field, Type type, bool inorder) : this(clauses, field, type, -1, inorder)
+    public ProximityQueryNode(IList<IQueryNode> clauses, string field, Type type, bool inorder) : this(clauses, field, type, -1, inorder)
     {
     }
 
-    private static void ClearFields(IList<IQueryNode> nodes, ICharSequence field)
+    private static void ClearFields(IList<IQueryNode> nodes, string field)
     {
         if (nodes == null || nodes.Count == 0)
             return;
@@ -134,7 +134,7 @@ public class ProximityQueryNode : BooleanQueryNode
         return sb.ToString();
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         string withinSTR = this.proximityType.ToQueryString() + ((this.distance == -1) ? ("") : (" " + JavaText.Format(this.distance))) + ((this.inorder) ? (" INORDER") : (""));
         StringBuilder sb = new StringBuilder();
@@ -153,11 +153,11 @@ public class ProximityQueryNode : BooleanQueryNode
 
         if (IsDefaultField(this.field))
         {
-            return CharBuffer.Wrap("( " + sb.ToString() + " ) " + withinSTR);
+            return "( " + sb.ToString() + " ) " + withinSTR;
         }
         else
         {
-            return CharBuffer.Wrap(this.field + ":(( " + sb.ToString() + " ) " + withinSTR + ")");
+            return this.field + ":(( " + sb.ToString() + " ) " + withinSTR + ")";
         }
     }
 
@@ -178,7 +178,7 @@ public class ProximityQueryNode : BooleanQueryNode
     /// <summary>
     /// returns null if the field was not specified in the query string
     /// </summary>
-    public virtual ICharSequence Field
+    public virtual string Field
     {
         get => this.field;
         set => this.field = value;

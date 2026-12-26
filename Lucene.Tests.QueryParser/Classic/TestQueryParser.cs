@@ -94,12 +94,12 @@ public class TestQueryParser : QueryParserTestBase
         qp.AutoGeneratePhraseQueries = value;
     }
 
-    public override void SetDateResolution(ICommonQueryParserConfiguration cqpC, ICharSequence field, Resolution value)
+    public override void SetDateResolution(ICommonQueryParserConfiguration cqpC, string field, Resolution value)
     {
         if (Asserts.Enabled && !(cqpC is QueryParser))
             throw new InvalidOperationException("(cqpCisQueryParser)");
         QueryParser qp = (QueryParser)cqpC;
-        qp.SetDateResolution(field.ToString(), value);
+        qp.SetDateResolution(field, value);
     }
 
     public override void TestDefaultOperator()

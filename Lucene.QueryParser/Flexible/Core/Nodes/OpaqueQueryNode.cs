@@ -9,13 +9,13 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 /// </summary>
 public class OpaqueQueryNode : QueryNodeImpl
 {
-    private ICharSequence schema;
-    private ICharSequence value;
+    private string schema;
+    private string value;
     /// <summary>
     /// </summary>
     /// <param name="schema">- schema identifier</param>
     /// <param name="value">- value that was not parsed</param>
-    public OpaqueQueryNode(ICharSequence schema, ICharSequence value)
+    public OpaqueQueryNode(string schema, string value)
     {
         this.IsLeaf = true;
         this.schema = schema;
@@ -27,9 +27,9 @@ public class OpaqueQueryNode : QueryNodeImpl
         return "<opaque schema='" + this.schema + "' value='" + this.value + "'/>";
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        return CharBuffer.Wrap("@" + this.schema + ":'" + this.value + "'");
+        return "@" + this.schema + ":'" + this.value + "'";
     }
 
     public override IQueryNode CloneTree()
@@ -43,10 +43,10 @@ public class OpaqueQueryNode : QueryNodeImpl
     /// <summary>
     /// </summary>
     /// <returns>the schema</returns>
-    public virtual ICharSequence Schema => this.schema;
+    public virtual string Schema => this.schema;
 
     /// <summary>
     /// </summary>
     /// <returns>the value</returns>
-    public virtual ICharSequence Value => this.value;
+    public virtual string Value => this.value;
 }

@@ -2,7 +2,6 @@ using Lucene.QueryParsers.Flexible.Core.Config;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
 using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
-using StringUtils = Lucene.QueryParsers.Flexible.Core.Util.StringUtils;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
@@ -22,8 +21,8 @@ public class BoostQueryNodeProcessor : QueryNodeProcessorImpl
             QueryConfigHandler config = QueryConfigHandler;
             if (config != null)
             {
-                ICharSequence field = fieldNode.Field;
-                FieldConfig fieldConfig = config.GetFieldConfig(StringUtils.ToString(field));
+                string field = fieldNode.Field;
+                FieldConfig fieldConfig = config.GetFieldConfig(field);
                 if (fieldConfig != null)
                 {
                     float? boost = fieldConfig.Get(ConfigurationKeys.Boost);

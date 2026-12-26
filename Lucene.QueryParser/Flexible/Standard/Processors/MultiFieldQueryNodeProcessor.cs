@@ -50,7 +50,7 @@ public class MultiFieldQueryNodeProcessor : QueryNodeProcessorImpl
             IFieldableNode fieldNode = (IFieldableNode)node;
             if (fieldNode.Field == null)
             {
-                ICharSequence[] fields = QueryConfigHandler.Get(ConfigurationKeys.MultiFields);
+                string[] fields = QueryConfigHandler.Get(ConfigurationKeys.MultiFields);
                 if (fields == null)
                 {
                     throw new ArgumentException("StandardQueryConfigHandler.ConfigurationKeys.MULTI_FIELDS should be set on the QueryConfigHandler");

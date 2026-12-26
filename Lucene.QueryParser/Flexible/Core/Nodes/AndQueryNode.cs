@@ -35,10 +35,10 @@ public class AndQueryNode : BooleanQueryNode
         return sb.ToString();
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChildren() == null || GetChildren().Count == 0)
-            return CharBuffer.Wrap("");
+            return "";
         StringBuilder sb = new StringBuilder();
         string filler = "";
         foreach (IQueryNode child in GetChildren())
@@ -49,8 +49,8 @@ public class AndQueryNode : BooleanQueryNode
 
         // in case is root or the parent is a group node avoid parenthesis
         if ((Parent != null && Parent is GroupQueryNode) || IsRoot)
-            return CharBuffer.Wrap(sb.ToString());
+            return sb.ToString();
         else
-            return CharBuffer.Wrap("( " + sb + " )");
+            return "( " + sb + " )";
     }
 }

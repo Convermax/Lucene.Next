@@ -1,4 +1,5 @@
 using Lucene.QueryParsers.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Core.Util;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
@@ -16,7 +17,13 @@ public class FuzzyQueryNode : FieldQueryNode
     /// <param name="minSimilarity">- similarity value</param>
     /// <param name="begin">- position in the query string</param>
     /// <param name="end">- position in the query string</param>
-    public FuzzyQueryNode(ICharSequence field, ICharSequence term, float minSimilarity, int begin, int end) : base(field, term, begin, end)
+    public FuzzyQueryNode(string field, string term, float minSimilarity, int begin, int end) : base(field, term, begin, end)
+    {
+        this.similarity = minSimilarity;
+        IsLeaf = true;
+    }
+
+    public FuzzyQueryNode(string field, UnescapedCharSequence term, float minSimilarity, int begin, int end) : base(field, term, begin, end)
     {
         this.similarity = minSimilarity;
         IsLeaf = true;
@@ -28,15 +35,15 @@ public class FuzzyQueryNode : FieldQueryNode
         set => this.prefixLength = value;
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
+    public override string ToQueryString(IEscapeQuerySyntax escaper)
     {
         if (IsDefaultField(this.field))
         {
-            return CharBuffer.Wrap(GetTermEscaped(escaper) + "~" + JavaText.Format(this.similarity));
+            return GetTermEscaped(escaper) + "~" + JavaText.Format(this.similarity);
         }
         else
         {
-            return CharBuffer.Wrap(this.field + ":" + GetTermEscaped(escaper) + "~" + JavaText.Format(this.similarity));
+            return this.field + ":" + GetTermEscaped(escaper) + "~" + JavaText.Format(this.similarity);
         }
     }
 

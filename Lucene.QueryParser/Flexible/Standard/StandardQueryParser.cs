@@ -302,14 +302,14 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
     /// Gets or sets the fields a query should be expanded to when the field is <c>null</c>
     /// </summary>
     /// <value>The fields used to expand the query</value>
-    public virtual ICharSequence[] MultiFields
+    public virtual string[] MultiFields
     {
         get => QueryConfigHandler.Get(ConfigurationKeys.MultiFields);
         set
         {
             if (value == null)
             {
-                value = Array.Empty<ICharSequence>();
+                value = Array.Empty<string>();
             }
 
             QueryConfigHandler.Set(ConfigurationKeys.MultiFields, value);
@@ -473,7 +473,7 @@ public class StandardQueryParser : QueryParserHelper, ICommonQueryParserConfigur
     /// Gets or sets the <see cref="Resolution"/> used for each field
     /// </summary>
     /// <value>A collection that maps a field to its <see cref="Resolution"/></value>
-    public virtual IDictionary<ICharSequence, DateTools.Resolution> DateResolutionMap
+    public virtual IDictionary<string, DateTools.Resolution> DateResolutionMap
     {
         get => QueryConfigHandler.Get(ConfigurationKeys.FieldDateResolutionMap);
         set => QueryConfigHandler.Set(ConfigurationKeys.FieldDateResolutionMap, value);

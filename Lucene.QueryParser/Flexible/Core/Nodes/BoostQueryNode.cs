@@ -61,13 +61,13 @@ public class BoostQueryNode : QueryNodeImpl
     /// Returns the boost value parsed to a string.
     /// </summary>
     /// <returns>the parsed value</returns>
-    private ICharSequence GetValueString()
+    private string GetValueString()
     {
         float f = this.value;
         if (f == (long)f)
-            return CharBuffer.Wrap(JavaText.Format((long)f));
+            return JavaText.Format((long)f);
         else
-            return CharBuffer.Wrap(JavaText.Format(f));
+            return JavaText.Format(f);
     }
 
     public override string ToString()
@@ -75,11 +75,11 @@ public class BoostQueryNode : QueryNodeImpl
         return "<boost value='" + GetValueString() + "'>" + "\n" + Child.ToString() + "\n</boost>";
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (Child == null)
-            return CharBuffer.Wrap("");
-        return CharBuffer.Wrap(Child.ToQueryString(escapeSyntaxParser) + "^" + GetValueString());
+            return "";
+        return Child.ToQueryString(escapeSyntaxParser) + "^" + GetValueString();
     }
 
     public override IQueryNode CloneTree()

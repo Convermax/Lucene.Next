@@ -10,8 +10,8 @@ public class TestQueryTreeBuilder : LuceneTestCase
     public virtual void TestSetFieldBuilder()
     {
         QueryTreeBuilder qtb = new QueryTreeBuilder();
-        qtb.SetBuilder(CharBuffer.Wrap("field"), new DummyBuilder());
-        object result = qtb.Build(new FieldQueryNode(new UnescapedCharSequence(CharBuffer.Wrap("field")), CharBuffer.Wrap("foo"), 0, 0));
+        qtb.SetBuilder("field", new DummyBuilder());
+        object result = qtb.Build(new FieldQueryNode("field", new UnescapedCharSequence("foo"), 0, 0));
         AssertEquals("OK", result);
         // LUCENE-4890
         qtb = new QueryTreeBuilder();
@@ -30,9 +30,9 @@ public class TestQueryTreeBuilder : LuceneTestCase
 
     private class DummyQueryNode : AbstractDummyQueryNode
     {
-        public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+        public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
         {
-            return CharBuffer.Wrap("DummyQueryNode");
+            return "DummyQueryNode";
         }
     }
 

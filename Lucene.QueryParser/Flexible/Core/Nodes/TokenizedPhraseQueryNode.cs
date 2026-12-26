@@ -33,11 +33,11 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, IFieldableNode
     }
 
     // This text representation is not re-parseable
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         IList<IQueryNode> children = GetChildren();
         if (children == null || children.IsEmpty())
-            return CharBuffer.Wrap("");
+            return "";
         StringBuilder sb = new StringBuilder();
         string filler = "";
         foreach (IQueryNode child in children)
@@ -46,7 +46,7 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, IFieldableNode
             filler = ",";
         }
 
-        return CharBuffer.Wrap("[TP[" + sb + "]]");
+        return "[TP[" + sb + "]]";
     }
 
     public override IQueryNode CloneTree()
@@ -55,7 +55,7 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, IFieldableNode
         return clone;
     }
 
-    public virtual ICharSequence Field
+    public virtual string Field
     {
         get
         {
@@ -75,7 +75,7 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, IFieldableNode
         }
     }
 
-    public virtual void SetField(ICharSequence fieldName)
+    public virtual void SetField(string fieldName)
     {
         IList<IQueryNode> children = GetChildren();
         if (children != null)

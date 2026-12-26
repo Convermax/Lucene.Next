@@ -17,9 +17,9 @@ public class MatchAllDocsQueryNode : QueryNodeImpl
         return "<matchAllDocs field='*' term='*'/>";
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        return CharBuffer.Wrap("*:*");
+        return "*:*";
     }
 
     public override MatchAllDocsQueryNode CloneTree()

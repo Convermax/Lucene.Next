@@ -67,15 +67,15 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
         "PARAGRAPH",
         "INORDER"
     };
-    private static ICharSequence EscapeChar(ICharSequence str, CultureInfo locale)
+    private static string EscapeChar(string str, CultureInfo locale)
     {
         if (str == null || str.Length == 0)
             return str;
-        ICharSequence buffer = str;
+        string buffer = str;
         // regular escapable char for terms
         foreach (string escapableTermChar in escapableTermChars)
         {
-            buffer = EscapeIgnoringCase(buffer, CharBuffer.Wrap(escapableTermChar.ToLowerCase(locale)), CharBuffer.Wrap("\\"), locale);
+            buffer = EscapeIgnoringCase(buffer, escapableTermChar.ToLowerCase(locale), "\\", locale);
         }
 
         // first char of a term as more escaping chars
@@ -83,7 +83,7 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
         {
             if (buffer[0] == escapableTermExtraFirstChar[0])
             {
-                buffer = CharBuffer.Wrap("\\" + buffer);
+                buffer = "\\" + buffer;
                 break;
             }
         }
@@ -91,20 +91,20 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
         return buffer;
     }
 
-    private static ICharSequence EscapeQuoted(ICharSequence str, CultureInfo locale)
+    private static string EscapeQuoted(string str, CultureInfo locale)
     {
         if (str == null || str.Length == 0)
             return str;
-        ICharSequence buffer = str;
+        string buffer = str;
         foreach (string escapableQuotedChar in escapableQuotedChars)
         {
-            buffer = EscapeIgnoringCase(buffer, CharBuffer.Wrap(escapableQuotedChar.ToLowerCase(locale)), CharBuffer.Wrap("\\"), locale);
+            buffer = EscapeIgnoringCase(buffer, escapableQuotedChar.ToLowerCase(locale), "\\", locale);
         }
 
         return buffer;
     }
 
-    private static ICharSequence EscapeTerm(ICharSequence term, CultureInfo locale)
+    private static string EscapeTerm(string term, CultureInfo locale)
     {
         if (term == null || term.Length == 0)
             return term;
@@ -114,8 +114,8 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
         // escape parser words
         foreach (string escapableWordToken in escapableWordTokens)
         {
-            if (escapableWordToken.EqualsIgnoreCase(term.ToString()))
-                return CharBuffer.Wrap("\\" + term);
+            if (escapableWordToken.EqualsIgnoreCase(term))
+                return "\\" + term;
         }
 
         return term;
@@ -128,8 +128,8 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
     /// <param name="string">string to apply escaping to</param>
     /// <param name="sequence1">the old character sequence in lowercase</param>
     /// <param name="escapeChar">the escape character to prefix sequence1 in the returned string</param>
-    /// <returns>ICharSequence with every occurrence of <c>sequence1</c> prepended with <c>escapeChar</c></returns>
-    private static ICharSequence EscapeIgnoringCase(ICharSequence @string, ICharSequence sequence1, ICharSequence escapeChar, CultureInfo locale)
+    /// <returns>string with every occurrence of <c>sequence1</c> prepended with <c>escapeChar</c></returns>
+    private static string EscapeIgnoringCase(string @string, string sequence1, string escapeChar, CultureInfo locale)
     {
         if (escapeChar == null || sequence1 == null || @string == null)
             throw new NullReferenceException();
@@ -138,21 +138,18 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
         // empty search string - escape every character
         if (sequence1Length == 0)
         {
-            string escapeStr = escapeChar.ToString();
             StringBuilder result = new StringBuilder(count * (1 + escapeChar.Length));
             for (int i = 0; i < count; i++)
             {
-                result.Append(escapeStr);
+                result.Append(escapeChar);
                 result.Append(@string[i]);
             }
 
-            return CharBuffer.Wrap(result);
+            return result.ToString();
         }
 
         // normal case
-        string input = @string.ToString();
-        string lowercase = input.ToLowerCase(locale);
-        string escapeString = escapeChar.ToString();
+        string lowercase = @string.ToLowerCase(locale);
         StringBuilder sb = new StringBuilder();
         char first = sequence1[0];
         int start = 0, copyStart = 0, firstIndex;
@@ -177,9 +174,9 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
 
             if (found)
             {
-                sb.AppendFromTo(input, copyStart, firstIndex);
-                sb.Append(escapeString);
-                sb.AppendFromTo(input, firstIndex, firstIndex + sequence1Length);
+                sb.AppendFromTo(@string, copyStart, firstIndex);
+                sb.Append(escapeChar);
+                sb.AppendFromTo(@string, firstIndex, firstIndex + sequence1Length);
                 copyStart = start = firstIndex + sequence1Length;
             }
             else
@@ -190,8 +187,8 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
 
         if (sb.Length == 0 && copyStart == 0)
             return @string;
-        sb.AppendFromTo(input, copyStart, count);
-        return CharBuffer.Wrap(sb);
+        sb.AppendFromTo(@string, copyStart, count);
+        return sb.ToString();
     }
 
     /// <summary>
@@ -200,34 +197,24 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
     /// <param name="str">string to get replaced</param>
     /// <param name="locale">locale to be used when performing string compares</param>
     /// <returns>the new String</returns>
-    private static ICharSequence EscapeWhiteChar(ICharSequence str, CultureInfo locale)
+    private static string EscapeWhiteChar(string str, CultureInfo locale)
     {
         if (str == null || str.Length == 0)
             return str;
-        ICharSequence buffer = str;
+        string buffer = str;
         foreach (string escapableWhiteChar in escapableWhiteChars)
         {
-            buffer = EscapeIgnoringCase(buffer, CharBuffer.Wrap(escapableWhiteChar.ToLowerCase(locale)), CharBuffer.Wrap("\\"), locale);
+            buffer = EscapeIgnoringCase(buffer, escapableWhiteChar.ToLowerCase(locale), "\\", locale);
         }
 
         return buffer;
     }
 
-    public virtual ICharSequence Escape(ICharSequence text, CultureInfo locale, IEscapeQuerySyntax.Type type)
+    public virtual string Escape(string text, CultureInfo locale, IEscapeQuerySyntax.Type type)
     {
         if (text == null || text.Length == 0)
             return text;
-        // escape wildcards and the escape char (this has to be performed before anything else)
-        // since we need to preserve the UnescapedCharSequence and escape the original escape chars
-        if (text is UnescapedCharSequence ucs)
-        {
-            text = CharBuffer.Wrap(ucs.ToStringEscaped(wildcardChars));
-        }
-        else
-        {
-            text = CharBuffer.Wrap(new UnescapedCharSequence(text).ToStringEscaped(wildcardChars));
-        }
-
+        text = new UnescapedCharSequence(text).ToStringEscaped(wildcardChars);
         if (type == IEscapeQuerySyntax.Type.String)
         {
             return EscapeQuoted(text, locale);
@@ -235,6 +222,23 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
         else
         {
             return EscapeTerm(text, locale);
+        }
+    }
+
+    public virtual string Escape(UnescapedCharSequence text, CultureInfo locale, IEscapeQuerySyntax.Type type)
+    {
+        if (text == null || text.Length == 0)
+            return text?.ToString();
+        // escape wildcards and the escape char (this has to be performed before anything else)
+        // since we need to preserve the UnescapedCharSequence and escape the original escape chars
+        string escaped = text.ToStringEscaped(wildcardChars);
+        if (type == IEscapeQuerySyntax.Type.String)
+        {
+            return EscapeQuoted(escaped, locale);
+        }
+        else
+        {
+            return EscapeTerm(escaped, locale);
         }
     }
 
@@ -247,7 +251,7 @@ public class EscapeQuerySyntaxImpl : IEscapeQuerySyntax
     /// Supports escaped Unicode characters, e.g. translates <c>\u005Cu0041</c> to <c>A</c>.
     /// </para>
     /// </summary>
-    public static UnescapedCharSequence DiscardEscapeChar(ICharSequence input)
+    public static UnescapedCharSequence DiscardEscapeChar(string input)
     {
         // Create char array to hold unescaped char sequence
         char[] output = new char[input.Length];

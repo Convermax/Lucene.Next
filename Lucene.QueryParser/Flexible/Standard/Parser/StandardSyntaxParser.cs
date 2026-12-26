@@ -28,9 +28,9 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     /// </summary>
     /// <param name="query">the query string to be parsed.</param>
     /// <exception cref="FormatException">if the parsing fails</exception>
-    public virtual IQueryNode Parse(ICharSequence query, ICharSequence field)
+    public virtual IQueryNode Parse(string query, string field)
     {
-        ReInit(new FastCharStream(new StringReader(query.ToString())));
+        ReInit(new FastCharStream(new StringReader(query)));
         try
         {
             return TopLevelQuery(field);
@@ -60,7 +60,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         return int.Parse(token.Image, CultureInfo.InvariantCulture);
     }
 
-    public IQueryNode TopLevelQuery(ICharSequence field)
+    public IQueryNode TopLevelQuery(string field)
     {
         IQueryNode q;
         q = Query(field);
@@ -73,7 +73,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         throw new Exception("Missing return statement in function");
     }
 
-    private IQueryNode Query(ICharSequence field)
+    private IQueryNode Query(string field)
     {
         List<IQueryNode> clauses = new List<IQueryNode>();
         IQueryNode node;
@@ -126,7 +126,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         throw new Exception("Missing return statement in function");
     }
 
-    private IQueryNode DisjQuery(ICharSequence field)
+    private IQueryNode DisjQuery(string field)
     {
         List<IQueryNode> clauses = new List<IQueryNode>();
         IQueryNode node;
@@ -161,7 +161,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         throw new Exception("Missing return statement in function");
     }
 
-    private IQueryNode ConjQuery(ICharSequence field)
+    private IQueryNode ConjQuery(string field)
     {
         List<IQueryNode> clauses = new List<IQueryNode>();
         IQueryNode node;
@@ -196,7 +196,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         throw new Exception("Missing return statement in function");
     }
 
-    private IQueryNode ModClause(ICharSequence field)
+    private IQueryNode ModClause(string field)
     {
         IQueryNode q;
         Modifier modifier = Modifier.ModNone;
@@ -270,7 +270,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         throw new Exception("Missing return statement in function");
     }
 
-    private IQueryNode Clause(ICharSequence field)
+    private IQueryNode Clause(string field)
     {
         IQueryNode q;
         if (Jj_2_3(2))
@@ -365,19 +365,19 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         throw new Exception("Missing return statement in function");
     }
 
-    private ICharSequence FieldName()
+    private string FieldName()
     {
         Token name;
         name = JjConsumeToken(term);
         {
             if ("" != null)
-                return DiscardEscapeChar(CharBuffer.Wrap(name.Image));
+                return DiscardEscapeChar(name.Image).ToString();
         }
 
         throw new Exception("Missing return statement in function");
     }
 
-    private IQueryNode GroupingExpr(ICharSequence field)
+    private IQueryNode GroupingExpr(string field)
     {
         IQueryNode q;
         Token minShouldMatch = null;
@@ -428,7 +428,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         throw new Exception("Missing return statement in function");
     }
 
-    private IntervalQueryNode IntervalExpr(ICharSequence field)
+    private IntervalQueryNode IntervalExpr(string field)
     {
         IntervalFunction source;
         source = IntervalFun();
@@ -1282,7 +1282,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         throw new Exception("Missing return statement in function");
     }
 
-    private IQueryNode FuzzyOp(ICharSequence field, Token term, IQueryNode node)
+    private IQueryNode FuzzyOp(string field, Token term, IQueryNode node)
     {
         Token similarity = null;
         JjConsumeToken(Tilde);
@@ -1316,13 +1316,13 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
         {
             if ("" != null)
-                return new FuzzyQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(term.Image)), fms, term.BeginColumn, term.EndColumn);
+                return new FuzzyQueryNode(field, DiscardEscapeChar(term.Image), fms, term.BeginColumn, term.EndColumn);
         }
 
         throw new Exception("Missing return statement in function");
     }
 
-    private TermRangeQueryNode FieldRangeExpr(ICharSequence field)
+    private TermRangeQueryNode FieldRangeExpr(string field)
     {
         Token @operator, term;
         FieldQueryNode qLower, qUpper;
@@ -1398,26 +1398,26 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
             case OpLessthan:
                 lowerInclusive = true;
                 upperInclusive = false;
-                qLower = new FieldQueryNode(field, CharBuffer.Wrap("*"), term.BeginColumn, term.EndColumn);
-                qUpper = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(term.Image)), term.BeginColumn, term.EndColumn);
+                qLower = new FieldQueryNode(field, "*", term.BeginColumn, term.EndColumn);
+                qUpper = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
                 break;
             case OpLessthaneq:
                 lowerInclusive = true;
                 upperInclusive = true;
-                qLower = new FieldQueryNode(field, CharBuffer.Wrap("*"), term.BeginColumn, term.EndColumn);
-                qUpper = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(term.Image)), term.BeginColumn, term.EndColumn);
+                qLower = new FieldQueryNode(field, "*", term.BeginColumn, term.EndColumn);
+                qUpper = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
                 break;
             case OpMorethan:
                 lowerInclusive = false;
                 upperInclusive = true;
-                qLower = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(term.Image)), term.BeginColumn, term.EndColumn);
-                qUpper = new FieldQueryNode(field, CharBuffer.Wrap("*"), term.BeginColumn, term.EndColumn);
+                qLower = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
+                qUpper = new FieldQueryNode(field, "*", term.BeginColumn, term.EndColumn);
                 break;
             case OpMorethaneq:
                 lowerInclusive = true;
                 upperInclusive = true;
-                qLower = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(term.Image)), term.BeginColumn, term.EndColumn);
-                qUpper = new FieldQueryNode(field, CharBuffer.Wrap("*"), term.BeginColumn, term.EndColumn);
+                qLower = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
+                qUpper = new FieldQueryNode(field, "*", term.BeginColumn, term.EndColumn);
                 break;
             default:
                 {
@@ -1434,7 +1434,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         throw new Exception("Missing return statement in function");
     }
 
-    private IQueryNode Term(ICharSequence field)
+    private IQueryNode Term(string field)
     {
         IQueryNode q;
         Token term;
@@ -1444,7 +1444,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 {
                     term = JjConsumeToken(Regexpterm);
                     string v = term.Image.SubstringFromTo(1, term.Image.Length - 1);
-                    q = new RegexpQueryNode(field, CharBuffer.Wrap(v), 0, v.Length);
+                    q = new RegexpQueryNode(field, v, 0, v.Length);
                     break;
                 }
 
@@ -1471,7 +1471,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                             throw new ParseException();
                     }
 
-                    q = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(term.Image)), term.BeginColumn, term.EndColumn);
+                    q = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
                     switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case Tilde:
@@ -1528,13 +1528,13 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         throw new Exception("Missing return statement in function");
     }
 
-    private IQueryNode QuotedTerm(ICharSequence field)
+    private IQueryNode QuotedTerm(string field)
     {
         IQueryNode q;
         Token term, slop;
         term = JjConsumeToken(Quoted);
         string image = term.Image.SubstringFromTo(1, term.Image.Length - 1);
-        q = new QuotedFieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(image)), term.BeginColumn + 1, term.EndColumn - 1);
+        q = new QuotedFieldQueryNode(field, DiscardEscapeChar(image), term.BeginColumn + 1, term.EndColumn - 1);
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case Tilde:
@@ -1558,7 +1558,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         throw new Exception("Missing return statement in function");
     }
 
-    private TermRangeQueryNode TermRangeExpr(ICharSequence field)
+    private TermRangeQueryNode TermRangeExpr(string field)
     {
         Token left, right;
         bool leftInclusive = false;
@@ -1670,8 +1670,8 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
             right.Image = right.Image.SubstringFromTo(1, right.Image.Length - 1);
         }
 
-        FieldQueryNode qLower = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(left.Image)), left.BeginColumn, left.EndColumn);
-        FieldQueryNode qUpper = new FieldQueryNode(field, DiscardEscapeChar(CharBuffer.Wrap(right.Image)), right.BeginColumn, right.EndColumn);
+        FieldQueryNode qLower = new FieldQueryNode(field, DiscardEscapeChar(left.Image), left.BeginColumn, left.EndColumn);
+        FieldQueryNode qUpper = new FieldQueryNode(field, DiscardEscapeChar(right.Image), right.BeginColumn, right.EndColumn);
         {
             if ("" != null)
                 return new TermRangeQueryNode(qLower, qUpper, leftInclusive, rightInclusive);

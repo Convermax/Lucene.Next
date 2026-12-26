@@ -96,10 +96,10 @@ public class ModifierQueryNode : QueryNodeImpl
         return "<modifier operation='" + this.modifier.Name() + "'>" + "\n" + Child.ToString() + "\n</modifier>";
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (Child == null)
-            return CharBuffer.Wrap("");
+            return "";
         string leftParenthensis = "";
         string rightParenthensis = "";
         if (Child != null && Child is ModifierQueryNode)
@@ -110,11 +110,11 @@ public class ModifierQueryNode : QueryNodeImpl
 
         if (Child is BooleanQueryNode)
         {
-            return CharBuffer.Wrap(this.modifier.ToLargeString() + leftParenthensis + Child.ToQueryString(escapeSyntaxParser) + rightParenthensis);
+            return this.modifier.ToLargeString() + leftParenthensis + Child.ToQueryString(escapeSyntaxParser) + rightParenthensis;
         }
         else
         {
-            return CharBuffer.Wrap(this.modifier.ToDigitString() + leftParenthensis + Child.ToQueryString(escapeSyntaxParser) + rightParenthensis);
+            return this.modifier.ToDigitString() + leftParenthensis + Child.ToQueryString(escapeSyntaxParser) + rightParenthensis;
         }
     }
 

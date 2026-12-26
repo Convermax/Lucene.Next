@@ -4,6 +4,6 @@ namespace Lucene.QueryParsers.Flexible.Spans;
 
 public interface IUniqueFieldAttribute : IAttribute
 {
-    void SetUniqueField(ICharSequence uniqueField);
-    ICharSequence GetUniqueField();
+    void SetUniqueField(string uniqueField);
+    string GetUniqueField();
 }

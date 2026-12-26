@@ -27,7 +27,7 @@ public class UniqueFieldQueryNodeProcessor : QueryNodeProcessorImpl
             }
 
             string uniqueField = queryConfig.Get(SpansQueryConfigHandler.UniqueField);
-            fieldNode.SetField(CharBuffer.Wrap(uniqueField));
+            fieldNode.SetField(uniqueField);
         }
 
         return node;

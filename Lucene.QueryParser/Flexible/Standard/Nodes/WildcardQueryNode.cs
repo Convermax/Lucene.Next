@@ -1,5 +1,6 @@
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Core.Util;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
@@ -15,15 +16,20 @@ public class WildcardQueryNode : FieldQueryNode
     /// <param name="text">- value that contains one or more wild card characters (? or *)</param>
     /// <param name="begin">- position in the query string</param>
     /// <param name="end">- position in the query string</param>
-    public WildcardQueryNode(ICharSequence field, ICharSequence text, int begin, int end) : base(field, text, begin, end)
+    public WildcardQueryNode(string field, string text, int begin, int end) : base(field, text, begin, end)
     {
     }
 
-    public WildcardQueryNode(FieldQueryNode fqn) : this(fqn.Field, fqn.Text, fqn.Begin, fqn.End)
+    public WildcardQueryNode(string field, UnescapedCharSequence text, int begin, int end) : base(field, text, begin, end)
     {
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
+    public WildcardQueryNode(FieldQueryNode fqn) : base(fqn.Field, fqn.Text, fqn.Begin, fqn.End)
+    {
+        this.UnescapedText = fqn.UnescapedText;
+    }
+
+    public override string ToQueryString(IEscapeQuerySyntax escaper)
     {
         if (IsDefaultField(this.field))
         {
@@ -31,7 +37,7 @@ public class WildcardQueryNode : FieldQueryNode
         }
         else
         {
-            return CharBuffer.Wrap(this.field + ":" + this.text);
+            return this.field + ":" + this.text;
         }
     }
 

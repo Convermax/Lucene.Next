@@ -5,7 +5,7 @@ namespace Lucene.QueryParsers.Flexible.Core;
 
 public class QueryNodeParseException : QueryNodeException
 {
-    private ICharSequence query;
+    private string query;
     private int beginColumn = -1;
     private int beginLine = -1;
     private string errorToken = "";
@@ -22,7 +22,7 @@ public class QueryNodeParseException : QueryNodeException
     {
     }
 
-    public virtual ICharSequence Query
+    public virtual string Query
     {
         get => this.query;
         set

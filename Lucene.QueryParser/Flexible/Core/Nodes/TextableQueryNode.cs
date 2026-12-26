@@ -1,9 +1,9 @@
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
 /// <summary>
-/// Interface for a node that has text as a <see cref="ICharSequence"/>
+/// Interface for a node that has text as a <see cref="string"/>
 /// </summary>
 public interface ITextableQueryNode
 {
-    ICharSequence Text { get; set; }
+    string Text { get; set; }
 }

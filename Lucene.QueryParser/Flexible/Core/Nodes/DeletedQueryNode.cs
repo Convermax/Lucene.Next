@@ -13,9 +13,9 @@ public class DeletedQueryNode : QueryNodeImpl
     {
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
+    public override string ToQueryString(IEscapeQuerySyntax escaper)
     {
-        return CharBuffer.Wrap("[DELETEDCHILD]");
+        return "[DELETEDCHILD]";
     }
 
     public override string ToString()

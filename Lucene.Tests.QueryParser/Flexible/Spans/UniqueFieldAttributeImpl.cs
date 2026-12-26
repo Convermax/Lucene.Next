@@ -4,7 +4,7 @@ namespace Lucene.QueryParsers.Flexible.Spans;
 
 public class UniqueFieldAttribute : AttributeImpl, IUniqueFieldAttribute
 {
-    private ICharSequence uniqueField;
+    private string uniqueField;
     public UniqueFieldAttribute()
     {
         Clear();
@@ -12,15 +12,15 @@ public class UniqueFieldAttribute : AttributeImpl, IUniqueFieldAttribute
 
     public override void Clear()
     {
-        this.uniqueField = CharBuffer.Wrap("");
+        this.uniqueField = "";
     }
 
-    public virtual void SetUniqueField(ICharSequence uniqueField)
+    public virtual void SetUniqueField(string uniqueField)
     {
         this.uniqueField = uniqueField;
     }
 
-    public virtual ICharSequence GetUniqueField()
+    public virtual string GetUniqueField()
     {
         return this.uniqueField;
     }
@@ -33,7 +33,7 @@ public class UniqueFieldAttribute : AttributeImpl, IUniqueFieldAttribute
         }
 
         UniqueFieldAttribute uniqueFieldAttr = (UniqueFieldAttribute)(target);
-        uniqueFieldAttr.uniqueField = CharBuffer.Wrap(uniqueField.ToString());
+        uniqueFieldAttr.uniqueField = uniqueField;
     }
 
     public override bool Equals(object other)

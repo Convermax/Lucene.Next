@@ -10,5 +10,5 @@ public interface IEscapeQuerySyntax
         Normal
     }
 
-    ICharSequence Escape(ICharSequence text, CultureInfo locale, Type type);
+    string Escape(string text, CultureInfo locale, Type type);
 }

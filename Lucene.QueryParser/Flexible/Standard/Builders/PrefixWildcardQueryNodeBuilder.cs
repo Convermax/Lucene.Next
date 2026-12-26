@@ -24,7 +24,7 @@ public class PrefixWildcardQueryNodeBuilder : IStandardQueryBuilder
             method = MultiTermQuery.ConstantScoreBlendedRewrite;
         }
 
-        string text = wildcardNode.Text.Subsequence(0, wildcardNode.Text.Length - 1).ToString();
+        string text = wildcardNode.Text.Substring(0, wildcardNode.Text.Length - 1);
         return new PrefixQuery(new Term(wildcardNode.FieldAsString, text), method);
     }
 

@@ -28,7 +28,7 @@ public class PathQueryNode : QueryNodeImpl
     /// </summary>
     public class QueryText : ICloneable
     {
-        internal ICharSequence value;
+        internal string value;
         /// <summary>
         /// != null The term's begin position.
         /// </summary>
@@ -42,7 +42,7 @@ public class PathQueryNode : QueryNodeImpl
         /// <param name="value">- text value</param>
         /// <param name="begin">- position in the query string</param>
         /// <param name="end">- position in the query string</param>
-        public QueryText(ICharSequence value, int begin, int end) : base()
+        public QueryText(string value, int begin, int end) : base()
         {
             this.value = value;
             this.begin = begin;
@@ -61,7 +61,7 @@ public class PathQueryNode : QueryNodeImpl
         /// <summary>
         /// </summary>
         /// <returns>the value</returns>
-        public virtual ICharSequence Value => value;
+        public virtual string Value => value;
 
         /// <summary>
         /// </summary>
@@ -117,10 +117,10 @@ public class PathQueryNode : QueryNodeImpl
     }
 
     /// <summary>
-    /// Returns the ICharSequence value of a specific QueryText element
+    /// Returns the string value of a specific QueryText element
     /// </summary>
-    /// <returns>the ICharSequence for a specific QueryText element</returns>
-    public virtual ICharSequence FirstPathElement => values[0].value;
+    /// <returns>the string for a specific QueryText element</returns>
+    public virtual string FirstPathElement => values[0].value;
 
     /// <summary>
     /// Returns a List QueryText element from position startIndex
@@ -137,7 +137,7 @@ public class PathQueryNode : QueryNodeImpl
         return rValues;
     }
 
-    private ICharSequence GetPathString()
+    private string GetPathString()
     {
         StringBuilder path = new StringBuilder();
         foreach (QueryText pathelement in values)
@@ -145,20 +145,20 @@ public class PathQueryNode : QueryNodeImpl
             path.Append("/").Append(pathelement.value);
         }
 
-        return CharBuffer.Wrap(path.ToString());
+        return path.ToString();
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
+    public override string ToQueryString(IEscapeQuerySyntax escaper)
     {
         StringBuilder path = new StringBuilder();
         path.Append("/").Append(FirstPathElement);
         foreach (QueryText pathelement in GetPathElements(1))
         {
-            ICharSequence value = escaper.Escape(pathelement.value, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.String);
+            string value = escaper.Escape(pathelement.value, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.String);
             path.Append("/\"").Append(value).Append("\"");
         }
 
-        return CharBuffer.Wrap(path.ToString());
+        return path.ToString();
     }
 
     public override string ToString()

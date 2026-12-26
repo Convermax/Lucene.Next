@@ -33,21 +33,21 @@ public class IntervalQueryNode : QueryNodeImpl, IFieldableNode
         }
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        return CharBuffer.Wrap(string.Format(CultureInfo.InvariantCulture, "{0}:{1}", field, source));
+        return string.Format(CultureInfo.InvariantCulture, "{0}:{1}", field, source);
     }
 
     public override string ToString()
     {
-        return ToQueryString(new EscapeQuerySyntaxImpl()).ToString();
+        return ToQueryString(new EscapeQuerySyntaxImpl());
     }
 
-    public virtual ICharSequence Field => this.field == null ? null : CharBuffer.Wrap(this.field);
+    public virtual string Field => this.field;
 
-    public virtual void SetField(ICharSequence fieldName)
+    public virtual void SetField(string fieldName)
     {
-        this.field = Objects.RequireNonNull(fieldName.ToString());
+        this.field = Objects.RequireNonNull(fieldName);
     }
 
     public override IntervalQueryNode CloneTree()

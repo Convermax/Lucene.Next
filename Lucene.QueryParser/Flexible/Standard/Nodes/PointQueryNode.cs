@@ -12,7 +12,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
 {
     private NumberFormat numberFormat;
-    private ICharSequence field;
+    private string field;
     private Number value;
     /// <summary>
     /// Creates a <see cref="Lucene.QueryParsers.Flexible.Standard.Nodes.PointQueryNode"/> object using the given field, <see cref="Number"/> value and <see cref="NumberFormat"/> used to convert the value to <see cref="string"/>.
@@ -20,7 +20,7 @@ public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
     /// <param name="field">the field associated with this query node</param>
     /// <param name="value">the value hold by this node</param>
     /// <param name="numberFormat">the <see cref="NumberFormat"/> used to convert the value to <see cref="string"/></param>
-    public PointQueryNode(ICharSequence field, Number value, NumberFormat numberFormat) : base()
+    public PointQueryNode(string field, Number value, NumberFormat numberFormat) : base()
     {
         NumberFormat = numberFormat;
         SetField(field);
@@ -31,23 +31,23 @@ public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
     /// Returns the field associated with this node.
     /// </summary>
     /// <returns>the field associated with this node</returns>
-    public virtual ICharSequence Field => this.field;
+    public virtual string Field => this.field;
 
     /// <summary>
     /// Sets the field associated with this node.
     /// </summary>
     /// <param name="fieldName">the field associated with this node</param>
-    public virtual void SetField(ICharSequence fieldName)
+    public virtual void SetField(string fieldName)
     {
         this.field = fieldName;
     }
 
-    public virtual ICharSequence GetTermEscaped(IEscapeQuerySyntax escaper)
+    public virtual string GetTermEscaped(IEscapeQuerySyntax escaper)
     {
-        return escaper.Escape(CharBuffer.Wrap(numberFormat.Format(this.value)), CultureInfo.InvariantCulture, IEscapeQuerySyntax.Type.Normal);
+        return escaper.Escape(numberFormat.Format(this.value), CultureInfo.InvariantCulture, IEscapeQuerySyntax.Type.Normal);
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (IsDefaultField(this.field))
         {
@@ -55,7 +55,7 @@ public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
         }
         else
         {
-            return CharBuffer.Wrap(this.field + ":" + GetTermEscaped(escapeSyntaxParser));
+            return this.field + ":" + GetTermEscaped(escapeSyntaxParser);
         }
     }
 

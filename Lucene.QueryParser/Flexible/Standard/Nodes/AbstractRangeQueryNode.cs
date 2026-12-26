@@ -1,7 +1,6 @@
 using System.Text;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Parser;
-using StringUtils = Lucene.QueryParsers.Flexible.Core.Util.StringUtils;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
@@ -24,11 +23,11 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
 
     /// <returns>the field associated with this node</returns>
     /// <seealso cref="IFieldableNode"/>
-    public virtual ICharSequence Field
+    public virtual string Field
     {
         get
         {
-            ICharSequence @field = null;
+            string @field = null;
             T lower = LowerBound;
             T upper = UpperBound;
             if (lower != null)
@@ -48,7 +47,7 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
     /// Sets the field associated with this node.
     /// </summary>
     /// <param name="fieldName">the field associated with this node</param>
-    public virtual void SetField(ICharSequence fieldName)
+    public virtual void SetField(string fieldName)
     {
         T lower = LowerBound;
         T upper = UpperBound;
@@ -100,8 +99,8 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
     {
         if (lower != null && upper != null)
         {
-            string lowerField = StringUtils.ToString(lower.Field);
-            string upperField = StringUtils.ToString(upper.Field);
+            string lowerField = lower.Field;
+            string upperField = upper.Field;
             if ((upperField != null || lowerField != null) && ((upperField != null && !upperField.Equals(lowerField)) || !lowerField.Equals(upperField)))
             {
                 throw new ArgumentException("lower and upper bounds should have the same field name!");
@@ -116,7 +115,7 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
         }
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         StringBuilder sb = new StringBuilder();
         T lower = LowerBound;
@@ -159,7 +158,7 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
             sb.Append('}');
         }
 
-        return CharBuffer.Wrap(sb.ToString());
+        return sb.ToString();
     }
 
     public override string ToString()

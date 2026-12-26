@@ -3,7 +3,6 @@ using Lucene.QueryParsers.Flexible.Core.Config;
 using Lucene.QueryParsers.Flexible.Core.Messages;
 using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.QueryParsers.Flexible.Core.Processors;
-using Lucene.QueryParsers.Flexible.Core.Util;
 using Lucene.QueryParsers.Flexible.Messages;
 using Lucene.QueryParsers.Flexible.Standard.Nodes;
 using Lucene.QueryParsers.Flexible.Standard.Parser;
@@ -45,9 +44,9 @@ public class AllowLeadingWildcardProcessor : QueryNodeProcessorImpl
             if (wildcardNode.Text.Length != 0)
             {
                 // Validate if the wildcard was escaped
-                if (UnescapedCharSequence.WasEscaped(wildcardNode.Text, 0))
+                if (wildcardNode.WasEscaped(0))
                     return node;
-                switch (wildcardNode.Text.CharAt(0))
+                switch (wildcardNode.Text[0])
                 {
                     case '*':
                     case '?':

@@ -16,8 +16,8 @@ public class FieldDateResolutionFCListener : IFieldConfigListener
     public virtual void BuildFieldConfig(FieldConfig fieldConfig)
     {
         DateTools.Resolution? dateRes = null;
-        IDictionary<ICharSequence, DateTools.Resolution> dateResMap = this.config.Get(ConfigurationKeys.FieldDateResolutionMap);
-        if (dateResMap != null && dateResMap.TryGetValue(CharBuffer.Wrap(fieldConfig.Field), out DateTools.Resolution fieldRes))
+        IDictionary<string, DateTools.Resolution> dateResMap = this.config.Get(ConfigurationKeys.FieldDateResolutionMap);
+        if (dateResMap != null && dateResMap.TryGetValue(fieldConfig.Field, out DateTools.Resolution fieldRes))
         {
             dateRes = fieldRes;
         }

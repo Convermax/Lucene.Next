@@ -99,7 +99,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
     public abstract void SetDefaultOperatorOR(ICommonQueryParserConfiguration cqpC);
     public abstract void SetDefaultOperatorAND(ICommonQueryParserConfiguration cqpC);
     public abstract void SetAutoGeneratePhraseQueries(ICommonQueryParserConfiguration cqpC, bool value);
-    public abstract void SetDateResolution(ICommonQueryParserConfiguration cqpC, ICharSequence field, DateTools.Resolution value);
+    public abstract void SetDateResolution(ICommonQueryParserConfiguration cqpC, string field, DateTools.Resolution value);
     public abstract Query GetQuery(string query, ICommonQueryParserConfiguration cqpC);
     public abstract Query GetQuery(string query, Analyzer a);
     public abstract bool IsQueryParserException(Exception exception);
@@ -635,11 +635,11 @@ public abstract class QueryParserTestBase : LuceneTestCase
         Analyzer a = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
         ICommonQueryParserConfiguration qp = GetParserConfig(a);
         // set a field specific date resolution
-        SetDateResolution(qp, CharBuffer.Wrap(monthField), DateTools.Resolution.Month);
+        SetDateResolution(qp, monthField, DateTools.Resolution.Month);
         // set default date resolution to MILLISECOND
         qp.SetDateResolution(DateTools.Resolution.Millisecond);
         // set second field specific date resolution
-        SetDateResolution(qp, CharBuffer.Wrap(hourField), DateTools.Resolution.Hour);
+        SetDateResolution(qp, hourField, DateTools.Resolution.Hour);
         // for this field no field specific date resolution has been set,
         // so verify if the default resolution is used
         AssertDateRangeQueryEquals(qp, defaultField, startDate, endDate, endDateExpected.Time, DateTools.Resolution.Millisecond);

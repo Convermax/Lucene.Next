@@ -4,7 +4,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
 public interface IValueQueryNode : IQueryNode
 {
-    ICharSequence GetTermEscaped(IEscapeQuerySyntax escaper);
+    string GetTermEscaped(IEscapeQuerySyntax escaper);
 }
 
 public interface IValueQueryNode<T> : IValueQueryNode

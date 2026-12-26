@@ -72,7 +72,7 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
         if (node is FieldQueryNode || node is FuzzyQueryNode)
         {
             FieldQueryNode fqn = (FieldQueryNode)node;
-            ICharSequence text = fqn.Text;
+            string text = fqn.Text;
             // do not process wildcards for TermRangeQueryNode children and
             // QuotedFieldQueryNode to reproduce the old parser behavior
             if (fqn.Parent is TermRangeQueryNode || fqn is QuotedFieldQueryNode || text.Length <= 0)
@@ -81,21 +81,27 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
                 return node;
             }
 
-            if (IsWildcard(text))
+            if (IsWildcard(text, fqn.UnescapedText))
             {
+                UnescapedCharSequence? unescaped = fqn.UnescapedText;
                 Analyzer analyzer = QueryConfigHandler.Get(ConfigurationKeys.Analyzer);
                 if (analyzer != null)
                 {
-                    text = CharBuffer.Wrap(AnalyzeWildcard(analyzer, fqn.FieldAsString, text.ToString()));
+                    text = AnalyzeWildcard(analyzer, fqn.FieldAsString, text);
+                    unescaped = null;
                 }
 
-                if (IsPrefixWildcard(text))
+                if (IsPrefixWildcard(text, unescaped))
                 {
-                    return new PrefixWildcardQueryNode(fqn.Field, text, fqn.Begin, fqn.End);
+                    return unescaped != null
+                        ? new PrefixWildcardQueryNode(fqn.Field, unescaped, fqn.Begin, fqn.End)
+                        : new PrefixWildcardQueryNode(fqn.Field, text, fqn.Begin, fqn.End);
                 }
                 else
                 {
-                    return new WildcardQueryNode(fqn.Field, text, fqn.Begin, fqn.End);
+                    return unescaped != null
+                        ? new WildcardQueryNode(fqn.Field, unescaped, fqn.Begin, fqn.End)
+                        : new WildcardQueryNode(fqn.Field, text, fqn.Begin, fqn.End);
                 }
             }
         }
@@ -103,7 +109,12 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
         return node;
     }
 
-    private bool IsWildcard(ICharSequence text)
+    private static bool WasEscaped(UnescapedCharSequence? unescaped, int index)
+    {
+        return unescaped != null && unescaped.WasEscaped(index);
+    }
+
+    private bool IsWildcard(string text, UnescapedCharSequence? unescaped)
     {
         if (text == null || text.Length <= 0)
             return false;
@@ -111,7 +122,7 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
         // start at the end since it's more common to put wildcards at the end
         for (int i = text.Length - 1; i >= 0; i--)
         {
-            if ((text.CharAt(i) == '*' || text.CharAt(i) == '?') && !UnescapedCharSequence.WasEscaped(text, i))
+            if ((text[i] == '*' || text[i] == '?') && !WasEscaped(unescaped, i))
             {
                 return true;
             }
@@ -120,15 +131,15 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
         return false;
     }
 
-    private bool IsPrefixWildcard(ICharSequence text)
+    private bool IsPrefixWildcard(string text, UnescapedCharSequence? unescaped)
     {
-        if (text == null || text.Length <= 0 || !IsWildcard(text))
+        if (text == null || text.Length <= 0 || !IsWildcard(text, unescaped))
             return false;
         // Validate last character is a '*' and was not escaped
         // If single '*' is is a wildcard not prefix to simulate old queryparser
-        if (text.CharAt(text.Length - 1) != '*')
+        if (text[text.Length - 1] != '*')
             return false;
-        if (UnescapedCharSequence.WasEscaped(text, text.Length - 1))
+        if (WasEscaped(unescaped, text.Length - 1))
             return false;
         if (text.Length == 1)
             return false;
@@ -136,9 +147,9 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
         // If single wildcard return false to mimic old queryparser
         for (int i = 0; i < text.Length; i++)
         {
-            if (text.CharAt(i) == '?')
+            if (text[i] == '?')
                 return false;
-            if (text.CharAt(i) == '*' && !UnescapedCharSequence.WasEscaped(text, i))
+            if (text[i] == '*' && !WasEscaped(unescaped, i))
             {
                 if (i == text.Length - 1)
                     return true;

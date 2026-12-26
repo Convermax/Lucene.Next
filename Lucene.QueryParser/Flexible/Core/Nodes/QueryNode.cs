@@ -4,7 +4,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
 public interface IQueryNode
 {
-    ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser);
+    string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser);
     string ToString();
     IList<IQueryNode> GetChildren();
     bool IsLeaf { get; }

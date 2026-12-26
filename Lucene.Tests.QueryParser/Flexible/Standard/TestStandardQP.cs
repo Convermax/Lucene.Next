@@ -72,7 +72,7 @@ public class TestStandardQP : QueryParserTestBase
         throw new NotSupportedException();
     }
 
-    public override void SetDateResolution(ICommonQueryParserConfiguration cqpC, ICharSequence field, Resolution value)
+    public override void SetDateResolution(ICommonQueryParserConfiguration cqpC, string field, Resolution value)
     {
         if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("(cqpCisStandardQueryParser)");

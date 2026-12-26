@@ -1,4 +1,6 @@
 using Lucene.QueryParsers.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Core.Util;
+using Lucene.QueryParsers.Flexible.Standard.Parser;
 using System.Globalization;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
@@ -6,16 +8,17 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 /// <summary>
 /// A <see cref="FieldQueryNode"/> represents a element that contains field/text tuple
 /// </summary>
-public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSequence>, ITextableQueryNode
+public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<string>, ITextableQueryNode
 {
     /// <summary>
     /// The term's field
     /// </summary>
-    protected ICharSequence field;
+    protected string field;
     /// <summary>
     /// The term's text.
     /// </summary>
-    protected ICharSequence text;
+    protected string text;
+    private UnescapedCharSequence? unescapedText;
     /// <summary>
     /// The term's begin position.
     /// </summary>
@@ -34,26 +37,52 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
     /// <param name="text">- value</param>
     /// <param name="begin">- position in the query string</param>
     /// <param name="end">- position in the query string</param>
-    public FieldQueryNode(ICharSequence field, ICharSequence text, int begin, int end)
+    public FieldQueryNode(string field, string text, int begin, int end)
     {
         this.field = field;
         this.text = text;
+        this.unescapedText = null;
         this.begin = begin;
         this.end = end;
         this.IsLeaf = true;
     }
 
-    public virtual ICharSequence GetTermEscaped(IEscapeQuerySyntax escaper)
+    public FieldQueryNode(string field, UnescapedCharSequence text, int begin, int end)
     {
+        this.field = field;
+        this.unescapedText = text;
+        this.text = text?.ToString();
+        this.begin = begin;
+        this.end = end;
+        this.IsLeaf = true;
+    }
+
+    public virtual bool WasEscaped(int index)
+    {
+        return this.unescapedText != null && this.unescapedText.WasEscaped(index);
+    }
+
+    internal UnescapedCharSequence? UnescapedText
+    {
+        get => this.unescapedText;
+        set => this.unescapedText = value;
+    }
+
+    public virtual string GetTermEscaped(IEscapeQuerySyntax escaper)
+    {
+        if (this.unescapedText != null && escaper is EscapeQuerySyntaxImpl impl)
+            return impl.Escape(this.unescapedText, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.Normal);
         return escaper.Escape(this.text, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.Normal);
     }
 
-    protected virtual ICharSequence GetTermEscapeQuoted(IEscapeQuerySyntax escaper)
+    protected virtual string GetTermEscapeQuoted(IEscapeQuerySyntax escaper)
     {
+        if (this.unescapedText != null && escaper is EscapeQuerySyntaxImpl impl)
+            return impl.Escape(this.unescapedText, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.String);
         return escaper.Escape(this.text, CultureInfo.CurrentCulture, IEscapeQuerySyntax.Type.String);
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
+    public override string ToQueryString(IEscapeQuerySyntax escaper)
     {
         if (IsDefaultField(this.field))
         {
@@ -61,7 +90,7 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
         }
         else
         {
-            return CharBuffer.Wrap(this.field + ":" + GetTermEscaped(escaper));
+            return this.field + ":" + GetTermEscaped(escaper);
         }
     }
 
@@ -111,9 +140,9 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
         set => this.end = value;
     }
 
-    public virtual ICharSequence Field => this.field;
+    public virtual string Field => this.field;
 
-    public virtual void SetField(ICharSequence field)
+    public virtual void SetField(string field)
     {
         this.field = field;
     }
@@ -124,10 +153,14 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
         set => this.positionIncrement = value;
     }
 
-    public virtual ICharSequence Text
+    public virtual string Text
     {
         get => this.text;
-        set => this.text = value;
+        set
+        {
+            this.text = value;
+            this.unescapedText = null;
+        }
     }
 
     public override FieldQueryNode CloneTree()
@@ -137,14 +170,15 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
         fqn.end = this.end;
         fqn.field = this.field;
         fqn.text = this.text;
+        fqn.unescapedText = this.unescapedText;
         fqn.positionIncrement = this.positionIncrement;
         fqn.toQueryStringIgnoreFields = this.toQueryStringIgnoreFields;
         return fqn;
     }
 
-    public virtual ICharSequence Value => Text;
+    public virtual string Value => Text;
 
-    public virtual void SetValue(ICharSequence value)
+    public virtual void SetValue(string value)
     {
         Text = value;
     }

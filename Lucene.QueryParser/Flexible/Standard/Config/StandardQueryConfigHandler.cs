@@ -18,9 +18,9 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         public static readonly ConfigurationKey<CultureInfo> Locale = ConfigurationKey.NewInstance<CultureInfo>();
         public static readonly ConfigurationKey<TimeZoneInfo> Timezone = ConfigurationKey.NewInstance<TimeZoneInfo>();
         public static readonly ConfigurationKey<RewriteMethod> MultiTermRewriteMethod = ConfigurationKey.NewInstance<RewriteMethod>();
-        public static readonly ConfigurationKey<ICharSequence[]> MultiFields = ConfigurationKey.NewInstance<ICharSequence[]>();
+        public static readonly ConfigurationKey<string[]> MultiFields = ConfigurationKey.NewInstance<string[]>();
         public static readonly ConfigurationKey<IDictionary<string, float>> FieldBoostMap = ConfigurationKey.NewInstance<IDictionary<string, float>>();
-        public static readonly ConfigurationKey<IDictionary<ICharSequence, DateTools.Resolution>> FieldDateResolutionMap = ConfigurationKey.NewInstance<IDictionary<ICharSequence, DateTools.Resolution>>();
+        public static readonly ConfigurationKey<IDictionary<string, DateTools.Resolution>> FieldDateResolutionMap = ConfigurationKey.NewInstance<IDictionary<string, DateTools.Resolution>>();
         public static readonly ConfigurationKey<FuzzyConfig> FuzzyConfig = ConfigurationKey.NewInstance<FuzzyConfig>();
         public static readonly ConfigurationKey<DateTools.Resolution?> DateResolution = ConfigurationKey.NewInstance<DateTools.Resolution?>();
         public static readonly ConfigurationKey<float?> Boost = ConfigurationKey.NewInstance<float?>();
@@ -49,6 +49,6 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         Set(ConfigurationKeys.FuzzyConfig, new FuzzyConfig());
         Set(ConfigurationKeys.Locale, CultureInfo.CurrentCulture);
         Set(ConfigurationKeys.MultiTermRewriteMethod, MultiTermQuery.ConstantScoreBlendedRewrite);
-        Set(ConfigurationKeys.FieldDateResolutionMap, new Dictionary<ICharSequence, DateTools.Resolution>());
+        Set(ConfigurationKeys.FieldDateResolutionMap, new Dictionary<string, DateTools.Resolution>());
     }
 }

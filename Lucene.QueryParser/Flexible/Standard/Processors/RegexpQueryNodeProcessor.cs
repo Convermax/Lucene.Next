@@ -27,7 +27,7 @@ public class RegexpQueryNodeProcessor : QueryNodeProcessorImpl
                 // because we call utf8ToString, this will only work with the default
                 // TermToBytesRefAttribute
                 text = analyzer.Normalize(regexpNode.FieldAsString, text).Utf8ToString();
-                regexpNode.Text = CharBuffer.Wrap(text);
+                regexpNode.Text = text;
             }
         }
 

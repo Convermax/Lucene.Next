@@ -51,12 +51,7 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
                 timeZone = TimeZoneInfo.Local;
             }
 
-            ICharSequence field = termRangeNode.Field;
-            string fieldStr = null;
-            if (field != null)
-            {
-                fieldStr = field.ToString();
-            }
+            string fieldStr = termRangeNode.Field;
 
             FieldConfig fieldConfig = QueryConfigHandler.GetFieldConfig(fieldStr);
             if (fieldConfig != null)
@@ -79,7 +74,7 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
                 {
                     DateTime d1 = df.Parse(part1);
                     part1 = DateTools.DateToString(d1, dateRes);
-                    lower.Text = CharBuffer.Wrap(part1);
+                    lower.Text = part1;
                 }
 
                 if (part2.Length > 0)
@@ -101,7 +96,7 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
                     }
 
                     part2 = DateTools.DateToString(d2, dateRes);
-                    upper.Text = CharBuffer.Wrap(part2);
+                    upper.Text = part2;
                 }
             }
             catch (Exception)
@@ -114,8 +109,8 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
                     // TermToBytesRefAttribute
                     part1 = analyzer.Normalize(lower.FieldAsString, part1).Utf8ToString();
                     part2 = analyzer.Normalize(lower.FieldAsString, part2).Utf8ToString();
-                    lower.Text = CharBuffer.Wrap(part1);
-                    upper.Text = CharBuffer.Wrap(part2);
+                    lower.Text = part1;
+                    upper.Text = part2;
                 }
             }
         }

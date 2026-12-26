@@ -79,7 +79,7 @@ public class QueryParserHelper
 
     public virtual object Parse(string query, string defaultField)
     {
-        IQueryNode queryTree = SyntaxParser.Parse(query == null ? null : CharBuffer.Wrap(query), defaultField == null ? null : CharBuffer.Wrap(defaultField));
+        IQueryNode queryTree = SyntaxParser.Parse(query, defaultField);
         IQueryNodeProcessor processor = QueryNodeProcessor;
         if (processor != null)
         {

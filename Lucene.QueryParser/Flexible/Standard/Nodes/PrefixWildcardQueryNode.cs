@@ -1,4 +1,5 @@
 using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Util;
 
 namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
@@ -15,11 +16,15 @@ public class PrefixWildcardQueryNode : WildcardQueryNode
     /// <param name="text">- value including the wildcard</param>
     /// <param name="begin">- position in the query string</param>
     /// <param name="end">- position in the query string</param>
-    public PrefixWildcardQueryNode(ICharSequence field, ICharSequence text, int begin, int end) : base(field, text, begin, end)
+    public PrefixWildcardQueryNode(string field, string text, int begin, int end) : base(field, text, begin, end)
     {
     }
 
-    public PrefixWildcardQueryNode(FieldQueryNode fqn) : this(fqn.Field, fqn.Text, fqn.Begin, fqn.End)
+    public PrefixWildcardQueryNode(string field, UnescapedCharSequence text, int begin, int end) : base(field, text, begin, end)
+    {
+    }
+
+    public PrefixWildcardQueryNode(FieldQueryNode fqn) : base(fqn)
     {
     }
 

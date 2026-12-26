@@ -2,7 +2,6 @@ using System.Globalization;
 using Lucene.QueryParsers.Flexible.Core.Messages;
 using Lucene.QueryParsers.Flexible.Core.Parser;
 using Lucene.QueryParsers.Flexible.Messages;
-using StringUtils = Lucene.QueryParsers.Flexible.Core.Util.StringUtils;
 
 namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
@@ -147,13 +146,13 @@ public abstract class QueryNodeImpl : IQueryNode, ICloneable
 
     protected virtual bool IsRoot => Parent == null;
 
-    protected virtual bool IsDefaultField(ICharSequence fld)
+    protected virtual bool IsDefaultField(string fld)
     {
         if (this.toQueryStringIgnoreFields)
             return true;
         if (fld == null)
             return true;
-        if (PlaintextFieldName.Equals(StringUtils.ToString(fld)))
+        if (PlaintextFieldName.Equals(fld))
             return true;
         return false;
     }
@@ -191,7 +190,7 @@ public abstract class QueryNodeImpl : IQueryNode, ICloneable
         }
     }
 
-    public abstract ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser);
+    public abstract string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser);
 
     object ICloneable.Clone()
     {

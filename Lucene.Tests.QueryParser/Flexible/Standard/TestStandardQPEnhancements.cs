@@ -19,7 +19,7 @@ public class TestStandardQPEnhancements : LuceneTestCase
         var analyzer = new AnonymousAnalyzer();
         var qp = new StandardQueryParser(analyzer);
         qp.DefaultOperator = StandardQueryConfigHandler.Operator.And;
-        qp.MultiFields = Array.Empty<ICharSequence>();
+        qp.MultiFields = Array.Empty<string>();
         return qp;
     }
 
@@ -157,13 +157,13 @@ public class TestStandardQPEnhancements : LuceneTestCase
     {
         // Check raw parser first.
         var syntaxParser = new StandardSyntaxParser(new FastCharStream(new StringReader(query)));
-        IQueryNode queryNode = syntaxParser.TopLevelQuery(CharBuffer.Wrap(FldDefault));
+        IQueryNode queryNode = syntaxParser.TopLevelQuery(FldDefault);
         MatcherAssert.AssertThat(queryNode, MatcherAssert.Matchers.InstanceOf(typeof(IntervalQueryNode)));
         var queryParser = GetQueryParser();
         Query parsedQuery;
         if (RandomBoolean())
         {
-            queryParser.MultiFields = new ICharSequence[] { CharBuffer.Wrap(FldDefault) };
+            queryParser.MultiFields = new string[] { FldDefault };
             parsedQuery = queryParser.Parse(query, null);
         }
         else

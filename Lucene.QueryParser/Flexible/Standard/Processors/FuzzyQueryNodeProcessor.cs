@@ -35,7 +35,7 @@ public class FuzzyQueryNodeProcessor : QueryNodeProcessorImpl
                 // TermToBytesRefAttribute
                 string text = fuzzyNode.TextAsString;
                 text = analyzer.Normalize(fuzzyNode.FieldAsString, text).Utf8ToString();
-                fuzzyNode.Text = CharBuffer.Wrap(text);
+                fuzzyNode.Text = text;
             }
 
             FuzzyConfig fuzzyConfig = null;

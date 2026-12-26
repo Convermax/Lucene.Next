@@ -10,25 +10,25 @@ namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 /// </summary>
 public class RegexpQueryNode : QueryNodeImpl, ITextableQueryNode, IFieldableNode
 {
-    private ICharSequence text;
-    private ICharSequence field;
+    private string text;
+    private string field;
     /// <summary>
     /// </summary>
     /// <param name="field">- field name</param>
     /// <param name="text">- value that contains a regular expression</param>
     /// <param name="begin">- position in the query string</param>
     /// <param name="end">- position in the query string</param>
-    public RegexpQueryNode(ICharSequence field, ICharSequence text, int begin, int end)
+    public RegexpQueryNode(string field, string text, int begin, int end)
     {
         this.field = field;
-        this.text = text.Subsequence(begin, end - begin);
+        this.text = text.Substring(begin, end - begin);
     }
 
     /// <summary>
     /// </summary>
     /// <param name="field">- field name</param>
     /// <param name="text">- value that contains a regular expression</param>
-    public RegexpQueryNode(ICharSequence field, ICharSequence text) : this(field, text, 0, text.Length)
+    public RegexpQueryNode(string field, string text) : this(field, text, 0, text.Length)
     {
     }
 
@@ -50,23 +50,23 @@ public class RegexpQueryNode : QueryNodeImpl, ITextableQueryNode, IFieldableNode
         return clone;
     }
 
-    public virtual ICharSequence Text
+    public virtual string Text
     {
         get => text;
         set => this.text = value;
     }
 
-    public virtual ICharSequence Field => this.field;
+    public virtual string Field => this.field;
 
-    public virtual string FieldAsString => this.field.ToString();
+    public virtual string FieldAsString => this.field;
 
-    public virtual void SetField(ICharSequence field)
+    public virtual void SetField(string field)
     {
         this.field = field;
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        return CharBuffer.Wrap(IsDefaultField(field) ? "/" + text + "/" : field + ":/" + text + "/");
+        return IsDefaultField(field) ? "/" + text + "/" : field + ":/" + text + "/";
     }
 }

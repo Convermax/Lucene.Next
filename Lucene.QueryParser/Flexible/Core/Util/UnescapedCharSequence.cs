@@ -6,7 +6,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Util;
 /// <summary>
 /// CharSequence with escaped chars information.
 /// </summary>
-public sealed class UnescapedCharSequence : ICharSequence
+public sealed class UnescapedCharSequence
 {
     private readonly char[] chars;
     private readonly bool[] wasEscaped;
@@ -19,7 +19,7 @@ public sealed class UnescapedCharSequence : ICharSequence
         Array.Copy(wasEscaped, offset, this.wasEscaped, 0, length);
     }
 
-    public UnescapedCharSequence(ICharSequence text)
+    public UnescapedCharSequence(string text)
     {
         this.chars = new char[text.Length];
         this.wasEscaped = new bool[text.Length];
@@ -34,7 +34,7 @@ public sealed class UnescapedCharSequence : ICharSequence
 
     public int Length => this.chars.Length;
 
-    public ICharSequence Subsequence(int startIndex, int length)
+    public UnescapedCharSequence Subsequence(int startIndex, int length)
     {
         return new UnescapedCharSequence(this.chars, this.wasEscaped, startIndex, length);
     }
@@ -92,22 +92,14 @@ public sealed class UnescapedCharSequence : ICharSequence
         return this.wasEscaped[index];
     }
 
-    public static bool WasEscaped(ICharSequence text, int index)
+    public static UnescapedCharSequence ToLowerCase(UnescapedCharSequence text, CultureInfo locale)
     {
-        if (text is UnescapedCharSequence ucs)
-            return ucs.wasEscaped[index];
-        return false;
+        char[] lowered = text.ToString().ToLower(locale).ToCharArray();
+        return new UnescapedCharSequence(lowered, text.wasEscaped, 0, lowered.Length);
     }
 
-    public static ICharSequence ToLowerCase(ICharSequence text, CultureInfo locale)
+    public static UnescapedCharSequence ToLowerCase(string text, CultureInfo locale)
     {
-        if (text is UnescapedCharSequence ucs)
-        {
-            char[] lowered = text.ToString().ToLower(locale).ToCharArray();
-            bool[] wasEscaped = ucs.wasEscaped;
-            return new UnescapedCharSequence(lowered, wasEscaped, 0, lowered.Length);
-        }
-
-        return new UnescapedCharSequence(CharBuffer.Wrap(text.ToString().ToLower(locale)));
+        return new UnescapedCharSequence(text.ToLower(locale));
     }
 }

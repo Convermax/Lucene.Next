@@ -15,28 +15,28 @@ public class TestAbstractRangeQueryNode : LuceneTestCase
     /* GITHUB#7865 bug in toQueryString() */
     public virtual void TestTermRangeQueryNode()
     {
-        FieldQueryNode lower = new FieldQueryNode(CharBuffer.Wrap("FIELD"), CharBuffer.Wrap("aaa"), 0, 0);
-        FieldQueryNode upper = new FieldQueryNode(CharBuffer.Wrap("FIELD"), CharBuffer.Wrap("zzz"), 0, 0);
+        FieldQueryNode lower = new FieldQueryNode("FIELD", "aaa", 0, 0);
+        FieldQueryNode upper = new FieldQueryNode("FIELD", "zzz", 0, 0);
         TermRangeQueryNode origNode = new TermRangeQueryNode(lower, upper, true, true);
-        ICharSequence queryString = origNode.ToQueryString(escaper);
-        new FieldQueryNode(CharBuffer.Wrap("FIELD"), CharBuffer.Wrap("(literal parens)"), 0, 0).GetTermEscaped(escaper);
+        string queryString = origNode.ToQueryString(escaper);
+        new FieldQueryNode("FIELD", "(literal parens)", 0, 0).GetTermEscaped(escaper);
         // query string should have expected format and parse into a valid query
-        AssertThat(queryString.ToString(), Is("FIELD:[aaa TO zzz]"));
-        Query parsedQuery = parser.Parse(queryString.ToString(), "");
-        AssertThat(parsedQuery.ToString(), Is(queryString.ToString()));
+        AssertThat(queryString, Is("FIELD:[aaa TO zzz]"));
+        Query parsedQuery = parser.Parse(queryString, "");
+        AssertThat(parsedQuery.ToString(), Is(queryString));
     }
 
     /* GITHUB#7865 bug in toQueryString() */
     public virtual void TestPointRangeQueryNode()
     {
         NumberFormat format = NumberFormat.GetIntegerInstance(Locale.Root);
-        PointQueryNode lower = new PointQueryNode(CharBuffer.Wrap("FIELD"), 1, format);
-        PointQueryNode upper = new PointQueryNode(CharBuffer.Wrap("FIELD"), 999, format);
+        PointQueryNode lower = new PointQueryNode("FIELD", 1, format);
+        PointQueryNode upper = new PointQueryNode("FIELD", 999, format);
         PointRangeQueryNode origNode = new PointRangeQueryNode(lower, upper, true, true, new PointsConfig(format, typeof(int)));
-        ICharSequence queryString = origNode.ToQueryString(escaper);
+        string queryString = origNode.ToQueryString(escaper);
         // query string should have expected format and parse into a valid query
-        AssertThat(queryString.ToString(), Is("FIELD:[1 TO 999]"));
-        Query parsedQuery = parser.Parse(queryString.ToString(), "");
-        AssertThat(parsedQuery.ToString(), Is(queryString.ToString()));
+        AssertThat(queryString, Is("FIELD:[1 TO 999]"));
+        Query parsedQuery = parser.Parse(queryString, "");
+        AssertThat(parsedQuery.ToString(), Is(queryString));
     }
 }

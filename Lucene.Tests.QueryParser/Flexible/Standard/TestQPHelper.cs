@@ -406,7 +406,7 @@ public class TestQPHelper : LuceneTestCase
     {
         StandardSyntaxParser p = new StandardSyntaxParser(new FastCharStream(new System.IO.StringReader("")));
         p.ReInit(new FastCharStream(new StringReader("title:(dog OR cat)")));
-        Console.WriteLine(p.TopLevelQuery(CharBuffer.Wrap("_fld_")));
+        Console.WriteLine(p.TopLevelQuery("_fld_"));
     }
 
     public virtual void TestPunct()
@@ -654,14 +654,14 @@ public class TestQPHelper : LuceneTestCase
         string monthField = "month";
         string hourField = "hour";
         StandardQueryParser qp = new StandardQueryParser();
-        Dictionary<ICharSequence, DateTools.Resolution> dateRes = new();
+        Dictionary<string, DateTools.Resolution> dateRes = new();
         // set a field specific date resolution
-        dateRes[CharBuffer.Wrap(monthField)] = DateTools.Resolution.Month;
+        dateRes[monthField] = DateTools.Resolution.Month;
         qp.DateResolutionMap = dateRes;
         // set default date resolution to MILLISECOND
         qp.SetDateResolution(DateTools.Resolution.Millisecond);
         // set second field specific date resolution
-        dateRes[CharBuffer.Wrap(hourField)] = DateTools.Resolution.Hour;
+        dateRes[hourField] = DateTools.Resolution.Hour;
         qp.DateResolutionMap = dateRes;
         // for this field no field specific date resolution has been set,
         // so verify if the default resolution is used
@@ -1095,7 +1095,7 @@ public class TestQPHelper : LuceneTestCase
             "t"
         };
         StandardQueryParser parser = new StandardQueryParser();
-        parser.MultiFields = Array.ConvertAll(fields, CharBuffer.Wrap);
+        parser.MultiFields = fields;
         parser.DefaultOperator = StandardQueryConfigHandler.Operator.And;
         parser.Analyzer = new MockAnalyzer(Random());
         BooleanQuery.Builder exp = new BooleanQuery.Builder();

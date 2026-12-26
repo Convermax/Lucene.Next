@@ -32,10 +32,10 @@ public class MultiPhraseQueryNode : QueryNodeImpl, IFieldableNode
         return sb.ToString();
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (GetChildren() == null || GetChildren().Count == 0)
-            return CharBuffer.Wrap("");
+            return "";
         StringBuilder sb = new StringBuilder();
         string filler = "";
         foreach (IQueryNode child in GetChildren())
@@ -44,7 +44,7 @@ public class MultiPhraseQueryNode : QueryNodeImpl, IFieldableNode
             filler = ",";
         }
 
-        return CharBuffer.Wrap("[MTP[" + sb.ToString() + "]]");
+        return "[MTP[" + sb.ToString() + "]]";
     }
 
     public override IQueryNode CloneTree()
@@ -53,7 +53,7 @@ public class MultiPhraseQueryNode : QueryNodeImpl, IFieldableNode
         return clone;
     }
 
-    public virtual ICharSequence Field
+    public virtual string Field
     {
         get
         {
@@ -69,7 +69,7 @@ public class MultiPhraseQueryNode : QueryNodeImpl, IFieldableNode
         }
     }
 
-    public virtual void SetField(ICharSequence fieldName)
+    public virtual void SetField(string fieldName)
     {
         IList<IQueryNode> children = GetChildren();
         if (children != null)

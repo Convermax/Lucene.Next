@@ -8,12 +8,12 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 /// </summary>
 public class AnyQueryNode : AndQueryNode
 {
-    private ICharSequence field;
+    private string field;
     private int minimumMatchingElements;
     /// <summary>
     /// </summary>
     /// <param name="clauses">- the query nodes to be or'ed</param>
-    public AnyQueryNode(IList<IQueryNode> clauses, ICharSequence field, int minimumMatchingElements) : base(clauses)
+    public AnyQueryNode(IList<IQueryNode> clauses, string field, int minimumMatchingElements) : base(clauses)
     {
         this.field = field;
         this.minimumMatchingElements = minimumMatchingElements;
@@ -35,7 +35,7 @@ public class AnyQueryNode : AndQueryNode
     /// <summary>
     /// </summary>
     /// <returns>the field or null if the field is unspecified</returns>
-    public virtual ICharSequence Field => this.field;
+    public virtual string Field => this.field;
 
     /// <summary>
     /// </summary>
@@ -54,7 +54,7 @@ public class AnyQueryNode : AndQueryNode
     /// <summary>
     /// </summary>
     /// <param name="field">- the field to set</param>
-    public virtual void SetField(ICharSequence field)
+    public virtual void SetField(string field)
     {
         this.field = field;
     }
@@ -83,7 +83,7 @@ public class AnyQueryNode : AndQueryNode
         return sb.ToString();
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         string anySTR = "ANY " + JavaText.Format(this.minimumMatchingElements);
         StringBuilder sb = new StringBuilder();
@@ -102,11 +102,11 @@ public class AnyQueryNode : AndQueryNode
 
         if (IsDefaultField(this.field))
         {
-            return CharBuffer.Wrap("( " + sb + " ) " + anySTR);
+            return "( " + sb + " ) " + anySTR;
         }
         else
         {
-            return CharBuffer.Wrap(this.field + ":(( " + sb + " ) " + anySTR + ")");
+            return this.field + ":(( " + sb + " ) " + anySTR + ")";
         }
     }
 }

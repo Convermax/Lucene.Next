@@ -40,13 +40,13 @@ public class SlopQueryNode : QueryNodeImpl, IFieldableNode
 
     public virtual int Value => this.value;
 
-    private ICharSequence GetValueString()
+    private string GetValueString()
     {
         float f = this.value;
         if (f == (long)f)
-            return CharBuffer.Wrap(JavaText.Format((long)f));
+            return JavaText.Format((long)f);
         else
-            return CharBuffer.Wrap(JavaText.Format(f));
+            return JavaText.Format(f);
     }
 
     public override string ToString()
@@ -54,11 +54,11 @@ public class SlopQueryNode : QueryNodeImpl, IFieldableNode
         return "<slop value='" + GetValueString() + "'>" + "\n" + Child.ToString() + "\n</slop>";
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (Child == null)
-            return CharBuffer.Wrap("");
-        return CharBuffer.Wrap(Child.ToQueryString(escapeSyntaxParser) + "~" + GetValueString());
+            return "";
+        return Child.ToQueryString(escapeSyntaxParser) + "~" + GetValueString();
     }
 
     public override IQueryNode CloneTree()
@@ -68,7 +68,7 @@ public class SlopQueryNode : QueryNodeImpl, IFieldableNode
         return clone;
     }
 
-    public virtual ICharSequence Field
+    public virtual string Field
     {
         get
         {
@@ -82,7 +82,7 @@ public class SlopQueryNode : QueryNodeImpl, IFieldableNode
         }
     }
 
-    public virtual void SetField(ICharSequence fieldName)
+    public virtual void SetField(string fieldName)
     {
         IQueryNode child = Child;
         if (child is IFieldableNode fieldableNode)

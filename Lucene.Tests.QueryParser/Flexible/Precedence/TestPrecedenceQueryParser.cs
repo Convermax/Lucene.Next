@@ -377,14 +377,14 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         string monthField = "month";
         string hourField = "hour";
         PrecedenceQueryParser qp = new PrecedenceQueryParser(new MockAnalyzer(Random()));
-        Dictionary<ICharSequence, DateTools.Resolution> fieldMap = new();
+        Dictionary<string, DateTools.Resolution> fieldMap = new();
         // set a field specific date resolution
-        fieldMap[CharBuffer.Wrap(monthField)] = DateTools.Resolution.Month;
+        fieldMap[monthField] = DateTools.Resolution.Month;
         qp.DateResolutionMap = fieldMap;
         // set default date resolution to MILLISECOND
         qp.SetDateResolution(DateTools.Resolution.Millisecond);
         // set second field specific date resolution
-        fieldMap[CharBuffer.Wrap(hourField)] = DateTools.Resolution.Hour;
+        fieldMap[hourField] = DateTools.Resolution.Hour;
         qp.DateResolutionMap = fieldMap;
         // for this field no field specific date resolution has been set,
         // so verify if the default resolution is used

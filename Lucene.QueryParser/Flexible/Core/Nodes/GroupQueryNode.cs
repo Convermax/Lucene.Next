@@ -46,11 +46,11 @@ public class GroupQueryNode : QueryNodeImpl
         return "<group>" + "\n" + Child.ToString() + "\n</group>";
     }
 
-    public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
+    public override string ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         if (Child == null)
-            return CharBuffer.Wrap("");
-        return CharBuffer.Wrap("( " + Child.ToQueryString(escapeSyntaxParser) + " )");
+            return "";
+        return "( " + Child.ToQueryString(escapeSyntaxParser) + " )";
     }
 
     public override IQueryNode CloneTree()
