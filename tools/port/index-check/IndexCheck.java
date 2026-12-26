@@ -570,10 +570,11 @@ public class IndexCheck {
           text = HIGHLIGHT_FIXED[i];
         } else {
           List<String> sentences = new ArrayList<>();
-          for (int s = 0; s < 3; s++) {
+          for (int s = 0, count = 3 + d.next(5); s < count; s++) {
             int len = 5 + d.next(6);
             String[] words = new String[len];
             for (int k = 0; k < len; k++) words[k] = d.next(2) == 0 ? vocab[d.next(vocab.length)] : word(d.next(200));
+            words[0] = Character.toUpperCase(words[0].charAt(0)) + words[0].substring(1); // a sentence begins with a capital
             sentences.add(String.join(" ", words));
           }
           text = String.join(". ", sentences) + ".";
@@ -628,6 +629,14 @@ public class IndexCheck {
           }
         }
 
+        // the terms of a passage told apart, where the text is analyzed again
+        UnifiedHighlighter uhBest = UnifiedHighlighter.builder(searcher, analyzer).withPassageRelevancyOverSpeed(false).withWeightMatches(false).build();
+        for (NamedQuery nq : highlightQueries("body")) {
+          TopDocs top = searcher.search(nq.query(), 50, Sort.INDEXORDER);
+          String[] snippets = uhBest.highlight("body", nq.query(), top, 1);
+          for (int k = 0; k < snippets.length; k++) out.println("uh-body-best-" + nq.name() + "-" + k + " " + (snippets[k] == null ? "<null>" : snippets[k]));
+        }
+
         UnifiedHighlighter uhWord = UnifiedHighlighter.builder(searcher, analyzer).withBreakIterator(() -> BreakIterator.getWordInstance(Locale.ROOT)).build();
         {
           Query qBoolOffsets = highlightQueries("body_offsets")[1].query();
@@ -638,7 +647,6 @@ public class IndexCheck {
 
         FastVectorHighlighter fvh = new FastVectorHighlighter(true, true, new SimpleFragListBuilder(), new SimpleFragmentsBuilder(new BreakIteratorBoundaryScanner(BreakIterator.getWordInstance(Locale.ROOT))));
         for (NamedQuery nq : highlightQueries("body_tv")) {
-          if (nq.name().equals("prefix")) continue;
           TopDocs top = searcher.search(nq.query(), 50, Sort.INDEXORDER);
           FieldQuery fq = fvh.getFieldQuery(nq.query(), reader);
           for (ScoreDoc hit : top.scoreDocs) {
@@ -648,7 +656,6 @@ public class IndexCheck {
         }
 
         for (NamedQuery nq : highlightQueries("body")) {
-          if (nq.name().equals("multi")) continue;
           TopDocs top = searcher.search(nq.query(), 50, Sort.INDEXORDER);
           Highlighter hl = new Highlighter(new SimpleHTMLFormatter("<b>", "</b>"), new QueryScorer(nq.query(), reader, "body"));
           hl.setTextFragmenter(new SimpleFragmenter(80));
@@ -664,7 +671,6 @@ public class IndexCheck {
             .appendFieldHighlighter(FieldValueHighlighters.skipRemaining());
         for (String field : new String[] {"body", "body_offsets"}) {
           for (NamedQuery nq : highlightQueries(field)) {
-            if (nq.name().equals("prefix") || nq.name().equals("multi")) continue;
             TopDocs top = searcher.search(nq.query(), 50, Sort.INDEXORDER);
             for (MatchHighlighter.DocHighlights dh : mh.highlight(top, nq.query()).toList()) {
               Map<String, List<String>> sortedFields = new TreeMap<>(dh.fields);

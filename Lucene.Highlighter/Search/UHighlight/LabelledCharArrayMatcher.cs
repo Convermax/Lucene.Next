@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 
@@ -29,6 +30,9 @@ public interface ILabelledCharArrayMatcher : ICharArrayMatcher
         {
             return @in.Match(s, offset, length);
         }
+
+        // TokenStreamOffsetStrategy takes this for the term. In Java it is the name of the class and a hash, another one for each matcher
+        public override string ToString() => $"{label}@{RuntimeHelpers.GetHashCode(this):x}";
     }
 
     /// <summary>

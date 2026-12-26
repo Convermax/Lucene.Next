@@ -297,11 +297,12 @@ static class Writing
             else
             {
                 List<string> sentences = [];
-                for (int s = 0; s < 3; s++)
+                for (int s = 0, count = 3 + d.Next(5); s < count; s++)
                 {
                     int len = 5 + d.Next(6);
                     string[] words = new string[len];
                     for (int k = 0; k < len; k++) words[k] = d.Next(2) == 0 ? vocab[d.Next(vocab.Length)] : Dice.Word(d.Next(200));
+                    words[0] = char.ToUpperInvariant(words[0][0]) + words[0][1..]; // a sentence begins with a capital
                     sentences.Add(string.Join(" ", words));
                 }
 
@@ -640,6 +641,15 @@ static class Reading
             }
         }
 
+        // the terms of a passage told apart, where the text is analyzed again
+        UnifiedHighlighter uhBest = UnifiedHighlighter.GetBuilder(searcher, analyzer).WithPassageRelevancyOverSpeed(false).WithWeightMatches(false).Build();
+        foreach ((string qname, Query q) in QueriesFor("body"))
+        {
+            TopDocs top = searcher.Search(q, 50, Sort.Indexorder);
+            string[] snippets = uhBest.Highlight("body", q, top, 1);
+            for (int k = 0; k < snippets.Length; k++) Console.WriteLine($"uh-body-best-{qname}-{k} {snippets[k] ?? "<null>"}");
+        }
+
         UnifiedHighlighter uhWord = UnifiedHighlighter.GetBuilder(searcher, analyzer).WithBreakIterator(() => BreakIterator.GetWordInstance(Locale.Root)).Build();
         {
             Query qBoolOffsets = QueriesFor("body_offsets")[1].Query;
@@ -651,7 +661,6 @@ static class Reading
         FastVectorHighlighter fvh = new(true, true, new SimpleFragListBuilder(), new SimpleFragmentsBuilder(new BreakIteratorBoundaryScanner(BreakIterator.GetWordInstance(Locale.Root))));
         foreach ((string qname, Query q) in QueriesFor("body_tv"))
         {
-            if (qname == "prefix") continue;
             TopDocs top = searcher.Search(q, 50, Sort.Indexorder);
             FieldQuery fq = fvh.GetFieldQuery(q, reader);
             foreach (ScoreDoc hit in top.ScoreDocs)
@@ -663,7 +672,6 @@ static class Reading
 
         foreach ((string qname, Query q) in QueriesFor("body"))
         {
-            if (qname == "multi") continue;
             TopDocs top = searcher.Search(q, 50, Sort.Indexorder);
             Highlighter hl = new(new SimpleHTMLFormatter("<b>", "</b>"), new QueryScorer(q, reader, "body")) { TextFragmenter = new SimpleFragmenter(80) };
             foreach (ScoreDoc hit in top.ScoreDocs)
@@ -681,7 +689,6 @@ static class Reading
         {
             foreach ((string qname, Query q) in QueriesFor(field))
             {
-                if (qname is "prefix" or "multi") continue;
                 TopDocs top = searcher.Search(q, 50, Sort.Indexorder);
                 foreach (MatchHighlighter.DocHighlights dh in mh.Highlight(top, q))
                 {
