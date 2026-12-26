@@ -1,6 +1,7 @@
 #!/usr/bin/env dotnet
 #:package Lucene.Net@4.8.0-beta00018
 #:package Lucene.Net.Analysis.Common@4.8.0-beta00018
+#:package Lucene.Net.Facet@4.8.0-beta00018
 #:include shared/Speed.cs
 
 // Lucene.NET 4.8 beside speed-check.cs: the same measures, by the same names, on an index of the same products. The measures that need something
@@ -16,6 +17,11 @@ using System.Diagnostics;
 using Lucene.Net.Analysis.Standard;
 using Lucene.Net.Analysis.Util;
 using Lucene.Net.Documents;
+using Lucene.Net.Facet;
+using Lucene.Net.Facet.Range;
+using Lucene.Net.Facet.SortedSet;
+using Lucene.Net.Facet.Taxonomy;
+using Lucene.Net.Facet.Taxonomy.Directory;
 using Lucene.Net.Index;
 using Lucene.Net.Search;
 using Lucene.Net.Search.Similarities;
@@ -32,9 +38,21 @@ var stored = new FieldType(TextField.TYPE_STORED) { StoreTermVectors = true, Sto
 var analyzer = new StandardAnalyzer(LuceneVersion.LUCENE_48, CharArraySet.Empty);
 LDir Open(string path) => Has("--mmap") ? new MMapDirectory(new DirectoryInfo(path)) : new NIOFSDirectory(new DirectoryInfo(path));
 bool ready = System.IO.Directory.Exists(keep);
+var facets = new FacetsConfig(); facets.SetHierarchical("category", true); facets.SetIndexFieldName("ssdv_brand", "$facets.ssdv"); facets.SetIndexFieldName("ssdv_cat", "$facets.ssdv");
 using (LDir directory = Open(keep))
 {
-    if (!ready) Index(directory, "index", Products(Documents).Select(Document));
+    using LDir taxonomy = Open(keep + ".taxo");
+    if (!ready)
+    {
+        using var categories = new DirectoryTaxonomyWriter(taxonomy);
+        Index(directory, "index", Products(Documents).Select((product, number) =>
+        {
+            Doc doc = Document(product, number);
+            doc.Add(new FacetField("brand", product.Brand)); doc.Add(new FacetField("category", $"c{number % 16}", $"s{number % 128}"));
+            doc.Add(new SortedSetDocValuesFacetField("ssdv_brand", product.Brand)); doc.Add(new SortedSetDocValuesFacetField("ssdv_cat", $"c{number % 16}"));
+            return facets.Build(categories, doc);
+        }));
+    }
 
     using var reader = DirectoryReader.Open(directory);
     var searcher = new IndexSearcher(reader) { Similarity = new BM25Similarity() };
@@ -120,6 +138,16 @@ using (LDir directory = Open(keep))
     {
         int sum = 0; using var stream = analyzer.GetTokenStream("text", page); stream.Reset(); while (stream.IncrementToken()) sum++; stream.End(); return sum;
     });
+
+    FacetsCollector Hits() { var hits = new FacetsCollector(); searcher.Search(Term(often), hits); return hits; }
+    Int64Range[] prices = [new("<10k", 0, true, 10_000, false), new("10k-25k", 10_000, true, 25_000, false), new("25k-50k", 25_000, true, 50_000, false), new("50k-75k", 50_000, true, 75_000, false), new(">=75k", 75_000, true, 100_000, true)];
+    Measure("facets, ranges", () => new Int64RangeFacetCounts("price", Hits(), prices).GetTopChildren(10, "price").ChildCount);
+    using var categoryReader = new DirectoryTaxonomyReader(taxonomy);
+    Measure("facets, taxonomy", () => { var counts = new FastTaxonomyFacetCounts(categoryReader, facets, Hits()); return counts.GetTopChildren(10, "brand").ChildCount + counts.GetTopChildren(10, "category").ChildCount; });
+    var drillDown = new DrillDownQuery(facets, Term(often)) { { "category", "c0" } }; var sideways = new DrillSideways(searcher, facets, categoryReader);
+    Measure("facets, drill sideways", () => { DrillSidewaysResult result = sideways.Search(drillDown, 20); return result.Hits.ScoreDocs.Length + result.Facets.GetTopChildren(10, "brand").ChildCount; });
+    var state = new DefaultSortedSetDocValuesReaderState(reader, "$facets.ssdv");
+    Measure("facets, sorted set", () => { var counts = new SortedSetDocValuesFacetCounts(state, Hits()); return counts.GetTopChildren(10, "ssdv_brand").ChildCount + counts.GetTopChildren(10, "ssdv_cat").ChildCount; });
 }
 
 if (Only.IsMatch("index again"))
