@@ -111,25 +111,29 @@ All three indexed the same 200,000 made-up products and were asked for the same 
 
 | | Java Lucene | Lucene.Next | Lucene.NET 4.8 |
 | --- | ---: | ---: | ---: |
-| Indexing a document | 22 | 17 | 22 |
-| Merging, per document | 3.7 | 2.2 | 7.2 |
-| A rare word | 2.7 | 4.2 | 5.4 |
-| A frequent word | 50 | 55 | 345 |
-| Three words, all required | 48 | 55 | 174 |
-| Five words, any of them | 102 | 142 | 1,012 |
-| A phrase | 399 | 458 | 729 |
-| Words that start with a text | 443 | 534 | 3,184 |
-| A word with a typo | 77 | 101 | 120 |
-| A price range | 16 | 21 | 60 |
-| A frequent word within a price range | 253 | 312 | 619 |
-| A frequent word, sorted by price | 58 | 82 | 1,448 |
-| A frequent word, sorted by brand | 239 | 279 | 1,331 |
-| Counting what two words match | 39 | 56 | 548 |
-| A price range without an index on it | 50 | 127 | 2,726 |
-| Loading twenty stored documents | 238 | 143 | 495 |
-| The twenty nearest vectors | 19 | 21 | n/a |
+| Indexing a document | 22 | 16 | 22 |
+| Merging, per document | 3.6 | 2.2 | 7.2 |
+| A rare word | 2.8 | 2.6 | 5.4 |
+| A frequent word | 50 | 34 | 345 |
+| Three words, all required | 48 | 45 | 174 |
+| Five words, any of them | 104 | 87 | 1,012 |
+| A phrase | 426 | 233 | 729 |
+| Words that start with a text | 555 | 488 | 3,184 |
+| A word with a typo | 76 | 57 | 120 |
+| A price range | 16 | 12 | 60 |
+| A frequent word within a price range | 220 | 120 | 619 |
+| A frequent word, sorted by price | 57 | 49 | 1,448 |
+| A frequent word, sorted by brand | 249 | 97 | 1,331 |
+| Counting what two words match | 40 | 35 | 548 |
+| A price range without an index on it | 50 | 4.5 | 2,726 |
+| The hits of a frequent word, counted by brand and category | 791 | 272 | 1,656 |
+| ... counted by five price ranges | 647 | 127 | 2,554 |
+| Loading twenty stored documents | 241 | 141 | 495 |
+| The twenty nearest vectors | 20 | 20 | n/a |
 
-Java Lucene is the commit that Lucene.Next mirrors, on Java 25. Lucene.NET is 4.8.0-beta00018, with `MMapDirectory` or `NIOFSDirectory`, whichever is faster. Both .NET libraries ran on .NET 11.
+Lucene.Next is what will be 11.0.0-beta.3; beta.2 was still slower than Java at most searches. Java Lucene is the commit that it mirrors, on Java 25. Lucene.NET is 4.8.0-beta00018, with `MMapDirectory` or `NIOFSDirectory`, whichever is faster. Both .NET libraries ran on .NET 11.
+
+Where the time of a search is spent, Lucene.Next takes documents by the block and not one by one as Java does. The hits and their scores are the same.
 
 Most of the distance to 4.8 is what Lucene has learned since. Then it looked at every match; now it skips those that cannot get among the best twenty, and stops counting at a thousand. Lucene.NET does not stand still either: its sources of December 2026, not released yet, need 3 to 51 percent less time than beta00018 for what the table lists.
 

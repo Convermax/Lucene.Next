@@ -47,125 +47,63 @@ One race was Java's own: `DocumentsWriterFlushControl.nextPendingFlush` checks o
 
 ## Speed
 
-Microseconds per operation on a Linux server with four virtual CPUs, 60,000 made-up products, one thread, the best of two runs of `speed-check`. The library is made for `MMapDirectory`, the last column.
-
-| | alpha.10, `NIOFSDirectory` | beta.1, `NIOFSDirectory` | beta.1, `MMapDirectory` |
-| --- | --- | --- | --- |
-| Indexing a product with term vectors | 122 | 95 | 96 |
-| A rare word | 31 | 27 | 9.5 |
-| A frequent word | 180 | 128 | 101 |
-| Three words, all required | 160 | 122 | 61 |
-| Five words, any of them | 425 | 393 | 258 |
-| A phrase | 447 | 359 | 307 |
-| Words that start with a text | 1,491 | 993 | 716 |
-| A price range | 86 | 62 | 52 |
-| A frequent word, sorted by price | 388 | 184 | 133 |
-| Counting what two words match | 232 | 80 | 51 |
-| The twenty nearest vectors | 872 | 874 | 78 |
-| Twenty stored documents | 915 | 475 | 372 |
-
-Slower than alpha.10 is one walk that touches every value, positions one by one (195 to 280). "Match all" takes 240 µs instead of 13, because Java 11 collects the whole range where Java 10 stops after a thousand hits.
-
-Vectors of bytes and of four bits, which the table leaves out, are compared 8 to 32 times faster than before 2026-12-24.
-
-[../performance.md](../performance.md) says what made the difference and how to measure.
+The library is made for `MMapDirectory`. [../performance.md](../performance.md) says what made the difference and how to measure.
 
 ### Side by side with Java and Lucene.NET 4.8
 
-On 2026-12-25, all with the same 200,000 made-up products, in turn on one core of a Linux server, each the best of three runs that nobody disturbed. Java 25 with its vector module, the others on .NET 11.0.1. Java and this library share an index, in `MMapDirectory`. Lucene.NET has its own, scores with BM25 too, and leaves out no words. It is 4.8.0-beta00018 of June 2026, and in the last column its sources of 10 December 2026, `f629f54f4`, which read mapped files in a new way and are not released. Both libraries give the same number of hits for each search, and the same first twenty where a field decides the order. Microseconds:
+All with the same 200,000 made-up products, in turn on one core of a Linux server. Java 25 with its vector module, the others on .NET 11.0.1. Java and this library share an index, in `MMapDirectory`: 2026-12-26, the best of five runs. Lucene.NET has its own, scores with BM25 too, and leaves out no words: 2026-12-25, the best of three. It is 4.8.0-beta00018 of June 2026, and in the last column its sources of 10 December 2026, `f629f54f4`, which read mapped files in a new way and are not released. Lucene.NET and this library give the same number of hits for each search, and the same first twenty where a field decides the order. Microseconds:
 
 | | Java | Here | 4.8, `MMapDirectory` | 4.8, `NIOFSDirectory` | Its sources of December |
 | --- | --- | --- | --- | --- | --- |
-| Indexing a document | 22 | 17 | 23 | 22 | 21 |
-| Merging, per document | 3.7 | 2.2 | 7.3 | 7.2 | 7.0 |
-| A rare word | 2.7 | 4.2 | 5.4 | 8.5 | 4.1 |
-| A frequent word | 50 | 55 | 345 | 423 | 327 |
-| Three words, all required | 48 | 55 | 174 | 305 | 129 |
-| Five words, any of them | 102 | 142 | 1,012 | 1,045 | 859 |
-| A phrase | 399 | 458 | 729 | 908 | 604 |
-| Words that start with a text | 443 | 534 | 3,184 | 3,338 | 2,287 |
-| A word with a typo | 77 | 101 | 120 | 227 | 106 |
-| A price range | 16 | 21 | 60 | 87 | 49 |
-| A frequent word within a price range | 253 | 312 | 619 | 804 | 558 |
-| A frequent word, sorted by price | 58 | 82 | 1,448 | 1,579 | 708 |
-| A frequent word, sorted by brand | 239 | 279 | 1,331 | 1,486 | 699 |
-| Counting what two words match | 39 | 56 | 548 | 665 | 478 |
-| A price range without an index on it | 50 | 127 | 5,216 | 2,726 | 2,113 |
-| Loading twenty stored documents | 238 | 143 | 634 | 495 | 324 |
-| The twenty nearest vectors | 19 | 21 | n/a | n/a | n/a |
-| All documents | 439 | 273 | 876 | 867 | 876 |
-| Two frequent words, both required | 130 | 156 | 614 | 732 | 545 |
-| A frequent and a rare word, both required | 7.9 | 14 | 41 | 112 | 27 |
-| Two frequent words, either of them | 128 | 160 | 930 | 956 | 785 |
-| A phrase with up to three words between | 536 | 627 | 922 | 1,199 | 830 |
-| Each match with its score: a frequent word | 194 | 205 | 366 | 440 | 340 |
-| ... two words, both required | 199 | 251 | 612 | 726 | 537 |
-| ... five words, any of them | 1,355 | 1,276 | 1,776 | 1,911 | 1,718 |
-| ... a phrase | 408 | 432 | 725 | 899 | 596 |
-| ... all documents, with a word as the filter | 211 | 162 | 366 | 440 | 339 |
-| ... words that start with a text | 4,383 | 4,183 | 2,868 | 2,983 | 1,933 |
-| ... the same with `ConstantScoreRewrite` | 1,131 | 1,022 | 2,876 | 2,976 | 1,924 |
-| Every number of a field | 160 | 211 | 4,416 | 1,994 | 1,504 |
-| Every text of a field, by its number | 129 | 212 | 3,879 | 1,750 | 1,527 |
-| Every position of a frequent word | 307 | 354 | 298 | 439 | 236 |
-| Every fifth document of a frequent word | 68 | 70 | 163 | 219 | 132 |
-| A term vector | 13 | 14 | 14 | 19 | 11 |
-| Taking a page of 150 words apart | 5.3 | 4.9 | 6.0 | 6.1 | 6.3 |
+| Indexing a document | 22 | 16 | 23 | 22 | 21 |
+| Merging, per document | 3.6 | 2.2 | 7.3 | 7.2 | 7.0 |
+| A rare word | 2.8 | 2.6 | 5.4 | 8.5 | 4.1 |
+| A frequent word | 50 | 34 | 345 | 423 | 327 |
+| Three words, all required | 48 | 45 | 174 | 305 | 129 |
+| Five words, any of them | 104 | 87 | 1,012 | 1,045 | 859 |
+| A phrase | 426 | 233 | 729 | 908 | 604 |
+| Words that start with a text | 555 | 488 | 3,184 | 3,338 | 2,287 |
+| A word with a typo | 76 | 57 | 120 | 227 | 106 |
+| A price range | 16 | 12 | 60 | 87 | 49 |
+| A frequent word within a price range | 220 | 120 | 619 | 804 | 558 |
+| A frequent word, sorted by price | 57 | 49 | 1,448 | 1,579 | 708 |
+| A frequent word, sorted by brand | 249 | 97 | 1,331 | 1,486 | 699 |
+| Counting what two words match | 40 | 35 | 548 | 665 | 478 |
+| A price range without an index on it | 50 | 4.5 | 5,216 | 2,726 | 2,113 |
+| Loading twenty stored documents | 241 | 141 | 634 | 495 | 324 |
+| The hits of a frequent word, counted by brand and category | 791 | 272 | 1,656 | 2,857 | |
+| ... counted by five price ranges | 647 | 127 | 3,142 | 2,554 | |
+| ... by brand and category without a taxonomy | 804 | 271 | 2,805 | 2,648 | |
+| Choosing a category, with the counts of the others beside it | 1,525 | 1,094 | 2,047 | 4,400 | |
+| The twenty nearest vectors | 20 | 20 | n/a | n/a | n/a |
+| All documents | 436 | 0.6 | 876 | 867 | 876 |
+| Two frequent words, both required | 128 | 108 | 614 | 732 | 545 |
+| A frequent and a rare word, both required | 8.2 | 9.0 | 41 | 112 | 27 |
+| Two frequent words, either of them | 125 | 101 | 930 | 956 | 785 |
+| A phrase with up to three words between | 564 | 436 | 922 | 1,199 | 830 |
+| Each match with its score: a frequent word | 202 | 172 | 366 | 440 | 340 |
+| ... two words, both required | 202 | 146 | 612 | 726 | 537 |
+| ... five words, any of them | 1,316 | 1,229 | 1,776 | 1,911 | 1,718 |
+| ... a phrase | 402 | 273 | 725 | 899 | 596 |
+| ... all documents, with a word as the filter | 213 | 130 | 366 | 440 | 339 |
+| ... words that start with a text | 4,445 | 4,154 | 2,868 | 2,983 | 1,933 |
+| ... the same with `ConstantScoreRewrite` | 1,255 | 952 | 2,876 | 2,976 | 1,924 |
+| Every number of a field | 158 | 211 | 4,416 | 1,994 | 1,504 |
+| Every text of a field, by its number | 119 | 210 | 3,879 | 1,750 | 1,527 |
+| Every position of a frequent word | 311 | 325 | 298 | 439 | 236 |
+| Every fifth document of a frequent word | 67 | 65 | 163 | 219 | 132 |
+| A term vector | 13 | 11 | 14 | 19 | 11 |
+| Taking a page of 150 words apart | 5.2 | 4.8 | 6.0 | 6.1 | 6.3 |
 | Indexing a document, where the index is sorted by price | 19 | 16 | n/a | n/a | n/a |
-| Merging such an index, per document | 29 | 27 | n/a | n/a | n/a |
+| Merging such an index, per document | 29 | 9.8 | n/a | n/a | n/a |
 
-- **Indexing is without vectors here,** which 4.8 does not have. The next table has it with them.
-- **Merging a sorted index costs ten times as much,** in Java too: its documents are taken one by one. More than half of the time goes into term vectors, whose block of up to 128 documents is decoded anew for each of them.
-- **4.8 looks at every match and counts them all.** Since then Lucene skips what cannot get among the best twenty, and stops counting at 1,000.
-- **4.8 is faster in two places:** where a program walks over all words that start with a text without `ConstantScoreRewrite` ([../performance.md](../performance.md), "What a program can do"), and where it reads every position of a word. Its sources of December also read a term vector faster.
-
-### Against Java's own Lucene
-
-On 2026-12-25, both on the same index of 200,000 made-up products, with `MMapDirectory`, on one core of a Linux server, each the best of three runs that nobody disturbed. Java 25 with its vector module, .NET 11. "Before" is the state before the walk over matches was gone through, that is before "Look for the next bit in the same word first". Microseconds per operation:
-
-| | Java | Before | Here | Here to Java |
-| --- | --- | --- | --- | --- |
-| Indexing a product with term vectors | 39 | 38 | 38 | 0.97 |
-| Merging, per product | 3.8 | 2.5 | 2.4 | 0.63 |
-| Twenty stored documents | 244 | 140 | 142 | 0.58 |
-| Words that start with a text | 563 | 531 | 537 | 0.95 |
-| A frequent word | 51 | 63 | 56 | 1.09 |
-| Three words, all required | 45 | 62 | 57 | 1.25 |
-| Five words, any of them | 103 | 148 | 143 | 1.38 |
-| A phrase | 417 | 476 | 456 | 1.09 |
-| The twenty nearest vectors | 20 | 22 | 22 | 1.08 |
-| Every value of a field | 160 | 221 | 213 | 1.33 |
-| A frequent word and a price range | 271 | 388 | 304 | 1.12 |
-| A frequent word, sorted by a text | 247 | 426 | 279 | 1.13 |
-| A frequent word, sorted by a number | 58 | 85 | 81 | 1.40 |
-| A range without an index on it | 51 | 134 | 129 | 2.53 |
-
-| Each match with its score, one by one | Java | Before | Here | Here to Java |
-| --- | --- | --- | --- | --- |
-| A frequent word | 201 | 352 | 207 | 1.03 |
-| Two words, both required | 209 | 305 | 246 | 1.18 |
-| Five words, any of them | 1,312 | 1,799 | 1,285 | 0.98 |
-| A phrase | 403 | 465 | 441 | 1.09 |
-| Words that start with a text | 4,500 | 5,172 | 4,272 | 0.95 |
-| The same with `ConstantScoreRewrite` | 1,265 | 1,126 | 1,034 | 0.82 |
-| All products, with a word as the filter | 222 | 179 | 156 | 0.70 |
-
-Before the first comparison the range without an index took 262 µs, every value of a field 698 and the nearest vectors 36. Then values came to be read by the block (`DirectBlock`), and vectors to be compared where they are in the mapped file. After it came the walk over matches: the score of a word, the norms, the heap of a disjunction, the collector of a sorted search. [../performance.md](../performance.md), "What the JIT leaves undone", says how.
-
-**Alone or after others.** The tables show each search in a process that has done those above it before, as a server has. .NET decides once what it expects behind a call, by what came first, and HotSpot decides anew when it was wrong. In a process that does nothing else both are faster:
-
-| Alone | Java | Before | Here | Here to Java |
-| --- | --- | --- | --- | --- |
-| A frequent word and a price range | 203 | 330 | 229 | 1.13 |
-| A frequent word, sorted by a text | 238 | 306 | 268 | 1.13 |
-| A frequent word, one by one | 199 | 309 | 204 | 1.03 |
-| Two words, both required, one by one | 177 | 229 | 203 | 1.15 |
-
-This also moves what nobody touched. Reading a term vector after all these searches takes 13.9 µs instead of 13.5, and alone 13, as before.
-
-**With `NIOFSDirectory`** the same searches gained as much: a frequent word one by one 438 to 296, five words 2,208 to 1,676, a word and a price range 545 to 468, one sorted by a text 586 to 450.
-
-**Where only some documents have the field**, as when a product and its variants are documents of their own, a match with its score takes half the time it took: 5.9 ns instead of 12.9 with a third of the documents in a row, 7.7 instead of 13.1 with four in five of them here and there.
+- **Three rows are left where Java is faster:** a frequent word with a rare one, and the two that walk over every value of a field. A step of such a walk waits until the processor can read back the document it has just written down, and HotSpot keeps that in a register ([../performance.md](../performance.md), "Tried").
+- **Indexing is without vectors here,** which 4.8 does not have. With them, one product in eight with 96 floats, a product takes 34 µs, in Java 39.
+- **Merging a sorted index** takes its documents one by one, and more than half of the time went into term vectors. Java decodes a block of up to 128 documents anew for each of them, we do it once.
+- **4.8 looks at every match and counts them all.** Since then Lucene skips what cannot get among the best twenty, and stops counting at 1,000. "All documents" takes less than a microsecond here, because hits of equal score are not collected once there are twenty.
+- **4.8 is faster in two places:** where a program walks over all words that start with a text without `ConstantScoreRewrite` ([../performance.md](../performance.md), "What a program can do"), and where it reads every position of a word. Its sources of December also read a term vector as fast.
+- **With `NIOFSDirectory`** reading the file costs more than searching: a frequent word takes 109 µs instead of 34, a rare one 49 instead of 2.6, two frequent words 320 instead of 108, one sorted by a number 213 instead of 49.
+- **Alone or after others.** Each search is measured in a process that has done those above it before, as a server has. .NET decides once what it expects behind a call, by what came first, and HotSpot decides anew when it was wrong.
 
 ### Vectors, against usearch
 
@@ -228,7 +166,7 @@ Milliseconds per search, 4.8 → this library, for five of the sets: the mean ov
 | 4 | 6.7 → 4.5 | 4.5 → 3.3 | 4.9 → 3.3 | 2.1 → 1.6 | 1,000 → 1,450 |
 | 5 | 8.1 → 5.4 | 5.7 → 3.9 | 4.7 → 3.1 | 2.5 → 2.8 | 900 → 1,550 |
 
-This was with `NIOFSDirectory`; `MMapDirectory` takes another 5 to 18 percent off a single search. Why suggestions take longer in the last set is open.
+This was with `NIOFSDirectory` and a beta of 2026-12-24.
 
 ## The ledger
 
