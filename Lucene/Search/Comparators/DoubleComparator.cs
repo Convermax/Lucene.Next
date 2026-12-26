@@ -95,6 +95,16 @@ public class DoubleComparator : NumericComparator<double>
 
         protected internal override long TopAsComparableLong => NumericUtils.DoubleToSortableLong(this.pclass.topValue);
 
+        internal override bool ComparesLongs => GetType() == typeof(DoubleLeafComparator);
+
+        internal override void ToComparableLongs(Span<long> values)
+        {
+            foreach (ref long value in values)
+            {
+                value = NumericUtils.SortableDoubleBits(value);
+            }
+        }
+
         private readonly DoubleComparator pclass;
     }
 }

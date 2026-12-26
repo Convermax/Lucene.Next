@@ -594,6 +594,20 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         return 0;
     }
 
+    /// <summary>
+    /// Fetches the packed values of documents that do not lie side by side. Java asks for one after the other there.
+    /// </summary>
+    private static bool GetScatteredValues(Lucene.Util.LongValues from, int size, int[] docs, int docsOffset, long[] values, int valuesOffset)
+    {
+        if (from is not DirectBlock.Reader reader || IsContiguous(size, docs, docsOffset))
+        {
+            return false;
+        }
+
+        reader.Get(docs.AsSpan(docsOffset, size), values.AsSpan(valuesOffset, size));
+        return true;
+    }
+
     private static byte[] BulkDecodeByteAlignedValues(IRandomAccessInput slice, NumericEntry entry, int size, int[] docs, int docsOffset, long[] values, int valuesOffset, byte[] bytes)
     {
         if (CanBulkDecodeByteAligned(entry) == false || IsContiguous(size, docs, docsOffset) == false)
@@ -1064,7 +1078,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override void LongValues(int size, int[] docs, int docsOffset, long[] values, int valuesOffset, long defaultValue)
         {
-            byte[] bytes = BulkDecodeByteAlignedValues(slice, entry, size, docs, docsOffset, values, valuesOffset, bulkBytes);
+            byte[] bytes = GetScatteredValues(this.values, size, docs, docsOffset, values, valuesOffset) ? bulkBytes : BulkDecodeByteAlignedValues(slice, entry, size, docs, docsOffset, values, valuesOffset, bulkBytes);
             if (bytes == null)
             {
                 base.LongValues(size, docs, docsOffset, values, valuesOffset, defaultValue);
@@ -1119,7 +1133,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override void LongValues(int size, int[] docs, int docsOffset, long[] values, int valuesOffset, long defaultValue)
         {
-            byte[] bytes = BulkDecodeByteAlignedValues(slice, entry, size, docs, docsOffset, values, valuesOffset, bulkBytes);
+            byte[] bytes = GetScatteredValues(this.values, size, docs, docsOffset, values, valuesOffset) ? bulkBytes : BulkDecodeByteAlignedValues(slice, entry, size, docs, docsOffset, values, valuesOffset, bulkBytes);
             if (bytes == null)
             {
                 base.LongValues(size, docs, docsOffset, values, valuesOffset, defaultValue);
@@ -1162,7 +1176,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override void LongValues(int size, int[] docs, int docsOffset, long[] values, int valuesOffset, long defaultValue)
         {
-            byte[] bytes = BulkDecodeByteAlignedValues(slice, entry, size, docs, docsOffset, values, valuesOffset, bulkBytes);
+            byte[] bytes = GetScatteredValues(this.values, size, docs, docsOffset, values, valuesOffset) ? bulkBytes : BulkDecodeByteAlignedValues(slice, entry, size, docs, docsOffset, values, valuesOffset, bulkBytes);
             if (bytes == null)
             {
                 base.LongValues(size, docs, docsOffset, values, valuesOffset, defaultValue);

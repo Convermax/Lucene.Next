@@ -174,7 +174,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         return val1.CompareTo(val2);
     }
 
-    internal class TermOrdValLeafComparator : ILeafFieldComparator
+    internal class TermOrdValLeafComparator : ILeafFieldComparator, IBlockComparator
     {
         /* Current reader's doc ord/values. */
         internal readonly SortedDocValues termsIndex;
@@ -337,6 +337,28 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         public int CompareBottom(int doc)
         {
             return bottomSameReader && ordsAhead != null && ordsAhead.TryGet(doc, out long docOrd) ? bottomOrd - (int)docOrd : CompareBottomSlowly(doc);
+        }
+
+        private int[] blockOrds = [];
+        private int blockSize;
+
+        bool IBlockComparator.HasBlocks => ordsAhead != null;
+
+        void IBlockComparator.LoadBlock(int[] docs, int size)
+        {
+            if (blockOrds.Length < size)
+            {
+                blockOrds = new int[ArrayUtil.Oversize(size, sizeof(int))];
+            }
+
+            blockSize = size;
+            ordsAhead.Get<int>(docs.AsSpan(0, size), blockOrds);
+        }
+
+        int IBlockComparator.NextCompetitive(int i, bool reverse)
+        {
+            // a bottom from another segment lies between two ordinals of this one: the lower is bottomOrd
+            return BlockComparator.NextBeyond(blockOrds.AsSpan(0, blockSize), i, reverse || bottomSameReader ? bottomOrd : bottomOrd + 1, reverse);
         }
 
         private int CompareBottomSlowly(int doc)

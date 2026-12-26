@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
@@ -127,6 +128,34 @@ internal static class DirectBlock
             bool found = at < (ulong)block.Length;
             value = found ? Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(block), (nint)at) : 0;
             return found;
+        }
+
+        /// <summary>
+        /// Many values, of which each lies alone. For integers they have to have at most 32 bits.
+        /// </summary>
+        internal void Get<T>(ReadOnlySpan<int> indexes, Span<T> values) where T : unmanaged, IBinaryInteger<T>
+        {
+            values = values.Slice(0, indexes.Length);
+            int i = 0;
+            if (mapped?.curSegment is { } segment)
+            {
+                using MemorySegment.Access memory = segment.Open();
+                ref byte start = ref Unsafe.AsRef(in memory.Start);
+                // each is read as a part of eight bytes
+                ulong end = (ulong)Math.Max(0, memory.Size - sizeof(ulong) - offset);
+                long width = bitsPerValue;
+                for (; i < values.Length; i++)
+                {
+                    long bit = indexes[i] * width;
+                    ulong at = (ulong)(bit >> 3);
+                    if (at >= end)
+                        break;
+                    values[i] = T.CreateTruncating(Unsafe.ReadUnaligned<ulong>(ref Unsafe.AddByteOffset(ref start, (nint)(offset + (long)at))) >>> (int)(bit & 7) & mask);
+                }
+            }
+
+            for (; i < values.Length; i++)
+                values[i] = T.CreateTruncating(Get(indexes[i]));
         }
 
         /// <summary>

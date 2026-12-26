@@ -95,6 +95,16 @@ public class IntComparator : NumericComparator<int>
 
         protected internal override long TopAsComparableLong => this.pclass.topValue;
 
+        internal override bool ComparesLongs => GetType() == typeof(IntLeafComparator);
+
+        internal override void ToComparableLongs(Span<long> values)
+        {
+            foreach (ref long value in values)
+            {
+                value = (int)value;
+            }
+        }
+
         private readonly IntComparator pclass;
     }
 }

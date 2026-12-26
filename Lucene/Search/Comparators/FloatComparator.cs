@@ -95,6 +95,16 @@ public class FloatComparator : NumericComparator<float>
 
         protected internal override long TopAsComparableLong => NumericUtils.FloatToSortableInt(this.pclass.topValue);
 
+        internal override bool ComparesLongs => GetType() == typeof(FloatLeafComparator);
+
+        internal override void ToComparableLongs(Span<long> values)
+        {
+            foreach (ref long value in values)
+            {
+                value = NumericUtils.SortableFloatBits((int)value);
+            }
+        }
+
         private readonly FloatComparator pclass;
     }
 }

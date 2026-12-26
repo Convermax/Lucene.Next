@@ -95,6 +95,8 @@ public class LongComparator : NumericComparator<long>
 
         protected internal override long TopAsComparableLong => this.pclass.topValue;
 
+        internal override bool ComparesLongs => GetType() == typeof(LongLeafComparator);
+
         private readonly LongComparator pclass;
     }
 }

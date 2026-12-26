@@ -52,10 +52,29 @@ public abstract class NumericComparator<T> : FieldComparator<T>
     /// of this field is using.
     /// </summary>
     protected abstract long SortableBytesToLong(byte[] bytes);
+
+    /// <summary>
+    /// The other way round. A bound that the shorter type does not have becomes its smallest or largest value.
+    /// </summary>
+    private byte[] LongToSortableBytes(long value)
+    {
+        byte[] bytes = new byte[bytesCount];
+        if (bytesCount == sizeof(int))
+        {
+            NumericUtils.IntToSortableBytes((int)Math.Clamp(value, int.MinValue, int.MaxValue), bytes, 0);
+        }
+        else
+        {
+            NumericUtils.LongToSortableBytes(value, bytes, 0);
+        }
+
+        return bytes;
+    }
+
     /// <summary>
     /// Leaf comparator for <see cref="NumericComparator{T}"/> that provides skipping functionality
     /// </summary>
-    public abstract class NumericLeafComparator : ILeafFieldComparator
+    public abstract class NumericLeafComparator : ILeafFieldComparator, IBlockComparator
     {
         private bool leafTopSet;
         internal LeafReaderContext context;
@@ -162,6 +181,41 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         public virtual DocIdSetIterator GetCompetitiveIterator()
         {
             return competitiveDISIBuilder == null ? null : competitiveDISIBuilder.competitiveIterator;
+        }
+
+        private long[] blockValues = [];
+        private int blockSize;
+
+        /// <summary>
+        /// Whether <see cref="ToComparableLongs"/> and <see cref="BottomAsComparableLong"/> say what <see cref="CompareBottom"/> does. Not in a class of a
+        /// program that overrides that.
+        /// </summary>
+        internal virtual bool ComparesLongs => false;
+
+        /// <summary>
+        /// Turns values as they are stored into numbers in the order of the sort.
+        /// </summary>
+        internal virtual void ToComparableLongs(Span<long> values)
+        {
+        }
+
+        bool IBlockComparator.HasBlocks => ComparesLongs && docValues.HasBulkRange;
+
+        void IBlockComparator.LoadBlock(int[] docs, int size)
+        {
+            if (blockValues.Length < size)
+            {
+                blockValues = new long[ArrayUtil.Oversize(size, sizeof(long))];
+            }
+
+            blockSize = size;
+            docValues.LongValues(size, docs, 0, blockValues, 0, 0);
+            ToComparableLongs(blockValues.AsSpan(0, size));
+        }
+
+        int IBlockComparator.NextCompetitive(int i, bool reverse)
+        {
+            return BlockComparator.NextBeyond(blockValues.AsSpan(0, blockSize), i, BottomAsComparableLong, reverse);
         }
 
         protected internal abstract long BottomAsComparableLong { get; }
@@ -459,6 +513,13 @@ public abstract class NumericComparator<T> : FieldComparator<T>
                     // doc is competitive
                     adder.Add(docID);
                 }
+            }
+
+            internal override bool IsRange(out byte[] lower, out byte[] upper, out bool outside)
+            {
+                lower = this.pclass.pclass.LongToSortableBytes(this.pclass.minValueAsLong);
+                upper = this.pclass.pclass.LongToSortableBytes(this.pclass.maxValueAsLong);
+                return !(outside = false);
             }
 
             public override void Visit(DocIdSetIterator iterator)

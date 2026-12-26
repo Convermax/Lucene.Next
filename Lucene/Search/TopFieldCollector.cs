@@ -153,6 +153,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     {
         internal readonly Sort sort;
         internal readonly FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
+        private int[] blockDocs;
         public SimpleFieldCollector(Sort sort, FieldValueHitQueue<FieldValueHitQueue.Entry> queue, int numHits, int totalHitsThreshold, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, totalHitsThreshold, sort.NeedsScores, minScoreAcc)
         {
             this.sort = sort;
@@ -181,7 +182,46 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             private readonly IOIntConsumer collect;
             public override void Collect(int doc) => collect(doc);
 
-            public void Collect(DocIdStream stream) => stream.ForEach(collect);
+            public void Collect(DocIdStream stream)
+            {
+                if (blocks == null)
+                {
+                    stream.ForEach(collect);
+                    return;
+                }
+
+                int[] docs = this.pclass.blockDocs ??= new int[512];
+                for (int size = stream.IntoArray(docs); size > 0; size = stream.IntoArray(docs))
+                {
+                    CollectBlock(docs, size);
+                }
+            }
+
+            /// <summary>
+            /// Java compares one document after the other with the last of the best ones. Mostly none of a block is better.
+            /// </summary>
+            private void CollectBlock(int[] docs, int size)
+            {
+                // Until there are enough hits, and all are counted that have to be, each is a case of its own
+                int i = 0;
+                while (i < size && !(this.pclass.queueFull && (this.pclass.totalHitsRelation != TotalHitsRelation.EqualTo || this.pclass.scoreMode.IsExhaustive)))
+                {
+                    collect(docs[i++]);
+                }
+
+                if (i == size)
+                {
+                    return;
+                }
+
+                this.pclass.totalHits += size - i;
+                blocks.LoadBlock(docs, size);
+                bool reverse = reverseMul < 0;
+                for (i = blocks.NextCompetitive(i, reverse); i < size; i = blocks.NextCompetitive(i + 1, reverse))
+                {
+                    CollectCompetitiveHit(docs[i]);
+                }
+            }
 
             [MethodImpl(MethodImplOptions.NoInlining)] // else the one that came first becomes a part of Collect(int), at the cost of the others
             private void Collect<TComparison>(int doc) where TComparison : struct, IBottomComparison
@@ -203,10 +243,12 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             }
 
             private readonly SimpleFieldCollector pclass;
+            private readonly IBlockComparator blocks; // null if it has none
             public AnonymousTopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, context, false, pclass)
             {
                 this.pclass = pclass;
                 collect = textComparator != null ? Collect<TextComparison> : Collect<AnyComparison>;
+                blocks = comparator is IBlockComparator { HasBlocks: true } some ? some : null;
             }
         }
     }
