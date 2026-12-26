@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Lucene</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="**\*" Exclude="bin\**;obj\**;**\*.cs;**\*.csproj;**\*.user;xunit.runner.json" />
+    <None Remove="@(EmbeddedResource)" />
+    <None Remove="xunit.runner.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="xunit.runner.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Lucene.Analysis\Lucene.Analysis.csproj" />
+    <ProjectReference Include="..\Lucene.Suggest\Lucene.Suggest.csproj" />
+    <ProjectReference Include="..\Lucene.TestFramework\Lucene.TestFramework.csproj" />
+    <ProjectReference Include="..\Lucene\Lucene.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>
