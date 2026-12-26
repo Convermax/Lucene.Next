@@ -15,6 +15,11 @@ import java.util.regex.Pattern;
 import org.apache.lucene.analysis.TokenStream;
 import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.document.*;
+import org.apache.lucene.facet.*;
+import org.apache.lucene.facet.range.LongRangeFacetCounts;
+import org.apache.lucene.facet.sortedset.*;
+import org.apache.lucene.facet.taxonomy.*;
+import org.apache.lucene.facet.taxonomy.directory.*;
 import org.apache.lucene.index.*;
 import org.apache.lucene.search.*;
 import org.apache.lucene.search.similarities.ClassicSimilarity;
@@ -37,7 +42,7 @@ public class SpeedCheck {
     Thread.currentThread().setPriority(Thread.MAX_PRIORITY);
     try (Directory directory = open(path, mapped); DirectoryReader reader = DirectoryReader.open(directory)) {
       System.out.println("Java's Lucene on Java " + Runtime.version() + ", " + reader.maxDoc() + " documents, process " + ProcessHandle.current().pid());
-      search(path, reader);
+      search(path, reader, mapped);
       if (only.matcher("index again").find()) again(path, reader, mapped, Arrays.asList(args).contains("--sorted"));
     }
     if (option(args, "--out", null) != null) Files.write(Path.of(option(args, "--out", null)), results);
@@ -57,7 +62,7 @@ public class SpeedCheck {
 
   static Query bool(BooleanClause.Occur occur, String... parts) { BooleanQuery.Builder b = new BooleanQuery.Builder(); for (String part : parts) b.add(term(part), occur); return b.build(); }
 
-  static void search(Path path, DirectoryReader reader) throws IOException {
+  static void search(Path path, DirectoryReader reader, boolean mapped) throws IOException {
     IndexSearcher searcher = new IndexSearcher(reader);
     searcher.setQueryCache(null);
     LeafReader leaf = reader.leaves().get(0).reader();
@@ -132,6 +137,55 @@ public class SpeedCheck {
     measure("match all", () -> (int) searcher.search(all, 20).totalHits.value());
     StandardAnalyzer analyzer = new StandardAnalyzer();
     measure("analysis", () -> { int sum = 0; try (TokenStream stream = analyzer.tokenStream("text", page)) { stream.reset(); while (stream.incrementToken()) sum++; stream.end(); } return sum; });
+    facets(path, reader, searcher, leaf, term(often), mapped);
+  }
+
+  static FacetsConfig facetsConfig() {
+    FacetsConfig config = new FacetsConfig();
+    config.setHierarchical("category", true);
+    config.setIndexFieldName("ssdv_brand", "$facets.ssdv");
+    config.setIndexFieldName("ssdv_cat", "$facets.ssdv");
+    return config;
+  }
+
+  static void facets(Path path, DirectoryReader reader, IndexSearcher searcher, LeafReader leaf, Query oftenQuery, boolean mapped) throws IOException {
+    FacetsConfig config = facetsConfig();
+    org.apache.lucene.facet.range.LongRange[] priceRanges = {
+      new org.apache.lucene.facet.range.LongRange("<10k", 0, true, 10_000, false),
+      new org.apache.lucene.facet.range.LongRange("10k-25k", 10_000, true, 25_000, false),
+      new org.apache.lucene.facet.range.LongRange("25k-50k", 25_000, true, 50_000, false),
+      new org.apache.lucene.facet.range.LongRange("50k-75k", 50_000, true, 75_000, false),
+      new org.apache.lucene.facet.range.LongRange(">=75k", 75_000, true, 100_000, true),
+    };
+    measure("facets, ranges", () -> {
+      FacetsCollector fc = searcher.search(oftenQuery, new FacetsCollectorManager());
+      return new LongRangeFacetCounts("price", fc, priceRanges).getTopChildren(10, "price").childCount;
+    });
+    Path taxoPath = Path.of(path + ".taxo");
+    if (Files.exists(taxoPath)) {
+      try (Directory taxoDir = open(taxoPath, mapped); DirectoryTaxonomyReader taxoReader = new DirectoryTaxonomyReader(taxoDir)) {
+        measure("facets, taxonomy", () -> {
+          FacetsCollector fc = searcher.search(oftenQuery, new FacetsCollectorManager());
+          Facets facets = new FastTaxonomyFacetCounts(taxoReader, config, fc);
+          return facets.getTopChildren(10, "brand").childCount + facets.getTopChildren(10, "category").childCount;
+        });
+        DrillDownQuery drillDown = new DrillDownQuery(config, oftenQuery);
+        drillDown.add("category", "c0");
+        DrillSideways drillSideways = new DrillSideways(searcher, config, taxoReader);
+        measure("facets, drill sideways", () -> {
+          DrillSideways.DrillSidewaysResult res = drillSideways.search(drillDown, 20);
+          return res.hits.scoreDocs.length + res.facets.getTopChildren(10, "brand").childCount;
+        });
+      }
+    }
+    if (leaf.getFieldInfos().fieldInfo("$facets.ssdv") != null) {
+      SortedSetDocValuesReaderState ssdvState = new DefaultSortedSetDocValuesReaderState(reader, "$facets.ssdv", config);
+      measure("facets, sorted set", () -> {
+        FacetsCollector fc = searcher.search(oftenQuery, new FacetsCollectorManager());
+        Facets facets = new SortedSetDocValuesFacetCounts(ssdvState, fc);
+        return facets.getTopChildren(10, "ssdv_brand").childCount + facets.getTopChildren(10, "ssdv_cat").childCount;
+      });
+    }
   }
 
   static void hits(String name, IndexSearcher searcher, Query query) throws IOException { measure(name, () -> searcher.search(query, 20).scoreDocs.length); }

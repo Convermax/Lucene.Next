@@ -1,5 +1,6 @@
 #!/usr/bin/env dotnet
 #:project ../../Lucene/Lucene.csproj
+#:project ../../Lucene.Facet/Lucene.Facet.csproj
 
 // Compares this library with Java's own Lucene, by the files of an index and by what is found in them. index-check/IndexCheck.java is the same
 // program in Java: both write 6,000 made-up documents with every kind of field, once plain, once sorted, compressed and merged into one compound
@@ -23,6 +24,11 @@ using Lucene.Analysis.TokenAttributes;
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene104;
 using Lucene.Documents;
+using Lucene.Facet;
+using Lucene.Facet.Ranges;
+using Lucene.Facet.SortedSet;
+using Lucene.Facet.Taxonomy;
+using Lucene.Facet.Taxonomy.Directories;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -35,8 +41,8 @@ using IODir = System.IO.Directory;
 Console.OutputEncoding = Encoding.UTF8;
 switch (args)
 {
-    case ["write", var folder]: foreach (string kind in new[] { "plain", "sorted" }) Writing.Write(Path.Combine(folder, kind), kind == "sorted"); return 0;
-    case ["read", var folder]: foreach (string kind in new[] { "plain", "sorted" }) { Console.WriteLine("=== " + kind); Reading.Read(Path.Combine(folder, kind)); } return 0;
+    case ["write", var folder]: foreach (string kind in new[] { "plain", "sorted" }) Writing.Write(Path.Combine(folder, kind), kind == "sorted"); Writing.WriteFacets(Path.Combine(folder, "facets")); return 0;
+    case ["read", var folder]: foreach (string kind in new[] { "plain", "sorted" }) { Console.WriteLine("=== " + kind); Reading.Read(Path.Combine(folder, kind)); } Console.WriteLine("=== facets"); Reading.ReadFacets(Path.Combine(folder, "facets")); return 0;
     case ["analyze", var file]: Reading.Analyze(file); return 0;
     case ["java", var jdk, var lucene, var folder]: return Both.Compare(jdk, lucene, folder);
     default: Console.Error.WriteLine("index-check write | read | analyze | java"); return 1;
@@ -200,6 +206,60 @@ static class Writing
         for (int i = 6; i < Documents; i += 29) w.UpdateBinaryDocValue(new Term("id", $"{i}"), "b-any", new BytesRef(Dice.Word(i)));
         w.Commit();
         if (sorted) w.ForceMerge(1);
+    }
+
+    internal static FacetsConfig FacetsConfig()
+    {
+        FacetsConfig config = new();
+        config.SetHierarchical("cat", true);
+        config.SetMultiValued("cat", true);
+        config.SetRequireDimCount("cat", true);
+        config.SetHierarchical("ssdv_cat", true);
+        config.SetMultiValued("ssdv_cat", true);
+        config.SetIndexFieldName("ssdv_cat", "$facets.ssdv");
+        config.SetIndexFieldName("ssdv_brand", "$facets.ssdv");
+        config.SetMultiValued("int_assoc", true);
+        config.SetIndexFieldName("int_assoc", "$facets.int");
+        config.SetMultiValued("float_assoc", true);
+        config.SetIndexFieldName("float_assoc", "$facets.float");
+        return config;
+    }
+
+    public static void WriteFacets(string path)
+    {
+        FacetsConfig config = FacetsConfig();
+        Dice d = new(13);
+        using LDir indexDir = FSDirectory.Open(new DirectoryInfo(Path.Combine(path, "index")));
+        using LDir taxoDir = FSDirectory.Open(new DirectoryInfo(Path.Combine(path, "taxo")));
+        using IndexWriter w = Writer(indexDir, false);
+        using DirectoryTaxonomyWriter tw = new(taxoDir, OpenMode.Create);
+        for (int i = 0; i < 2000; i++)
+        {
+            Document doc = new();
+            doc.Add(new StringField("id", $"{i}", Field.Store.Yes));
+            string[] words = new string[1 + d.Next(12)];
+            for (int k = 0; k < words.Length; k++) words[k] = Dice.Word(d.Next(200));
+            doc.Add(new TextField("text", string.Join(" ", words), Field.Store.No));
+            string brand = "b" + d.Next(15), c1 = "c" + d.Next(5), c2 = "s" + d.Next(10);
+            doc.Add(new FacetField("brand", brand));
+            doc.Add(new FacetField("cat", c1, c2));
+            if (d.Next(3) == 0) doc.Add(new FacetField("cat", "c" + d.Next(5), "s" + d.Next(10)));
+            doc.Add(new SortedSetDocValuesFacetField("ssdv_brand", brand));
+            doc.Add(new SortedSetDocValuesFacetField("ssdv_cat", c1, c2));
+            if (d.Next(3) == 0) doc.Add(new SortedSetDocValuesFacetField("ssdv_cat", "c" + d.Next(5), "s" + d.Next(10)));
+            doc.Add(new NumericDocValuesField("price", d.Next(10000)));
+            doc.Add(new DoubleDocValuesField("rating", d.Next(100) / 4.0));
+            doc.Add(new IntAssociationFacetField(1 + d.Next(10), "int_assoc", "a" + d.Next(8)));
+            if (d.Next(2) == 0) doc.Add(new IntAssociationFacetField(1 + d.Next(10), "int_assoc", "a" + d.Next(8)));
+            doc.Add(new FloatAssociationFacetField((1 + d.Next(40)) / 4f, "float_assoc", "f" + d.Next(8)));
+            if (d.Next(2) == 0) doc.Add(new FloatAssociationFacetField((1 + d.Next(40)) / 4f, "float_assoc", "f" + d.Next(8)));
+            w.AddDocument(config.Build(tw, doc));
+            if (i == 1000) { tw.Commit(); w.Commit(); }
+        }
+
+        for (int i = 0; i < 2000; i += 17) w.DeleteDocuments(new Term("id", $"{i}"));
+        tw.Commit();
+        w.Commit();
     }
 }
 
@@ -400,6 +460,81 @@ static class Reading
 
         Console.WriteLine("tokens " + all);
     }
+
+    private static void PrintFacet(string tag, FacetResult? result) =>
+        Console.WriteLine(tag + " " + (result == null ? "null" : result.ToString()!.TrimEnd()));
+
+    public static void ReadFacets(string path)
+    {
+        FacetsConfig config = Writing.FacetsConfig();
+        using LDir indexDir = FSDirectory.Open(new DirectoryInfo(Path.Combine(path, "index")));
+        using LDir taxoDir = FSDirectory.Open(new DirectoryInfo(Path.Combine(path, "taxo")));
+        using (CheckIndex check = new(indexDir)) Console.WriteLine("clean-index " + Java(check.DoCheckIndex().Clean));
+        using (CheckIndex check = new(taxoDir)) Console.WriteLine("clean-taxo " + Java(check.DoCheckIndex().Clean));
+        using DirectoryReader reader = DirectoryReader.Open(indexDir);
+        using DirectoryTaxonomyReader taxoReader = new(taxoDir);
+        Console.WriteLine($"facets docs={reader.NumDocs} taxo={taxoReader.Size}");
+        IndexSearcher searcher = new(reader) { QueryCache = null! };
+        Query q = new TermQuery(new Term("text", Dice.Word(1)));
+
+        FacetsCollector fcAll = searcher.Search(MatchAllDocsQuery.Instance, new FacetsCollectorManager());
+        Facets taxoAll = new FastTaxonomyFacetCounts(taxoReader, config, fcAll);
+        PrintFacet("taxo-all-brand", taxoAll.GetTopChildren(10, "brand"));
+        PrintFacet("taxo-all-cat", taxoAll.GetTopChildren(10, "cat"));
+        PrintFacet("taxo-all-cat-c0", taxoAll.GetTopChildren(10, "cat", "c0"));
+        Console.WriteLine("taxo-all-specific " + taxoAll.GetSpecificValue("cat", "c0"));
+
+        FacetsCollector fcQ = searcher.Search(q, new FacetsCollectorManager());
+        Facets taxoQ = new FastTaxonomyFacetCounts(taxoReader, config, fcQ);
+        PrintFacet("taxo-q-brand", taxoQ.GetTopChildren(10, "brand"));
+        PrintFacet("taxo-q-cat", taxoQ.GetTopChildren(10, "cat"));
+        foreach (FacetResult dim in taxoQ.GetAllDims(10)) PrintFacet("taxo-q-dim", dim);
+
+        SortedSetDocValuesReaderState ssdvState = new DefaultSortedSetDocValuesReaderState(reader, "$facets.ssdv", config);
+        Facets ssdvAll = new SortedSetDocValuesFacetCounts(ssdvState);
+        PrintFacet("ssdv-all-brand", ssdvAll.GetTopChildren(10, "ssdv_brand"));
+        PrintFacet("ssdv-all-cat", ssdvAll.GetTopChildren(10, "ssdv_cat"));
+        PrintFacet("ssdv-all-cat-c0", ssdvAll.GetTopChildren(10, "ssdv_cat", "c0"));
+
+        Facets ssdvQ = new SortedSetDocValuesFacetCounts(ssdvState, fcQ);
+        PrintFacet("ssdv-q-brand", ssdvQ.GetTopChildren(10, "ssdv_brand"));
+        PrintFacet("ssdv-q-cat", ssdvQ.GetTopChildren(10, "ssdv_cat"));
+        foreach (FacetResult dim in ssdvQ.GetAllDims(10)) PrintFacet("ssdv-q-dim", dim);
+
+        Facets longRanges = new LongRangeFacetCounts("price", fcQ,
+            new Lucene.Facet.Ranges.LongRange("<1000", 0, true, 1000, false),
+            new Lucene.Facet.Ranges.LongRange("1000-5000", 1000, true, 5000, true),
+            new Lucene.Facet.Ranges.LongRange("3000-8000", 3000, true, 8000, false),
+            new Lucene.Facet.Ranges.LongRange(">=5000", 5000, true, 10000, true));
+        PrintFacet("range-long", longRanges.GetTopChildren(10, "price"));
+
+        Facets doubleRanges = new DoubleRangeFacetCounts("rating", fcQ,
+            new Lucene.Facet.Ranges.DoubleRange("<5", 0.0, true, 5.0, false),
+            new Lucene.Facet.Ranges.DoubleRange("5-15", 5.0, true, 15.0, true),
+            new Lucene.Facet.Ranges.DoubleRange(">15", 15.0, false, 25.0, true));
+        PrintFacet("range-double", doubleRanges.GetTopChildren(10, "rating"));
+
+        DrillDownQuery dsTaxoQuery = new(config, q);
+        dsTaxoQuery.Add("brand", "b0");
+        dsTaxoQuery.Add("cat", "c0");
+        DrillSideways.DrillSidewaysResult dsTaxo = new DrillSideways(searcher, config, taxoReader).Search(dsTaxoQuery, 10);
+        Console.WriteLine("ds-taxo-hits=" + dsTaxo.Hits.TotalHits.Value);
+        PrintFacet("ds-taxo-brand", dsTaxo.Facets.GetTopChildren(10, "brand"));
+        PrintFacet("ds-taxo-cat", dsTaxo.Facets.GetTopChildren(10, "cat"));
+
+        DrillDownQuery dsSsdvQuery = new(config, q);
+        dsSsdvQuery.Add("ssdv_brand", "b0");
+        dsSsdvQuery.Add("ssdv_cat", "c0");
+        DrillSideways.DrillSidewaysResult dsSsdv = new DrillSideways(searcher, config, ssdvState).Search(dsSsdvQuery, 10);
+        Console.WriteLine("ds-ssdv-hits=" + dsSsdv.Hits.TotalHits.Value);
+        PrintFacet("ds-ssdv-brand", dsSsdv.Facets.GetTopChildren(10, "ssdv_brand"));
+        PrintFacet("ds-ssdv-cat", dsSsdv.Facets.GetTopChildren(10, "ssdv_cat"));
+
+        PrintFacet("assoc-int-sum", new TaxonomyFacetIntAssociations("$facets.int", taxoReader, config, fcQ, AssociationAggregationFunction.Sum).GetTopChildren(10, "int_assoc"));
+        PrintFacet("assoc-int-max", new TaxonomyFacetIntAssociations("$facets.int", taxoReader, config, fcQ, AssociationAggregationFunction.Max).GetTopChildren(10, "int_assoc"));
+        PrintFacet("assoc-float-sum", new TaxonomyFacetFloatAssociations("$facets.float", taxoReader, config, fcQ, AssociationAggregationFunction.Sum).GetTopChildren(10, "float_assoc"));
+        PrintFacet("assoc-float-max", new TaxonomyFacetFloatAssociations("$facets.float", taxoReader, config, fcQ, AssociationAggregationFunction.Max).GetTopChildren(10, "float_assoc"));
+    }
 }
 
 // ---- both languages in turn
@@ -421,8 +556,9 @@ static class Both
     /// <summary>Java's core without Gradle: it needs no other library.</summary>
     private static void Compile(string jdk, string lucene, string classes)
     {
-        string core = Path.Combine(lucene, "lucene", "core", "src"), list = classes + ".txt";
-        File.WriteAllLines(list, new[] { "java", "java25" }.SelectMany(part => IODir.GetFiles(Path.Combine(core, part), "*.java", SearchOption.AllDirectories))
+        string core = Path.Combine(lucene, "lucene", "core", "src"), facet = Path.Combine(lucene, "lucene", "facet", "src"), list = classes + ".txt";
+        File.WriteAllLines(list, new[] { "java", "java25" }.Select(part => Path.Combine(core, part)).Append(Path.Combine(facet, "java"))
+            .SelectMany(dir => IODir.GetFiles(dir, "*.java", SearchOption.AllDirectories))
             .Where(file => Path.GetFileName(file) is not ("module-info.java" or "package-info.java")).Select(file => '"' + file.Replace('\\', '/') + '"'));
         Run(Path.Combine(jdk, "bin", "javac"), "-nowarn", "-proc:none", "--add-modules", "jdk.incubator.vector,jdk.management,java.logging", "-encoding", "UTF-8", "-d", classes, "@" + list);
         foreach (string file in IODir.GetFiles(Path.Combine(core, "resources"), "*", SearchOption.AllDirectories))
@@ -458,6 +594,8 @@ static class Both
         Same("our index, read by Java and by us", Java("read", byUs), oursByOurs, true);
         Same("Java's index and ours, each read by its own", javaByJava, oursByOurs, false);
         foreach (string kind in new[] { "plain", "sorted" }) Files(kind, Path.Combine(byJava, kind), Path.Combine(byUs, kind));
+        Files("facets/index", Path.Combine(byJava, "facets", "index"), Path.Combine(byUs, "facets", "index"));
+        Files("facets/taxo", Path.Combine(byJava, "facets", "taxo"), Path.Combine(byUs, "facets", "taxo"));
         Console.WriteLine(different == 0 ? "ALL THE SAME" : $"{different} lines differ");
         return different == 0 ? 0 : 1;
     }

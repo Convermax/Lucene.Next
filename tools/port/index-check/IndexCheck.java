@@ -19,6 +19,12 @@ import org.apache.lucene.codecs.KnnVectorsFormat;
 import org.apache.lucene.codecs.lucene104.Lucene104Codec;
 import org.apache.lucene.codecs.lucene104.Lucene104HnswScalarQuantizedVectorsFormat;
 import org.apache.lucene.document.*;
+import org.apache.lucene.facet.*;
+import org.apache.lucene.facet.range.DoubleRangeFacetCounts;
+import org.apache.lucene.facet.range.LongRangeFacetCounts;
+import org.apache.lucene.facet.sortedset.*;
+import org.apache.lucene.facet.taxonomy.*;
+import org.apache.lucene.facet.taxonomy.directory.*;
 import org.apache.lucene.index.*;
 import org.apache.lucene.search.*;
 import org.apache.lucene.store.*;
@@ -31,8 +37,8 @@ public class IndexCheck {
 
   public static void main(String[] args) throws Exception {
     switch (args[0]) {
-      case "write" -> { for (String kind : new String[] {"plain", "sorted"}) write(Path.of(args[1], kind), kind.equals("sorted")); }
-      case "read" -> { for (String kind : new String[] {"plain", "sorted"}) { out.println("=== " + kind); read(Path.of(args[1], kind)); } }
+      case "write" -> { for (String kind : new String[] {"plain", "sorted"}) write(Path.of(args[1], kind), kind.equals("sorted")); writeFacets(Path.of(args[1], "facets")); }
+      case "read" -> { for (String kind : new String[] {"plain", "sorted"}) { out.println("=== " + kind); read(Path.of(args[1], kind)); } out.println("=== facets"); readFacets(Path.of(args[1], "facets")); }
       case "analyze" -> analyze(Path.of(args[1]));
       default -> throw new IllegalArgumentException(args[0]);
     }
@@ -387,5 +393,136 @@ public class IndexCheck {
       }
     }
     out.println("tokens " + all);
+  }
+
+  // ---- facets
+
+  static FacetsConfig facetsConfig() {
+    FacetsConfig config = new FacetsConfig();
+    config.setHierarchical("cat", true);
+    config.setMultiValued("cat", true);
+    config.setRequireDimCount("cat", true);
+    config.setHierarchical("ssdv_cat", true);
+    config.setMultiValued("ssdv_cat", true);
+    config.setIndexFieldName("ssdv_cat", "$facets.ssdv");
+    config.setIndexFieldName("ssdv_brand", "$facets.ssdv");
+    config.setMultiValued("int_assoc", true);
+    config.setIndexFieldName("int_assoc", "$facets.int");
+    config.setMultiValued("float_assoc", true);
+    config.setIndexFieldName("float_assoc", "$facets.float");
+    return config;
+  }
+
+  static void writeFacets(Path path) throws IOException {
+    FacetsConfig config = facetsConfig();
+    Dice d = new Dice(13);
+    try (Directory indexDir = FSDirectory.open(path.resolve("index"));
+        Directory taxoDir = FSDirectory.open(path.resolve("taxo"));
+        IndexWriter w = writer(indexDir, false);
+        DirectoryTaxonomyWriter tw = new DirectoryTaxonomyWriter(taxoDir, IndexWriterConfig.OpenMode.CREATE)) {
+      for (int i = 0; i < 2000; i++) {
+        Document doc = new Document();
+        doc.add(new StringField("id", Integer.toString(i), Field.Store.YES));
+        String[] words = new String[1 + d.next(12)];
+        for (int k = 0; k < words.length; k++) words[k] = word(d.next(200));
+        doc.add(new TextField("text", String.join(" ", words), Field.Store.NO));
+        String brand = "b" + d.next(15), c1 = "c" + d.next(5), c2 = "s" + d.next(10);
+        doc.add(new FacetField("brand", brand));
+        doc.add(new FacetField("cat", c1, c2));
+        if (d.next(3) == 0) doc.add(new FacetField("cat", "c" + d.next(5), "s" + d.next(10)));
+        doc.add(new SortedSetDocValuesFacetField("ssdv_brand", brand));
+        doc.add(new SortedSetDocValuesFacetField("ssdv_cat", c1, c2));
+        if (d.next(3) == 0) doc.add(new SortedSetDocValuesFacetField("ssdv_cat", "c" + d.next(5), "s" + d.next(10)));
+        doc.add(new NumericDocValuesField("price", d.next(10000)));
+        doc.add(new DoubleDocValuesField("rating", d.next(100) / 4.0));
+        doc.add(new IntAssociationFacetField(1 + d.next(10), "int_assoc", "a" + d.next(8)));
+        if (d.next(2) == 0) doc.add(new IntAssociationFacetField(1 + d.next(10), "int_assoc", "a" + d.next(8)));
+        doc.add(new FloatAssociationFacetField((1 + d.next(40)) / 4f, "float_assoc", "f" + d.next(8)));
+        if (d.next(2) == 0) doc.add(new FloatAssociationFacetField((1 + d.next(40)) / 4f, "float_assoc", "f" + d.next(8)));
+        w.addDocument(config.build(tw, doc));
+        if (i == 1000) { tw.commit(); w.commit(); }
+      }
+      for (int i = 0; i < 2000; i += 17) w.deleteDocuments(new Term("id", Integer.toString(i)));
+      tw.commit();
+      w.commit();
+    }
+  }
+
+  static void printFacet(String tag, FacetResult result) {
+    out.println(tag + " " + (result == null ? "null" : result.toString().stripTrailing()));
+  }
+
+  static void readFacets(Path path) throws IOException {
+    FacetsConfig config = facetsConfig();
+    try (Directory indexDir = FSDirectory.open(path.resolve("index"));
+        Directory taxoDir = FSDirectory.open(path.resolve("taxo"))) {
+      try (CheckIndex check = new CheckIndex(indexDir)) { out.println("clean-index " + check.checkIndex().clean); }
+      try (CheckIndex check = new CheckIndex(taxoDir)) { out.println("clean-taxo " + check.checkIndex().clean); }
+      try (DirectoryReader reader = DirectoryReader.open(indexDir);
+          DirectoryTaxonomyReader taxoReader = new DirectoryTaxonomyReader(taxoDir)) {
+        out.println("facets docs=" + reader.numDocs() + " taxo=" + taxoReader.getSize());
+        IndexSearcher searcher = new IndexSearcher(reader);
+        searcher.setQueryCache(null);
+        Query q = new TermQuery(new Term("text", word(1)));
+
+        FacetsCollector fcAll = searcher.search(MatchAllDocsQuery.INSTANCE, new FacetsCollectorManager());
+        Facets taxoAll = new FastTaxonomyFacetCounts(taxoReader, config, fcAll);
+        printFacet("taxo-all-brand", taxoAll.getTopChildren(10, "brand"));
+        printFacet("taxo-all-cat", taxoAll.getTopChildren(10, "cat"));
+        printFacet("taxo-all-cat-c0", taxoAll.getTopChildren(10, "cat", "c0"));
+        out.println("taxo-all-specific " + taxoAll.getSpecificValue("cat", "c0"));
+
+        FacetsCollector fcQ = searcher.search(q, new FacetsCollectorManager());
+        Facets taxoQ = new FastTaxonomyFacetCounts(taxoReader, config, fcQ);
+        printFacet("taxo-q-brand", taxoQ.getTopChildren(10, "brand"));
+        printFacet("taxo-q-cat", taxoQ.getTopChildren(10, "cat"));
+        for (FacetResult dim : taxoQ.getAllDims(10)) printFacet("taxo-q-dim", dim);
+
+        SortedSetDocValuesReaderState ssdvState = new DefaultSortedSetDocValuesReaderState(reader, "$facets.ssdv", config);
+        Facets ssdvAll = new SortedSetDocValuesFacetCounts(ssdvState);
+        printFacet("ssdv-all-brand", ssdvAll.getTopChildren(10, "ssdv_brand"));
+        printFacet("ssdv-all-cat", ssdvAll.getTopChildren(10, "ssdv_cat"));
+        printFacet("ssdv-all-cat-c0", ssdvAll.getTopChildren(10, "ssdv_cat", "c0"));
+
+        Facets ssdvQ = new SortedSetDocValuesFacetCounts(ssdvState, fcQ);
+        printFacet("ssdv-q-brand", ssdvQ.getTopChildren(10, "ssdv_brand"));
+        printFacet("ssdv-q-cat", ssdvQ.getTopChildren(10, "ssdv_cat"));
+        for (FacetResult dim : ssdvQ.getAllDims(10)) printFacet("ssdv-q-dim", dim);
+
+        Facets longRanges = new LongRangeFacetCounts("price", fcQ,
+            new org.apache.lucene.facet.range.LongRange("<1000", 0, true, 1000, false),
+            new org.apache.lucene.facet.range.LongRange("1000-5000", 1000, true, 5000, true),
+            new org.apache.lucene.facet.range.LongRange("3000-8000", 3000, true, 8000, false),
+            new org.apache.lucene.facet.range.LongRange(">=5000", 5000, true, 10000, true));
+        printFacet("range-long", longRanges.getTopChildren(10, "price"));
+
+        Facets doubleRanges = new DoubleRangeFacetCounts("rating", fcQ,
+            new org.apache.lucene.facet.range.DoubleRange("<5", 0.0, true, 5.0, false),
+            new org.apache.lucene.facet.range.DoubleRange("5-15", 5.0, true, 15.0, true),
+            new org.apache.lucene.facet.range.DoubleRange(">15", 15.0, false, 25.0, true));
+        printFacet("range-double", doubleRanges.getTopChildren(10, "rating"));
+
+        DrillDownQuery dsTaxoQuery = new DrillDownQuery(config, q);
+        dsTaxoQuery.add("brand", "b0");
+        dsTaxoQuery.add("cat", "c0");
+        DrillSideways.DrillSidewaysResult dsTaxo = new DrillSideways(searcher, config, taxoReader).search(dsTaxoQuery, 10);
+        out.println("ds-taxo-hits=" + dsTaxo.hits.totalHits.value());
+        printFacet("ds-taxo-brand", dsTaxo.facets.getTopChildren(10, "brand"));
+        printFacet("ds-taxo-cat", dsTaxo.facets.getTopChildren(10, "cat"));
+
+        DrillDownQuery dsSsdvQuery = new DrillDownQuery(config, q);
+        dsSsdvQuery.add("ssdv_brand", "b0");
+        dsSsdvQuery.add("ssdv_cat", "c0");
+        DrillSideways.DrillSidewaysResult dsSsdv = new DrillSideways(searcher, config, ssdvState).search(dsSsdvQuery, 10);
+        out.println("ds-ssdv-hits=" + dsSsdv.hits.totalHits.value());
+        printFacet("ds-ssdv-brand", dsSsdv.facets.getTopChildren(10, "ssdv_brand"));
+        printFacet("ds-ssdv-cat", dsSsdv.facets.getTopChildren(10, "ssdv_cat"));
+
+        printFacet("assoc-int-sum", new TaxonomyFacetIntAssociations("$facets.int", taxoReader, config, fcQ, AssociationAggregationFunction.SUM).getTopChildren(10, "int_assoc"));
+        printFacet("assoc-int-max", new TaxonomyFacetIntAssociations("$facets.int", taxoReader, config, fcQ, AssociationAggregationFunction.MAX).getTopChildren(10, "int_assoc"));
+        printFacet("assoc-float-sum", new TaxonomyFacetFloatAssociations("$facets.float", taxoReader, config, fcQ, AssociationAggregationFunction.SUM).getTopChildren(10, "float_assoc"));
+        printFacet("assoc-float-max", new TaxonomyFacetFloatAssociations("$facets.float", taxoReader, config, fcQ, AssociationAggregationFunction.MAX).getTopChildren(10, "float_assoc"));
+      }
+    }
   }
 }

@@ -1,5 +1,6 @@
 #!/usr/bin/env dotnet
 #:project ../../Lucene/Lucene.csproj
+#:project ../../Lucene.Facet/Lucene.Facet.csproj
 #:include shared/Speed.cs
 
 // Measures how long indexing and the usual searches take, on made-up products whose words are distributed as in real text.
@@ -19,6 +20,11 @@ using System.Diagnostics;
 using System.Reflection;
 using Lucene.Analysis.Standard;
 using Lucene.Documents;
+using Lucene.Facet;
+using Lucene.Facet.Ranges;
+using Lucene.Facet.SortedSet;
+using Lucene.Facet.Taxonomy;
+using Lucene.Facet.Taxonomy.Directories;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Search.Similarities;
@@ -43,9 +49,11 @@ if (args is ["compare", var before, var after])
 }
 
 Begin($"Lucene {typeof(IndexWriter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion}",
-    [.. AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name!.StartsWith("Lucene")), typeof(IndexWriter).Assembly, typeof(Lucene.Support.Arrays).Assembly]);
+    [.. AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name!.StartsWith("Lucene")), typeof(IndexWriter).Assembly, typeof(FastTaxonomyFacetCounts).Assembly, typeof(Lucene.Support.Arrays).Assembly]);
 string? keep = Option("--index"); bool ready = keep != null && System.IO.Directory.Exists(keep), withVectors = !Has("--no-vectors");
 string folder = keep ?? Path.Combine(Path.GetTempPath(), $"speed-check-{Environment.ProcessId}");
+string taxoFolder = folder + ".taxo";
+FacetsConfig facetsConfig = CreateFacetsConfig();
 var stored = new FieldType(TextField.TypeStored); stored.StoreTermVectors = true; stored.StoreTermVectorPositions = true;
 LDir Open(string path) => Has("--mmap") ? new MMapDirectory(new DirectoryInfo(path)) : new NIOFSDirectory(new DirectoryInfo(path));
 using (LDir directory = Open(folder))
@@ -138,6 +146,50 @@ using (LDir directory = Open(folder))
     {
         int sum = 0; using var stream = analyzer.GetTokenStream("text", page); stream.Reset(); while (stream.IncrementToken()) sum++; stream.End(); return sum;
     });
+    Query oftenQuery = Term(often);
+    Lucene.Facet.Ranges.LongRange[] priceRanges =
+    [
+        new("<10k", 0, true, 10_000, false),
+        new("10k-25k", 10_000, true, 25_000, false),
+        new("25k-50k", 25_000, true, 50_000, false),
+        new("50k-75k", 50_000, true, 75_000, false),
+        new(">=75k", 75_000, true, 100_000, true),
+    ];
+    Measure("facets, ranges", () =>
+    {
+        FacetsCollector fc = searcher.Search(oftenQuery, new FacetsCollectorManager());
+        return new LongRangeFacetCounts("price", fc, priceRanges).GetTopChildren(10, "price").ChildCount;
+    });
+    if (System.IO.Directory.Exists(taxoFolder))
+    {
+        using LDir taxoDir = Open(taxoFolder);
+        using DirectoryTaxonomyReader taxoReader = new(taxoDir);
+        Measure("facets, taxonomy", () =>
+        {
+            FacetsCollector fc = searcher.Search(oftenQuery, new FacetsCollectorManager());
+            Facets facets = new FastTaxonomyFacetCounts(taxoReader, facetsConfig, fc);
+            return facets.GetTopChildren(10, "brand").ChildCount + facets.GetTopChildren(10, "category").ChildCount;
+        });
+        DrillDownQuery drillDown = new(facetsConfig, oftenQuery);
+        drillDown.Add("category", "c0");
+        DrillSideways drillSideways = new(searcher, facetsConfig, taxoReader);
+        Measure("facets, drill sideways", () =>
+        {
+            DrillSideways.DrillSidewaysResult res = drillSideways.Search(drillDown, 20);
+            return res.Hits.ScoreDocs.Length + res.Facets.GetTopChildren(10, "brand").ChildCount;
+        });
+    }
+
+    if (leaf.FieldInfos.GetFieldInfo("$facets.ssdv") != null)
+    {
+        SortedSetDocValuesReaderState ssdvState = new DefaultSortedSetDocValuesReaderState(reader, "$facets.ssdv", facetsConfig);
+        Measure("facets, sorted set", () =>
+        {
+            FacetsCollector fc = searcher.Search(oftenQuery, new FacetsCollectorManager());
+            Facets facets = new SortedSetDocValuesFacetCounts(ssdvState, fc);
+            return facets.GetTopChildren(10, "ssdv_brand").ChildCount + facets.GetTopChildren(10, "ssdv_cat").ChildCount;
+        });
+    }
 
     if (keep != null && Only.IsMatch("index again")) Again();
 
@@ -162,9 +214,23 @@ using (LDir directory = Open(folder))
     void Build(string name, int count)
     {
         long bytes = GC.GetAllocatedBytesForCurrentThread(), reads = Reads(); var clock = Stopwatch.StartNew(); double merging;
+        using (var taxoDir = Open(taxoFolder))
+        using (var taxoWriter = new DirectoryTaxonomyWriter(taxoDir, OpenMode.Create))
         using (var writer = new IndexWriter(directory, Config()))
         {
-            foreach (Doc doc in Products(count).Select(Document)) writer.AddDocument(doc);
+            int number = 0;
+            foreach (Product product in Products(count))
+            {
+                Doc doc = Document(product, number);
+                doc.Add(new FacetField("brand", product.Brand));
+                doc.Add(new FacetField("category", $"c{number % 16}", $"s{number % 128}"));
+                doc.Add(new SortedSetDocValuesFacetField("ssdv_brand", product.Brand));
+                doc.Add(new SortedSetDocValuesFacetField("ssdv_cat", $"c{number % 16}"));
+                writer.AddDocument(facetsConfig.Build(taxoWriter, doc));
+                number++;
+            }
+
+            taxoWriter.Commit();
             double adding = clock.Elapsed.TotalSeconds; writer.ForceMerge(1); merging = clock.Elapsed.TotalSeconds - adding;
             Report(name + ", per document", adding * 1e6 / count, (GC.GetAllocatedBytesForCurrentThread() - bytes) / count, 0);
         }
@@ -173,8 +239,21 @@ using (LDir directory = Open(folder))
     }
 }
 
-if (keep == null) System.IO.Directory.Delete(folder, true);
+if (keep == null)
+{
+    System.IO.Directory.Delete(folder, true);
+    if (System.IO.Directory.Exists(taxoFolder)) System.IO.Directory.Delete(taxoFolder, true);
+}
 End();
+
+FacetsConfig CreateFacetsConfig()
+{
+    FacetsConfig config = new();
+    config.SetHierarchical("category", true);
+    config.SetIndexFieldName("ssdv_brand", "$facets.ssdv");
+    config.SetIndexFieldName("ssdv_cat", "$facets.ssdv");
+    return config;
+}
 
 IndexWriterConfig Config()
 {
