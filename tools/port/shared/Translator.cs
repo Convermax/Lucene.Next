@@ -630,6 +630,7 @@ sealed partial class Translator
     {
         ["asShortBuffer"] = "AsShortBuffer", ["asIntBuffer"] = "AsIntBuffer", ["asLongBuffer"] = "AsLongBuffer", ["asFloatBuffer"] = "AsFloatBuffer",
         ["close"] = "Dispose", ["iterator"] = "GetEnumerator", ["hashCode"] = "GetHashCode", ["getClass"] = "GetType", ["toArray"] = "ToArray",
+        ["getIntraMergeExecutor"] = "GetIntraMergeTaskScheduler",
         // JavaCC and JFlex write these in the style of C
         ["add_escapes"] = "AddEscapes", ["enable_tracing"] = "EnableTracing", ["disable_tracing"] = "DisableTracing", ["trace_enabled"] = "TraceEnabled",
         ["jj_consume_token"] = "JjConsumeToken", ["jj_scan_token"] = "JjScanToken", ["jj_ntk_f"] = "JjNtkF", ["jj_save"] = "JjSave",
@@ -699,6 +700,10 @@ sealed partial class Translator
             ["LongPredicate"] = "Func<long, bool>", ["LongConsumer"] = "Action<long>", ["LongSupplier"] = "Func<long>",
             ["DoubleToLongFunction"] = "Func<double, long>", ["ClassLoader"] = "Assembly",
             ["Duration"] = "TimeSpan", ["Enumeration"] = "IEnumerator",
+            ["Executor"] = "TaskScheduler", ["ExecutorService"] = "TaskScheduler",
+            ["Future"] = "Task", ["CompletableFuture"] = "Task",
+            ["RejectedExecutionException"] = "TaskSchedulerException",
+            ["SameThreadExecutorService"] = "SameThreadTaskScheduler",
         };
         foreach (string boxed in (string[])["Integer", "Long", "Float", "Double", "Boolean"]) types[boxed + "?"] = types[boxed] + "?";
         return types;
@@ -1373,6 +1378,12 @@ sealed partial class Translator
             if (n == "<" && t[i + 1].Mark == "gen" && name is "IntFunction" or "UnaryOperator" or "BiPredicate" or "ToLongFunction")
             {
                 return GenericDelegate(i, x, name);
+            }
+
+            if (name is "CompletableFuture" or "Future" && n == "<" && t[i + 1].Mark == "gen"
+                && i + 3 < t.Count && t[i + 2].Text == "Void" && t[i + 3].Text == ">")
+            {
+                return Put("Task", x, i + 4);
             }
 
             if (TypeNames.TryGetValue(name, out string? type) && n != "." && !(i != 0 && t[i - 1].Text == "class")) return Put(type, x, i + 1);
@@ -2148,7 +2159,7 @@ sealed partial class Translator
             if (t.At(i - 1).Text == "Runnable" && javaMember == "run")
             {
                 output.RemoveAt(output.Count - 1);
-                return Put("WrapperUtils.Create((Action r) => r())", x, i + 2);
+                return Put("SameThreadTaskScheduler.Instance", x, i + 2);
             }
             if (target.Kind == Kind.Name && char.IsUpper(target.Text[0]))
             {
@@ -2984,7 +2995,7 @@ sealed partial class Translator
                 if (k + 1 >= end || t[k + 1] is not { Text: "<", Mark: "gen" }) continue;
                 int close = t.Close(k + 1, "<", ">");
                 if (close >= end) continue;
-                if (t[k].Text == "CompletableFuture" && close == k + 3 && t[k + 2].Text == "Void")
+                if (t[k].Text is "CompletableFuture" or "Future" && close == k + 3 && t[k + 2].Text == "Void")
                 {
                     Token tok = t[k];
                     t[k] = new(Kind.Name, "Task", tok.First, tok.Blank) { Mark = "declared" };
@@ -3252,7 +3263,7 @@ sealed partial class Translator
         if (isStatic && isFinal && allUpper)
             renamed = Library!.ResolveField(owner, fieldName, isQualified: true, hasLocal: false, hints);
         else if (isPublic && !isStatic && char.IsLower(fieldName[0]))
-            renamed = Capitalized(fieldName);
+            renamed = global::Names.RenamedField(fieldName) ?? Capitalized(fieldName);
         if (renamed is null || renamed == fieldName) return;
         if (!renamedMembersByType.TryGetValue(owner, out var map)) renamedMembersByType[owner] = map = new(StringComparer.Ordinal);
         map[fieldName] = renamed;
@@ -3658,6 +3669,6 @@ sealed partial class Translator
         text = Regex.Replace(text, @"\n\s*\{\n\s+(get;)\n\s+\}", " { $1 }");
         text = Regex.Replace(text, @"\n\s*\{\n\s+(get;)\n\s+((?:(?:public|internal|protected|private) )?set;)\n\s+\}", " { $1 $2 }");
         return text.Replace(".Stream().MapToInt(int.IntValue).ToArray()", ".ToArray()")
-            .Replace("Runnable::run", "WrapperUtils.Create((Action r) => r())");
+            .Replace("Runnable::run", "SameThreadTaskScheduler.Instance");
     }
 }

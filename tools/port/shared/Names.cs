@@ -74,6 +74,13 @@ sealed partial class Names
         [("VectorScorer", "Bulk")] = "IVectorScorer.IBulkClass",
     };
 
+    private static readonly Dictionary<string, string> RenamedFields = new(StringComparer.Ordinal)
+    {
+        ["intraMergeTaskExecutor"] = "IntraMergeTaskScheduler",
+    };
+
+    public static string? RenamedField(string javaField) => RenamedFields.GetValueOrDefault(javaField);
+
     private static readonly HashSet<string> StatementKeywords =
         ["if", "for", "foreach", "while", "switch", "catch", "using", "lock", "return", "new", "throw", "else", "do", "try", "case", "nameof", "typeof", "sizeof", "where", "yield", "await"];
 
@@ -763,6 +770,7 @@ sealed partial class Names
     public string ResolveField(string? receiverType, string javaField, bool isQualified, bool hasLocal, FileHints? hints = null)
     {
         if (hasLocal && !isQualified) return javaField;
+        if (RenamedFields.TryGetValue(javaField, out string? renamedField)) return renamedField;
         string key = NormalizeConst(javaField);
         bool allCaps = IsAllUpper(javaField);
         string cap = Capitalize(javaField);

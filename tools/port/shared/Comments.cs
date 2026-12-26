@@ -23,6 +23,10 @@ static partial class Comments
         ["Runnable"] = "Action", ["Callable"] = "Func", ["IntFunction"] = "Func", ["UnaryOperator"] = "Func", ["BiPredicate"] = "Func",
         ["IntPredicate"] = "Func", ["LongPredicate"] = "Func", ["LongConsumer"] = "Action", ["LongSupplier"] = "Func",
         ["ToLongFunction"] = "Func", ["DoubleToLongFunction"] = "Func", ["ClassLoader"] = "Assembly", ["Duration"] = "TimeSpan", ["Enumeration"] = "IEnumerator",
+        ["Executor"] = "TaskScheduler", ["ExecutorService"] = "TaskScheduler",
+        ["Future"] = "Task", ["CompletableFuture"] = "Task",
+        ["RejectedExecutionException"] = "TaskSchedulerException",
+        ["SameThreadExecutorService"] = "SameThreadTaskScheduler",
         ["AtomicInteger"] = "AtomicInt32", ["AtomicLong"] = "AtomicInt64", ["FloatBuffer"] = "SingleBuffer",
         ["ByteBuffer"] = "ByteBuffer", ["IntBuffer"] = "IntBuffer", ["LongBuffer"] = "LongBuffer", ["ShortBuffer"] = "ShortBuffer",
         ["Closeable"] = "IDisposable", ["AutoCloseable"] = "IDisposable", ["InputStream"] = "Stream", ["OutputStream"] = "Stream",
@@ -55,6 +59,7 @@ static partial class Comments
     private static readonly Dictionary<string, string> MethodMap = new()
     {
         ["close"] = "Dispose", ["hashCode"] = "GetHashCode", ["iterator"] = "GetEnumerator", ["toArray"] = "ToArray", ["getClass"] = "GetType",
+        ["getIntraMergeExecutor"] = "GetIntraMergeTaskScheduler", ["intraMergeTaskExecutor"] = "IntraMergeTaskScheduler",
         ["asShortBuffer"] = "AsShortBuffer", ["asIntBuffer"] = "AsIntBuffer", ["asLongBuffer"] = "AsLongBuffer", ["asFloatBuffer"] = "AsFloatBuffer",
     };
 
