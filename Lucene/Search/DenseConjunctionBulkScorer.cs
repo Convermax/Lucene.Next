@@ -59,6 +59,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
     private readonly int maxDoc;
     private readonly List<DisiWrapper> iterators;
     private readonly SimpleScorable scorable;
+    private IEndingCollector ending; // null if the collector does not end by itself
     private readonly FixedBitSet windowMatches = new FixedBitSet(WindowSize);
     private readonly FixedBitSet clauseWindowMatches = new FixedBitSet(WindowSize);
     private readonly List<DisiWrapper> windowClauses = new List<DisiWrapper>();
@@ -136,7 +137,9 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
             min = lead.Approximation.Advance(min);
         }
 
-        while (min < max)
+        ending = IEndingCollector.Ask(collector);
+        bool ended = false;
+        while (min < max && ended == false)
         {
             if (scorable.minCompetitiveScore > scorable.score)
             {
@@ -144,6 +147,16 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
             }
 
             min = ScoreWindow(collector, acceptDocs, iterators, min, max);
+            ended = HasEnded;
+        }
+
+        if (ending != null)
+        {
+            ending.CallerAsks = false;
+            if (ended)
+            {
+                return DocIdSetIterator.NoMoreDocs;
+            }
         }
 
         if (lead.DocID > max)
@@ -376,6 +389,11 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
                 }
 
                 collector.Collect(doc);
+                if (HasEnded)
+                {
+                    break;
+                }
+
                 windowMatch = Advance(windowMatches, windowMatch + 1);
             continueAdvanceHead:;
             }
@@ -391,7 +409,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
     // Confirm two-phase matches() only on docs that survived every approximation, without
     // materializing a window bit set. Cheaper than the bit-set path for sparse windows with a
     // skippable two-phase clause (see scoreWindow).
-    private static void ScoreWindowUsingLeapFrog(ILeafCollector collector, IBits acceptDocs, List<DocIdSetIterator> approximations, List<TwoPhaseIterator> twoPhases, int min, int max)
+    private void ScoreWindowUsingLeapFrog(ILeafCollector collector, IBits acceptDocs, List<DocIdSetIterator> approximations, List<TwoPhaseIterator> twoPhases, int min, int max)
     {
         if (Asserts.Enabled && !(twoPhases.Count > 0))
             throw new InvalidOperationException("twoPhases.Count>0");
@@ -415,6 +433,10 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
                 if ((acceptDocs == null || acceptDocs[doc]) && twoPhase.Matches())
                 {
                     collector.Collect(doc);
+                    if (HasEnded)
+                    {
+                        return;
+                    }
                 }
             }
         }
@@ -473,11 +495,18 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
                 }
 
                 collector.Collect(doc);
+                if (HasEnded)
+                {
+                    return;
+                }
+
                 doc = lead1.NextDoc();
             continueAdvanceHead:;
             }
         }
     }
+
+    private bool HasEnded => ending != null && ending.HasEnded;
 
     public override long Cost => iterators[0].Approximation.Cost;
 }

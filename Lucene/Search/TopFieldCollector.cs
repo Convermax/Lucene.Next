@@ -37,12 +37,13 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         public static int CompareBottom(TopFieldLeafCollector collector, int doc) => collector.compareBottom(doc);
     }
 
-    private abstract class TopFieldLeafCollector : ILeafCollector
+    private abstract class TopFieldLeafCollector : ILeafCollector, IEndingCollector
     {
         internal readonly ILeafFieldComparator comparator;
         internal readonly TermOrdValComparator.TermOrdValLeafComparator textComparator;
         internal readonly Func<int, int> compareBottom; // the interface would look for the class at every document
         internal readonly int reverseMul;
+        internal readonly IndexSortedLeafFieldComparator sorted; // null if the segment is not in the order of the search
         internal Scorable scorer;
         internal TopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, LeafReaderContext context, bool paging, TopFieldCollector pclass)
         {
@@ -51,6 +52,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             // may combine segments with different index sorts (GITHUB#14399).
 
             this.comparator = queue.GetLeafComparator(context, paging);
+            sorted = comparator as IndexSortedLeafFieldComparator;
             textComparator = comparator as TermOrdValComparator.TermOrdValLeafComparator;
             compareBottom = comparator.CompareBottom;
             if (this.pclass.totalHitsRelation == TotalHitsRelation.GreaterThanOrEqualTo)
@@ -142,6 +144,16 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         }
 
         public abstract void Collect(int doc);
+
+        public bool MayEnd => sorted != null;
+
+        public bool CallerAsks
+        {
+            set => sorted.Quiet = value;
+        }
+
+        public bool HasEnded => sorted.Terminated;
+
         private readonly TopFieldCollector pclass;
     }
 
@@ -184,7 +196,12 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
 
             public void Collect(DocIdStream stream)
             {
-                if (blocks == null)
+                if (sorted != null)
+                {
+                    CollectSorted(stream);
+                    return;
+                }
+                else if (blocks == null)
                 {
                     stream.ForEach(collect);
                     return;
@@ -221,6 +238,58 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 {
                     CollectCompetitiveHit(docs[i]);
                 }
+            }
+
+            /// <summary>
+            /// The documents come in the order of the search. After the first that is not better than the last of the best ones, Java looks at each of
+            /// those that still have to be counted. Here they are counted together.
+            /// </summary>
+            private void CollectSorted(DocIdStream stream)
+            {
+                int rest = 0;
+                if (sorted.Exhausted == false)
+                {
+                    int[] docs = this.pclass.blockDocs ??= new int[Math.Min(512, this.pclass.numHits + 1)];
+                    int size = stream.IntoArray(docs);
+                    int i = 0;
+                    while (i < size)
+                    {
+                        collect(docs[i++]);
+                        if (sorted.Exhausted)
+                        {
+                            break;
+                        }
+                        else if (i == size)
+                        {
+                            size = stream.IntoArray(docs);
+                            i = 0;
+                        }
+                    }
+
+                    if (sorted.Exhausted == false || sorted.Terminated)
+                    {
+                        return;
+                    }
+
+                    rest = size - i;
+                }
+
+                if (stream.MayHaveRemaining())
+                {
+                    rest += stream.Count();
+                }
+
+                if (this.pclass.scoreMode.IsExhaustive || this.pclass.totalHits + rest <= this.pclass.totalHitsThreshold)
+                {
+                    this.pclass.totalHits += rest;
+                    return;
+                }
+
+                // The first hit beyond the threshold ends it
+                this.pclass.totalHits = Math.Max(this.pclass.totalHits, this.pclass.totalHitsThreshold + 1);
+                this.pclass.totalHitsRelation = TotalHitsRelation.GreaterThanOrEqualTo;
+                sorted.SetHitsThresholdReached();
+                sorted.Terminate();
             }
 
             [MethodImpl(MethodImplOptions.NoInlining)] // else the one that came first becomes a part of Collect(int), at the cost of the others
@@ -293,8 +362,31 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             return collector;
         }
 
-        private sealed class AnonymousTopFieldLeafCollector1 : TopFieldLeafCollector
+        private sealed class AnonymousTopFieldLeafCollector1 : TopFieldLeafCollector, ILeafCollector
         {
+            public void Collect(DocIdStream stream)
+            {
+                if (sorted == null)
+                {
+                    stream.ForEach(Collect);
+                    return;
+                }
+
+                // So many at a time that the last one of the page is mostly among them, but not all of a window
+                int[] docs = new int[64];
+                for (int size = stream.IntoArray(docs); size > 0; size = stream.IntoArray(docs))
+                {
+                    for (int i = 0; i < size; i++)
+                    {
+                        Collect(docs[i]);
+                        if (sorted.Terminated)
+                        {
+                            return;
+                        }
+                    }
+                }
+            }
+
             public override void Collect(int doc)
             {
                 CountHit();

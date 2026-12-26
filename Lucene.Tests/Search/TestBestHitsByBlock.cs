@@ -25,7 +25,7 @@ public class TestBestHitsByBlock : LuceneTestCase
     private double[] doubles;
     private string[] texts;
 
-    private void Index(bool withMissing)
+    private void Index(bool withMissing, Sort order = null)
     {
         dir = NewDirectory();
         maxDoc = AtLeast(12_000);
@@ -34,13 +34,16 @@ public class TestBestHitsByBlock : LuceneTestCase
         floats = new float[maxDoc];
         doubles = new double[maxDoc];
         texts = new string[maxDoc];
-        using IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random()))
+        IndexWriterConfig config = new IndexWriterConfig(new MockAnalyzer(Random()))
         {
             Codec = TestUtil.GetDefaultCodec(),
             MergePolicy = NoMergePolicy.Instance,
             MaxBufferedDocs = Random().NextBoolean() ? maxDoc : TestUtil.NextInt(Random(), 3000, maxDoc),
             RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush
-        });
+        };
+        if (order != null)
+            config.IndexSort = order;
+        using IndexWriter writer = new IndexWriter(dir, config);
         int distinct = 1 << TestUtil.NextInt(Random(), 1, 18);
         for (int doc = 0; doc < maxDoc; doc++)
         {
@@ -187,8 +190,70 @@ public class TestBestHitsByBlock : LuceneTestCase
                 AssertEquals(query + " " + field + ", hit " + i, expected[i], best.ScoreDocs[i].Doc);
             if (best.TotalHits.Relation == TotalHitsRelation.EqualTo)
                 AssertEquals(expected.Length, (int)best.TotalHits.Value);
+            AssertEquals(query.ToString(), expected.Length, searcher.Count(query));
         }
 
         Dispose_();
+    }
+
+    /// <summary>
+    /// Where the index is in the order of the search, the hits after the best ones are only counted, and it is not an exception that ends the search.
+    /// </summary>
+    public virtual void TestBySortOfTheIndex()
+    {
+        SortField number = new SortField("int", SortFieldType.Int, Random().NextBoolean());
+        SortField title = new SortField("title", SortFieldType.String, Random().NextBoolean());
+        Index(true, new Sort(number, title));
+        IndexSearcher searcher = new IndexSearcher(reader) { QueryCache = null };
+        for (int round = 0; round < 400; round++)
+        {
+            Query query = RandomQuery();
+            Sort sort = Random().NextInt(4) switch
+            {
+                0 => Sort.Indexorder,
+                1 => new Sort(number, title),
+                _ => new Sort(number)
+            };
+            int n = TestUtil.NextInt(Random(), 1, 60);
+            int threshold = Random().NextInt(4) == 0 ? int.MaxValue : Random().NextInt(1 << Random().NextInt(14));
+            // the page after some hit, now and then
+            FieldDoc after = null;
+            if (Random().NextInt(3) == 0 && searcher.Search(query, new TopFieldCollectorManager(sort, 100, null, int.MaxValue)).ScoreDocs is { Length: > 0 } hits)
+                after = (FieldDoc)hits[Random().NextInt(hits.Length)];
+            TopFieldDocs expected = searcher.Search(query, new OneByOneManager(new TopFieldCollectorManager(sort, n, after, threshold)));
+            TopFieldDocs best = searcher.Search(query, new TopFieldCollectorManager(sort, n, after, threshold));
+            string what = query + " by " + sort + ", " + n + " of " + threshold + (after == null ? "" : " after " + after);
+            AssertEquals(what, expected.TotalHits, best.TotalHits);
+            AssertEquals(what, expected.ScoreDocs.Length, best.ScoreDocs.Length);
+            for (int i = 0; i < best.ScoreDocs.Length; i++)
+            {
+                AssertEquals(what + ", hit " + i, expected.ScoreDocs[i].Doc, best.ScoreDocs[i].Doc);
+                AssertArrayEquals(((FieldDoc)expected.ScoreDocs[i]).Fields, ((FieldDoc)best.ScoreDocs[i]).Fields);
+            }
+        }
+
+        Dispose_();
+    }
+
+    private sealed class OneByOneManager(TopFieldCollectorManager manager) : ICollectorManager<OneByOne, TopFieldDocs>
+    {
+        public OneByOne NewCollector() => new OneByOne(manager.NewCollector());
+
+        public TopFieldDocs Reduce(ICollection<OneByOne> collectors) => manager.Reduce([.. collectors.Select(one => one.Collector)]);
+    }
+
+    /// <summary>
+    /// Hands on one document after the other, as Java does.
+    /// </summary>
+    private sealed class OneByOne(TopFieldCollector collector) : FilterCollector(collector)
+    {
+        internal TopFieldCollector Collector => collector;
+
+        public override ILeafCollector GetLeafCollector(LeafReaderContext context) => new Leaf(base.GetLeafCollector(context));
+
+        private sealed class Leaf(ILeafCollector leaf) : FilterLeafCollector(leaf), ILeafCollector
+        {
+            public DocIdSetIterator GetCompetitiveIterator() => @in.GetCompetitiveIterator();
+        }
     }
 }

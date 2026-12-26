@@ -58,9 +58,9 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
         {
             ScoreIterator(collector, acceptDocs, iterator, twoPhase, competitiveIterator, min, max);
         }
-        else
+        else if (ScoreIteratorIntoBitSet(collector, acceptDocs, iterator, min, max) == false)
         {
-            ScoreIteratorIntoBitSet(collector, acceptDocs, iterator, min, max);
+            return DocIdSetIterator.NoMoreDocs;
         }
 
         return iterator.DocID;
@@ -111,7 +111,8 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
         }
     }
 
-    private void ScoreIteratorIntoBitSet(ILeafCollector collector, IBits acceptDocs, DocIdSetIterator iterator, int min, int max)
+    // False if the collector wants no more documents
+    private bool ScoreIteratorIntoBitSet(ILeafCollector collector, IBits acceptDocs, DocIdSetIterator iterator, int min, int max)
     {
         if (iterator.DocID < min)
         {
@@ -125,7 +126,9 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
             }
         }
 
-        for (int doc = iterator.DocID; doc < max;)
+        IEndingCollector ending = IEndingCollector.Ask(collector);
+        bool ended = false;
+        for (int doc = iterator.DocID; doc < max && ended == false;)
         {
             int windowBase = doc;
             int windowMax = MathUtil.UnsignedMin(max, windowBase + DenseConjunctionBulkScorer.WindowSize);
@@ -148,6 +151,14 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
             collector.Collect(new BitSetDocIdStream(windowMatches, windowBase));
             windowMatches.Clear();
             doc = iterator.DocID;
+            ended = ending != null && ending.HasEnded;
         }
+
+        if (ending != null)
+        {
+            ending.CallerAsks = false;
+        }
+
+        return ended == false;
     }
 }

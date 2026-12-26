@@ -20,6 +20,21 @@ internal sealed class IndexSortedLeafFieldComparator : ILeafFieldComparator
     // and this saves a doc values read and comparison for each of them.
     private bool exhausted;
 
+    /// <summary>
+    /// Whether the collector looks at <see cref="Terminated"/>. Otherwise a <see cref="CollectionTerminatedException"/> is thrown, as in Java.
+    /// </summary>
+    internal bool Quiet { get; set; }
+
+    /// <summary>
+    /// Whether the last document compared was not competitive, so no later one is.
+    /// </summary>
+    internal bool Exhausted => exhausted;
+
+    /// <summary>
+    /// Whether the collection of the segment is over.
+    /// </summary>
+    internal bool Terminated { get; private set; }
+
     /// <param name="delegate">the comparator for this segment</param>
     /// <param name="reverseMul">the multiplier that the collector applies to <c>delegate</c>'s comparisons</param>
     /// <param name="paging">whether a top value is set, in which case <see cref="SetHitsThresholdReached()"/> and
@@ -45,11 +60,21 @@ internal sealed class IndexSortedLeafFieldComparator : ILeafFieldComparator
             exhausted = true;
             if (hitsThresholdReached)
             {
-                throw new CollectionTerminatedException();
+                Terminate();
             }
         }
 
         return cmp;
+    }
+
+    internal void Terminate()
+    {
+        if (Quiet == false)
+        {
+            throw new CollectionTerminatedException();
+        }
+
+        Terminated = true;
     }
 
     public int CompareTop(int doc)

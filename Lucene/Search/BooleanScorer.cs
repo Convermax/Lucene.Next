@@ -22,6 +22,7 @@ internal sealed class BooleanScorer : BulkScorer
     // One bucket per doc ID in the window, non-null if scores are needed or if frequencies need to be
     // counted
     internal readonly Bucket[] buckets;
+    private bool windowEnded; // the collector wants no more documents
     internal readonly FixedBitSet matching = new FixedBitSet(Size);
     internal readonly DisiWrapper[] leads;
     internal readonly PriorityQueue<DisiWrapper> head;
@@ -141,7 +142,13 @@ internal sealed class BooleanScorer : BulkScorer
                 acceptDocs.ApplyMask(matching, @base);
             }
 
+            IEndingCollector ending = IEndingCollector.Ask(collector);
             collector.Collect(new BitSetDocIdStream(matching, @base));
+            if (ending != null)
+            {
+                ending.CallerAsks = false;
+                windowEnded = ending.HasEnded;
+            }
         }
         else
         {
@@ -308,6 +315,10 @@ internal sealed class BooleanScorer : BulkScorer
         while (top.Doc < max)
         {
             top = ScoreWindow(top, collector, acceptDocs, min, max);
+            if (windowEnded)
+            {
+                return DocIdSetIterator.NoMoreDocs;
+            }
         }
 
         return top.Doc;

@@ -76,6 +76,7 @@ internal sealed class RangeBulkScorer : BulkScorer
             int filteredMin = Math.Max(min, minDocID);
             int filteredMax = Math.Min(max, maxDocID);
             iterator.Advance(filteredMin);
+            IEndingCollector ending = IEndingCollector.Ask(collector);
             if (acceptDocs == null)
             {
                 if (filteredMin < filteredMax)
@@ -99,12 +100,25 @@ internal sealed class RangeBulkScorer : BulkScorer
                     {
                         collector.CollectRange(rangeStart, doc);
                         rangeStart = -1;
+                        if (ending != null && ending.HasEnded)
+                        {
+                            break;
+                        }
                     }
                 }
 
                 if (rangeStart >= 0)
                 {
                     collector.CollectRange(rangeStart, filteredMax);
+                }
+            }
+
+            if (ending != null)
+            {
+                ending.CallerAsks = false;
+                if (ending.HasEnded)
+                {
+                    return DocIdSetIterator.NoMoreDocs;
                 }
             }
 

@@ -283,7 +283,15 @@ public abstract class Weight
             if (twoPhase == null && competitiveIterator == null)
             {
                 // Optimize simple iterators with collectors that can't skip
-                ScoreIterator(collector, acceptDocs, iterator, max);
+                IEndingCollector ending = IEndingCollector.Ask(collector);
+                if (ending == null)
+                {
+                    ScoreIterator(collector, acceptDocs, iterator, max);
+                }
+                else if (ScoreIterator(ending, collector, acceptDocs, iterator, max) == false)
+                {
+                    return DocIdSetIterator.NoMoreDocs;
+                }
             }
             else if (competitiveIterator == null)
             {
@@ -310,6 +318,23 @@ public abstract class Weight
                     collector.Collect(doc);
                 }
             }
+        }
+
+        // False if the collector wants no more documents
+        private static bool ScoreIterator(IEndingCollector ending, ILeafCollector collector, IBits acceptDocs, DocIdSetIterator iterator, int max)
+        {
+            bool ended = false;
+            for (int doc = iterator.DocID; doc < max && ended == false; doc = iterator.NextDoc())
+            {
+                if (acceptDocs == null || acceptDocs[doc])
+                {
+                    collector.Collect(doc);
+                    ended = ending.HasEnded;
+                }
+            }
+
+            ending.CallerAsks = false;
+            return ended == false;
         }
 
         private static void ScoreTwoPhaseIterator(ILeafCollector collector, IBits acceptDocs, DocIdSetIterator iterator, TwoPhaseIterator twoPhase, int max)
