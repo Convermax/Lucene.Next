@@ -5,6 +5,8 @@
 #:project ../../Lucene.Highlighter/Lucene.Highlighter.csproj
 #:project ../../Lucene.Join/Lucene.Join.csproj
 #:project ../../Lucene.Grouping/Lucene.Grouping.csproj
+#:project ../../Lucene.Analysis/Lucene.Analysis.csproj
+#:project ../../Lucene.Suggest/Lucene.Suggest.csproj
 #:include shared/Speed.cs
 
 // Measures how long indexing and the usual searches take, on made-up products whose words are distributed as in real text.
@@ -23,6 +25,8 @@
 using System.Diagnostics;
 using System.Reflection;
 using Lucene.Analysis.Standard;
+using Lucene.Codecs;
+using Lucene.Codecs.Lucene104;
 using Lucene.Documents;
 using Lucene.Facet;
 using Lucene.Facet.Ranges;
@@ -34,6 +38,9 @@ using Lucene.Search;
 using Lucene.Search.Grouping;
 using Lucene.Search.Join;
 using Lucene.Search.Similarities;
+using Lucene.Search.Suggest;
+using Lucene.Search.Suggest.Analyzing;
+using Lucene.Search.Suggest.Documents;
 using Lucene.Search.UHighlight;
 using Lucene.Store;
 using static Lucene.Search.BooleanClause;
@@ -56,7 +63,7 @@ if (args is ["compare", var before, var after])
 }
 
 Begin($"Lucene {typeof(IndexWriter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion}",
-    [.. AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name!.StartsWith("Lucene")), typeof(IndexWriter).Assembly, typeof(FastTaxonomyFacetCounts).Assembly, typeof(UnifiedHighlighter).Assembly, typeof(Lucene.Index.Memory.MemoryIndex).Assembly, typeof(ToParentBlockJoinQuery).Assembly, typeof(GroupingSearch).Assembly, typeof(Lucene.Support.Arrays).Assembly]);
+    [.. AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name!.StartsWith("Lucene")), typeof(IndexWriter).Assembly, typeof(FastTaxonomyFacetCounts).Assembly, typeof(UnifiedHighlighter).Assembly, typeof(Lucene.Index.Memory.MemoryIndex).Assembly, typeof(ToParentBlockJoinQuery).Assembly, typeof(GroupingSearch).Assembly, typeof(SuggestIndexSearcher).Assembly, typeof(Lucene.Support.Arrays).Assembly]);
 string? keep = Option("--index"); bool ready = keep != null && System.IO.Directory.Exists(keep), withVectors = !Has("--no-vectors");
 string folder = keep ?? Path.Combine(Path.GetTempPath(), $"speed-check-{Environment.ProcessId}");
 string taxoFolder = folder + ".taxo";
@@ -206,7 +213,45 @@ using (LDir directory = Open(folder))
     });
     if (Only.IsMatch("highlight, stored text") || Only.IsMatch("highlight, postings offsets")) Highlight(folder + ".texts");
     if (Only.IsMatch("join, parent")) Join(folder + ".join");
+    if (Only.IsMatch("suggest, completion")) SuggestCompletion(folder + ".suggest");
+    if (Only.IsMatch("suggest, infix")) SuggestInfix(folder + ".infix");
     if (keep != null && Only.IsMatch("index again")) Again();
+
+    void SuggestCompletion(string path)
+    {
+        var completionAnalyzer = new CompletionAnalyzer(new StandardAnalyzer());
+        if (!System.IO.Directory.Exists(path))
+        {
+            var cfg = new IndexWriterConfig(completionAnalyzer) { OpenMode = OpenMode.Create, RAMBufferSizeMB = 64, MergeScheduler = new SerialMergeScheduler(), Codec = new SuggestCodec() };
+            using LDir made = Open(path); using var writer = new IndexWriter(made, cfg);
+            int n = 0;
+            foreach (Product p in Products(20_000))
+            {
+                var doc = new Doc();
+                doc.Add(new SuggestField("suggest", p.Text, 1 + (n % 1000)));
+                writer.AddDocument(doc);
+                n++;
+            }
+
+            writer.ForceMerge(1);
+        }
+
+        using LDir suggestDir = Open(path); using var opened = DirectoryReader.Open(suggestDir); var suggestSearcher = new SuggestIndexSearcher(opened) { QueryCache = null! };
+        var query = new PrefixCompletionQuery(completionAnalyzer, new Term("suggest", often[..3]));
+        Measure("suggest, completion", () => suggestSearcher.Suggest(query, 10, false).ScoreDocs.Length);
+    }
+
+    void SuggestInfix(string path)
+    {
+        if (!System.IO.Directory.Exists(path))
+        {
+            using var builder = new AnalyzingInfixSuggester(Open(path), new StandardAnalyzer(), new StandardAnalyzer(), 4, true);
+            builder.Build(new ProductItems(Products(20_000)));
+        }
+
+        using var suggester = new AnalyzingInfixSuggester(Open(path), new StandardAnalyzer(), new StandardAnalyzer(), 4, true);
+        Measure("suggest, infix", () => suggester.DoLookup(often[..3], 10, true, true).Count);
+    }
 
     // Parent-child blocks, in an index of their own: four products and a parent document make a block
     void Join(string path)
@@ -313,7 +358,7 @@ using (LDir directory = Open(folder))
 
 if (keep == null)
 {
-    foreach (string made in new[] { folder, taxoFolder, folder + ".texts", folder + ".join" }) if (System.IO.Directory.Exists(made)) System.IO.Directory.Delete(made, true);
+    foreach (string made in new[] { folder, taxoFolder, folder + ".texts", folder + ".join", folder + ".suggest", folder + ".infix" }) if (System.IO.Directory.Exists(made)) System.IO.Directory.Delete(made, true);
 }
 End();
 
@@ -342,4 +387,30 @@ Doc Document(Product product, int number)
     doc.Add(new SortedDocValuesField("brand", new Lucene.Util.BytesRef(product.Brand)));
     if (withVectors && product.Vector is { } vector) doc.Add(new KnnFloatVectorField("vector", vector));
     return doc;
+}
+
+sealed class SuggestCodec : Lucene104Codec
+{
+    private readonly PostingsFormat completion = new Completion104PostingsFormat();
+    public override PostingsFormat GetPostingsFormatForField(string field) =>
+        field == "suggest" ? completion : base.GetPostingsFormatForField(field);
+}
+
+sealed class ProductItems(IEnumerable<Product> products) : IInputIterator
+{
+    private readonly IEnumerator<Product> iter = products.GetEnumerator();
+    private int n = -1;
+    private long weight;
+    public Lucene.Util.BytesRef Next()
+    {
+        if (!iter.MoveNext()) return null!;
+        n++;
+        weight = 1 + (n % 1000);
+        return new Lucene.Util.BytesRef(iter.Current.Text);
+    }
+    public long Weight() => weight;
+    public Lucene.Util.BytesRef Payload() => null!;
+    public bool HasPayloads() => false;
+    public HashSet<Lucene.Util.BytesRef> Contexts() => null!;
+    public bool HasContexts() => false;
 }

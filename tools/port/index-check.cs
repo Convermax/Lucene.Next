@@ -6,6 +6,8 @@
 #:project ../../Lucene.Highlighter/Lucene.Highlighter.csproj
 #:project ../../Lucene.Join/Lucene.Join.csproj
 #:project ../../Lucene.Grouping/Lucene.Grouping.csproj
+#:project ../../Lucene.Analysis/Lucene.Analysis.csproj
+#:project ../../Lucene.Suggest/Lucene.Suggest.csproj
 
 // Compares this library with Java's own Lucene, by the files of an index and by what is found in them. index-check/IndexCheck.java is the same
 // program in Java: both write 6,000 made-up documents with every kind of field, once plain, once sorted, compressed and merged into one compound
@@ -41,6 +43,9 @@ using Lucene.Search.Grouping;
 using Lucene.Search.Highlight;
 using Lucene.Search.Join;
 using Lucene.Search.MatchHighlight;
+using Lucene.Search.Suggest;
+using Lucene.Search.Suggest.Analyzing;
+using Lucene.Search.Suggest.Documents;
 using Lucene.Search.UHighlight;
 using Lucene.Search.VectorHighlight;
 using Lucene.Store;
@@ -55,8 +60,8 @@ using IODir = System.IO.Directory;
 Console.OutputEncoding = Encoding.UTF8;
 switch (args)
 {
-    case ["write", var folder]: foreach (string kind in new[] { "plain", "sorted" }) Writing.Write(Path.Combine(folder, kind), kind == "sorted"); Writing.WriteFacets(Path.Combine(folder, "facets")); Writing.WriteHighlight(Path.Combine(folder, "highlight")); Writing.WriteJoin(Path.Combine(folder, "join")); return 0;
-    case ["read", var folder]: foreach (string kind in new[] { "plain", "sorted" }) { Console.WriteLine("=== " + kind); Reading.Read(Path.Combine(folder, kind)); } Console.WriteLine("=== facets"); Reading.ReadFacets(Path.Combine(folder, "facets")); Console.WriteLine("=== highlight"); Reading.ReadHighlight(Path.Combine(folder, "highlight")); Console.WriteLine("=== join"); Reading.ReadJoin(Path.Combine(folder, "join")); return 0;
+    case ["write", var folder]: foreach (string kind in new[] { "plain", "sorted" }) Writing.Write(Path.Combine(folder, kind), kind == "sorted"); Writing.WriteFacets(Path.Combine(folder, "facets")); Writing.WriteHighlight(Path.Combine(folder, "highlight")); Writing.WriteJoin(Path.Combine(folder, "join")); Writing.WriteSuggest(Path.Combine(folder, "suggest")); return 0;
+    case ["read", var folder]: foreach (string kind in new[] { "plain", "sorted" }) { Console.WriteLine("=== " + kind); Reading.Read(Path.Combine(folder, kind)); } Console.WriteLine("=== facets"); Reading.ReadFacets(Path.Combine(folder, "facets")); Console.WriteLine("=== highlight"); Reading.ReadHighlight(Path.Combine(folder, "highlight")); Console.WriteLine("=== join"); Reading.ReadJoin(Path.Combine(folder, "join")); Console.WriteLine("=== suggest"); Reading.ReadSuggest(Path.Combine(folder, "suggest")); return 0;
     case ["analyze", var file]: Reading.Analyze(file); return 0;
     case ["java", var jdk, var lucene, var folder]: return Both.Compare(jdk, lucene, folder);
     default: Console.Error.WriteLine("index-check write | read | analyze | java"); return 1;
@@ -399,6 +404,101 @@ static class Writing
         for (int i = 10; i < 200; i += 37) w.DeleteDocuments(new Term("block_id", $"{i}"));
         for (int i = 15; i < 180; i += 41) w.UpdateDocuments(new Term("block_id", $"{i}"), JoinBlock(i, d, 1000));
         w.Commit();
+    }
+
+    internal static readonly string[] SuggestWords = ["alpha", "alpine", "amber", "anchor", "apple", "apricot", "arrow", "aspen", "atlas", "azure", "beacon", "berry", "birch", "bison", "bloom", "cedar"];
+    internal static readonly string[] SuggestContexts = ["books", "games", "music", "news", "sports"];
+
+    private sealed class SuggestCodec : Lucene104Codec
+    {
+        private readonly PostingsFormat completion = new Completion104PostingsFormat();
+        public override PostingsFormat GetPostingsFormatForField(string field) =>
+            field is "suggest" or "ctx_suggest" ? completion : base.GetPostingsFormatForField(field);
+    }
+
+    internal sealed record SuggestItem(string Text, long Weight, BytesRef Payload, HashSet<BytesRef>? Contexts);
+
+    private sealed class SuggestItems(List<SuggestItem> items, bool hasPayloads, bool hasContexts) : IInputIterator
+    {
+        private int index = -1;
+        public BytesRef Next() => ++index < items.Count ? new BytesRef(items[index].Text) : null!;
+        public long Weight() => items[index].Weight;
+        public BytesRef Payload() => items[index].Payload;
+        public bool HasPayloads() => hasPayloads;
+        public HashSet<BytesRef>? Contexts() => items[index].Contexts;
+        public bool HasContexts() => hasContexts;
+    }
+
+    public static void WriteSuggest(string path)
+    {
+        IODir.CreateDirectory(path);
+        Dice d = new(29);
+        Analyzer analyzer = new CompletionAnalyzer(new StandardAnalyzer());
+        string indexPath = Path.Combine(path, "index");
+        using (LDir dir = FSDirectory.Open(new DirectoryInfo(indexPath)))
+        {
+            IndexWriterConfig cfg = new(analyzer)
+            {
+                MaxBufferedDocs = 512,
+                RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush,
+                MergePolicy = new LogDocMergePolicy { MergeFactor = 5 },
+                UseCompoundFile = false,
+                MergeScheduler = new SerialMergeScheduler(),
+                Codec = new SuggestCodec(),
+            };
+            using IndexWriter w = new(dir, cfg);
+            for (int i = 0; i < 200; i++)
+            {
+                Document doc = new();
+                doc.Add(new StringField("id", $"{i}", Field.Store.Yes));
+                doc.Add(new StringField("category", "cat" + (i % 5), Field.Store.No));
+                int nPhrases = 1 + d.Next(2);
+                for (int p = 0; p < nPhrases; p++)
+                {
+                    string phrase = SuggestWords[d.Next(SuggestWords.Length)] + " " + SuggestWords[d.Next(SuggestWords.Length)];
+                    int weight = 10 + d.Next(500);
+                    doc.Add(new SuggestField("suggest", phrase, weight));
+                    string c1 = SuggestContexts[d.Next(SuggestContexts.Length)];
+                    string c2 = SuggestContexts[d.Next(SuggestContexts.Length)];
+                    doc.Add(new ContextSuggestField("ctx_suggest", phrase, weight, c1, c2));
+                }
+
+                w.AddDocument(doc);
+                if (i == 99) w.Commit();
+            }
+
+            w.Commit();
+            for (int i = 0; i < 200; i += 19) w.DeleteDocuments(new Term("id", $"{i}"));
+            w.Commit();
+        }
+
+        List<SuggestItem> items = [];
+        for (int i = 0; i < 60; i++)
+        {
+            string phrase = SuggestWords[d.Next(SuggestWords.Length)] + " " + SuggestWords[d.Next(SuggestWords.Length)];
+            long weight = 5 + d.Next(200);
+            BytesRef payload = new("p" + i);
+            HashSet<BytesRef> ctxs = [new BytesRef(SuggestContexts[d.Next(SuggestContexts.Length)])];
+            if (d.Next(2) == 0) ctxs.Add(new BytesRef(SuggestContexts[d.Next(SuggestContexts.Length)]));
+            items.Add(new SuggestItem(phrase, weight, payload, ctxs));
+        }
+
+        string tempPath = Path.Combine(path, "tmp");
+        using (LDir tmp = FSDirectory.Open(new DirectoryInfo(tempPath)))
+        {
+            AnalyzingSuggester analyzing = new(tmp, "an", new StandardAnalyzer());
+            analyzing.Build(new SuggestItems(items, true, false));
+            using FileStream fs = File.Create(Path.Combine(path, "analyzing.bin"));
+            analyzing.Store(fs);
+        }
+
+        IODir.Delete(tempPath, true);
+
+        string infixPath = Path.Combine(path, "infix");
+        using (AnalyzingInfixSuggester infix = new(FSDirectory.Open(new DirectoryInfo(infixPath)), new StandardAnalyzer(), new StandardAnalyzer(), 3, true))
+        {
+            infix.Build(new SuggestItems(items, true, true));
+        }
     }
 }
 
@@ -877,6 +977,119 @@ static class Reading
             Console.WriteLine(line);
         }
     }
+
+    private sealed class CategoryBitsProducer(string field, string value) : BitsProducer
+    {
+        public override IBits GetBits(LeafReaderContext context)
+        {
+            FixedBitSet bits = new(context.Reader.MaxDoc);
+            Terms? terms = context.Reader.GetTerms(field);
+            if (terms != null)
+            {
+                TermsEnum te = terms.GetIterator();
+                if (te.SeekExact(new BytesRef(value)))
+                {
+                    PostingsEnum pe = te.GetPostings(null!, PostingsEnum.None);
+                    int doc;
+                    while ((doc = pe.NextDoc()) != DocIdSetIterator.NoMoreDocs) bits.Set(doc);
+                }
+            }
+
+            return bits;
+        }
+    }
+
+    private static void PrintSuggest(string tag, SuggestIndexSearcher s, CompletionQuery q, int n, bool skipDuplicates)
+    {
+        TopSuggestDocs top = s.Suggest(q, n, skipDuplicates);
+        StringBuilder line = new($"{tag} {top.TotalHits.Value}:");
+        foreach (TopSuggestDocs.SuggestScoreDoc sd in top.ScoreLookupDocs())
+            line.Append($" {sd.Key.Replace(' ', '_')}/{sd.Doc}/{BitConverter.SingleToInt32Bits(sd.Score):x8}/{sd.Context ?? "<null>"}");
+        Console.WriteLine(line);
+    }
+
+    private static void PrintLookup(string tag, IList<Lookup.LookupResult> results)
+    {
+        StringBuilder line = new($"{tag} {results.Count}:");
+        foreach (Lookup.LookupResult r in results)
+            line.Append($" {r.Key.Replace(' ', '_')}/{(r.HighlightKey == null ? "<null>" : r.HighlightKey.ToString()!.Replace(' ', '_'))}/{r.Value}/{(r.Payload == null ? "<null>" : r.Payload.Utf8ToString())}");
+        Console.WriteLine(line);
+    }
+
+    public static void ReadSuggest(string path)
+    {
+        Analyzer analyzer = new CompletionAnalyzer(new StandardAnalyzer());
+        string indexPath = Path.Combine(path, "index");
+        using (LDir dir = FSDirectory.Open(new DirectoryInfo(indexPath)))
+        {
+            using (CheckIndex check = new(dir)) Console.WriteLine("clean-suggest " + Java(check.DoCheckIndex().Clean));
+            using DirectoryReader reader = DirectoryReader.Open(dir);
+            Console.WriteLine($"suggest docs={reader.NumDocs} maxDoc={reader.MaxDoc}");
+            for (int li = 0; li < reader.Leaves.Count; li++)
+            {
+                LeafReader leaf = reader.Leaves[li].Reader;
+                foreach (string field in new[] { "suggest", "ctx_suggest" })
+                {
+                    if (leaf.GetTerms(field) is CompletionTerms ct)
+                        Console.WriteLine($"completion-terms leaf={li} field={field} type={ct.GetSuggestType()} min={ct.MinWeight} max={ct.MaxWeight}");
+                }
+            }
+
+            SuggestIndexSearcher s = new(reader) { QueryCache = null! };
+            foreach (string prefix in new[] { "a", "al", "ap" })
+            {
+                foreach (bool skipDup in new[] { false, true })
+                    PrintSuggest($"prefix-{prefix}-{Java(skipDup)}", s, new PrefixCompletionQuery(analyzer, new Term("suggest", prefix)), 10, skipDup);
+            }
+
+            foreach (bool skipDup in new[] { false, true })
+                PrintSuggest($"fuzzy-aple-{Java(skipDup)}", s, new FuzzyCompletionQuery(analyzer, new Term("suggest", "aple")), 10, skipDup);
+
+            PrintSuggest("regex-a[lp]", s, new RegexCompletionQuery(new Term("suggest", "a[lp]")), 10, false);
+
+            ContextQuery ctxSingle = new(new PrefixCompletionQuery(analyzer, new Term("ctx_suggest", "a")));
+            ctxSingle.AddContext("books");
+            PrintSuggest("ctx-single", s, ctxSingle, 10, false);
+
+            ContextQuery ctxBoost = new(new PrefixCompletionQuery(analyzer, new Term("ctx_suggest", "a")));
+            ctxBoost.AddContext("books", 2.0f);
+            ctxBoost.AddContext("music", 1.5f);
+            PrintSuggest("ctx-boost", s, ctxBoost, 10, false);
+
+            ContextQuery ctxNonExact = new(new PrefixCompletionQuery(analyzer, new Term("ctx_suggest", "a")));
+            ctxNonExact.AddContext("b", 1.0f, false);
+            PrintSuggest("ctx-nonexact", s, ctxNonExact, 10, false);
+
+            ContextQuery ctxMandatory = new(new PrefixCompletionQuery(analyzer, new Term("ctx_suggest", "a")));
+            ctxMandatory.AddContext("books", 2.0f, true);
+            ctxMandatory.AddContext("games", 1.0f, false);
+            PrintSuggest("ctx-multi", s, ctxMandatory, 10, false);
+
+            BitsProducer cat1 = new CategoryBitsProducer("category", "cat1");
+            PrintSuggest("prefix-filtered", s, new PrefixCompletionQuery(analyzer, new Term("suggest", "a"), cat1), 10, false);
+        }
+
+        string tempPath = Path.Combine(path, "tmp");
+        using (LDir tmp = FSDirectory.Open(new DirectoryInfo(tempPath)))
+        {
+            AnalyzingSuggester analyzing = new(tmp, "an", new StandardAnalyzer());
+            using (FileStream fs = File.OpenRead(Path.Combine(path, "analyzing.bin"))) analyzing.Load(fs);
+            Console.WriteLine($"analyzing-count {analyzing.Count}");
+            foreach (string prefix in new[] { "a", "al", "b" })
+                PrintLookup($"analyzing-{prefix}", analyzing.DoLookup(prefix, false, 10));
+        }
+
+        IODir.Delete(tempPath, true);
+
+        string infixPath = Path.Combine(path, "infix");
+        using (AnalyzingInfixSuggester infix = new(FSDirectory.Open(new DirectoryInfo(infixPath)), new StandardAnalyzer(), new StandardAnalyzer(), 3, true))
+        {
+            Console.WriteLine($"infix-count {infix.Count}");
+            foreach (string prefix in new[] { "a", "al", "ap" })
+                PrintLookup($"infix-{prefix}", infix.DoLookup(prefix, 10, true, true));
+            PrintLookup("infix-ctx", infix.DoLookup("a", new HashSet<BytesRef> { new("books"), new("music") }, 10, true, true));
+        }
+    }
 }
 
 // ---- both languages in turn
@@ -901,14 +1114,24 @@ static class Both
         string core = Path.Combine(lucene, "lucene", "core", "src"), facet = Path.Combine(lucene, "lucene", "facet", "src"),
             queries = Path.Combine(lucene, "lucene", "queries", "src"), memory = Path.Combine(lucene, "lucene", "memory", "src"),
             highlighter = Path.Combine(lucene, "lucene", "highlighter", "src"), join = Path.Combine(lucene, "lucene", "join", "src"),
-            grouping = Path.Combine(lucene, "lucene", "grouping", "src"), list = classes + ".txt";
-        File.WriteAllLines(list, new[] { Path.Combine(core, "java"), Path.Combine(core, "java25"), Path.Combine(facet, "java"), Path.Combine(queries, "java"), Path.Combine(memory, "java"), Path.Combine(highlighter, "java"), Path.Combine(join, "java"), Path.Combine(grouping, "java") }
+            grouping = Path.Combine(lucene, "lucene", "grouping", "src"), analysis = Path.Combine(lucene, "lucene", "analysis", "common", "src"),
+            suggest = Path.Combine(lucene, "lucene", "suggest", "src"), list = classes + ".txt";
+        File.WriteAllLines(list, new[] { Path.Combine(core, "java"), Path.Combine(core, "java25"), Path.Combine(facet, "java"), Path.Combine(queries, "java"), Path.Combine(memory, "java"), Path.Combine(highlighter, "java"), Path.Combine(join, "java"), Path.Combine(grouping, "java"), Path.Combine(analysis, "java"), Path.Combine(suggest, "java") }
             .SelectMany(dir => IODir.GetFiles(dir, "*.java", SearchOption.AllDirectories))
             .Where(file => Path.GetFileName(file) is not ("module-info.java" or "package-info.java")).Select(file => '"' + file.Replace('\\', '/') + '"'));
         Run(Path.Combine(jdk, "bin", "javac"), "-nowarn", "-proc:none", "--add-modules", "jdk.incubator.vector,jdk.management,java.logging", "-encoding", "UTF-8", "-d", classes, "@" + list);
-        foreach (string file in IODir.GetFiles(Path.Combine(core, "resources"), "*", SearchOption.AllDirectories))
+        foreach (string resRoot in new[] { Path.Combine(core, "resources"), Path.Combine(analysis, "resources"), Path.Combine(suggest, "resources") })
         {
-            string to = Path.Combine(classes, Path.GetRelativePath(Path.Combine(core, "resources"), file)); IODir.CreateDirectory(Path.GetDirectoryName(to)!); File.Copy(file, to, true);
+            foreach (string file in IODir.GetFiles(resRoot, "*", SearchOption.AllDirectories))
+            {
+                string rel = Path.GetRelativePath(resRoot, file);
+                string to = Path.Combine(classes, rel);
+                IODir.CreateDirectory(Path.GetDirectoryName(to)!);
+                if (rel.Replace('\\', '/').StartsWith("META-INF/services/", StringComparison.Ordinal) && File.Exists(to))
+                    File.AppendAllText(to, "\n" + File.ReadAllText(file));
+                else
+                    File.Copy(file, to, true);
+            }
         }
     }
 
@@ -943,6 +1166,7 @@ static class Both
         Files("facets/taxo", Path.Combine(byJava, "facets", "taxo"), Path.Combine(byUs, "facets", "taxo"));
         Files("highlight", Path.Combine(byJava, "highlight"), Path.Combine(byUs, "highlight"));
         Files("join", Path.Combine(byJava, "join"), Path.Combine(byUs, "join"));
+        Files("suggest/index", Path.Combine(byJava, "suggest", "index"), Path.Combine(byUs, "suggest", "index"));
         Console.WriteLine(different == 0 ? "ALL THE SAME" : $"{different} lines differ");
         return different == 0 ? 0 : 1;
     }

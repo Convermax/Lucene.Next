@@ -27,6 +27,10 @@ import org.apache.lucene.search.grouping.TopGroups;
 import org.apache.lucene.search.join.QueryBitSetProducer;
 import org.apache.lucene.search.join.ToParentBlockJoinQuery;
 import org.apache.lucene.search.similarities.ClassicSimilarity;
+import org.apache.lucene.search.suggest.analyzing.AnalyzingInfixSuggester;
+import org.apache.lucene.search.suggest.document.CompletionAnalyzer;
+import org.apache.lucene.search.suggest.document.PrefixCompletionQuery;
+import org.apache.lucene.search.suggest.document.SuggestIndexSearcher;
 import org.apache.lucene.search.uhighlight.UnifiedHighlighter;
 import org.apache.lucene.store.*;
 import org.apache.lucene.util.*;
@@ -150,6 +154,26 @@ public class SpeedCheck {
     });
     highlight(Path.of(path + ".texts"), mapped, analyzer, often, medium);
     join(Path.of(path + ".join"), mapped, often);
+    suggestCompletion(Path.of(path + ".suggest"), mapped, often);
+    suggestInfix(Path.of(path + ".infix"), mapped, analyzer, often);
+  }
+
+  static void suggestCompletion(Path path, boolean mapped, String often) throws IOException {
+    if (!Files.isDirectory(path)) return;
+    CompletionAnalyzer completionAnalyzer = new CompletionAnalyzer(new StandardAnalyzer());
+    try (Directory directory = open(path, mapped); DirectoryReader reader = DirectoryReader.open(directory)) {
+      SuggestIndexSearcher suggestSearcher = new SuggestIndexSearcher(reader);
+      suggestSearcher.setQueryCache(null);
+      PrefixCompletionQuery query = new PrefixCompletionQuery(completionAnalyzer, new Term("suggest", often.substring(0, 3)));
+      measure("suggest, completion", () -> suggestSearcher.suggest(query, 10, false).scoreDocs.length);
+    }
+  }
+
+  static void suggestInfix(Path path, boolean mapped, StandardAnalyzer analyzer, String often) throws IOException {
+    if (!Files.isDirectory(path)) return;
+    try (AnalyzingInfixSuggester suggester = new AnalyzingInfixSuggester(open(path, mapped), analyzer, analyzer, 4, true)) {
+      measure("suggest, infix", () -> suggester.lookup(often.substring(0, 3), 10, true, true).size());
+    }
   }
 
   static void join(Path path, boolean mapped, String often) throws IOException {

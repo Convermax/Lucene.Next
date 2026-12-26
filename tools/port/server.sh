@@ -3,7 +3,7 @@
 #
 #   server.sh sync <name> [commit]                  puts a commit, HEAD if none is given, into a checkout of that name on the server
 #   server.sh run <name> <command>                  runs a command in it, without a network; NET=1 gives it one, CPUS and MEMORY change the limits
-#   server.sh tests <name> [regex of classes]       builds, runs both gate programs and the twelve test projects, compares with the baseline; results
+#   server.sh tests <name> [regex of classes]       builds, runs both gate programs and the thirteen test projects, compares with the baseline; results
 #                                                   in .tmp/server/<name>
 #   server.sh speed <old> <new> <rounds> [options]  runs speed-check of two checkouts in turn, on a core that nothing else of ours uses;
 #                                                   a run that others on the server disturbed is repeated (turns.cs)
@@ -41,7 +41,7 @@ case $command in
     build "$name" "dotnet build Lucene.sln -c Release && for c in query-check writer-check; do dotnet build tools/port/\$c.cs -o /out/checks/$name/\$c; done"
     # writer-check counts what reaches the disk, so it needs a real one
     box "$name" $SERVER_CPUS 20g none "mkdir -p /out/$name /out/tmp; for c in query-check writer-check; do TMPDIR=/out/tmp dotnet /out/checks/$name/\$c/\$c.dll | grep -v '^ok'; done
-      for p in TestFramework QueryParser Misc Queries Codecs Facet Memory Highlighter Join Grouping Analysis ''; do p=Lucene.Tests\${p:+.\$p}; node tools/port/run-tests.mjs run . \$p /out/$name/\$p.tsv --jobs \$(nproc) --timeout 200 --filter $(printf %q "${1:-.}") | tail -1; done
+      for p in TestFramework QueryParser Misc Queries Codecs Facet Memory Highlighter Join Grouping Suggest Analysis ''; do p=Lucene.Tests\${p:+.\$p}; node tools/port/run-tests.mjs run . \$p /out/$name/\$p.tsv --jobs \$(nproc) --timeout 200 --filter $(printf %q "${1:-.}") | tail -1; done
       for p in /out/$name/*.tsv; do echo \"== \$(basename \$p .tsv)\"; node tools/port/run-tests.mjs compare tools/port/baseline/\$(basename \$p) \$p || worse=1; done; exit \${worse:-0}" || worse=1
     mkdir -p ".tmp/server/$name"; scp -q -P $SERVER_PORT "$SERVER:$home/out/$name/*" ".tmp/server/$name/"
     exit ${worse:-0}

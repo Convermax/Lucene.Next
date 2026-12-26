@@ -36,7 +36,7 @@ jobs:
         - { part: search, projects: Lucene.Tests, classes: '^Lucene\.Search\.' }
         - { part: index, projects: Lucene.Tests, classes: '^Lucene\.(Index|Codecs)\.' }
         - { part: util, projects: Lucene.Tests, classes: '^Lucene\.(?!Search\.|Index\.|Codecs\.)' }
-        - { part: modules, projects: Lucene.Tests.TestFramework Lucene.Tests.QueryParser Lucene.Tests.Misc Lucene.Tests.Queries Lucene.Tests.Codecs Lucene.Tests.Analysis Lucene.Tests.Facet Lucene.Tests.Memory Lucene.Tests.Highlighter Lucene.Tests.Join Lucene.Tests.Grouping, classes: '.' }
+        - { part: modules, projects: Lucene.Tests.TestFramework Lucene.Tests.QueryParser Lucene.Tests.Misc Lucene.Tests.Queries Lucene.Tests.Codecs Lucene.Tests.Analysis Lucene.Tests.Facet Lucene.Tests.Memory Lucene.Tests.Highlighter Lucene.Tests.Join Lucene.Tests.Grouping Lucene.Tests.Suggest, classes: '.' }
 
     steps:
     - uses: actions/checkout@v7
@@ -88,6 +88,8 @@ jobs:
           lucene/highlighter/src
           lucene/join/src
           lucene/grouping/src
+          lucene/analysis/common/src
+          lucene/suggest/src
 
     - uses: actions/setup-dotnet@v6
       with:

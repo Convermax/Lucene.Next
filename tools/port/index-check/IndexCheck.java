@@ -12,15 +12,18 @@ import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.TokenStream;
 import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.analysis.tokenattributes.*;
 import org.apache.lucene.codecs.KnnVectorsFormat;
+import org.apache.lucene.codecs.PostingsFormat;
 import org.apache.lucene.codecs.lucene104.Lucene104Codec;
 import org.apache.lucene.codecs.lucene104.Lucene104HnswScalarQuantizedVectorsFormat;
 import org.apache.lucene.document.*;
@@ -56,6 +59,23 @@ import org.apache.lucene.search.highlight.SimpleFragmenter;
 import org.apache.lucene.search.highlight.SimpleHTMLFormatter;
 import org.apache.lucene.search.matchhighlight.FieldValueHighlighters;
 import org.apache.lucene.search.matchhighlight.MatchHighlighter;
+import org.apache.lucene.search.suggest.BitsProducer;
+import org.apache.lucene.search.suggest.InputIterator;
+import org.apache.lucene.search.suggest.Lookup;
+import org.apache.lucene.search.suggest.analyzing.AnalyzingInfixSuggester;
+import org.apache.lucene.search.suggest.analyzing.AnalyzingSuggester;
+import org.apache.lucene.search.suggest.document.Completion104PostingsFormat;
+import org.apache.lucene.search.suggest.document.CompletionAnalyzer;
+import org.apache.lucene.search.suggest.document.CompletionQuery;
+import org.apache.lucene.search.suggest.document.CompletionTerms;
+import org.apache.lucene.search.suggest.document.ContextQuery;
+import org.apache.lucene.search.suggest.document.ContextSuggestField;
+import org.apache.lucene.search.suggest.document.FuzzyCompletionQuery;
+import org.apache.lucene.search.suggest.document.PrefixCompletionQuery;
+import org.apache.lucene.search.suggest.document.RegexCompletionQuery;
+import org.apache.lucene.search.suggest.document.SuggestField;
+import org.apache.lucene.search.suggest.document.SuggestIndexSearcher;
+import org.apache.lucene.search.suggest.document.TopSuggestDocs;
 import org.apache.lucene.search.uhighlight.UnifiedHighlighter;
 import org.apache.lucene.search.vectorhighlight.BreakIteratorBoundaryScanner;
 import org.apache.lucene.search.vectorhighlight.FastVectorHighlighter;
@@ -73,8 +93,8 @@ public class IndexCheck {
 
   public static void main(String[] args) throws Exception {
     switch (args[0]) {
-      case "write" -> { for (String kind : new String[] {"plain", "sorted"}) write(Path.of(args[1], kind), kind.equals("sorted")); writeFacets(Path.of(args[1], "facets")); writeHighlight(Path.of(args[1], "highlight")); writeJoin(Path.of(args[1], "join")); }
-      case "read" -> { for (String kind : new String[] {"plain", "sorted"}) { out.println("=== " + kind); read(Path.of(args[1], kind)); } out.println("=== facets"); readFacets(Path.of(args[1], "facets")); out.println("=== highlight"); readHighlight(Path.of(args[1], "highlight")); out.println("=== join"); readJoin(Path.of(args[1], "join")); }
+      case "write" -> { for (String kind : new String[] {"plain", "sorted"}) write(Path.of(args[1], kind), kind.equals("sorted")); writeFacets(Path.of(args[1], "facets")); writeHighlight(Path.of(args[1], "highlight")); writeJoin(Path.of(args[1], "join")); writeSuggest(Path.of(args[1], "suggest")); }
+      case "read" -> { for (String kind : new String[] {"plain", "sorted"}) { out.println("=== " + kind); read(Path.of(args[1], kind)); } out.println("=== facets"); readFacets(Path.of(args[1], "facets")); out.println("=== highlight"); readHighlight(Path.of(args[1], "highlight")); out.println("=== join"); readJoin(Path.of(args[1], "join")); out.println("=== suggest"); readSuggest(Path.of(args[1], "suggest")); }
       case "analyze" -> analyze(Path.of(args[1]));
       default -> throw new IllegalArgumentException(args[0]);
     }
@@ -868,6 +888,200 @@ public class IndexCheck {
           out.println(line);
         }
       }
+    }
+  }
+
+  // ---- suggest
+
+  static final String[] SUGGEST_WORDS = {"alpha", "alpine", "amber", "anchor", "apple", "apricot", "arrow", "aspen", "atlas", "azure", "beacon", "berry", "birch", "bison", "bloom", "cedar"};
+  static final String[] SUGGEST_CONTEXTS = {"books", "games", "music", "news", "sports"};
+
+  static final class SuggestCodec extends Lucene104Codec {
+    final PostingsFormat completion = new Completion104PostingsFormat();
+    @Override public PostingsFormat getPostingsFormatForField(String field) {
+      return field.equals("suggest") || field.equals("ctx_suggest") ? completion : super.getPostingsFormatForField(field);
+    }
+  }
+
+  record SuggestItem(String text, long weight, BytesRef payload, Set<BytesRef> contexts) {}
+
+  static final class SuggestItems implements InputIterator {
+    final List<SuggestItem> items;
+    final boolean hasPayloads, hasContexts;
+    int index = -1;
+    SuggestItems(List<SuggestItem> items, boolean hasPayloads, boolean hasContexts) {
+      this.items = items; this.hasPayloads = hasPayloads; this.hasContexts = hasContexts;
+    }
+    @Override public BytesRef next() { return ++index < items.size() ? new BytesRef(items.get(index).text()) : null; }
+    @Override public long weight() { return items.get(index).weight(); }
+    @Override public BytesRef payload() { return items.get(index).payload(); }
+    @Override public boolean hasPayloads() { return hasPayloads; }
+    @Override public Set<BytesRef> contexts() { return items.get(index).contexts(); }
+    @Override public boolean hasContexts() { return hasContexts; }
+  }
+
+  static void deleteTree(Path dir) throws IOException {
+    if (!Files.exists(dir)) return;
+    try (var walk = Files.walk(dir)) {
+      for (Path p : walk.sorted(java.util.Comparator.reverseOrder()).toList()) Files.delete(p);
+    }
+  }
+
+  static void writeSuggest(Path path) throws IOException {
+    Files.createDirectories(path);
+    Dice d = new Dice(29);
+    Analyzer analyzer = new CompletionAnalyzer(new StandardAnalyzer());
+    try (Directory dir = FSDirectory.open(path.resolve("index"))) {
+      IndexWriterConfig cfg = new IndexWriterConfig(analyzer);
+      cfg.setMaxBufferedDocs(512);
+      cfg.setRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
+      LogDocMergePolicy mp = new LogDocMergePolicy(); mp.setMergeFactor(5); cfg.setMergePolicy(mp);
+      cfg.setUseCompoundFile(false);
+      cfg.setMergeScheduler(new SerialMergeScheduler());
+      cfg.setCodec(new SuggestCodec());
+      try (IndexWriter w = new IndexWriter(dir, cfg)) {
+        for (int i = 0; i < 200; i++) {
+          Document doc = new Document();
+          doc.add(new StringField("id", Integer.toString(i), Field.Store.YES));
+          doc.add(new StringField("category", "cat" + (i % 5), Field.Store.NO));
+          int nPhrases = 1 + d.next(2);
+          for (int p = 0; p < nPhrases; p++) {
+            String phrase = SUGGEST_WORDS[d.next(SUGGEST_WORDS.length)] + " " + SUGGEST_WORDS[d.next(SUGGEST_WORDS.length)];
+            int weight = 10 + d.next(500);
+            doc.add(new SuggestField("suggest", phrase, weight));
+            String c1 = SUGGEST_CONTEXTS[d.next(SUGGEST_CONTEXTS.length)];
+            String c2 = SUGGEST_CONTEXTS[d.next(SUGGEST_CONTEXTS.length)];
+            doc.add(new ContextSuggestField("ctx_suggest", phrase, weight, c1, c2));
+          }
+          w.addDocument(doc);
+          if (i == 99) w.commit();
+        }
+        w.commit();
+        for (int i = 0; i < 200; i += 19) w.deleteDocuments(new Term("id", Integer.toString(i)));
+        w.commit();
+      }
+    }
+
+    List<SuggestItem> items = new ArrayList<>();
+    for (int i = 0; i < 60; i++) {
+      String phrase = SUGGEST_WORDS[d.next(SUGGEST_WORDS.length)] + " " + SUGGEST_WORDS[d.next(SUGGEST_WORDS.length)];
+      long weight = 5 + d.next(200);
+      BytesRef payload = new BytesRef("p" + i);
+      Set<BytesRef> ctxs = new HashSet<>();
+      ctxs.add(new BytesRef(SUGGEST_CONTEXTS[d.next(SUGGEST_CONTEXTS.length)]));
+      if (d.next(2) == 0) ctxs.add(new BytesRef(SUGGEST_CONTEXTS[d.next(SUGGEST_CONTEXTS.length)]));
+      items.add(new SuggestItem(phrase, weight, payload, ctxs));
+    }
+
+    Path tempPath = path.resolve("tmp");
+    try (Directory tmp = FSDirectory.open(tempPath)) {
+      AnalyzingSuggester analyzing = new AnalyzingSuggester(tmp, "an", new StandardAnalyzer());
+      analyzing.build(new SuggestItems(items, true, false));
+      try (var os = Files.newOutputStream(path.resolve("analyzing.bin"))) { analyzing.store(os); }
+    }
+    deleteTree(tempPath);
+
+    try (AnalyzingInfixSuggester infix = new AnalyzingInfixSuggester(FSDirectory.open(path.resolve("infix")), new StandardAnalyzer(), new StandardAnalyzer(), 3, true)) {
+      infix.build(new SuggestItems(items, true, true));
+    }
+  }
+
+  static final class CategoryBitsProducer extends BitsProducer {
+    final String field, value;
+    CategoryBitsProducer(String field, String value) { this.field = field; this.value = value; }
+    @Override public Bits getBits(LeafReaderContext context) throws IOException {
+      FixedBitSet bits = new FixedBitSet(context.reader().maxDoc());
+      Terms terms = context.reader().terms(field);
+      if (terms != null) {
+        TermsEnum te = terms.iterator();
+        if (te.seekExact(new BytesRef(value))) {
+          PostingsEnum pe = te.postings(null, PostingsEnum.NONE);
+          int doc;
+          while ((doc = pe.nextDoc()) != DocIdSetIterator.NO_MORE_DOCS) bits.set(doc);
+        }
+      }
+      return bits;
+    }
+  }
+
+  static void printSuggest(String tag, SuggestIndexSearcher s, CompletionQuery q, int n, boolean skipDuplicates) throws IOException {
+    TopSuggestDocs top = s.suggest(q, n, skipDuplicates);
+    StringBuilder line = new StringBuilder(tag).append(' ').append(top.totalHits.value()).append(':');
+    for (TopSuggestDocs.SuggestScoreDoc sd : top.scoreLookupDocs())
+      line.append(' ').append(sd.key.toString().replace(' ', '_')).append('/').append(sd.doc).append('/').append(String.format(Locale.ROOT, "%08x", Float.floatToRawIntBits(sd.score))).append('/').append(sd.context == null ? "<null>" : sd.context);
+    out.println(line);
+  }
+
+  static void printLookup(String tag, List<Lookup.LookupResult> results) {
+    StringBuilder line = new StringBuilder(tag).append(' ').append(results.size()).append(':');
+    for (Lookup.LookupResult r : results)
+      line.append(' ').append(r.key.toString().replace(' ', '_')).append('/').append(r.highlightKey == null ? "<null>" : r.highlightKey.toString().replace(' ', '_')).append('/').append(r.value).append('/').append(r.payload == null ? "<null>" : r.payload.utf8ToString());
+    out.println(line);
+  }
+
+  static void readSuggest(Path path) throws IOException {
+    Analyzer analyzer = new CompletionAnalyzer(new StandardAnalyzer());
+    try (Directory dir = FSDirectory.open(path.resolve("index"))) {
+      try (CheckIndex check = new CheckIndex(dir)) { out.println("clean-suggest " + check.checkIndex().clean); }
+      try (DirectoryReader reader = DirectoryReader.open(dir)) {
+        out.println("suggest docs=" + reader.numDocs() + " maxDoc=" + reader.maxDoc());
+        for (int li = 0; li < reader.leaves().size(); li++) {
+          LeafReader leaf = reader.leaves().get(li).reader();
+          for (String field : new String[] {"suggest", "ctx_suggest"}) {
+            if (leaf.terms(field) instanceof CompletionTerms ct)
+              out.println("completion-terms leaf=" + li + " field=" + field + " type=" + ct.getType() + " min=" + ct.getMinWeight() + " max=" + ct.getMaxWeight());
+          }
+        }
+
+        SuggestIndexSearcher s = new SuggestIndexSearcher(reader);
+        s.setQueryCache(null);
+        for (String prefix : new String[] {"a", "al", "ap"}) {
+          for (boolean skipDup : new boolean[] {false, true})
+            printSuggest("prefix-" + prefix + "-" + skipDup, s, new PrefixCompletionQuery(analyzer, new Term("suggest", prefix)), 10, skipDup);
+        }
+        for (boolean skipDup : new boolean[] {false, true})
+          printSuggest("fuzzy-aple-" + skipDup, s, new FuzzyCompletionQuery(analyzer, new Term("suggest", "aple")), 10, skipDup);
+        printSuggest("regex-a[lp]", s, new RegexCompletionQuery(new Term("suggest", "a[lp]")), 10, false);
+
+        ContextQuery ctxSingle = new ContextQuery(new PrefixCompletionQuery(analyzer, new Term("ctx_suggest", "a")));
+        ctxSingle.addContext("books");
+        printSuggest("ctx-single", s, ctxSingle, 10, false);
+
+        ContextQuery ctxBoost = new ContextQuery(new PrefixCompletionQuery(analyzer, new Term("ctx_suggest", "a")));
+        ctxBoost.addContext("books", 2.0f);
+        ctxBoost.addContext("music", 1.5f);
+        printSuggest("ctx-boost", s, ctxBoost, 10, false);
+
+        ContextQuery ctxNonExact = new ContextQuery(new PrefixCompletionQuery(analyzer, new Term("ctx_suggest", "a")));
+        ctxNonExact.addContext("b", 1.0f, false);
+        printSuggest("ctx-nonexact", s, ctxNonExact, 10, false);
+
+        ContextQuery ctxMandatory = new ContextQuery(new PrefixCompletionQuery(analyzer, new Term("ctx_suggest", "a")));
+        ctxMandatory.addContext("books", 2.0f, true);
+        ctxMandatory.addContext("games", 1.0f, false);
+        printSuggest("ctx-multi", s, ctxMandatory, 10, false);
+
+        BitsProducer cat1 = new CategoryBitsProducer("category", "cat1");
+        printSuggest("prefix-filtered", s, new PrefixCompletionQuery(analyzer, new Term("suggest", "a"), cat1), 10, false);
+      }
+    }
+
+    Path tempPath = path.resolve("tmp");
+    try (Directory tmp = FSDirectory.open(tempPath)) {
+      AnalyzingSuggester analyzing = new AnalyzingSuggester(tmp, "an", new StandardAnalyzer());
+      try (var is = Files.newInputStream(path.resolve("analyzing.bin"))) { analyzing.load(is); }
+      out.println("analyzing-count " + analyzing.getCount());
+      for (String prefix : new String[] {"a", "al", "b"})
+        printLookup("analyzing-" + prefix, analyzing.lookup(prefix, false, 10));
+    }
+    deleteTree(tempPath);
+
+    try (AnalyzingInfixSuggester infix = new AnalyzingInfixSuggester(FSDirectory.open(path.resolve("infix")), new StandardAnalyzer(), new StandardAnalyzer(), 3, true)) {
+      out.println("infix-count " + infix.getCount());
+      for (String prefix : new String[] {"a", "al", "ap"})
+        printLookup("infix-" + prefix, infix.lookup(prefix, 10, true, true));
+      Set<BytesRef> ctx = new HashSet<>(); ctx.add(new BytesRef("books")); ctx.add(new BytesRef("music"));
+      printLookup("infix-ctx", infix.lookup("a", ctx, 10, true, true));
     }
   }
 }
