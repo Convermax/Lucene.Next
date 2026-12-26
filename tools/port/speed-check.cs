@@ -1,6 +1,8 @@
 #!/usr/bin/env dotnet
 #:project ../../Lucene/Lucene.csproj
 #:project ../../Lucene.Facet/Lucene.Facet.csproj
+#:project ../../Lucene.Memory/Lucene.Memory.csproj
+#:project ../../Lucene.Highlighter/Lucene.Highlighter.csproj
 #:include shared/Speed.cs
 
 // Measures how long indexing and the usual searches take, on made-up products whose words are distributed as in real text.
@@ -28,6 +30,7 @@ using Lucene.Facet.Taxonomy.Directories;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Search.Similarities;
+using Lucene.Search.UHighlight;
 using Lucene.Store;
 using static Lucene.Search.BooleanClause;
 using Doc = Lucene.Documents.Document;
@@ -49,7 +52,7 @@ if (args is ["compare", var before, var after])
 }
 
 Begin($"Lucene {typeof(IndexWriter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion}",
-    [.. AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name!.StartsWith("Lucene")), typeof(IndexWriter).Assembly, typeof(FastTaxonomyFacetCounts).Assembly, typeof(Lucene.Support.Arrays).Assembly]);
+    [.. AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name!.StartsWith("Lucene")), typeof(IndexWriter).Assembly, typeof(FastTaxonomyFacetCounts).Assembly, typeof(UnifiedHighlighter).Assembly, typeof(Lucene.Index.Memory.MemoryIndex).Assembly, typeof(Lucene.Support.Arrays).Assembly]);
 string? keep = Option("--index"); bool ready = keep != null && System.IO.Directory.Exists(keep), withVectors = !Has("--no-vectors");
 string folder = keep ?? Path.Combine(Path.GetTempPath(), $"speed-check-{Environment.ProcessId}");
 string taxoFolder = folder + ".taxo";
@@ -191,6 +194,28 @@ using (LDir directory = Open(folder))
         });
     }
 
+    Query hlTextQuery = Bool(Occur.Should, often, medium);
+    TopDocs hlTextHits = searcher.Search(hlTextQuery, 20);
+    UnifiedHighlighter uhAnalysis = new AnalysisUnifiedHighlighter(UnifiedHighlighter.GetBuilder(searcher, analyzer));
+    Measure("highlight, stored text", () =>
+    {
+        int sum = 0;
+        foreach (string s in uhAnalysis.Highlight("text", hlTextQuery, hlTextHits, 2)) sum += s.Length;
+        return sum;
+    });
+    if (leaf.FieldInfos.GetFieldInfo("text_offsets") != null)
+    {
+        Query hlOffQuery = new BooleanQuery.Builder().Add(new TermQuery(new Term("text_offsets", often)), Occur.Should).Add(new TermQuery(new Term("text_offsets", medium)), Occur.Should).Build();
+        TopDocs hlOffHits = searcher.Search(hlOffQuery, 20);
+        UnifiedHighlighter uhPostings = UnifiedHighlighter.GetBuilder(searcher, analyzer).Build();
+        Measure("highlight, postings offsets", () =>
+        {
+            int sum = 0;
+            foreach (string s in uhPostings.Highlight("text_offsets", hlOffQuery, hlOffHits, 2)) sum += s.Length;
+            return sum;
+        });
+    }
+
     if (keep != null && Only.IsMatch("index again")) Again();
 
     void Again()
@@ -219,9 +244,12 @@ using (LDir directory = Open(folder))
         using (var writer = new IndexWriter(directory, Config()))
         {
             int number = 0;
+            var withOffsets = new FieldType(TextField.TypeStored) { IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets };
+            withOffsets.Freeze();
             foreach (Product product in Products(count))
             {
                 Doc doc = Document(product, number);
+                doc.Add(new Field("text_offsets", product.Text, withOffsets));
                 doc.Add(new FacetField("brand", product.Brand));
                 doc.Add(new FacetField("category", $"c{number % 16}", $"s{number % 128}"));
                 doc.Add(new SortedSetDocValuesFacetField("ssdv_brand", product.Brand));
@@ -271,4 +299,9 @@ Doc Document(Product product, int number)
     doc.Add(new SortedDocValuesField("brand", new Lucene.Util.BytesRef(product.Brand)));
     if (withVectors && product.Vector is { } vector) doc.Add(new KnnFloatVectorField("vector", vector));
     return doc;
+}
+
+sealed class AnalysisUnifiedHighlighter(UnifiedHighlighter.Builder builder) : UnifiedHighlighter(builder)
+{
+    protected override OffsetSource GetOffsetSource(string field) => OffsetSource.Analysis;
 }

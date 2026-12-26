@@ -1,6 +1,9 @@
 #!/usr/bin/env dotnet
 #:project ../../Lucene/Lucene.csproj
 #:project ../../Lucene.Facet/Lucene.Facet.csproj
+#:project ../../Lucene.Queries/Lucene.Queries.csproj
+#:project ../../Lucene.Memory/Lucene.Memory.csproj
+#:project ../../Lucene.Highlighter/Lucene.Highlighter.csproj
 
 // Compares this library with Java's own Lucene, by the files of an index and by what is found in them. index-check/IndexCheck.java is the same
 // program in Java: both write 6,000 made-up documents with every kind of field, once plain, once sorted, compressed and merged into one compound
@@ -30,7 +33,12 @@ using Lucene.Facet.SortedSet;
 using Lucene.Facet.Taxonomy;
 using Lucene.Facet.Taxonomy.Directories;
 using Lucene.Index;
+using Lucene.Index.Memory;
 using Lucene.Search;
+using Lucene.Search.Highlight;
+using Lucene.Search.MatchHighlight;
+using Lucene.Search.UHighlight;
+using Lucene.Search.VectorHighlight;
 using Lucene.Store;
 using Lucene.Support;
 using Lucene.Util;
@@ -41,8 +49,8 @@ using IODir = System.IO.Directory;
 Console.OutputEncoding = Encoding.UTF8;
 switch (args)
 {
-    case ["write", var folder]: foreach (string kind in new[] { "plain", "sorted" }) Writing.Write(Path.Combine(folder, kind), kind == "sorted"); Writing.WriteFacets(Path.Combine(folder, "facets")); return 0;
-    case ["read", var folder]: foreach (string kind in new[] { "plain", "sorted" }) { Console.WriteLine("=== " + kind); Reading.Read(Path.Combine(folder, kind)); } Console.WriteLine("=== facets"); Reading.ReadFacets(Path.Combine(folder, "facets")); return 0;
+    case ["write", var folder]: foreach (string kind in new[] { "plain", "sorted" }) Writing.Write(Path.Combine(folder, kind), kind == "sorted"); Writing.WriteFacets(Path.Combine(folder, "facets")); Writing.WriteHighlight(Path.Combine(folder, "highlight")); return 0;
+    case ["read", var folder]: foreach (string kind in new[] { "plain", "sorted" }) { Console.WriteLine("=== " + kind); Reading.Read(Path.Combine(folder, kind)); } Console.WriteLine("=== facets"); Reading.ReadFacets(Path.Combine(folder, "facets")); Console.WriteLine("=== highlight"); Reading.ReadHighlight(Path.Combine(folder, "highlight")); return 0;
     case ["analyze", var file]: Reading.Analyze(file); return 0;
     case ["java", var jdk, var lucene, var folder]: return Both.Compare(jdk, lucene, folder);
     default: Console.Error.WriteLine("index-check write | read | analyze | java"); return 1;
@@ -259,6 +267,65 @@ static class Writing
 
         for (int i = 0; i < 2000; i += 17) w.DeleteDocuments(new Term("id", $"{i}"));
         tw.Commit();
+        w.Commit();
+    }
+
+    public static void WriteHighlight(string path)
+    {
+        string[] fixedTexts =
+        [
+            "Dr. Smith tested Apache Lucene at 3.14 p.m. today. Fast search engines highlight each matching passage accurately, e.g. with UnifiedHighlighter!",
+            "In der gro\u00dfen Stra\u00dfe pr\u00fcft man das Caf\u00e9 und die Suche. Eine schnelle Suchmaschine liefert gute Ergebnisse mit pr\u00e4zisen Treffern.",
+            "L'algorithme de recherche rapide trouve chaque document au caf\u00e9. Lucene propose un surligneur performant pour les requ\u00eates complexes.",
+            "\u65e5\u672c\u8a9e\u306e\u691c\u7d22\u30a8\u30f3\u30b8\u30f3\u3002\u9ad8\u901f\u306a\u30cf\u30a4\u30e9\u30a4\u30c8\u3002",
+        ];
+        FieldType withOffsets = new(TextField.TypeStored) { IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets };
+        withOffsets.Freeze();
+        FieldType withTv = new(TextField.TypeStored) { StoreTermVectors = true, StoreTermVectorPositions = true, StoreTermVectorOffsets = true };
+        withTv.Freeze();
+        string[] vocab = ["lucene", "fast", "search", "engine", "highlight", "highlighter", "document", "query", "passage", "vector"];
+        Dice d = new(17);
+        using LDir dir = FSDirectory.Open(new DirectoryInfo(path));
+        using IndexWriter w = Writer(dir, false);
+        for (int i = 0; i < 30; i++)
+        {
+            string text;
+            if (i < fixedTexts.Length)
+            {
+                text = fixedTexts[i];
+            }
+            else
+            {
+                List<string> sentences = [];
+                for (int s = 0; s < 3; s++)
+                {
+                    int len = 5 + d.Next(6);
+                    string[] words = new string[len];
+                    for (int k = 0; k < len; k++) words[k] = d.Next(2) == 0 ? vocab[d.Next(vocab.Length)] : Dice.Word(d.Next(200));
+                    sentences.Add(string.Join(" ", words));
+                }
+
+                text = string.Join(". ", sentences) + ".";
+            }
+
+            Document doc = new();
+            doc.Add(new StringField("id", $"{i}", Field.Store.Yes));
+            doc.Add(new TextField("body", text, Field.Store.Yes));
+            doc.Add(new Field("body_offsets", text, withOffsets));
+            doc.Add(new Field("body_tv", text, withTv));
+            if (i % 5 == 0)
+            {
+                string second = "Second value for fast search engine highlight document query.";
+                doc.Add(new TextField("body", second, Field.Store.Yes));
+                doc.Add(new Field("body_offsets", second, withOffsets));
+                doc.Add(new Field("body_tv", second, withTv));
+            }
+
+            w.AddDocument(doc);
+            if (i == 15) w.Commit();
+        }
+
+        for (int i = 0; i < 30; i += 11) w.DeleteDocuments(new Term("id", $"{i}"));
         w.Commit();
     }
 }
@@ -535,6 +602,107 @@ static class Reading
         PrintFacet("assoc-float-sum", new TaxonomyFacetFloatAssociations("$facets.float", taxoReader, config, fcQ, AssociationAggregationFunction.Sum).GetTopChildren(10, "float_assoc"));
         PrintFacet("assoc-float-max", new TaxonomyFacetFloatAssociations("$facets.float", taxoReader, config, fcQ, AssociationAggregationFunction.Max).GetTopChildren(10, "float_assoc"));
     }
+
+    public static void ReadHighlight(string path)
+    {
+        string[] fixedTexts =
+        [
+            "Dr. Smith tested Apache Lucene at 3.14 p.m. today. Fast search engines highlight each matching passage accurately, e.g. with UnifiedHighlighter!",
+            "In der gro\u00dfen Stra\u00dfe pr\u00fcft man das Caf\u00e9 und die Suche. Eine schnelle Suchmaschine liefert gute Ergebnisse mit pr\u00e4zisen Treffern.",
+            "L'algorithme de recherche rapide trouve chaque document au caf\u00e9. Lucene propose un surligneur performant pour les requ\u00eates complexes.",
+            "\u65e5\u672c\u8a9e\u306e\u691c\u7d22\u30a8\u30f3\u30b8\u30f3\u3002\u9ad8\u901f\u306a\u30cf\u30a4\u30e9\u30a4\u30c8\u3002",
+        ];
+        Analyzer analyzer = new StandardAnalyzer();
+        using LDir dir = FSDirectory.Open(new DirectoryInfo(path));
+        using (CheckIndex check = new(dir)) Console.WriteLine("clean-highlight " + (check.DoCheckIndex().Clean ? "true" : "false"));
+        using DirectoryReader reader = DirectoryReader.Open(dir);
+        Console.WriteLine("highlight docs=" + reader.NumDocs);
+        IndexSearcher searcher = new(reader) { QueryCache = null! };
+        StoredFields stored = reader.GetStoredFields();
+
+        (string Name, Query Query)[] QueriesFor(string field) =>
+        [
+            ("term", new TermQuery(new Term(field, "search"))),
+            ("bool", new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "search")), Occur.Should).Add(new TermQuery(new Term(field, "engine")), Occur.Should).Build()),
+            ("phrase", new PhraseQuery(field, "fast", "search")),
+            ("prefix", new PrefixQuery(new Term(field, "high"))),
+            ("multi", new BooleanQuery.Builder().Add(new TermQuery(new Term(field, "lucene")), Occur.Must).Add(new TermQuery(new Term(field, "document")), Occur.Should).Add(new PhraseQuery(field, "fast", "search"), Occur.Should).Build()),
+        ];
+
+        UnifiedHighlighter uhSentence = UnifiedHighlighter.GetBuilder(searcher, analyzer).Build();
+        foreach (string field in new[] { "body", "body_offsets", "body_tv" })
+        {
+            foreach ((string qname, Query q) in QueriesFor(field))
+            {
+                TopDocs top = searcher.Search(q, 50, Sort.Indexorder);
+                string[] snippets = uhSentence.Highlight(field, q, top, 2);
+                for (int k = 0; k < snippets.Length; k++) Console.WriteLine($"uh-{field}-{qname}-{k} {snippets[k] ?? "<null>"}");
+            }
+        }
+
+        UnifiedHighlighter uhWord = UnifiedHighlighter.GetBuilder(searcher, analyzer).WithBreakIterator(() => BreakIterator.GetWordInstance(Locale.Root)).Build();
+        {
+            Query qBoolOffsets = QueriesFor("body_offsets")[1].Query;
+            TopDocs top = searcher.Search(qBoolOffsets, 50, Sort.Indexorder);
+            string[] snippets = uhWord.Highlight("body_offsets", qBoolOffsets, top, 2);
+            for (int k = 0; k < snippets.Length; k++) Console.WriteLine($"uh-body_offsets-word-bool-{k} {snippets[k] ?? "<null>"}");
+        }
+
+        FastVectorHighlighter fvh = new(true, true, new SimpleFragListBuilder(), new SimpleFragmentsBuilder(new BreakIteratorBoundaryScanner(BreakIterator.GetWordInstance(Locale.Root))));
+        foreach ((string qname, Query q) in QueriesFor("body_tv"))
+        {
+            if (qname == "prefix") continue;
+            TopDocs top = searcher.Search(q, 50, Sort.Indexorder);
+            FieldQuery fq = fvh.GetFieldQuery(q, reader);
+            foreach (ScoreDoc hit in top.ScoreDocs)
+            {
+                string[] frags = fvh.GetBestFragments(fq, reader, hit.Doc, "body_tv", 80, 2);
+                Console.WriteLine($"fvh-{qname}-{hit.Doc} {(frags == null ? "<null>" : string.Join(" | ", frags))}");
+            }
+        }
+
+        foreach ((string qname, Query q) in QueriesFor("body"))
+        {
+            if (qname == "multi") continue;
+            TopDocs top = searcher.Search(q, 50, Sort.Indexorder);
+            Highlighter hl = new(new SimpleHTMLFormatter("<b>", "</b>"), new QueryScorer(q, reader, "body")) { TextFragmenter = new SimpleFragmenter(80) };
+            foreach (ScoreDoc hit in top.ScoreDocs)
+            {
+                string text = stored.GetDocument(hit.Doc).Get("body");
+                string[] frags = hl.GetBestFragments(analyzer, "body", text, 2);
+                Console.WriteLine($"orig-{qname}-{hit.Doc} {(frags == null ? "<null>" : string.Join(" | ", frags))}");
+            }
+        }
+
+        MatchHighlighter mh = new MatchHighlighter(searcher, analyzer)
+            .AppendFieldHighlighter(FieldValueHighlighters.Highlighted(80, 2, new Lucene.Search.MatchHighlight.PassageFormatter("...", "<b>", "</b>"), _ => true))
+            .AppendFieldHighlighter(FieldValueHighlighters.SkipRemaining());
+        foreach (string field in new[] { "body", "body_offsets" })
+        {
+            foreach ((string qname, Query q) in QueriesFor(field))
+            {
+                if (qname is "prefix" or "multi") continue;
+                TopDocs top = searcher.Search(q, 50, Sort.Indexorder);
+                foreach (MatchHighlighter.DocHighlights dh in mh.Highlight(top, q))
+                {
+                    foreach (KeyValuePair<string, IList<string>> entry in dh.Fields.OrderBy(e => e.Key, StringComparer.Ordinal))
+                        Console.WriteLine($"match-{field}-{qname}-{dh.DocId} {entry.Key}:{string.Join(" | ", entry.Value)}");
+                }
+            }
+        }
+
+        for (int idx = 0; idx < 3; idx++)
+        {
+            MemoryIndex mi = new(true, true);
+            mi.AddField("body", fixedTexts[idx], analyzer);
+            mi.Freeze();
+            foreach ((string qname, Query q) in QueriesFor("body"))
+            {
+                float score = mi.Search(q);
+                Console.WriteLine($"memory-{idx}-{qname} {BitConverter.SingleToInt32Bits(score):x8}");
+            }
+        }
+    }
 }
 
 // ---- both languages in turn
@@ -556,8 +724,10 @@ static class Both
     /// <summary>Java's core without Gradle: it needs no other library.</summary>
     private static void Compile(string jdk, string lucene, string classes)
     {
-        string core = Path.Combine(lucene, "lucene", "core", "src"), facet = Path.Combine(lucene, "lucene", "facet", "src"), list = classes + ".txt";
-        File.WriteAllLines(list, new[] { "java", "java25" }.Select(part => Path.Combine(core, part)).Append(Path.Combine(facet, "java"))
+        string core = Path.Combine(lucene, "lucene", "core", "src"), facet = Path.Combine(lucene, "lucene", "facet", "src"),
+            queries = Path.Combine(lucene, "lucene", "queries", "src"), memory = Path.Combine(lucene, "lucene", "memory", "src"),
+            highlighter = Path.Combine(lucene, "lucene", "highlighter", "src"), list = classes + ".txt";
+        File.WriteAllLines(list, new[] { Path.Combine(core, "java"), Path.Combine(core, "java25"), Path.Combine(facet, "java"), Path.Combine(queries, "java"), Path.Combine(memory, "java"), Path.Combine(highlighter, "java") }
             .SelectMany(dir => IODir.GetFiles(dir, "*.java", SearchOption.AllDirectories))
             .Where(file => Path.GetFileName(file) is not ("module-info.java" or "package-info.java")).Select(file => '"' + file.Replace('\\', '/') + '"'));
         Run(Path.Combine(jdk, "bin", "javac"), "-nowarn", "-proc:none", "--add-modules", "jdk.incubator.vector,jdk.management,java.logging", "-encoding", "UTF-8", "-d", classes, "@" + list);
@@ -596,6 +766,7 @@ static class Both
         foreach (string kind in new[] { "plain", "sorted" }) Files(kind, Path.Combine(byJava, kind), Path.Combine(byUs, kind));
         Files("facets/index", Path.Combine(byJava, "facets", "index"), Path.Combine(byUs, "facets", "index"));
         Files("facets/taxo", Path.Combine(byJava, "facets", "taxo"), Path.Combine(byUs, "facets", "taxo"));
+        Files("highlight", Path.Combine(byJava, "highlight"), Path.Combine(byUs, "highlight"));
         Console.WriteLine(different == 0 ? "ALL THE SAME" : $"{different} lines differ");
         return different == 0 ? 0 : 1;
     }

@@ -36,7 +36,7 @@ jobs:
         - { part: search, projects: Lucene.Tests, classes: '^Lucene\.Search\.' }
         - { part: index, projects: Lucene.Tests, classes: '^Lucene\.(Index|Codecs)\.' }
         - { part: util, projects: Lucene.Tests, classes: '^Lucene\.(?!Search\.|Index\.|Codecs\.)' }
-        - { part: modules, projects: Lucene.Tests.TestFramework Lucene.Tests.QueryParser Lucene.Tests.Misc Lucene.Tests.Queries Lucene.Tests.Codecs Lucene.Tests.Analysis Lucene.Tests.Facet, classes: '.' }
+        - { part: modules, projects: Lucene.Tests.TestFramework Lucene.Tests.QueryParser Lucene.Tests.Misc Lucene.Tests.Queries Lucene.Tests.Codecs Lucene.Tests.Analysis Lucene.Tests.Facet Lucene.Tests.Memory Lucene.Tests.Highlighter, classes: '.' }
 
     steps:
     - uses: actions/checkout@v7
@@ -83,6 +83,9 @@ jobs:
         sparse-checkout: |
           lucene/core/src
           lucene/facet/src
+          lucene/queries/src
+          lucene/memory/src
+          lucene/highlighter/src
 
     - uses: actions/setup-dotnet@v6
       with:

@@ -23,6 +23,7 @@ import org.apache.lucene.facet.taxonomy.directory.*;
 import org.apache.lucene.index.*;
 import org.apache.lucene.search.*;
 import org.apache.lucene.search.similarities.ClassicSimilarity;
+import org.apache.lucene.search.uhighlight.UnifiedHighlighter;
 import org.apache.lucene.store.*;
 import org.apache.lucene.util.*;
 
@@ -138,6 +139,30 @@ public class SpeedCheck {
     StandardAnalyzer analyzer = new StandardAnalyzer();
     measure("analysis", () -> { int sum = 0; try (TokenStream stream = analyzer.tokenStream("text", page)) { stream.reset(); while (stream.incrementToken()) sum++; stream.end(); } return sum; });
     facets(path, reader, searcher, leaf, term(often), mapped);
+    highlight(searcher, leaf, analyzer, often, medium);
+  }
+
+  static void highlight(IndexSearcher searcher, LeafReader leaf, StandardAnalyzer analyzer, String often, String medium) throws IOException {
+    Query hlTextQuery = bool(BooleanClause.Occur.SHOULD, often, medium);
+    TopDocs hlTextHits = searcher.search(hlTextQuery, 20);
+    UnifiedHighlighter uhAnalysis = new UnifiedHighlighter(UnifiedHighlighter.builder(searcher, analyzer)) {
+      @Override protected OffsetSource getOffsetSource(String field) { return OffsetSource.ANALYSIS; }
+    };
+    measure("highlight, stored text", () -> {
+      int sum = 0;
+      for (String s : uhAnalysis.highlight("text", hlTextQuery, hlTextHits, 2)) sum += s.length();
+      return sum;
+    });
+    if (leaf.getFieldInfos().fieldInfo("text_offsets") != null) {
+      Query hlOffQuery = new BooleanQuery.Builder().add(new TermQuery(new Term("text_offsets", often)), BooleanClause.Occur.SHOULD).add(new TermQuery(new Term("text_offsets", medium)), BooleanClause.Occur.SHOULD).build();
+      TopDocs hlOffHits = searcher.search(hlOffQuery, 20);
+      UnifiedHighlighter uhPostings = UnifiedHighlighter.builder(searcher, analyzer).build();
+      measure("highlight, postings offsets", () -> {
+        int sum = 0;
+        for (String s : uhPostings.highlight("text_offsets", hlOffQuery, hlOffHits, 2)) sum += s.length();
+        return sum;
+      });
+    }
   }
 
   static FacetsConfig facetsConfig() {

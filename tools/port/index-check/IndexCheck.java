@@ -8,9 +8,13 @@ import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.TokenStream;
 import org.apache.lucene.analysis.standard.StandardAnalyzer;
@@ -26,7 +30,20 @@ import org.apache.lucene.facet.sortedset.*;
 import org.apache.lucene.facet.taxonomy.*;
 import org.apache.lucene.facet.taxonomy.directory.*;
 import org.apache.lucene.index.*;
+import org.apache.lucene.index.memory.MemoryIndex;
 import org.apache.lucene.search.*;
+import org.apache.lucene.search.highlight.Highlighter;
+import org.apache.lucene.search.highlight.QueryScorer;
+import org.apache.lucene.search.highlight.SimpleFragmenter;
+import org.apache.lucene.search.highlight.SimpleHTMLFormatter;
+import org.apache.lucene.search.matchhighlight.FieldValueHighlighters;
+import org.apache.lucene.search.matchhighlight.MatchHighlighter;
+import org.apache.lucene.search.uhighlight.UnifiedHighlighter;
+import org.apache.lucene.search.vectorhighlight.BreakIteratorBoundaryScanner;
+import org.apache.lucene.search.vectorhighlight.FastVectorHighlighter;
+import org.apache.lucene.search.vectorhighlight.FieldQuery;
+import org.apache.lucene.search.vectorhighlight.SimpleFragListBuilder;
+import org.apache.lucene.search.vectorhighlight.SimpleFragmentsBuilder;
 import org.apache.lucene.store.*;
 import org.apache.lucene.util.*;
 import org.apache.lucene.util.quantization.QuantizedByteVectorValues.ScalarEncoding;
@@ -37,8 +54,8 @@ public class IndexCheck {
 
   public static void main(String[] args) throws Exception {
     switch (args[0]) {
-      case "write" -> { for (String kind : new String[] {"plain", "sorted"}) write(Path.of(args[1], kind), kind.equals("sorted")); writeFacets(Path.of(args[1], "facets")); }
-      case "read" -> { for (String kind : new String[] {"plain", "sorted"}) { out.println("=== " + kind); read(Path.of(args[1], kind)); } out.println("=== facets"); readFacets(Path.of(args[1], "facets")); }
+      case "write" -> { for (String kind : new String[] {"plain", "sorted"}) write(Path.of(args[1], kind), kind.equals("sorted")); writeFacets(Path.of(args[1], "facets")); writeHighlight(Path.of(args[1], "highlight")); }
+      case "read" -> { for (String kind : new String[] {"plain", "sorted"}) { out.println("=== " + kind); read(Path.of(args[1], kind)); } out.println("=== facets"); readFacets(Path.of(args[1], "facets")); out.println("=== highlight"); readHighlight(Path.of(args[1], "highlight")); }
       case "analyze" -> analyze(Path.of(args[1]));
       default -> throw new IllegalArgumentException(args[0]);
     }
@@ -522,6 +539,151 @@ public class IndexCheck {
         printFacet("assoc-int-max", new TaxonomyFacetIntAssociations("$facets.int", taxoReader, config, fcQ, AssociationAggregationFunction.MAX).getTopChildren(10, "int_assoc"));
         printFacet("assoc-float-sum", new TaxonomyFacetFloatAssociations("$facets.float", taxoReader, config, fcQ, AssociationAggregationFunction.SUM).getTopChildren(10, "float_assoc"));
         printFacet("assoc-float-max", new TaxonomyFacetFloatAssociations("$facets.float", taxoReader, config, fcQ, AssociationAggregationFunction.MAX).getTopChildren(10, "float_assoc"));
+      }
+    }
+  }
+
+  // ---- highlighter and memory index
+
+  static final String[] HIGHLIGHT_FIXED = {
+    "Dr. Smith tested Apache Lucene at 3.14 p.m. today. Fast search engines highlight each matching passage accurately, e.g. with UnifiedHighlighter!",
+    "In der gro\u00dfen Stra\u00dfe pr\u00fcft man das Caf\u00e9 und die Suche. Eine schnelle Suchmaschine liefert gute Ergebnisse mit pr\u00e4zisen Treffern.",
+    "L'algorithme de recherche rapide trouve chaque document au caf\u00e9. Lucene propose un surligneur performant pour les requ\u00eates complexes.",
+    "\u65e5\u672c\u8a9e\u306e\u691c\u7d22\u30a8\u30f3\u30b8\u30f3\u3002\u9ad8\u901f\u306a\u30cf\u30a4\u30e9\u30a4\u30c8\u3002",
+  };
+
+  static void writeHighlight(Path path) throws IOException {
+    FieldType withOffsets = new FieldType(TextField.TYPE_STORED);
+    withOffsets.setIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+    withOffsets.freeze();
+    FieldType withTv = new FieldType(TextField.TYPE_STORED);
+    withTv.setStoreTermVectors(true);
+    withTv.setStoreTermVectorPositions(true);
+    withTv.setStoreTermVectorOffsets(true);
+    withTv.freeze();
+    String[] vocab = {"lucene", "fast", "search", "engine", "highlight", "highlighter", "document", "query", "passage", "vector"};
+    Dice d = new Dice(17);
+    try (Directory dir = FSDirectory.open(path); IndexWriter w = writer(dir, false)) {
+      for (int i = 0; i < 30; i++) {
+        String text;
+        if (i < HIGHLIGHT_FIXED.length) {
+          text = HIGHLIGHT_FIXED[i];
+        } else {
+          List<String> sentences = new ArrayList<>();
+          for (int s = 0; s < 3; s++) {
+            int len = 5 + d.next(6);
+            String[] words = new String[len];
+            for (int k = 0; k < len; k++) words[k] = d.next(2) == 0 ? vocab[d.next(vocab.length)] : word(d.next(200));
+            sentences.add(String.join(" ", words));
+          }
+          text = String.join(". ", sentences) + ".";
+        }
+        Document doc = new Document();
+        doc.add(new StringField("id", Integer.toString(i), Field.Store.YES));
+        doc.add(new TextField("body", text, Field.Store.YES));
+        doc.add(new Field("body_offsets", text, withOffsets));
+        doc.add(new Field("body_tv", text, withTv));
+        if (i % 5 == 0) {
+          String second = "Second value for fast search engine highlight document query.";
+          doc.add(new TextField("body", second, Field.Store.YES));
+          doc.add(new Field("body_offsets", second, withOffsets));
+          doc.add(new Field("body_tv", second, withTv));
+        }
+        w.addDocument(doc);
+        if (i == 15) w.commit();
+      }
+      for (int i = 0; i < 30; i += 11) w.deleteDocuments(new Term("id", Integer.toString(i)));
+      w.commit();
+    }
+  }
+
+  record NamedQuery(String name, Query query) {}
+
+  static NamedQuery[] highlightQueries(String field) {
+    return new NamedQuery[] {
+      new NamedQuery("term", new TermQuery(new Term(field, "search"))),
+      new NamedQuery("bool", new BooleanQuery.Builder().add(new TermQuery(new Term(field, "search")), BooleanClause.Occur.SHOULD).add(new TermQuery(new Term(field, "engine")), BooleanClause.Occur.SHOULD).build()),
+      new NamedQuery("phrase", new PhraseQuery(field, "fast", "search")),
+      new NamedQuery("prefix", new PrefixQuery(new Term(field, "high"))),
+      new NamedQuery("multi", new BooleanQuery.Builder().add(new TermQuery(new Term(field, "lucene")), BooleanClause.Occur.MUST).add(new TermQuery(new Term(field, "document")), BooleanClause.Occur.SHOULD).add(new PhraseQuery(field, "fast", "search"), BooleanClause.Occur.SHOULD).build()),
+    };
+  }
+
+  static void readHighlight(Path path) throws Exception {
+    Analyzer analyzer = new StandardAnalyzer();
+    try (Directory dir = FSDirectory.open(path)) {
+      try (CheckIndex check = new CheckIndex(dir)) { out.println("clean-highlight " + check.checkIndex().clean); }
+      try (DirectoryReader reader = DirectoryReader.open(dir)) {
+        out.println("highlight docs=" + reader.numDocs());
+        IndexSearcher searcher = new IndexSearcher(reader);
+        searcher.setQueryCache(null);
+        StoredFields stored = reader.storedFields();
+
+        UnifiedHighlighter uhSentence = UnifiedHighlighter.builder(searcher, analyzer).build();
+        for (String field : new String[] {"body", "body_offsets", "body_tv"}) {
+          for (NamedQuery nq : highlightQueries(field)) {
+            TopDocs top = searcher.search(nq.query(), 50, Sort.INDEXORDER);
+            String[] snippets = uhSentence.highlight(field, nq.query(), top, 2);
+            for (int k = 0; k < snippets.length; k++) out.println("uh-" + field + "-" + nq.name() + "-" + k + " " + (snippets[k] == null ? "<null>" : snippets[k]));
+          }
+        }
+
+        UnifiedHighlighter uhWord = UnifiedHighlighter.builder(searcher, analyzer).withBreakIterator(() -> BreakIterator.getWordInstance(Locale.ROOT)).build();
+        {
+          Query qBoolOffsets = highlightQueries("body_offsets")[1].query();
+          TopDocs top = searcher.search(qBoolOffsets, 50, Sort.INDEXORDER);
+          String[] snippets = uhWord.highlight("body_offsets", qBoolOffsets, top, 2);
+          for (int k = 0; k < snippets.length; k++) out.println("uh-body_offsets-word-bool-" + k + " " + (snippets[k] == null ? "<null>" : snippets[k]));
+        }
+
+        FastVectorHighlighter fvh = new FastVectorHighlighter(true, true, new SimpleFragListBuilder(), new SimpleFragmentsBuilder(new BreakIteratorBoundaryScanner(BreakIterator.getWordInstance(Locale.ROOT))));
+        for (NamedQuery nq : highlightQueries("body_tv")) {
+          if (nq.name().equals("prefix")) continue;
+          TopDocs top = searcher.search(nq.query(), 50, Sort.INDEXORDER);
+          FieldQuery fq = fvh.getFieldQuery(nq.query(), reader);
+          for (ScoreDoc hit : top.scoreDocs) {
+            String[] frags = fvh.getBestFragments(fq, reader, hit.doc, "body_tv", 80, 2);
+            out.println("fvh-" + nq.name() + "-" + hit.doc + " " + (frags == null ? "<null>" : String.join(" | ", frags)));
+          }
+        }
+
+        for (NamedQuery nq : highlightQueries("body")) {
+          if (nq.name().equals("multi")) continue;
+          TopDocs top = searcher.search(nq.query(), 50, Sort.INDEXORDER);
+          Highlighter hl = new Highlighter(new SimpleHTMLFormatter("<b>", "</b>"), new QueryScorer(nq.query(), reader, "body"));
+          hl.setTextFragmenter(new SimpleFragmenter(80));
+          for (ScoreDoc hit : top.scoreDocs) {
+            String text = stored.document(hit.doc).get("body");
+            String[] frags = hl.getBestFragments(analyzer, "body", text, 2);
+            out.println("orig-" + nq.name() + "-" + hit.doc + " " + (frags == null ? "<null>" : String.join(" | ", frags)));
+          }
+        }
+
+        MatchHighlighter mh = new MatchHighlighter(searcher, analyzer)
+            .appendFieldHighlighter(FieldValueHighlighters.highlighted(80, 2, new org.apache.lucene.search.matchhighlight.PassageFormatter("...", "<b>", "</b>"), _ -> true))
+            .appendFieldHighlighter(FieldValueHighlighters.skipRemaining());
+        for (String field : new String[] {"body", "body_offsets"}) {
+          for (NamedQuery nq : highlightQueries(field)) {
+            if (nq.name().equals("prefix") || nq.name().equals("multi")) continue;
+            TopDocs top = searcher.search(nq.query(), 50, Sort.INDEXORDER);
+            for (MatchHighlighter.DocHighlights dh : mh.highlight(top, nq.query()).toList()) {
+              Map<String, List<String>> sortedFields = new TreeMap<>(dh.fields);
+              for (Map.Entry<String, List<String>> entry : sortedFields.entrySet()) {
+                out.println("match-" + field + "-" + nq.name() + "-" + dh.docId + " " + entry.getKey() + ":" + String.join(" | ", entry.getValue()));
+              }
+            }
+          }
+        }
+
+        for (int idx = 0; idx < 3; idx++) {
+          MemoryIndex mi = new MemoryIndex(true, true);
+          mi.addField("body", HIGHLIGHT_FIXED[idx], analyzer);
+          mi.freeze();
+          for (NamedQuery nq : highlightQueries("body")) {
+            float score = mi.search(nq.query());
+            out.println("memory-" + idx + "-" + nq.name() + " " + String.format(Locale.ROOT, "%08x", Float.floatToIntBits(score)));
+          }
+        }
       }
     }
   }
