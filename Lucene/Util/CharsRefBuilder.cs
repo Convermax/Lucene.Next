@@ -88,7 +88,10 @@ public class CharsRefBuilder
     /// </summary>
     public virtual void Grow(int newLength)
     {
-        @ref.Chars = ArrayUtil.Grow(@ref.Chars, newLength);
+        if (@ref.Chars.Length < newLength)
+        {
+            @ref.Chars = ArrayUtil.Grow(@ref.Chars, newLength);
+        }
     }
 
     /// <summary>

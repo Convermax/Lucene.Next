@@ -50,7 +50,10 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void Grow(int capacity)
     {
-        @ref.Bytes = ArrayUtil.Grow(@ref.Bytes, capacity);
+        if (@ref.Bytes.Length < capacity)
+        {
+            @ref.Bytes = ArrayUtil.Grow(@ref.Bytes, capacity);
+        }
     }
 
     /// <summary>

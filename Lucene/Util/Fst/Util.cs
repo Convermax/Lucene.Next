@@ -154,7 +154,83 @@ public sealed class Util
         private readonly FST.Arc<T> scratchArc = new FST.Arc<T>();
         private readonly IComparer<T> comparator;
         private readonly IComparer<FSTPath<T>> pathComparator;
-        internal TreeSet<FSTPath<T>> queue;
+        private PathQueue queue;
+
+        // The open paths, the best first. Java has a TreeSet. An array needs no node for each path, and gives away the first and the last
+        // without comparing them with the others.
+        private sealed class PathQueue(IComparer<FSTPath<T>> comparator)
+        {
+            private FSTPath<T>[] paths = new FSTPath<T>[16];
+            private int first;
+
+            internal int Count { get; private set; }
+
+            internal FSTPath<T> Last => paths[first + Count - 1];
+
+            // A path that compares equal to one in the queue is left out
+            internal void Add(FSTPath<T> path)
+            {
+                int end = first + Count;
+                int at = first;
+                for (int high = end; at < high;)
+                {
+                    int mid = (at + high) >>> 1;
+                    int cmp = comparator.Compare(path, paths[mid]);
+                    if (cmp == 0)
+                    {
+                        return;
+                    }
+                    else if (cmp < 0)
+                    {
+                        high = mid;
+                    }
+                    else
+                    {
+                        at = mid + 1;
+                    }
+                }
+
+                if (first > 0 && (at - first <= end - at || end == paths.Length))
+                {
+                    Array.Copy(paths, first, paths, first - 1, at - first);
+                    first--;
+                    at--;
+                }
+                else
+                {
+                    if (end == paths.Length)
+                    {
+                        Array.Resize(ref paths, 2 * end);
+                    }
+
+                    Array.Copy(paths, at, paths, at + 1, end - at);
+                }
+
+                paths[at] = path;
+                Count++;
+            }
+
+            internal FSTPath<T> PollFirst()
+            {
+                if (Count == 0)
+                {
+                    return null;
+                }
+
+                FSTPath<T> path = paths[first];
+                paths[first] = null;
+                Count--;
+                first = Count == 0 ? 0 : first + 1;
+                return path;
+            }
+
+            internal void RemoveLast()
+            {
+                Count--;
+                paths[first + Count] = null;
+            }
+        }
+
         /// <summary>
         /// Creates an unbounded TopNSearcher
         /// </summary>
@@ -174,7 +250,7 @@ public sealed class Util
             this.maxQueueDepth = maxQueueDepth;
             this.comparator = comparator;
             this.pathComparator = pathComparator;
-            queue = new TreeSet<FSTPath<T>>(pathComparator);
+            queue = new PathQueue(pathComparator);
         }
 
         // If back plus this arc is competitive then add to queue:
@@ -182,10 +258,9 @@ public sealed class Util
         {
             if (Asserts.Enabled && !(queue != null))
                 throw new InvalidOperationException("queue!=null");
-            T output = fst.Outputs.Add(path.Output, path.Arc.Output);
-            if (queue.Count() == maxQueueDepth)
+            if (queue.Count == maxQueueDepth)
             {
-                FSTPath<T> bottom = queue.Last();
+                FSTPath<T> bottom = queue.Last;
                 int comp = pathComparator.Compare(path, bottom);
                 if (comp > 0)
                 {
@@ -215,13 +290,14 @@ public sealed class Util
             IntsRefBuilder newInput = new IntsRefBuilder();
             newInput.CopyInts(path.Input.Get());
             newInput.Append(path.Arc.Label);
+            T output = fst.Outputs.Add(path.Output, path.Arc.Output);
             FSTPath<T> newPath = path.NewPath(output, newInput);
             if (AcceptPartialPath(newPath))
             {
                 queue.Add(newPath);
-                if (queue.Count() == maxQueueDepth + 1)
+                if (queue.Count == maxQueueDepth + 1)
                 {
-                    queue.PollLast();
+                    queue.RemoveLast();
                 }
             }
         }
@@ -319,6 +395,17 @@ public sealed class Util
                 // For each input letter:
                 while (true)
                 {
+                    if (fst.ReadOnlyTargetArc(path.Arc, fstReader))
+                    {
+                        path.Input.Append(path.Arc.Label);
+                        if (AcceptPartialPath(path) == false)
+                        {
+                            break;
+                        }
+
+                        continue;
+                    }
+
                     fst.ReadFirstTargetArc(path.Arc, path.Arc, fstReader);
                     // For each arc leaving this node:
                     bool foundZero = false;

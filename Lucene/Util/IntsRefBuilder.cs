@@ -73,7 +73,10 @@ public class IntsRefBuilder
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual void Grow(int newLength)
     {
-        @ref.Ints = ArrayUtil.Grow(@ref.Ints, newLength);
+        if (@ref.Ints.Length < newLength)
+        {
+            @ref.Ints = ArrayUtil.Grow(@ref.Ints, newLength);
+        }
     }
 
     /// <summary>

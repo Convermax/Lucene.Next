@@ -780,6 +780,51 @@ public sealed partial class FST<T> : FST, IAccountable
         }
     }
 
+    /// <summary>
+    /// Goes on to the arc that leaves the target of <c>arc</c>, if it is the only one, has no output, and no input ends before it. So are most
+    /// nodes of long inputs. Otherwise it returns false, and the arc is what it was. Not in Java.
+    /// </summary>
+    internal bool ReadOnlyTargetArc(Arc<T> arc, FST.BytesReader @in)
+    {
+        if (arc.IsFinal)
+        {
+            return false;
+        }
+
+        @in.Position = arc.target;
+        byte flags = @in.ReadByte();
+        if ((flags & ~BitTargetNext) != BitLastArc)
+        {
+            return false;
+        }
+
+        arc.nodeFlags = arc.flags = flags;
+        arc.bytesPerArc = 0;
+        arc.label = ReadLabel(@in);
+        T noOutput = Outputs.NoOutput;
+        if (arc.output != noOutput)
+        {
+            arc.output = noOutput;
+        }
+
+        if (arc.nextFinalOutput != noOutput)
+        {
+            arc.nextFinalOutput = noOutput;
+        }
+
+        if (flags == BitLastArc)
+        {
+            arc.target = ReadUnpackedNodeTarget(@in);
+            arc.nextArc = @in.Position;
+        }
+        else
+        {
+            arc.target = arc.nextArc = @in.Position;
+        }
+
+        return true;
+    }
+
     private void ReadFirstArcInfo(long nodeAddress, Arc<T> arc, FST.BytesReader @in)
     {
         @in.Position = nodeAddress;
