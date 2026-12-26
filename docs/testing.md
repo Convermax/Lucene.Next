@@ -30,7 +30,7 @@ Built with `-p:LucenePackage=<version>` they test that package instead of the ch
 dotnet tools/port/index-check.cs java <jdk 25> <lucene checkout> <empty folder>
 ```
 
-compiles Java's core, facets, queries, memory and highlighter from the checkout, which has to be at the commit we mirror, and lets both write and read. Each writes 6,000 documents with every kind of field, once plain, once sorted, compressed and merged into one file, with deletions and updated values, plus 2,000 faceted documents (taxonomy, sorted-set, ranges, drill sideways and associations) and 30 multi-sentence documents for highlighting and `MemoryIndex` (English, German, French and CJK). Then each reads both indexes: every term, position, payload, value, point, vector, stored field, facet result, highlighted passage (unified, fast vector, match and original highlighters) and `MemoryIndex` score goes into the output, and 33 queries are asked in four orders. All 1,203 lines have to be the same, whoever wrote and whoever reads. Only the scores of quantized vectors may differ in the last digit between the two indexes, because the order in which floats are added up depends on the processor, in Java too.
+compiles Java's core, facets, queries, memory, highlighter, join and grouping from the checkout, which has to be at the commit we mirror, and lets both write and read. Each writes 6,000 documents with every kind of field, once plain, once sorted, compressed and merged into one file, with deletions and updated values, plus 2,000 faceted documents (taxonomy, sorted-set, ranges, drill sideways and associations), 30 multi-sentence documents for highlighting and `MemoryIndex` (English, German, French and CJK), and ~200 parent-child blocks with deletes and updates for block joins, query-time joins, grouping and grouped facets. Then each reads both indexes: every term, position, payload, value, point, vector, stored field, facet result, highlighted passage (unified, fast vector, match and original highlighters), `MemoryIndex` score, join result and group result goes into the output, and 33 queries are asked in four orders. All 1,475 lines have to be the same, whoever wrote and whoever reads. Only the scores of quantized vectors may differ in the last digit between the two indexes, because the order in which floats are added up depends on the processor, in Java too.
 
 Run it after a change to a codec, to a stand-in that reads or writes files, and before a release. It takes half a minute. On a server ([workspace.md](workspace.md)), with the JDK in `out/java/jdk` and the sources in `out/java/src`:
 
@@ -38,13 +38,13 @@ Run it after a change to a codec, to a stand-in that reads or writes files, and 
 bash tools/port/server.sh run <name> 'dotnet tools/port/index-check.cs java /out/java/jdk /out/java/src /out/index'
 ```
 
-`git -C <lucene checkout> archive <commit> lucene/core/src lucene/facet/src lucene/queries/src lucene/memory/src lucene/highlighter/src` gives the sources. When the mirrored commit changes, renew them and delete `out/index`.
+`git -C <lucene checkout> archive <commit> lucene/core/src lucene/facet/src lucene/queries/src lucene/memory/src lucene/highlighter/src lucene/join/src lucene/grouping/src` gives the sources. When the mirrored commit changes, renew them and delete `out/index`.
 
 `index-check analyze <file>` gives the checksum of the tokens that `StandardAnalyzer` makes of a file of texts, in both languages (`IndexCheck analyze`).
 
 ## The ported tests
 
-Ten projects, 14,600 tests and more. They run as plain programs, one process per class, so that a class that hangs costs only its own time.
+Twelve projects, 14,790 tests and more. They run as plain programs, one process per class, so that a class that hangs costs only its own time.
 
 ```
 dotnet build Lucene.sln -c Release
@@ -53,6 +53,8 @@ node tools/port/run-tests.mjs compare tools/port/baseline/Lucene.Tests.tsv .tmp/
 ```
 
 The first build takes up to five minutes. With 9 jobs on a quiet machine `Lucene.Tests` takes about 8 minutes, all eight projects about 12, and twice that beside somebody else's work. The runner prints one line at the end; until then `<out>.tsv.log` grows, which also holds the failure texts. `--filter <regex>` picks classes by name.
+
+`dotnet tools/port/find-lost-tests.cs . <lucene checkout> [commit]` checks that every Java `@Test` and `test*` method in the ported modules is discovered by the corresponding built Release test project (asked via `-list methods`), with intentional exclusions and renames listed in the tool.
 
 Tests that were skipped are in `<out>.tsv.skipped`, each with its reason.
 

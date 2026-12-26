@@ -23,6 +23,8 @@ New:
 - Facets, Java's module of that name: taxonomies, sorted sets, ranges, ranges on ranges, facet sets, associations and drill sideways. The namespaces are `Lucene.Facet`, `Lucene.Facet.Ranges`, `Lucene.Facet.SortedSet`, `Lucene.Facet.Taxonomy` and `Lucene.Facet.Taxonomy.Directories`. Where every document has a value, hits are counted many at a time: taxonomies and sorted sets in two fifths of the time Java takes, ranges in a fifth.
 - Highlighters, Java's module `highlighter`: the unified one in `Lucene.Search.UHighlight`, which takes half the time Java takes, and the older ones in `Lucene.Search.VectorHighlight`, `Lucene.Search.MatchHighlight` and `Lucene.Search.Highlight`.
 - `MemoryIndex`, Java's module `memory`: an index of a single document, to ask it queries. In `Lucene.Index.Memory`.
+- Joins, Java's module `join`: parent-child block joins (including kNN diversifying queries) and query-time joins by terms, points and global ordinals, in `Lucene.Search.Join`.
+- Grouping, Java's module `grouping`: multi-pass and single-pass block grouping, group selectors by term, value source or numeric range, and concurrent grouped faceting, in `Lucene.Search.Grouping`.
 
 Faster:
 

@@ -62,6 +62,14 @@ For programs that move here from Lucene.Net 4.8. What does not compile is easily
 | `memoryIndex.AddField(name, stream, boost)` | Without the boost. It takes doc values and points too, and several threads may search it after `Freeze()` |
 | Words and sentences as ICU finds them | As the JDK 25 finds them, without a dictionary, so Thai is not taken apart |
 
+## Joins and grouping
+
+| In 4.8 | Now |
+| --- | --- |
+| `FixedBitSetCachingWrapperFilter` and `ToParentBlockJoinCollector` | `QueryBitSetProducer` (`IBitSetProducer`, weak reader keys). `ToParentBlockJoinCollector` is gone; use `ToParentBlockJoinQuery`, `ParentChildrenBlockJoinQuery`, or `BlockGroupingCollector` |
+| `JoinUtil.CreateJoinQuery` | Takes `multipleValuesPerDocument` (or an `OrdinalMap` overload for global ordinals) and `ScoreMode` |
+| `TermFirstPassGroupingCollector`, `TermSecondPassGroupingCollector`, `TermAllGroupsCollector`, `TermAllGroupHeadsCollector`, `Function*` | Generic collectors parameterized by a `GroupSelector<T>` (`TermGroupSelector`, `ValueSourceGroupSelector`, `DoubleRangeGroupSelector`, `LongRangeGroupSelector`), or `GroupingSearch`; `*CollectorManager` variants support concurrent search |
+
 ## Checking a move
 
 Tests that compare the new version with itself find none of this. Ask the old and the new version the same questions and compare the answers, on real data: [port/STATUS.md](port/STATUS.md) has the result of such a comparison. The same goes for speed. Measured against its own earlier versions a program only got faster; measured against the one with 4.8 it turned out to be slower.
