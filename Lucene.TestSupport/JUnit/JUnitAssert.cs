@@ -81,7 +81,7 @@ public class JUnitAssert
         var blist = b.ToList();
         for (var i = 0; i < a.Count; i++)
         {
-            Assert.True(alist[i].Equals(blist[i]));
+            Assert.True(SameValue(alist[i], blist[i]));
         }
     }
 
@@ -218,24 +218,45 @@ public class JUnitAssert
 
     public static void AssertEquals(string? message, float a, float b, float precision)
     {
-        WithMessage(message, () => Assert.Equal(a, b, precision));
+        if (FloatUtils.Compare(a, b) == 0)
+            return;
+        WithMessage(message, () =>
+        {
+            if (precision < 0)
+                Assert.Equal(a, b);
+            else
+                Assert.Equal(a, b, precision);
+        });
     }
 
     public static void AssertEquals(string? message, double a, double b, double precision)
     {
-        WithMessage(message, () => Assert.Equal(a, b, precision));
+        if (DoubleUtils.Compare(a, b) == 0)
+            return;
+        WithMessage(message, () =>
+        {
+            if (precision < 0)
+                Assert.Equal(a, b);
+            else
+                Assert.Equal(a, b, precision);
+        });
     }
 
     public static void AssertEquals(float a, float b, float precision)
     {
-        Assert.Equal(a, b, precision);
+        if (FloatUtils.Compare(a, b) == 0)
+            return;
+        if (precision < 0)
+            Assert.Equal(a, b);
+        else
+            Assert.Equal(a, b, precision);
     }
 
     public static void AssertEquals(float a, float? b, float precision)
     {
         if (b is null)
             Assert.Fail();
-        Assert.Equal(a, b.Value, precision);
+        AssertEquals(a, b.Value, precision);
     }
 
     public static void AssertEquals(int a, int b, int precision)
@@ -245,7 +266,12 @@ public class JUnitAssert
 
     public static void AssertEquals(double a, double b, double precision)
     {
-        Assert.Equal(a, b, precision);
+        if (DoubleUtils.Compare(a, b) == 0)
+            return;
+        if (precision < 0)
+            Assert.Equal(a, b);
+        else
+            Assert.Equal(a, b, precision);
     }
 
     public static void AssertNotEquals<T>(T a, T b)
