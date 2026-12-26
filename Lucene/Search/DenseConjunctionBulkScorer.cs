@@ -57,14 +57,14 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
     // we're erring on the conservative side.
     internal static readonly int DensityThresholdInverse = (sizeof(long) * 8) / 2;
     private readonly int maxDoc;
-    private readonly IList<DisiWrapper> iterators;
+    private readonly List<DisiWrapper> iterators;
     private readonly SimpleScorable scorable;
     private readonly FixedBitSet windowMatches = new FixedBitSet(WindowSize);
     private readonly FixedBitSet clauseWindowMatches = new FixedBitSet(WindowSize);
-    private readonly IList<DisiWrapper> windowClauses = new List<DisiWrapper>();
+    private readonly List<DisiWrapper> windowClauses = new List<DisiWrapper>();
     // Reused by the leap-frog path.
-    private readonly IList<DocIdSetIterator> windowApproximations = new List<DocIdSetIterator>();
-    private readonly IList<TwoPhaseIterator> windowTwoPhases = new List<TwoPhaseIterator>();
+    private readonly List<DocIdSetIterator> windowApproximations = new List<DocIdSetIterator>();
+    private readonly List<TwoPhaseIterator> windowTwoPhases = new List<TwoPhaseIterator>();
     internal static DenseConjunctionBulkScorer Of(IList<Scorer> filters, int maxDoc, float constantScore)
     {
         IList<DocIdSetIterator> iterators = new List<DocIdSetIterator>();
@@ -117,7 +117,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
     public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         collector.SetScorer(scorable);
-        IList<DisiWrapper> iterators = this.iterators;
+        List<DisiWrapper> iterators = this.iterators;
         if (collector.GetCompetitiveIterator() != null)
         {
             iterators = new List<DisiWrapper>(iterators);
@@ -172,7 +172,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         }
     }
 
-    private int ScoreWindow(ILeafCollector collector, IBits acceptDocs, IList<DisiWrapper> iterators, int min, int max)
+    private int ScoreWindow(ILeafCollector collector, IBits acceptDocs, List<DisiWrapper> iterators, int min, int max)
     {
         // Advance all iterators to the first doc that is greater than or equal to min. This is
         // important as this is the only place where we can take advantage of a large gap between
@@ -273,7 +273,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         return bitsetWindowMax;
     }
 
-    private void ScoreWindowUsingBitSet(ILeafCollector collector, IBits acceptDocs, IList<DisiWrapper> iterators, int windowBase, int windowMax)
+    private void ScoreWindowUsingBitSet(ILeafCollector collector, IBits acceptDocs, List<DisiWrapper> iterators, int windowBase, int windowMax)
     {
         if (Asserts.Enabled && !(windowMax > windowBase))
             throw new InvalidOperationException("windowMax>windowBase");
@@ -391,7 +391,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
     // Confirm two-phase matches() only on docs that survived every approximation, without
     // materializing a window bit set. Cheaper than the bit-set path for sparse windows with a
     // skippable two-phase clause (see scoreWindow).
-    private static void ScoreWindowUsingLeapFrog(ILeafCollector collector, IBits acceptDocs, IList<DocIdSetIterator> approximations, IList<TwoPhaseIterator> twoPhases, int min, int max)
+    private static void ScoreWindowUsingLeapFrog(ILeafCollector collector, IBits acceptDocs, List<DocIdSetIterator> approximations, List<TwoPhaseIterator> twoPhases, int min, int max)
     {
         if (Asserts.Enabled && !(twoPhases.Count > 0))
             throw new InvalidOperationException("twoPhases.Count>0");
