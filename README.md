@@ -112,37 +112,63 @@ Coming from Lucene.NET 4.8? Most names are the same. [This page](https://github.
 
 ## Speed
 
-All three indexed the same 200,000 made-up products and were asked for the same twenty best hits, in turn, on one core of a Linux server. Microseconds, less is better:
+All three indexed the same 200,000 made-up products and were asked the same, in turn, on one core of a Linux server. Microseconds, less is better, the fastest in bold:
 
 | | Java Lucene | Lucene.Next | Lucene.NET 4.8 |
 | --- | ---: | ---: | ---: |
-| Indexing a document | 22 | 16 | 22 |
-| Merging, per document | 3.6 | 2.2 | 7.2 |
-| A rare word | 2.6 | 2.4 | 5.4 |
-| A frequent word | 49 | 34 | 345 |
-| Three words, all required | 44 | 33 | 174 |
-| Five words, any of them | 99 | 82 | 1,012 |
-| A phrase | 393 | 232 | 729 |
-| Words that start with a text | 507 | 443 | 3,184 |
-| A word with a typo | 74 | 52 | 120 |
-| A price range | 16 | 12 | 60 |
-| A frequent word within a price range | 220 | 120 | 619 |
-| A frequent word, sorted by price | 57 | 46 | 1,448 |
-| A frequent word, sorted by brand | 249 | 97 | 1,331 |
-| Counting what two words match | 39 | 34 | 548 |
-| A price range without an index on it | 49 | 4.3 | 2,726 |
-| The hits of a frequent word, counted by brand and category | 791 | 272 | 1,656 |
-| ... counted by five price ranges | 647 | 124 | 2,554 |
-| Loading twenty stored documents | 239 | 132 | 495 |
-| The twenty nearest vectors | 20 | 20 | n/a |
+| **Writing** | | | |
+| Indexing a document | 21 | **18** | 24 |
+| ... with eight threads on six cores | 6.6 | **5.0** | 8.2 |
+| Merging, per document | **2.2** | 2.4 | 8.6 |
+| ... where one in eight has a vector | **10** | 12 | n/a |
+| ... where the index is sorted | **2.4** | 5.7 | n/a |
+| Adding a document and finding it at once | 577 | 580 | **357** |
+| Opening an index | **126** | 266 | 597 |
+| **Finding the best twenty** | | | |
+| A rare word | 2.6 | **2.4** | 5.4 |
+| A frequent word | 49 | **34** | 345 |
+| A frequent and a rare word, both required | **7.8** | 8.4 | 41 |
+| Three words, all required | 44 | **33** | 174 |
+| Five words, any of them | 99 | **82** | 1,012 |
+| Five hundred words, any of them | **537** | 592 | 2,136 |
+| A phrase | 393 | **232** | 729 |
+| Two words near each other, as spans | **565** | 711 | 1,348 |
+| Words that start with a text | 507 | **443** | 3,184 |
+| Words with a wildcard in the middle | **1,783** | 2,555 | 2,017 |
+| A regular expression | **2,417** | 3,240 | 4,030 |
+| A word with a typo | 74 | **52** | 120 |
+| A price range | 16 | **12** | 60 |
+| A frequent word within a price range | 220 | **120** | 619 |
+| A frequent word, sorted by price | 57 | **46** | 1,448 |
+| A frequent word, sorted by brand | 249 | **97** | 1,331 |
+| A frequent word, its score multiplied by a field | **595** | **599** | 1,881 |
+| The twenty nearest vectors | **20** | **20** | n/a |
+| **Counting, grouping, showing** | | | |
+| Counting what one word matches | **0.7** | 0.9 | 220 |
+| Counting what two words match | 39 | **34** | 548 |
+| A price range without an index on it | 49 | **4.3** | 2,726 |
+| The hits of a frequent word, counted by brand and category | 791 | **272** | 1,656 |
+| ... counted by five price ranges | 647 | **124** | 2,554 |
+| ... the best one of each of twenty brands | 1,097 | **751** | 2,293 |
+| Loading twenty stored documents | 239 | **132** | 495 |
+| Highlighting in twenty texts | 769 | **317** | 1,275 |
+| **Walking through everything** | | | |
+| Every number of a field | **157** | 209 | 1,994 |
+| Every text of a field, by its number | **119** | 208 | 1,750 |
+| Every match of the words that start with a text, with its score | 4,445 | 4,126 | **2,868** |
+| **Beside the search** | | | |
+| Parsing a query | **2.8** | 4.3 | 8.4 |
+| The first answer of a new process, in milliseconds | 242 | 204 | **127** |
 
-Lucene.Next is what will be 11.0.0-beta.3; beta.2 was still slower than Java at most searches. Java Lucene is the commit that it mirrors, on Java 25. Lucene.NET is 4.8.0-beta00018, with `MMapDirectory` or `NIOFSDirectory`, whichever is faster. Both .NET libraries ran on .NET 11.
+**Java is still faster** at merging, above all of sorted indexes, at wildcards, regular expressions, spans and hundreds of words at once, at opening an index, at parsing a query, and where a program reads a value for every document. **Lucene.NET 4.8 is the fastest** at finding a document that was just added, at the first answer of a new process, and where a program asks for every match of many words with its score.
 
-Where the time of a search is spent, Lucene.Next takes documents by the block and not one by one as Java does. The hits and their scores are the same.
+Java Lucene is the commit that Lucene.Next mirrors, on Java 25. Lucene.NET is 4.8.0-beta00018, with `MMapDirectory` or `NIOFSDirectory`, whichever is faster. Both .NET libraries ran on .NET 11. Measured in December 2026.
 
-Most of the distance to 4.8 is what Lucene has learned since. Then it looked at every match; now it skips those that cannot get among the best twenty, and stops counting at a thousand. Lucene.NET does not stand still either: its sources of December 2026, not released yet, need 3 to 51 percent less time than beta00018 for what the table lists.
+Where the time of a usual search is spent, Lucene.Next takes documents by the block and not one by one as Java does. The hits and their scores are the same.
 
-[docs/port/STATUS.md](https://github.com/Convermax/Lucene.Next/blob/main/docs/port/STATUS.md#side-by-side-with-java-and-lucenenet-48) has more searches, those that are slower here, and a comparison of the vector search with usearch. [docs/performance.md](https://github.com/Convermax/Lucene.Next/blob/main/docs/performance.md) says how to repeat the measurement, and how a program gets the most out of the library.
+Most of the distance to 4.8 is what Lucene has learned since. Then it looked at every match; now it skips those that cannot get among the best twenty, and stops counting at a thousand. Lucene.NET does not stand still either: its sources of December 2026, not released yet, need 3 to 51 percent less time than beta00018 where we measured both.
+
+[docs/port/STATUS.md](https://github.com/Convermax/Lucene.Next/blob/main/docs/port/STATUS.md#side-by-side-with-java-and-lucenenet-48) has more of these, eight searches at once, and a comparison of the vector search with usearch. [docs/performance.md](https://github.com/Convermax/Lucene.Next/blob/main/docs/performance.md) says how to repeat the measurement, and how a program gets the most out of the library.
 
 ## How we know that it works
 
