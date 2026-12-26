@@ -11,8 +11,8 @@ namespace Lucene.Index;
 /// Segments are traditionally flushed by:
 /// </para>
 /// <list type="bullet">
-/// <item><description>RAM consumption - configured via <see cref="IndexWriterConfig.RAMBufferSizeMB"/></description></item>
-/// <item><description>Number of RAM resident documents - configured via <see cref="IndexWriterConfig.MaxBufferedDocs"/></description></item>
+/// <item><description>RAM consumption - configured via <see cref="LiveIndexWriterConfig.RAMBufferSizeMB"/></description></item>
+/// <item><description>Number of RAM resident documents - configured via <see cref="LiveIndexWriterConfig.MaxBufferedDocs"/></description></item>
 /// </list>
 /// <para>
 /// <see cref="IndexWriter"/> consults the provided <see cref="FlushPolicy"/> to control the flushing process.

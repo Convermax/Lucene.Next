@@ -40,7 +40,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// Returns a IndexReader reading the index in the given Directory
     /// </summary>
     /// <param name="directory">the index directory</param>
-    /// <param name="executorService">used to open segment readers in parallel</param>
+    /// <param name="scheduler">used to open segment readers in parallel</param>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     public static DirectoryReader Open(Directory directory, TaskScheduler scheduler)
     {
@@ -71,7 +71,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     ///     time-based indices this is usually a descending sort on timestamp). In this case <c>leafSorter</c> should sort leaves according to this sort criteria. Providing leafSorter allows
     ///     to speed up this particular type of sort queries by early terminating while iterating
     ///     through segments and segments' documents.</param>
-    /// <param name="executorService">used to open segment readers in parallel</param>
+    /// <param name="scheduler">used to open segment readers in parallel</param>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     public static DirectoryReader Open(Directory directory, IComparer<LeafReader> leafSorter, TaskScheduler scheduler)
     {
@@ -125,7 +125,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// Expert: returns an IndexReader reading the index in the given <see cref="IndexCommit"/>.
     /// </summary>
     /// <param name="commit">the commit point to open</param>
-    /// <param name="executorService">used to open segment readers in parallel</param>
+    /// <param name="scheduler">used to open segment readers in parallel</param>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     public static DirectoryReader Open(IndexCommit commit, TaskScheduler scheduler)
     {
@@ -168,7 +168,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     ///     time-based indices, this is usually a descending sort on timestamp). In this case <c>leafSorter</c> should sort leaves according to this sort criteria. Providing leafSorter allows
     ///     to speed up this particular type of sort queries by early terminating while iterating
     ///     through segments and segments' documents</param>
-    /// <param name="executorService">used to open segment readers in parallel</param>
+    /// <param name="scheduler">used to open segment readers in parallel</param>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     public static DirectoryReader Open(IndexCommit commit, int minSupportedMajorVersion, IComparer<LeafReader> leafSorter, TaskScheduler scheduler)
     {
@@ -279,7 +279,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// resources (RAM, file descriptors, CPU time) will be consumed.
     /// </para>
     /// <para>
-    /// For lower latency on reopening a reader, you should call <see cref="IndexWriterConfig.MergedSegmentWarmer"/> to pre-warm a newly merged segment before it's
+    /// For lower latency on reopening a reader, you should call <see cref="LiveIndexWriterConfig.MergedSegmentWarmer"/> to pre-warm a newly merged segment before it's
     /// committed to the index. This is important for minimizing index-to-search delay after a large
     /// merge.
     /// </para>
@@ -326,7 +326,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// resources (RAM, file descriptors, CPU time) will be consumed.
     /// </para>
     /// <para>
-    /// For lower latency on reopening a reader, you should call <see cref="IndexWriterConfig.MergedSegmentWarmer"/> to pre-warm a newly merged segment before it's
+    /// For lower latency on reopening a reader, you should call <see cref="LiveIndexWriterConfig.MergedSegmentWarmer"/> to pre-warm a newly merged segment before it's
     /// committed to the index. This is important for minimizing index-to-search delay after a large
     /// merge.
     /// </para>
@@ -342,7 +342,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <returns>DirectoryReader that covers entire index plus all changes made so far by this
     ///     IndexWriter instance, or null if there are no new changes</returns>
     /// <param name="writer">The IndexWriter to open from</param>
-    /// <param name="executorService">used to open segment readers in parallel</param>
+    /// <param name="scheduler">used to open segment readers in parallel</param>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, IndexWriter writer, TaskScheduler scheduler)
@@ -381,7 +381,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     ///     so that they will be applied in the future. Applying deletes can be costly, so if your app
     ///     can tolerate deleted documents being returned you might gain some performance by passing
     ///     false.</param>
-    /// <param name="executorService">used to open segment readers in parallel</param>
+    /// <param name="scheduler">used to open segment readers in parallel</param>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     /// <seealso cref="OpenIfChanged(DirectoryReader, IndexWriter)"/>

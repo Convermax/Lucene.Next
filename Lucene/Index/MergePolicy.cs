@@ -361,7 +361,7 @@ public abstract class MergePolicy
         /// </summary>
         /// <param name="reader">The reader to reorder.</param>
         /// <param name="dir">The <see cref="Directory"/> of the index, which may be used to create temporary files.</param>
-        /// <param name="executor">An executor that can be used to parallelize the reordering logic. May be
+        /// <param name="scheduler">An executor that can be used to parallelize the reordering logic. May be
         ///     <c>null</c> if no concurrency is supported.</param>
         /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
         public virtual Sorter.DocMap Reorder(CodecReader reader, Directory dir, TaskScheduler scheduler)

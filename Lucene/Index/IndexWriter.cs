@@ -46,8 +46,8 @@ namespace Lucene.Index;
 /// <para>
 /// These changes are buffered in memory and periodically flushed to the <see cref="Directory"/> (during
 /// the above method calls). A flush is triggered when there are enough added documents since the
-/// last flush. Flushing is triggered either by RAM usage of the documents (see <see cref="IndexWriterConfig.RAMBufferSizeMB"/>) or the number of added documents (see <see cref="IndexWriterConfig.MaxBufferedDocs"/>). The default is to flush when RAM usage hits <see cref="IndexWriterConfig.DefaultRamBufferSizeMb"/> MB. For best indexing speed you should flush by RAM
-/// usage with a large RAM buffer. In contrast to the other flush options <see cref="IndexWriterConfig.RAMBufferSizeMB"/> and <see cref="IndexWriterConfig.MaxBufferedDocs"/>,
+/// last flush. Flushing is triggered either by RAM usage of the documents (see <see cref="LiveIndexWriterConfig.RAMBufferSizeMB"/>) or the number of added documents (see <see cref="LiveIndexWriterConfig.MaxBufferedDocs"/>). The default is to flush when RAM usage hits <see cref="IndexWriterConfig.DefaultRamBufferSizeMb"/> MB. For best indexing speed you should flush by RAM
+/// usage with a large RAM buffer. In contrast to the other flush options <see cref="LiveIndexWriterConfig.RAMBufferSizeMB"/> and <see cref="LiveIndexWriterConfig.MaxBufferedDocs"/>,
 /// deleted terms won't trigger a segment flush. Note that flushing just moves the internal buffered
 /// state in IndexWriter into the index, but these changes are not visible to IndexReader until
 /// either <c>Commit()</c> or <c>Dispose</c> is called. A flush may also trigger one or more
@@ -433,7 +433,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     /// resources (RAM, file descriptors, CPU time) will be consumed.
     /// </para>
     /// <para>
-    /// For lower latency on reopening a reader, you should call <see cref="IndexWriterConfig.MergedSegmentWarmer"/> to pre-warm a newly merged segment before it's
+    /// For lower latency on reopening a reader, you should call <see cref="LiveIndexWriterConfig.MergedSegmentWarmer"/> to pre-warm a newly merged segment before it's
     /// committed to the index. This is important for minimizing index-to-search delay after a large
     /// merge.
     /// </para>
