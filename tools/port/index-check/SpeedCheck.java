@@ -329,7 +329,8 @@ public class SpeedCheck {
         if (places.docID() < i) places.advance(i);
         if (places.docID() == i) doc.add(new KnnFloatVectorField("vector", vectors.vectorValue(places.index()).clone()));
       }
-      made[i] = doc;
+      // in the order in which speed-check.cs adds them too, not in that of an index that is sorted
+      made[Integer.parseInt(was.get("id"))] = doc;
     }
     for (String name : new String[] {"index again, first run", "index again", "index again", "index again", "index again"}) {
       Path other = Path.of(path + ".again");

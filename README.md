@@ -119,7 +119,7 @@ All three indexed the same 200,000 made-up products and were asked the same, in 
 | ... with eight threads on six cores | 6.6 | **5.0** | 8.2 |
 | Merging, per document | **2.2** | 2.4 | 8.6 |
 | ... where one in eight has a vector | **10** | 12 | n/a |
-| ... where the index is sorted | **2.4** | 5.7 | n/a |
+| ... where the index is sorted | 16 | **5.7** | n/a |
 | Adding a document and finding it at once | 577 | 580 | **357** |
 | Opening an index | **126** | 266 | 597 |
 | **Finding the best twenty** | | | |
@@ -158,7 +158,7 @@ All three indexed the same 200,000 made-up products and were asked the same, in 
 | Parsing a query | **2.8** | 4.3 | 8.4 |
 | The first answer of a new process, in milliseconds | 242 | 204 | **127** |
 
-**Java is still faster** at merging, above all of sorted indexes, at wildcards, regular expressions, spans and hundreds of words at once, at opening an index, at parsing a query, and where a program reads a value for every document. **Lucene.NET 4.8 is the fastest** at finding a document that was just added, at the first answer of a new process, and where a program asks for every match of many words with its score.
+**Java is still faster** at merging, unless the index is sorted, at wildcards, regular expressions, spans and hundreds of words at once, at opening an index, at parsing a query, and where a program reads a value for every document. **Lucene.NET 4.8 is the fastest** at finding a document that was just added, at the first answer of a new process, and where a program asks for every match of many words with its score.
 
 Java Lucene is the commit that Lucene.Next mirrors, on Java 25. Lucene.NET is 4.8.0-beta00018, with `MMapDirectory` or `NIOFSDirectory`, whichever is faster. Both .NET libraries ran on .NET 11. Measured in December 2026.
 
