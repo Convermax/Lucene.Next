@@ -43,6 +43,16 @@ For programs that move here from Lucene.Net 4.8. What does not compile is easily
 | `StandardAnalyzer` leaves out English stop words | It leaves out none unless they are passed |
 | `SortingMergePolicy`, `SortingAtomicReader` | `IndexWriterConfig.IndexSort`. The field needs the same type of doc values in every document |
 
+## Facets
+
+| In 4.8 | Now |
+| --- | --- |
+| `Lucene.Net.Facet.Range`, `Lucene.Net.Facet.Taxonomy.Directory` | `Lucene.Facet.Ranges`, `Lucene.Facet.Taxonomy.Directories` |
+| `FacetsCollector.Search(...)` | `FacetsCollectorManager.Search(...)` or `searcher.Search(query, new FacetsCollectorManager())` |
+| `TaxonomyFacetSumIntAssociations`, `TaxonomyFacetSumFloatAssociations`, `TaxonomyFacetSumValueSource` | `TaxonomyFacetIntAssociations` / `TaxonomyFacetFloatAssociations` with `AssociationAggregationFunction.Sum` or `Max` (and `DoubleValuesSource`) |
+| `RangeFacetCounts.GetTopChildren` returns all ranges in constructor order | Returns top-N ranges ordered by count; use `GetAllChildren` for constructor order |
+| `DefaultSortedSetDocValuesReaderState(reader, field)` | Pass `FacetsConfig` too for hierarchical or multi-valued dimensions (`RequireDimCount`), or they are silently treated as flat |
+
 ## Checking a move
 
 Tests that compare the new version with itself find none of this. Ask the old and the new version the same questions and compare the answers, on real data: [port/STATUS.md](port/STATUS.md) has the result of such a comparison. The same goes for speed. Measured against its own earlier versions a program only got faster; measured against the one with 4.8 it turned out to be slower.

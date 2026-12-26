@@ -30,7 +30,7 @@ Built with `-p:LucenePackage=<version>` they test that package instead of the ch
 dotnet tools/port/index-check.cs java <jdk 25> <lucene checkout> <empty folder>
 ```
 
-compiles Java's core from the checkout, which has to be at the commit we mirror, and lets both write and read. Each writes 6,000 documents with every kind of field, once plain, once sorted, compressed and merged into one file, with deletions and updated values. Then each reads both indexes: every term, position, payload, value, point, vector and stored field goes into a checksum, and 33 queries are asked in four orders. All 477 lines have to be the same, whoever wrote and whoever reads. Only the scores of quantized vectors may differ in the last digit between the two indexes, because the order in which floats are added up depends on the processor, in Java too.
+compiles Java's core and facets from the checkout, which has to be at the commit we mirror, and lets both write and read. Each writes 6,000 documents with every kind of field, once plain, once sorted, compressed and merged into one file, with deletions and updated values, plus 2,000 faceted documents (taxonomy, sorted-set, ranges, drill sideways and associations). Then each reads both indexes: every term, position, payload, value, point, vector, stored field and facet result goes into the output, and 33 queries are asked in four orders. All 680 lines have to be the same, whoever wrote and whoever reads. Only the scores of quantized vectors may differ in the last digit between the two indexes, because the order in which floats are added up depends on the processor, in Java too.
 
 Run it after a change to a codec, to a stand-in that reads or writes files, and before a release. It takes half a minute. On a server ([workspace.md](workspace.md)), with the JDK in `out/java/jdk` and the sources in `out/java/src`:
 
@@ -38,13 +38,13 @@ Run it after a change to a codec, to a stand-in that reads or writes files, and 
 bash tools/port/server.sh run <name> 'dotnet tools/port/index-check.cs java /out/java/jdk /out/java/src /out/index'
 ```
 
-`git -C <lucene checkout> archive <commit> lucene/core/src` gives the sources. When the mirrored commit changes, renew them and delete `out/index`.
+`git -C <lucene checkout> archive <commit> lucene/core/src lucene/facet/src` gives the sources. When the mirrored commit changes, renew them and delete `out/index`.
 
 `index-check analyze <file>` gives the checksum of the tokens that `StandardAnalyzer` makes of a file of texts, in both languages (`IndexCheck analyze`).
 
 ## The ported tests
 
-Seven projects, 10,000 tests and more. They run as plain programs, one process per class, so that a class that hangs costs only its own time.
+Eight projects, 13,000 tests and more. They run as plain programs, one process per class, so that a class that hangs costs only its own time.
 
 ```
 dotnet build Lucene.sln -c Release
@@ -52,11 +52,11 @@ node tools/port/run-tests.mjs run . Lucene.Tests .tmp/run/Lucene.Tests.tsv --job
 node tools/port/run-tests.mjs compare tools/port/baseline/Lucene.Tests.tsv .tmp/run/Lucene.Tests.tsv
 ```
 
-The first build takes up to five minutes. With 9 jobs on a quiet machine `Lucene.Tests` takes about 8 minutes, all seven projects about 12, and twice that beside somebody else's work. The runner prints one line at the end; until then `<out>.tsv.log` grows, which also holds the failure texts. `--filter <regex>` picks classes by name.
+The first build takes up to five minutes. With 9 jobs on a quiet machine `Lucene.Tests` takes about 8 minutes, all eight projects about 12, and twice that beside somebody else's work. The runner prints one line at the end; until then `<out>.tsv.log` grows, which also holds the failure texts. `--filter <regex>` picks classes by name.
 
 Tests that were skipped are in `<out>.tsv.skipped`, each with its reason.
 
-**How much to run.** After a change: the gate, and the classes that test what you touched. All of `Lucene.Tests` only when the change is in something that much of the library uses. All seven projects before a release, and after a change to a stand-in in `Lucene.Support`: they have callers where you do not expect them.
+**How much to run.** After a change: the gate, and the classes that test what you touched. All of `Lucene.Tests` only when the change is in something that much of the library uses. All eight projects before a release, and after a change to a stand-in in `Lucene.Support`: they have callers where you do not expect them.
 
 **Hardly any test fails, and one or two do at random.** A total says nothing; `compare` does. The baseline lists every test that failed in at least one of several runs of the same code, so what `compare` calls worse deserves a look. When your change makes tests pass, or fail for a reason you accept, run the project three times, `merge` the runs into a new baseline and commit it with the change:
 
@@ -128,7 +128,7 @@ A reason that the Java does not have hides something, and so does a `Skip = "...
 
 ### On Linux
 
-`bash tools/port/server.sh sync <name>` and `... tests <name>` build a commit on a Linux server, run all seven projects there in about nine minutes and compare them with the baseline ([workspace.md](workspace.md)). In Docker on this machine:
+`bash tools/port/server.sh sync <name>` and `... tests <name>` build a commit on a Linux server, run all eight projects there in about nine minutes and compare them with the baseline ([workspace.md](workspace.md)). In Docker on this machine:
 
 ```
 export MSYS_NO_PATHCONV=1
@@ -143,7 +143,7 @@ docker rm -f lucene-linux-tests
 
 ### On GitHub
 
-`.github/workflows/build.yml` does all of this for every pull request and every push to `main`: the build without a warning, the seven projects and both gate programs on Linux and Windows, the two comparisons with Java, `tidy.cs` and the package. It takes about a quarter of an hour. What the runner wrote, and the package, are at the end of the page of the run.
+`.github/workflows/build.yml` does all of this for every pull request and every push to `main`: the build without a warning, the eight projects and both gate programs on Linux and Windows, the two comparisons with Java, `tidy.cs` and the package. It takes about a quarter of an hour. What the runner wrote, and the package, are at the end of the page of the run.
 
 ## Judging a failure
 

@@ -19,11 +19,12 @@ Lucene.Next follows the line of Java Lucene that is going to be version 11, comm
 - **Text.** BM25 ranking, phrases, prefixes, wildcards, fuzzy words, regular expressions, intervals and spans. Analyzers for some forty languages, synonyms, word delimiters, Hunspell. The query parsers of Java: classic, complex phrase, flexible, simple, surround and XML.
 - **Vectors.** Nearest neighbours by HNSW graphs, over floats, 16-bit floats or bytes, with filters, and quantized to 8, 7, 4, 2 or 1 bits if you like. Distances are computed with SIMD.
 - **Numbers, dates and places.** Ranges, sorting, geo points and shapes, and indexes that are sorted themselves.
+- **Facets.** Taxonomy, sorted-set, numeric range, range-on-range, facet sets, associations and drill sideways.
 - **While you write.** Many threads add documents, and new ones can be searched before they are committed. When a commit returns, it is on the disk.
 - **Files that Java reads.** An index from Java Lucene at the same commit opens here, and the other way round.
 - **At home in .NET.** `reader.MaxDoc`, `ICollector` and `Occur.Must`, not `maxDoc()`, `Collector` and `MUST`. One package, with documentation and symbols, and a single dependency, Microsoft's `System.IO.Hashing`.
 
-Not in it, among others: Java's modules for facets, joins, grouping, highlighting, suggestions, expressions and monitoring, the analyzers with large dictionaries (Kuromoji, Nori, Smart Chinese), and `backward-codecs`, which reads the indexes of older versions.
+Not in it, among others: Java's modules for joins, grouping, highlighting, suggestions, expressions and monitoring, the analyzers with large dictionaries (Kuromoji, Nori, Smart Chinese), and `backward-codecs`, which reads the indexes of older versions.
 
 ## Getting started
 
@@ -96,7 +97,8 @@ The example needs 11.0.0-beta.2 or newer. beta.1 still had the names of Java, su
 | Ported from | Java `branch_11x`, December 2026 | Java 4.8 |
 | Runs on | .NET 11 | .NET 8 and 6, .NET Standard 2.0 and 2.1, .NET Framework 4.6.2 |
 | Vector search | Yes | No |
-| Facets, joins, highlighting, suggestions | No | Yes |
+| Facets | Yes | Yes |
+| Joins, highlighting, suggestions | No | Yes |
 | Index files | Those of Java 11 | Those of Java 4.8 |
 
 Take Lucene.NET if you need one of its modules, an older .NET, or a project with a foundation behind it. Take Lucene.Next if you want what Lucene has learned since 2014 and can live with a beta.
@@ -136,7 +138,7 @@ Most of the distance to 4.8 is what Lucene has learned since. Then it looked at 
 ## How we know that it works
 
 - **Java's own tests** are ported with the code: more than 13,000 run on Windows and Linux.
-- **Java itself.** Both libraries write the same documents and read each other's index. Every term, position, value, vector and stored field has to agree, and so do the hits of 33 queries.
+- **Java itself.** Both libraries write the same documents and read each other's index. Every term, position, value, vector, stored field and facet count has to agree, and so do the hits of 33 queries.
 - **Brute force.** Random documents are searched with thirteen kinds of queries, and the hits compared with an answer that was worked out the slow way.
 - **The JDK.** Some of its classes had to be rebuilt for the port. 800,000 calls to them are compared with JDK 21.
 

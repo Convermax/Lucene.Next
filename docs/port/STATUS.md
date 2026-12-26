@@ -6,9 +6,9 @@ Updated 2026-12-26.
 | --- | --- |
 | Mirrors Java at | `02ea8d1dd88` of `branch_11x`, 2026-12-22 (before 11.0), with 22 changes ahead of it |
 | Runs on | `net11.0` |
-| Tests, on Linux | 13,055 of 13,522 pass, 467 are skipped; at night 3,521 more pass and none fails. One fails now and then, for which .NET is to blame |
+| Tests, on Windows | 13,359 of 13,836 pass, 477 are skipped (8 projects); on Linux before facets: 13,055 of 13,522 pass, 467 skipped; at night 3,521 more pass and none fails. One fails now and then, for which .NET is to blame |
 | `query-check`, 12 seeds, on Windows and Linux | 10,405 of 10,405 |
-| Against Java's own Lucene | Each reads the index of the other: same terms, values and hits, 477 checksums ([../testing.md](../testing.md)) |
+| Against Java's own Lucene | Each reads the index of the other: same terms, values, hits and facet counts, 680 lines ([../testing.md](../testing.md)) |
 | Published | `Lucene.Next` 11.0.0-beta.2, on 2026-12-26 |
 
 ## What the build leaves out
@@ -22,7 +22,7 @@ Whole modules that are not ported: [README.md](README.md), "Not ported".
 
 ## Tests
 
-60 s per test, with `run-tests.mjs`, on 2026-12-25 on Linux, with "Decode the documents of a range with vectors".
+60 s per test, with `run-tests.mjs`, on 2026-12-25 on Linux (with "Decode the documents of a range with vectors"). `Lucene.Tests.Facet` ran on 2026-12-26 on Windows (150 s per class; 13,359 of 13,836 pass across all 8 projects there, 0 failed).
 
 | Project | Tests | Pass | Skipped |
 | --- | --- | --- | --- |
@@ -32,6 +32,7 @@ Whole modules that are not ported: [README.md](README.md), "Not ported".
 | `Lucene.Tests.TestFramework` | 554 | 529 | 25 |
 | `Lucene.Tests.Queries` | 538 | 533 | 5 |
 | `Lucene.Tests.QueryParser` | 506 | 505 | 1 |
+| `Lucene.Tests.Facet` | 314 | 308 | 6 |
 | `Lucene.Tests.Misc` | 191 | 184 | 7 |
 
 One test fails in every second or third run, and will: `TestIndexWriter.TestThreadInterruptDeadlock`. .NET interrupts a thread that waits for a `lock`, Java never does. See [../java-to-csharp.md](../java-to-csharp.md), "Different on purpose".
@@ -231,7 +232,7 @@ This was with `NIOFSDirectory`; `MMapDirectory` takes another 5 to 18 percent of
 
 ## The ledger
 
-Done. 315 Java commits touched a ported module between the base and the pin, about 34,000 changed library lines without the generated ones. 296 are ported with their tests, 17 are skipped because they touch nothing we build, 2 cancel each other out.
+Done. 320 Java commits touched a ported module between the base and the pin (315 before `facet`, 5 for `facet`), about 34,500 changed library lines without the generated ones. 301 are ported with their tests, 17 are skipped because they touch nothing we build, 2 cancel each other out.
 
 The last two regenerate the Snowball stemmers and add an analyzer on top of them. `tools/port/snowball2cs.cs` translates what Java's generator wrote, so nobody needs Snowball itself. All 39 stemmers were compared with Java's: 10.4 million words, no difference. Our earlier ones, from Snowball's generator for C#, had stemmed 69 of 280,000 English words differently, "international" among them.
 
@@ -241,7 +242,7 @@ New with it: merges that write several segments, incremental doc-values updates,
 
 ## Ahead of Java
 
-On 2026-12-24 every open issue and pull request of Java Lucene got a verdict, with the commits that only Java's `main` has and the open items of Lucene.NET: 2,872 rows in [upstream.tsv](upstream.tsv). 2,373 are nothing for us, 291 we have or never had the problem, 182 wait for Java or for a measurement. 26 rows stand for 22 changes we made before Java. [upstream.md](upstream.md) says how to keep it up.
+On 2026-12-24 every open issue and pull request of Java Lucene got a verdict, with the commits that only Java's `main` has and the open items of Lucene.NET: 2,873 rows in [upstream.tsv](upstream.tsv) (76 facet rows re-judged on 2026-12-26 after porting `Lucene.Facet`). 2,339 are nothing for us, 297 we have or never had the problem, 208 wait for Java or for a measurement, 3 are marked `take` (none ported yet). 26 rows stand for 22 changes we made before Java. [upstream.md](upstream.md) says how to keep it up.
 
 What they mean for a program:
 

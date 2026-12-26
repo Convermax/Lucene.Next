@@ -8,6 +8,7 @@ Goal: a C# Lucene that follows current Java Lucene, and for which catching up wi
 | [delta.tsv](delta.tsv) | The ledger: every commit of the Java branch we mirror, with its status |
 | [upstream.md](upstream.md) | Following Java from week to week, and taking its changes before it does |
 | [upstream.tsv](upstream.tsv) | The log for that: every open issue and pull request of Java Lucene, with our verdict |
+| [new-module.md](new-module.md) | How to port another module of Java Lucene |
 
 [AGENTS.md](../../AGENTS.md) lists the pages on how the code works, how to test it and how to chase a bug. Read [../java-to-csharp.md](../java-to-csharp.md) before you port anything.
 
@@ -41,7 +42,7 @@ It helps to have the Java at both ends as folders: `0be06f9fe01`, which the code
 
 ## Not ported
 
-`backward-codecs` (reading indexes written by older versions), `facet`, `join`, `highlighter`, `suggest`, `grouping`, `sandbox`, `expressions`, `memory`, `monitor`, `spatial*`, `replicator`. Nobody here has needed them. Without `backward-codecs` a codec change means reindexing. Parts of the ported modules are left out of the build too: [STATUS.md](STATUS.md) lists them.
+`backward-codecs` (reading indexes written by older versions), `join`, `highlighter`, `suggest`, `grouping`, `sandbox`, `expressions`, `memory`, `monitor`, `spatial*`, `replicator`. Nobody here has needed them. Without `backward-codecs` a codec change means reindexing. Parts of the ported modules are left out of the build too: [STATUS.md](STATUS.md) lists them.
 
 ## Faults elsewhere
 
