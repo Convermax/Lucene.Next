@@ -761,7 +761,20 @@ public class IndexSearcher
         ILeafCollector leafCollector;
         try
         {
-            leafCollector = collector.GetLeafCollector(ctx);
+            if (collector.GetType() == typeof(TotalHitCountCollector))
+            {
+                TotalHitCountCollector counter = (TotalHitCountCollector)collector;
+                if (counter.CountWithoutCollecting(ctx))
+                {
+                    return;
+                }
+
+                leafCollector = counter.CreateLeafCollector();
+            }
+            else
+            {
+                leafCollector = collector.GetLeafCollector(ctx);
+            }
         }
         catch (CollectionTerminatedException)
         {

@@ -25,17 +25,28 @@ public class TotalHitCountCollector : ICollector
 
     public virtual ILeafCollector GetLeafCollector(LeafReaderContext context)
     {
-        int leafCount = weight == null ? -1 : weight.Count(context);
-        if (leafCount != -1)
+        if (CountWithoutCollecting(context))
         {
-            totalHits += leafCount;
             throw new CollectionTerminatedException();
         }
 
         return CreateLeafCollector();
     }
 
-    protected ILeafCollector CreateLeafCollector()
+    // Whether the query knew the number of hits in the segment. IndexSearcher asks here first, because an exception takes longer in .NET than the count
+    internal bool CountWithoutCollecting(LeafReaderContext context)
+    {
+        int leafCount = weight == null ? -1 : weight.Count(context);
+        if (leafCount == -1)
+        {
+            return false;
+        }
+
+        totalHits += leafCount;
+        return true;
+    }
+
+    protected internal ILeafCollector CreateLeafCollector()
     {
         return new AnonymousLeafCollector(this);
     }
