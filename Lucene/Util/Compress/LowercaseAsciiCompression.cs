@@ -1,3 +1,4 @@
+using System.Numerics;
 using Lucene.Store;
 
 namespace Lucene.Util.Compress;
@@ -138,14 +139,32 @@ public sealed class LowercaseAsciiCompression
         int compressedLen = len - saved;
         // 1. Copy the packed bytes
         @in.ReadBytes(@out, 0, compressedLen);
-        // 2. Restore the leading 2 bits of each packed byte into whole bytes
-        for (int i = 0; i < saved; ++i)
+        // 2. Restore the leading 2 bits of each packed byte into whole bytes. Java's compiler vectorizes this loop and the next one
+        int i = 0;
+        for (var leading = new Vector<byte>(0xC0); i <= saved - Vector<byte>.Count; i += Vector<byte>.Count)
+        {
+            // what is shifted stays within its byte
+            Vector<ushort> bits45 = (new Vector<byte>(@out, i) & leading).As<byte, ushort>() >>> 2;
+            Vector<ushort> bits23 = (new Vector<byte>(@out, saved + i) & leading).As<byte, ushort>() >>> 4;
+            Vector<ushort> bits01 = (new Vector<byte>(@out, (saved << 1) + i) & leading).As<byte, ushort>() >>> 6;
+            (bits45 | bits23 | bits01).As<ushort, byte>().CopyTo(@out, compressedLen + i);
+        }
+
+        for (; i < saved; ++i)
         {
             @out[compressedLen + i] = (byte)(((@out[i] & 0xC0) >>> 2) | ((@out[saved + i] & 0xC0) >>> 4) | ((@out[(saved << 1) + i] & 0xC0) >>> 6));
         }
 
         // 3. Move back to the original range. This loop gets auto-vectorized on JDK13+.
-        for (int j = 0; j < len; ++j)
+        int j = 0;
+        for (var bit5 = new Vector<byte>(0x20); j <= len - Vector<byte>.Count; j += Vector<byte>.Count)
+        {
+            var b = new Vector<byte>(@out, j);
+            Vector<byte> upper = b & bit5;
+            (((b & new Vector<byte>(0x1F)) | bit5 | (upper + upper)) - Vector<byte>.One).CopyTo(@out, j);
+        }
+
+        for (; j < len; ++j)
         {
             byte b = @out[j];
             @out[j] = (byte)(((b & 0x1F) | 0x20 | ((b & 0x20) << 1)) - 1);
