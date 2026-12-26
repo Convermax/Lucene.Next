@@ -23,7 +23,7 @@ Commits that regenerate the Snowball stemmers are not ported by hand: `tools/por
 ## Catching up with newer Java
 
 1. `git fetch` in the Java checkout, and choose the new pin: a release tag, or the tip of `branch_11x`.
-2. `dotnet tools/port/delta.cs <lucene> 0be06f9fe01 <new pin>` appends the new commits to the ledger.
+2. `dotnet tools/port/delta.cs <lucene> c98e08ec1ea <new pin>` appends the new commits to the ledger.
 3. Port them in order, as below.
 4. Change the pin in [AGENTS.md](../../AGENTS.md), [README.md](../../README.md), `.github/workflows/build.yml`, [../workspace.md](../workspace.md), [STATUS.md](STATUS.md) and on this page, run the full round ([../testing.md](../testing.md)) and renew the baseline.
 
@@ -38,7 +38,7 @@ Commits that regenerate the Snowball stemmers are not ported by hand: `tools/por
 5. Run the gate and the affected test classes, and compare with the baseline ([../testing.md](../testing.md)).
 6. In the same commit set the row's `status` in [delta.tsv](delta.tsv) (`todo`, `ported`, `skipped`, `reverted`), with a reason in `note` for the last two. A commit and its later revert are both marked `reverted`, and neither is ported.
 
-It helps to have the Java at both ends as folders: `0be06f9fe01`, which the code was converted from in June 2026, and `02ea8d1dd88`, what it mirrors now. [../workspace.md](../workspace.md) says how to extract them.
+It helps to have the Java at both ends as folders: `c98e08ec1ea`, which the code was converted from in June 2026, and `02ea8d1dd88`, what it mirrors now. [../workspace.md](../workspace.md) says how to extract them.
 
 ## Not ported
 

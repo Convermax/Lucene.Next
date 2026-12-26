@@ -65,7 +65,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         // Verify start == pq.size() returns empty with a non-empty collector
         HashedDocValuesDiversifiedCollector populated = new HashedDocValuesDiversifiedCollector(numResults, 15, "artist");
         Weight w = searcher.CreateWeight(searcher.Rewrite(GetTestQuery()), ScoreMode.Complete, 1F);
-        foreach (LeafReaderContext ctx in reader.Leaves)
+        foreach (LeafReaderContext ctx in searcher.IndexReader.Leaves)
         {
             ILeafCollector lc = populated.GetLeafCollector(ctx);
             BulkScorer bs = w.GetBulkScorer(ctx);

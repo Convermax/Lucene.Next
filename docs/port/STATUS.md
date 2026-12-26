@@ -232,7 +232,7 @@ This was with `NIOFSDirectory`; `MMapDirectory` takes another 5 to 18 percent of
 
 ## The ledger
 
-Done. 320 Java commits touched a ported module between the base and the pin (315 before `facet`, 5 for `facet`), about 34,500 changed library lines without the generated ones. 301 are ported with their tests, 17 are skipped because they touch nothing we build, 2 cancel each other out.
+Done. 322 Java commits touched a ported module between the base and the pin (317 before `facet`, 5 for `facet`), about 34,500 changed library lines without the generated ones. 303 are ported with their tests, 17 are skipped because they touch nothing we build, 2 cancel each other out.
 
 The last two regenerate the Snowball stemmers and add an analyzer on top of them. `tools/port/snowball2cs.cs` translates what Java's generator wrote, so nobody needs Snowball itself. All 39 stemmers were compared with Java's: 10.4 million words, no difference. Our earlier ones, from Snowball's generator for C#, had stemmed 69 of 280,000 English words differently, "international" among them.
 
