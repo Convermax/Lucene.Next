@@ -28,10 +28,15 @@ public interface IRandomVectorScorer
     /// <returns>the maximum scored value of any node, or Float.NegativeInfinity if numNodes == 0.</returns>
     float BulkScore(int[] nodes, float[] scores, int numNodes)
     {
+        return DefaultBulkScore(this, nodes, scores, numNodes);
+    }
+
+    internal static float DefaultBulkScore(IRandomVectorScorer scorer, int[] nodes, float[] scores, int numNodes)
+    {
         float max = float.NegativeInfinity;
         for (int i = 0; i < numNodes; i++)
         {
-            scores[i] = Score(nodes[i]);
+            scores[i] = scorer.Score(nodes[i]);
             max = Math.Max(max, scores[i]);
         }
 

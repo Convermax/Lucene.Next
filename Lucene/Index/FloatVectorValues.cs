@@ -66,6 +66,11 @@ public abstract class FloatVectorValues : KnnVectorValues
     public override VectorEncoding Encoding => VectorEncoding.Float32;
 
     /// <summary>
+    /// Whether <see cref="GetVectorValue"/> gives an array for each vector that stays as it is, and not one that the next call writes to again.
+    /// </summary>
+    internal virtual bool HasArrays => false;
+
+    /// <summary>
     /// Creates a <see cref="FloatVectorValues"/> from a list of float arrays.
     /// </summary>
     /// <param name="vectors">the list of float arrays</param>
@@ -81,6 +86,8 @@ public abstract class FloatVectorValues : KnnVectorValues
         public override int Count => vectors.Count;
 
         public override int Dimension => dim;
+
+        internal override bool HasArrays => true;
 
         public override float[] GetVectorValue(int targetOrd)
         {

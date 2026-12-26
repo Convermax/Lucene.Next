@@ -41,6 +41,7 @@ HotSpot makes one loop of an iterator, the values behind it and whoever counts o
 | `BKDReader` | Goes to both children of a node, compares each value of a leaf | In one dimension looks for the ends of the range | `TestEstimateOfRanges` |
 | `Automaton`, `RunAutomaton` | Sorts transitions in their array, by merges in place | Sorts them as values, groups them by counting | The tests of Java |
 | `TermVectorsBlock`, `DocIDMerger`, `LZ4` | In a sorted merge decodes a block again for each document | Decodes it once | `TestFastLZ4InOneLoop` |
+| `FloatsInMemory` | Compares a vector that is being indexed with one other after the other, and four at a time only in mapped files | Four at a time in both | `TestFloatsInMemory` |
 | `Lucene.Facet`: `DocBlocks`, `FacetsCollector`, `LongRangeCounter` | One document, its values one by one | A thousand documents, all their ordinals | `TestFacetsByBlock` |
 
 ## Against Java's own Lucene, and Lucene.NET 4.8
@@ -93,6 +94,7 @@ To compare how fast they index, leave out the vectors, which 4.8 does not have: 
 Tried, measured and dropped:
 
 - **Finding the first of several clauses with vectors** instead of a heap. The processor cannot load eight numbers at once right after one of them was written, and waits every time.
+- **Asking a block of postings that is a bit set for one document without decoding it.** When a rare word leads, most blocks of the other one are decoded for nothing. But decoding is not what takes the time there.
 - **A quicker `NextDoc()` for values that every document has.** It costs what it costs to read back the document it has just written, about six cycles. Java keeps it in a register and needs four. Whoever has the document in a variable calls `Advance(doc + 1)`, or takes many with `LongValues`.
 
 Not true any more, now that both are done with vectors: that scoring a stretch of postings at once does not pay, and that a block of postings that is a bit set should not be made an array before it is walked.

@@ -34,6 +34,7 @@ Faster:
 - Queries that give every document the same score, such as ranges and "all documents": what cannot get among the best hits any more is only counted, not collected. All documents of an index with 200,000 take less than a microsecond.
 - Price ranges and the like over points: a third less time.
 - Small searches: a rare word takes a third less time and half the memory.
+- Indexing vectors of floats: a sixth less time.
 - Counting the documents that have a field: at once also where some are deleted, if all of a segment had it.
 
 Repaired:

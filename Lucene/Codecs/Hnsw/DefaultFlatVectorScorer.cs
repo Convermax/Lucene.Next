@@ -148,8 +148,15 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
             return new AnonymousAbstractUpdateableRandomVectorScorer1(vectors, this, vector);
         }
 
-        private sealed class AnonymousAbstractUpdateableRandomVectorScorer1 : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
+        private sealed class AnonymousAbstractUpdateableRandomVectorScorer1 : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer, IUpdateableRandomVectorScorer
         {
+            private readonly FloatsInMemory inMemory;
+
+            public float BulkScore(int[] nodes, float[] scores, int numNodes)
+            {
+                return inMemory != null ? inMemory.BulkScore(nodes, scores, numNodes) : IRandomVectorScorer.DefaultBulkScore(this, nodes, scores, numNodes);
+            }
+
             public override float Score(int node)
             {
                 return this.pclass.similarityFunction.Compare(vector, this.pclass.targetVectors.GetVectorValue(node));
@@ -166,6 +173,7 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
             {
                 this.pclass = pclass;
                 this.vector = vector;
+                inMemory = pclass.targetVectors.HasArrays ? new FloatsInMemory(pclass.similarityFunction, pclass.targetVectors, vector) : null;
             }
         }
 
@@ -226,16 +234,23 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
     /// <summary>
     /// A <see cref="IRandomVectorScorer"/> for float vectors.
     /// </summary>
-    private class FloatVectorScorer : IRandomVectorScorer.AbstractRandomVectorScorer
+    private class FloatVectorScorer : IRandomVectorScorer.AbstractRandomVectorScorer, IRandomVectorScorer
     {
         private readonly FloatVectorValues values;
         private readonly float[] query;
         private readonly VectorSimilarityFunction similarityFunction;
+        private readonly FloatsInMemory inMemory;
         public FloatVectorScorer(FloatVectorValues values, float[] query, VectorSimilarityFunction similarityFunction) : base(values)
         {
             this.values = values;
             this.query = query;
             this.similarityFunction = similarityFunction;
+            inMemory = values.HasArrays ? new FloatsInMemory(similarityFunction, values, query) : null;
+        }
+
+        public float BulkScore(int[] nodes, float[] scores, int numNodes)
+        {
+            return inMemory != null ? inMemory.BulkScore(nodes, scores, numNodes) : IRandomVectorScorer.DefaultBulkScore(this, nodes, scores, numNodes);
         }
 
         public override float Score(int node)

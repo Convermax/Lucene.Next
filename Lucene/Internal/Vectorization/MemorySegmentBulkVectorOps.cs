@@ -40,7 +40,7 @@ internal static class MemorySegmentBulkVectorOps
             return SimdVectorUtilSupport.DotProduct(data.Get<float>(q, elementCount), data.Get<float>(d, elementCount));
         }
 
-        private static void DotProductBulkImpl(ReadOnlySpan<float> q, ReadOnlySpan<float> d1, ReadOnlySpan<float> d2, ReadOnlySpan<float> d3, ReadOnlySpan<float> d4, float[] scores)
+        internal static void DotProductBulkImpl(ReadOnlySpan<float> q, ReadOnlySpan<float> d1, ReadOnlySpan<float> d2, ReadOnlySpan<float> d3, ReadOnlySpan<float> d4, float[] scores)
         {
             ref float q0 = ref MemoryMarshal.GetReference(q);
             ref float d10 = ref MemoryMarshal.GetReference(d1);
@@ -120,7 +120,7 @@ internal static class MemorySegmentBulkVectorOps
             return SimdVectorUtilSupport.Cosine(data.Get<float>(q, elementCount), data.Get<float>(d, elementCount));
         }
 
-        private static void CosineBulkImpl(ReadOnlySpan<float> q, ReadOnlySpan<float> d1, ReadOnlySpan<float> d2, ReadOnlySpan<float> d3, ReadOnlySpan<float> d4, float[] scores)
+        internal static void CosineBulkImpl(ReadOnlySpan<float> q, ReadOnlySpan<float> d1, ReadOnlySpan<float> d2, ReadOnlySpan<float> d3, ReadOnlySpan<float> d4, float[] scores)
         {
             ref float q0 = ref MemoryMarshal.GetReference(q);
             ref float d10 = ref MemoryMarshal.GetReference(d1);
@@ -205,7 +205,7 @@ internal static class MemorySegmentBulkVectorOps
             return SimdVectorUtilSupport.SquareDistance(data.Get<float>(q, elementCount), data.Get<float>(d, elementCount));
         }
 
-        private static void SqrDistanceBulkImpl(ReadOnlySpan<float> q, ReadOnlySpan<float> d1, ReadOnlySpan<float> d2, ReadOnlySpan<float> d3, ReadOnlySpan<float> d4, float[] scores)
+        internal static void SqrDistanceBulkImpl(ReadOnlySpan<float> q, ReadOnlySpan<float> d1, ReadOnlySpan<float> d2, ReadOnlySpan<float> d3, ReadOnlySpan<float> d4, float[] scores)
         {
             ref float q0 = ref MemoryMarshal.GetReference(q);
             ref float d10 = ref MemoryMarshal.GetReference(d1);
