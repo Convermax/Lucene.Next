@@ -60,8 +60,11 @@ public class SecondPassGroupingCollector<T> : SimpleCollector
         }
 
         totalGroupedHitCount++;
-        T value = groupSelector.CurrentValue();
-        groupReducer.Collect(value, doc);
+        int number = groupSelector.CurrentNumber;
+        if (number < 0 || groupReducer.CollectNumbered(number, doc) == false)
+        {
+            groupReducer.Collect(groupSelector.CurrentValue(), doc);
+        }
     }
 
     protected override void DoSetNextReader(LeafReaderContext readerContext)

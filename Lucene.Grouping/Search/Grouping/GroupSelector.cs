@@ -73,6 +73,10 @@ public abstract class GroupSelector<T> : GroupSelector
     /// <returns>a copy of the group value of the current document</returns>
     public abstract T CopyValue();
 
+    // The number of the current group: the same for the same value until SetGroups is called, from then on its place among the groups given,
+    // which leaves out the null group. -1 if the group has none, and whoever asks then looks for the value, as Java does for every document.
+    internal virtual int CurrentNumber => -1;
+
     /// <summary>
     /// <para>
     /// Set a restriction on the group values returned by this selector

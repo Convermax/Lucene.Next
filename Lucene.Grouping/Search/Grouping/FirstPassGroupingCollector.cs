@@ -1,4 +1,5 @@
 using Lucene.Index;
+using Lucene.Util;
 
 namespace Lucene.Search.Grouping;
 
@@ -28,6 +29,8 @@ public class FirstPassGroupingCollector<T> : SimpleCollector
     // Set once we reach topNGroups unique groups:
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     protected TreeSet<CollectedSearchGroup<T>> orderedGroups;
+    // the groups in groupMap whose selector numbers them, by their number
+    private CollectedSearchGroup<T>[] groupsByNumber = [];
 
     private int docBase;
     private int spareSlot;
@@ -194,7 +197,6 @@ public class FirstPassGroupingCollector<T> : SimpleCollector
         }
 
         GroupSelector<T>.State state = groupSelector.AdvanceTo(doc);
-        T groupValue = groupSelector.CurrentValue();
 
         // Skip documents without group field if option is enabled
         if (ignoreDocsWithoutGroupField && state == GroupSelector<T>.State.Skip)
@@ -202,7 +204,16 @@ public class FirstPassGroupingCollector<T> : SimpleCollector
             return;
         }
 
-        groupMap.TryGetValue(groupValue, out CollectedSearchGroup<T> group);
+        int number = groupSelector.CurrentNumber;
+        CollectedSearchGroup<T> group;
+        if (number < 0)
+        {
+            groupMap.TryGetValue(groupSelector.CurrentValue(), out group);
+        }
+        else
+        {
+            group = number < groupsByNumber.Length ? groupsByNumber[number] : null;
+        }
 
         if (group == null)
         {
@@ -235,7 +246,7 @@ public class FirstPassGroupingCollector<T> : SimpleCollector
                 fc.Copy(sg.comparatorSlot, doc);
             }
 
-            groupMap[sg.GroupValue] = sg;
+            AddGroup(sg);
 
             if (IsGroupMapFull == true)
             {
@@ -259,6 +270,10 @@ public class FirstPassGroupingCollector<T> : SimpleCollector
                 throw new InvalidOperationException("orderedGroups.Count==topNGroups-1");
 
             groupMap.Remove(bottomGroup.GroupValue);
+            if (bottomGroup.number >= 0)
+            {
+                groupsByNumber[bottomGroup.number] = null;
+            }
 
             // reuse the removed CollectedSearchGroup
             bottomGroup.GroupValue = groupSelector.CopyValue();
@@ -269,7 +284,7 @@ public class FirstPassGroupingCollector<T> : SimpleCollector
                 fc.Copy(bottomGroup.comparatorSlot, doc);
             }
 
-            groupMap[bottomGroup.GroupValue] = bottomGroup;
+            AddGroup(bottomGroup);
             orderedGroups.Add(bottomGroup);
             if (Asserts.Enabled && !(orderedGroups.Count == topNGroups))
                 throw new InvalidOperationException("orderedGroups.Count==topNGroups");
@@ -278,6 +293,17 @@ public class FirstPassGroupingCollector<T> : SimpleCollector
             {
                 fc.SetBottom(lastComparatorSlot);
             }
+        }
+    }
+
+    private void AddGroup(CollectedSearchGroup<T> group)
+    {
+        groupMap[group.GroupValue] = group;
+        group.number = groupSelector.CurrentNumber;
+        if (group.number >= 0)
+        {
+            groupsByNumber = ArrayUtil.Grow(groupsByNumber, group.number + 1);
+            groupsByNumber[group.number] = group;
         }
     }
 

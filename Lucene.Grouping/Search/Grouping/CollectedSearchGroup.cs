@@ -9,4 +9,5 @@ public class CollectedSearchGroup<T> : SearchGroup<T>
 {
     internal int topDoc;
     internal int comparatorSlot;
+    internal int number; // GroupSelector.CurrentNumber
 }

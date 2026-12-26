@@ -33,6 +33,9 @@ public abstract class GroupReducer<T>
     /// </summary>
     public abstract void SetScorer(Scorable scorer);
 
+    // As Collect, for the group of this GroupSelector.CurrentNumber. False if the reducer has to be given the value
+    internal virtual bool CollectNumbered(int number, int doc) => false;
+
     /// <summary>
     /// Called when the parent <see cref="SecondPassGroupingCollector{T}"/> moves to a new segment
     /// </summary>
@@ -42,6 +45,7 @@ public abstract class GroupReducer<T>
 public abstract class GroupReducer<T, C> : GroupReducer<T> where C : ICollector
 {
     private readonly Dictionary<NullableKey<T>, GroupCollector> groups = new Dictionary<NullableKey<T>, GroupCollector>();
+    private GroupCollector[] groupsByNumber;
 
     /// <summary>
     /// <para>
@@ -56,6 +60,12 @@ public abstract class GroupReducer<T, C> : GroupReducer<T> where C : ICollector
         foreach (SearchGroup<T> group in groups)
         {
             this.groups[group.GroupValue] = new GroupCollector(NewCollector());
+        }
+
+        // A reducer of somebody else may have a Collect of its own
+        if (GetType().Assembly == typeof(GroupReducer<T>).Assembly)
+        {
+            groupsByNumber = groups.Where(group => group.GroupValue != null).Select(group => this.groups[group.GroupValue]).Distinct().ToArray();
         }
     }
 
@@ -80,6 +90,17 @@ public abstract class GroupReducer<T, C> : GroupReducer<T> where C : ICollector
     {
         groups.TryGetValue(value, out GroupCollector collector);
         collector.leafCollector.Collect(doc);
+    }
+
+    internal override bool CollectNumbered(int number, int doc)
+    {
+        if (groupsByNumber == null)
+        {
+            return false;
+        }
+
+        groupsByNumber[number].leafCollector.Collect(doc);
+        return true;
     }
 
     /// <summary>

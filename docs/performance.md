@@ -44,6 +44,7 @@ HotSpot makes one loop of an iterator, the values behind it and whoever counts o
 | `TermVectorsBlock`, `DocIDMerger`, `LZ4` | In a sorted merge decodes a block again for each document | Decodes it once | `TestFastLZ4InOneLoop` |
 | `FloatsInMemory` | Compares a vector that is being indexed with one other after the other, and four at a time only in mapped files | Four at a time in both | `TestFloatsInMemory` |
 | `ReverseRandomAccessReader`, `PairOutputs`, `Util.TopNSearcher`, `FST.ReadOnlyTargetArc` | Reads an FST in a file byte by byte, and the only arc of a node like one of many; makes a new output for each arc of a path; has the open paths in a tree | 64 bytes at once; a node with a single arc, as most of a long input are, is a label; an arc without an output changes nothing; a sorted array | The tests of Java |
+| `Lucene.Grouping`: `TermGroupSelector`, `FirstPassGroupingCollector`, `GroupReducer` | Looks up the ordinal in a map and then the value of the group in another, for each document and in both passes | Groups have numbers, and what belongs to them lies in arrays | `TestGroupsByNumber` |
 | `Lucene.Facet`: `DocBlocks`, `FacetsCollector`, `LongRangeCounter` | One document, its values one by one | A thousand documents, all their ordinals | `TestFacetsByBlock` |
 
 ## Against Java's own Lucene, and Lucene.NET 4.8
