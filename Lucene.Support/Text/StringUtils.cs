@@ -127,8 +127,7 @@ public static class StringUtils
 
     public static string[] SplitRegex(this string str, string val)
     {
-        var regex = new Regex(val);
-        var match = regex.Match(str);
+        var match = Regex.Match(str, val);
         if (!match.Success)
             return [str];
 

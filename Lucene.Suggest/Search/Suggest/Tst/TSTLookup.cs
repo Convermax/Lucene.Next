@@ -110,7 +110,7 @@ public class TSTLookup : Lookup
         iterator = new SortedInputIterator(tempDir, tempFileNamePrefix, iterator, utf8SortedAsUTF16SortOrder);
         count = 0;
         List<string> tokens = new List<string>();
-        List<Number> vals = new List<Number>();
+        List<object> vals = new List<object>();
         BytesRef spare;
         CharsRefBuilder charsSpare = new CharsRefBuilder();
         while ((spare = iterator.Next()) != null)
@@ -224,7 +224,14 @@ public class TSTLookup : Lookup
     private static readonly byte HasToken = 0x08;
     private static readonly byte HasValue = 0x10;
 
-    private static long ToLongValue(object val) => val is Number n ? n.LongValue : Convert.ToInt64(val, CultureInfo.InvariantCulture);
+    private static long ToLongValue(object val) => val switch
+    {
+        long l => l,
+        int i => i,
+        double d => (long)d,
+        float f => (long)f,
+        _ => throw new InvalidCastException("not a number: " + val),
+    };
 
     // pre-order traversal
     private void ReadRecursively(DataInput @in, TernaryTreeNode node)
@@ -238,7 +245,7 @@ public class TSTLookup : Lookup
 
         if ((mask & HasValue) != 0)
         {
-            node.val = (Number)@in.ReadLong();
+            node.val = @in.ReadLong();
         }
 
         if ((mask & LoKid) != 0)

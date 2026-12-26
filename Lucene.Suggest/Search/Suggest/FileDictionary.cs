@@ -130,7 +130,7 @@ public class FileDictionary : IDictionary
             }
             else
             {
-                string[] fields = pclass.line.SplitJava(pclass.fieldDelimiter);
+                string[] fields = pclass.line.SplitRegex(pclass.fieldDelimiter);
                 if (fields.Length > 3)
                 {
                     throw new ArgumentException("More than 3 fields in one line");
@@ -176,7 +176,7 @@ public class FileDictionary : IDictionary
             pclass.line = pclass.@in.ReadLine();
             if (pclass.line != null)
             {
-                string[] fields = pclass.line.SplitJava(pclass.fieldDelimiter);
+                string[] fields = pclass.line.SplitRegex(pclass.fieldDelimiter);
                 if (fields.Length > 3)
                 {
                     throw new ArgumentException("More than 3 fields in one line");
@@ -236,9 +236,9 @@ public class FileDictionary : IDictionary
             {
                 curWeight = long.Parse(weight, CultureInfo.InvariantCulture);
             }
-            catch (FormatException)
+            catch (Exception e) when (e is FormatException or OverflowException)
             {
-                curWeight = (long)double.Parse(weight, CultureInfo.InvariantCulture);
+                curWeight = (long)double.Parse(weight, NumberStyles.Float, CultureInfo.InvariantCulture);
             }
         }
 
