@@ -50,4 +50,5 @@ What we found on the way and have not reported yet:
 
 - **.NET 11.0.1:** a thread that is interrupted in `Monitor.Wait` may come back without the lock, and `Thread.Join` may miss an interrupt ([../java-to-csharp.md](../java-to-csharp.md), "Stand-ins").
 - **Java Lucene, sloppy phrases** (#13520, an open question there): with a repeated word some matches count twice and others not at all. Our repair is in `SloppyPhraseMatcher`.
+- **Java Lucene, impacts without frequencies.** `termsEnum.impacts(PostingsEnum.NONE)` ends in a `NullPointerException` where a field has frequencies and a word is in 256 documents or more: `level0SerializedImpacts` is only made with `needsFreq`. Nothing in Lucene asks that way.
 - **Java Lucene, segments that are all but full.** Since #14998 the deletions of a segment with more than 2,147,482,624 documents cannot be written, because the offset in `Lucene90LiveDocsFormat.writeBits` overflows. And where a term is in all of the last 8,192 documents, `docIDRunEnd()` of its postings is -2,147,483,648 there, so `CheckIndex` calls the index broken. Java's own monster tests `testOverflow` and `test2BDocs` fail for them.

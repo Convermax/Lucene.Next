@@ -470,7 +470,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             {
                 // for dummy impacts
                 int capacity = 1;
-                if (needsFreq && blocks)
+                if (indexHasFreq && blocks)
                 {
                     capacity = Math.Max(this.pclass.maxNumImpactsAtLevel0, capacity);
                     capacity = Math.Max(this.pclass.maxNumImpactsAtLevel1, capacity);
