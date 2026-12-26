@@ -167,6 +167,7 @@ Known to do less, and accepted:
 - What is `final` in Java is not `sealed` here, so `TokenStream` does not check that token streams are final, and `TestAssertions` leaves that part out.
 - `DisiPriorityQueueN` has numbers in its heap, the document of each clause and its place, where Java has the clauses. So only the first clause may move on while it is in the heap, any other has to be added anew. Java's callers keep to that.
 - `BufferedIndexInput.DefaultBufferSize` is 4096, like .NET's own file buffers, not 1024.
+- A text that `IOUtils.GetDecodingReader` reads from a stream may begin with a byte order mark, which is dropped. In Java it stays, and the first word of such a list is one that nothing matches.
 - `ByteSlicePool` and `ByteSliceReader` are public, and `FST.Arc.Output` can be set, for programs that write an index of their own or walk over an FST themselves.
 - A test gets 60 seconds. One second, as it was, failed hundreds of sound tests.
 - `MemorySegmentIndexInput.BuildSlice` says "Already closed" when another thread closes the file at that very moment. Java lets a `NullPointerException` out. A search for vectors takes a slice for every query, so `writer-check vectors` met it.
