@@ -46,7 +46,7 @@ public sealed class GroupVIntUtil
 
     internal static readonly MemorySegment.Decoder decoder = Decode;
     // The caller made sure that the memory holds the longest possible encoding.
-    private static int Decode(ReadOnlySpan<byte> memory, int[] dst, int limit)
+    internal static int Decode(ReadOnlySpan<byte> memory, int[] dst, int limit)
     {
         int pos = 0;
         int i;

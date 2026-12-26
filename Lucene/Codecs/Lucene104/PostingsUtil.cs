@@ -1,5 +1,5 @@
+using Lucene.Internal.Vectorization;
 using Lucene.Store;
-using Lucene.Util;
 
 namespace Lucene.Codecs.Lucene104;
 
@@ -14,7 +14,14 @@ internal sealed class PostingsUtil
     /// </summary>
     internal static void ReadVIntBlock(IndexInput docIn, int[] docBuffer, int[] freqBuffer, int num, bool indexHasFreq, bool decodeFreq)
     {
-        GroupVIntUtil.ReadGroupVInts(docIn, docBuffer, num);
+        var bytes = new StreamedPostings(new PostingDecodingUtil(docIn));
+        ReadVIntBlock(ref bytes, docBuffer, freqBuffer, num, indexHasFreq, decodeFreq);
+    }
+
+    internal static void ReadVIntBlock<T>(ref T docIn, int[] docBuffer, int[] freqBuffer, int num, bool indexHasFreq, bool decodeFreq)
+        where T : IPostingsBytes, allows ref struct
+    {
+        docIn.ReadGroupVInts(docBuffer, num);
         if (indexHasFreq && decodeFreq)
         {
             for (int i = 0; i < num; ++i)

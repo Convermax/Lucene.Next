@@ -113,8 +113,24 @@ internal sealed class PForUtil
     /// </summary>
     internal void Decode(PostingDecodingUtil pdu, int[] ints)
     {
-        var @in = pdu.In;
-        int token = unchecked((int)(uint)@in.ReadByte());
+        if (pdu.In is MemorySegmentIndexInput.SingleSegmentImpl { curSegment: { } segment } mapped)
+        {
+            using MemorySegment.Access memory = segment.Open();
+            var bytes = new MappedPostings(memory, mapped.curPosition);
+            Decode(ref bytes, ints);
+            mapped.curPosition = bytes.Position;
+        }
+        else
+        {
+            var bytes = new StreamedPostings(pdu);
+            Decode(ref bytes, ints);
+        }
+    }
+
+    private void Decode<T>(ref T @in, int[] ints)
+        where T : IPostingsBytes, allows ref struct
+    {
+        int token = @in.ReadByte();
         int bitsPerValue = token & 0x1f;
         if (bitsPerValue == 0)
         {
@@ -122,7 +138,7 @@ internal sealed class PForUtil
         }
         else
         {
-            forUtil.Decode(bitsPerValue, pdu, ints);
+            forUtil.Decode(bitsPerValue, ref @in, ints);
         }
 
         int numExceptions = token >>> 5;
@@ -149,5 +165,18 @@ internal sealed class PForUtil
         {
             @in.SkipBytes(ForUtil.NumBytes(bitsPerValue) + (numExceptions << 1));
         }
+    }
+
+    internal static void Skip<T>(ref T @in)
+        where T : IPostingsBytes, allows ref struct
+    {
+        int token = @in.ReadByte();
+        int bitsPerValue = token & 0x1f;
+        if (bitsPerValue == 0)
+        {
+            @in.ReadVLong();
+        }
+
+        @in.Position += ForUtil.NumBytes(bitsPerValue) + (token >>> 5 << 1);
     }
 }

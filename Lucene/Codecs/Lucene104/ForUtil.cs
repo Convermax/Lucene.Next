@@ -184,7 +184,8 @@ public sealed class ForUtil
         return bitsPerValue << (BlockSizeLog2 - 3);
     }
 
-    internal static void DecodeSlow(int bitsPerValue, PostingDecodingUtil pdu, int[] tmp, int[] ints)
+    internal static void DecodeSlow<T>(int bitsPerValue, ref T pdu, int[] tmp, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         int numInts = bitsPerValue << 3;
         int mask = Masks32[bitsPerValue];
@@ -266,89 +267,99 @@ public sealed class ForUtil
     /// </summary>
     internal void Decode(int bitsPerValue, PostingDecodingUtil pdu, int[] ints)
     {
+        var bytes = new StreamedPostings(pdu);
+        Decode(bitsPerValue, ref bytes, ints);
+    }
+
+    internal void Decode<T>(int bitsPerValue, ref T pdu, int[] ints)
+        where T : IPostingsBytes, allows ref struct
+    {
         switch (bitsPerValue)
         {
             case 1:
-                Decode1(pdu, ints);
+                Decode1(ref pdu, ints);
                 Expand8(ints);
                 break;
             case 2:
-                Decode2(pdu, ints);
+                Decode2(ref pdu, ints);
                 Expand8(ints);
                 break;
             case 3:
-                Decode3(pdu, tmp, ints);
+                Decode3(ref pdu, tmp, ints);
                 Expand8(ints);
                 break;
             case 4:
-                Decode4(pdu, ints);
+                Decode4(ref pdu, ints);
                 Expand8(ints);
                 break;
             case 5:
-                Decode5(pdu, tmp, ints);
+                Decode5(ref pdu, tmp, ints);
                 Expand8(ints);
                 break;
             case 6:
-                Decode6(pdu, tmp, ints);
+                Decode6(ref pdu, tmp, ints);
                 Expand8(ints);
                 break;
             case 7:
-                Decode7(pdu, tmp, ints);
+                Decode7(ref pdu, tmp, ints);
                 Expand8(ints);
                 break;
             case 8:
-                Decode8(pdu, ints);
+                Decode8(ref pdu, ints);
                 Expand8(ints);
                 break;
             case 9:
-                Decode9(pdu, tmp, ints);
+                Decode9(ref pdu, tmp, ints);
                 Expand16(ints);
                 break;
             case 10:
-                Decode10(pdu, tmp, ints);
+                Decode10(ref pdu, tmp, ints);
                 Expand16(ints);
                 break;
             case 11:
-                Decode11(pdu, tmp, ints);
+                Decode11(ref pdu, tmp, ints);
                 Expand16(ints);
                 break;
             case 12:
-                Decode12(pdu, tmp, ints);
+                Decode12(ref pdu, tmp, ints);
                 Expand16(ints);
                 break;
             case 13:
-                Decode13(pdu, tmp, ints);
+                Decode13(ref pdu, tmp, ints);
                 Expand16(ints);
                 break;
             case 14:
-                Decode14(pdu, tmp, ints);
+                Decode14(ref pdu, tmp, ints);
                 Expand16(ints);
                 break;
             case 15:
-                Decode15(pdu, tmp, ints);
+                Decode15(ref pdu, tmp, ints);
                 Expand16(ints);
                 break;
             case 16:
-                Decode16(pdu, ints);
+                Decode16(ref pdu, ints);
                 Expand16(ints);
                 break;
             default:
-                DecodeSlow(bitsPerValue, pdu, tmp, ints);
+                DecodeSlow(bitsPerValue, ref pdu, tmp, ints);
                 break;
         }
     }
 
-    internal static void Decode1(PostingDecodingUtil pdu, int[] ints)
+    internal static void Decode1<T>(ref T pdu, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(8, ints, 7, 1, Mask8_1, ints, 56, Mask8_1);
     }
 
-    internal static void Decode2(PostingDecodingUtil pdu, int[] ints)
+    internal static void Decode2<T>(ref T pdu, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(16, ints, 6, 2, Mask8_2, ints, 48, Mask8_2);
     }
 
-    internal static void Decode3(PostingDecodingUtil pdu, int[] tmp, int[] ints)
+    internal static void Decode3<T>(ref T pdu, int[] tmp, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(24, ints, 5, 3, Mask8_3, tmp, 0, Mask8_2);
         for (int iter = 0, tmpIdx = 0, intsIdx = 48; iter < 8; ++iter, tmpIdx += 3, intsIdx += 2)
@@ -362,12 +373,14 @@ public sealed class ForUtil
         }
     }
 
-    internal static void Decode4(PostingDecodingUtil pdu, int[] ints)
+    internal static void Decode4<T>(ref T pdu, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(32, ints, 4, 4, Mask8_4, ints, 32, Mask8_4);
     }
 
-    internal static void Decode5(PostingDecodingUtil pdu, int[] tmp, int[] ints)
+    internal static void Decode5<T>(ref T pdu, int[] tmp, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(40, ints, 3, 5, Mask8_5, tmp, 0, Mask8_3);
         for (int iter = 0, tmpIdx = 0, intsIdx = 40; iter < 8; ++iter, tmpIdx += 5, intsIdx += 3)
@@ -385,7 +398,8 @@ public sealed class ForUtil
         }
     }
 
-    internal static void Decode6(PostingDecodingUtil pdu, int[] tmp, int[] ints)
+    internal static void Decode6<T>(ref T pdu, int[] tmp, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(48, ints, 2, 6, Mask8_6, tmp, 0, Mask8_2);
         for (int iter = 0, tmpIdx = 0, intsIdx = 48; iter < 16; ++iter, tmpIdx += 3, intsIdx += 1)
@@ -397,7 +411,8 @@ public sealed class ForUtil
         }
     }
 
-    internal static void Decode7(PostingDecodingUtil pdu, int[] tmp, int[] ints)
+    internal static void Decode7<T>(ref T pdu, int[] tmp, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(56, ints, 1, 7, Mask8_7, tmp, 0, Mask8_1);
         for (int iter = 0, tmpIdx = 0, intsIdx = 56; iter < 8; ++iter, tmpIdx += 7, intsIdx += 1)
@@ -413,12 +428,14 @@ public sealed class ForUtil
         }
     }
 
-    internal static void Decode8(PostingDecodingUtil pdu, int[] ints)
+    internal static void Decode8<T>(ref T pdu, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
-        pdu.In.ReadInts(ints, 0, 64);
+        pdu.ReadInts(ints, 64);
     }
 
-    internal static void Decode9(PostingDecodingUtil pdu, int[] tmp, int[] ints)
+    internal static void Decode9<T>(ref T pdu, int[] tmp, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(72, ints, 7, 9, Mask16_9, tmp, 0, Mask16_7);
         for (int iter = 0, tmpIdx = 0, intsIdx = 72; iter < 8; ++iter, tmpIdx += 9, intsIdx += 7)
@@ -448,7 +465,8 @@ public sealed class ForUtil
         }
     }
 
-    internal static void Decode10(PostingDecodingUtil pdu, int[] tmp, int[] ints)
+    internal static void Decode10<T>(ref T pdu, int[] tmp, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(80, ints, 6, 10, Mask16_10, tmp, 0, Mask16_6);
         for (int iter = 0, tmpIdx = 0, intsIdx = 80; iter < 16; ++iter, tmpIdx += 5, intsIdx += 3)
@@ -466,7 +484,8 @@ public sealed class ForUtil
         }
     }
 
-    internal static void Decode11(PostingDecodingUtil pdu, int[] tmp, int[] ints)
+    internal static void Decode11<T>(ref T pdu, int[] tmp, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(88, ints, 5, 11, Mask16_11, tmp, 0, Mask16_5);
         for (int iter = 0, tmpIdx = 0, intsIdx = 88; iter < 8; ++iter, tmpIdx += 11, intsIdx += 5)
@@ -494,7 +513,8 @@ public sealed class ForUtil
         }
     }
 
-    internal static void Decode12(PostingDecodingUtil pdu, int[] tmp, int[] ints)
+    internal static void Decode12<T>(ref T pdu, int[] tmp, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(96, ints, 4, 12, Mask16_12, tmp, 0, Mask16_4);
         for (int iter = 0, tmpIdx = 0, intsIdx = 96; iter < 32; ++iter, tmpIdx += 3, intsIdx += 1)
@@ -506,7 +526,8 @@ public sealed class ForUtil
         }
     }
 
-    internal static void Decode13(PostingDecodingUtil pdu, int[] tmp, int[] ints)
+    internal static void Decode13<T>(ref T pdu, int[] tmp, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(104, ints, 3, 13, Mask16_13, tmp, 0, Mask16_3);
         for (int iter = 0, tmpIdx = 0, intsIdx = 104; iter < 8; ++iter, tmpIdx += 13, intsIdx += 3)
@@ -532,7 +553,8 @@ public sealed class ForUtil
         }
     }
 
-    internal static void Decode14(PostingDecodingUtil pdu, int[] tmp, int[] ints)
+    internal static void Decode14<T>(ref T pdu, int[] tmp, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(112, ints, 2, 14, Mask16_14, tmp, 0, Mask16_2);
         for (int iter = 0, tmpIdx = 0, intsIdx = 112; iter < 16; ++iter, tmpIdx += 7, intsIdx += 1)
@@ -548,7 +570,8 @@ public sealed class ForUtil
         }
     }
 
-    internal static void Decode15(PostingDecodingUtil pdu, int[] tmp, int[] ints)
+    internal static void Decode15<T>(ref T pdu, int[] tmp, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
         pdu.SplitInts(120, ints, 1, 15, Mask16_15, tmp, 0, Mask16_1);
         for (int iter = 0, tmpIdx = 0, intsIdx = 120; iter < 8; ++iter, tmpIdx += 15, intsIdx += 1)
@@ -572,8 +595,9 @@ public sealed class ForUtil
         }
     }
 
-    internal static void Decode16(PostingDecodingUtil pdu, int[] ints)
+    internal static void Decode16<T>(ref T pdu, int[] ints)
+        where T : IPostingsBytes, allows ref struct
     {
-        pdu.In.ReadInts(ints, 0, 128);
+        pdu.ReadInts(ints, 128);
     }
 }

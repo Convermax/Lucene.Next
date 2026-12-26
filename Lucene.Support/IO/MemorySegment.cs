@@ -166,6 +166,13 @@ public sealed unsafe class MemorySegment
         }
 
         /// <summary>
+        /// The first byte, for whoever checks each read against the size.
+        /// </summary>
+        public ref readonly byte Start => ref *address;
+
+        public long Size => size;
+
+        /// <summary>
         /// Must not be kept longer than this access.
         /// </summary>
         public ReadOnlySpan<T> Get<T>(long offset, int count) where T : unmanaged

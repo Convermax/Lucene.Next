@@ -1,6 +1,8 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.X86;
 using Lucene.Index;
 using Lucene.Internal.Vectorization;
 using Lucene.Search;
@@ -145,7 +147,28 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
     internal static void PrefixSum(int[] buffer, int count, int @base)
     {
         int sum = @base;
-        for (int i = 0; i < count; ++i)
+        int i = 0;
+        if (Avx2.IsSupported && count >= 2 * Vector256<int>.Count)
+        {
+            // Within a vector each number is added to the next one, then each two to the next two, then the sum of one half to the other half
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(count, buffer.Length);
+            ref int numbers = ref MemoryMarshal.GetArrayDataReference(buffer);
+            Vector256<int> before = Vector256.Create(sum), last = Vector256.Create(7);
+            for (; i <= count - Vector256<int>.Count; i += Vector256<int>.Count)
+            {
+                Vector256<int> sums = Vector256.LoadUnsafe(ref numbers, (nuint)i);
+                sums += Avx2.ShiftLeftLogical128BitLane(sums, 1 * sizeof(int));
+                sums += Avx2.ShiftLeftLogical128BitLane(sums, 2 * sizeof(int));
+                Vector256<int> ofHalves = Avx2.Shuffle(sums, 0b11_11_11_11);
+                sums += Avx2.Permute2x128(ofHalves, ofHalves, 0x08);
+                (sums + before).StoreUnsafe(ref numbers, (nuint)i);
+                before += Avx2.PermuteVar8x32(sums, last);
+            }
+
+            sum = before.ToScalar();
+        }
+
+        for (; i < count; ++i)
         {
             sum += buffer[i];
             buffer[i] = sum;
@@ -255,10 +278,12 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         /* Variables that store the content of a block and the current position within this block */
         /* Shared variables */
         private DeltaEncoding encoding;
+        // the bits of a delta in a packed block, more than any has where they are not packed
+        private int docBits;
         // doc we last read
         private int doc;
         /* Variables when the block is stored as packed deltas (Frame Of Reference) */
-        private readonly int[] docBuffer = new int[BlockSize];
+        private int[] docBuffer = [];
         /* Variables when the block is stored as a bit set */
         // Since we use a bit set when it's more storage-efficient, the bit set cannot have more than
         // BlockSize*32 bits, which is the maximum possible storage requirement with FOR.
@@ -266,8 +291,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         // set, which requires at least BlockSize docs and is unlikely for low-frequency terms.
         private FixedBitSet docBitSet;
         private int docBitSetBase;
-        // Reuse docBuffer for cumulative pop counts of the words of the bit set.
-        private readonly int[] docCumulativeWordPopCounts;
+        private int[] docCumulativeWordPopCounts;
         // level 0 skip data
         private int level0LastDocID;
         private long level0DocEndFP;
@@ -291,7 +315,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         private PostingDecodingUtil docInUtil;
 
         // Shared and read-only (AllOnesFreqs) if frequencies are not needed.
-        private readonly int[] freqBuffer;
+        private int[] freqBuffer;
         private readonly int[] posDeltaBuffer;
         private readonly int[] payloadLengthBuffer;
         private readonly int[] offsetStartDeltaBuffer;
@@ -340,20 +364,19 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         private int level0BlockPosUpto;
         private long level0PayEndFP;
         private int level0BlockPayUpto;
-        private readonly BytesRef level0SerializedImpacts;
+        private BytesRef level0SerializedImpacts;
         // level 1 skip data
         private long level1PosEndFP;
         private int level1BlockPosUpto;
         private long level1PayEndFP;
         private int level1BlockPayUpto;
-        private readonly BytesRef level1SerializedImpacts;
+        private BytesRef level1SerializedImpacts;
         private readonly FreqAndNormBuffer impactBuffer;
         // true if we shallow-advanced to a new block that we have not decoded yet
         private bool needsRefilling;
         public BlockPostingsEnum(FieldInfo fieldInfo, int flags, bool needsImpacts, Lucene104PostingsReader pclass)
         {
             this.pclass = pclass;
-            docCumulativeWordPopCounts = docBuffer;
             options = fieldInfo.IndexOptions;
             indexHasFreq = options.Subsumes(IndexOptions.DocsAndFreqs);
             indexHasPos = options.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
@@ -370,36 +393,8 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             needsDocsAndFreqsOnly = needsPos == false && needsImpacts == false;
             // Ahead of Java: #17024. If frequencies are not needed, #freq() always returns 1. Use a shared read-only buffer
             // rather than allocating and filling one buffer per postings enum.
-            freqBuffer = needsFreq ? new int[BlockSize] : AllOnesFreqs;
-
-            if (needsImpacts)
-            {
-                impactBuffer = new FreqAndNormBuffer();
-                // for dummy impacts
-                int capacity = 1;
-                if (needsFreq)
-                {
-                    capacity = Math.Max(this.pclass.maxNumImpactsAtLevel0, capacity);
-                    capacity = Math.Max(this.pclass.maxNumImpactsAtLevel1, capacity);
-                }
-
-                impactBuffer.GrowNoCopy(capacity);
-            }
-            else
-            {
-                impactBuffer = null;
-            }
-
-            if (needsFreq && needsImpacts)
-            {
-                level0SerializedImpacts = new BytesRef(this.pclass.maxImpactNumBytesAtLevel0);
-                level1SerializedImpacts = new BytesRef(this.pclass.maxImpactNumBytesAtLevel1);
-            }
-            else
-            {
-                level0SerializedImpacts = null;
-                level1SerializedImpacts = null;
-            }
+            freqBuffer = AllOnesFreqs;
+            impactBuffer = needsImpacts ? new FreqAndNormBuffer() : null;
 
             if (needsPos)
             {
@@ -454,6 +449,41 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             impacts = new AnonymousImpacts(this);
         }
 
+        /// <summary>
+        /// Java makes all buffers as large as a block needs them. Most words are in few documents: a buffer for those is enough, and there are no
+        /// impacts to read.
+        /// </summary>
+        private void MakeRoom()
+        {
+            bool blocks = docFreq >= BlockSize;
+            // with one more for the end of the list
+            int room = blocks ? BlockSize : Math.Min(BlockSize, docFreq + 16 & ~15);
+            if (docBuffer.Length < room)
+            {
+                // Reuse docBuffer for cumulative pop counts of the words of the bit set.
+                docBuffer = docCumulativeWordPopCounts = new int[room];
+                if (needsFreq)
+                {
+                    freqBuffer = new int[room];
+                }
+            }
+
+            if (needsImpacts)
+            {
+                // for dummy impacts
+                int capacity = 1;
+                if (needsFreq && blocks)
+                {
+                    capacity = Math.Max(this.pclass.maxNumImpactsAtLevel0, capacity);
+                    capacity = Math.Max(this.pclass.maxNumImpactsAtLevel1, capacity);
+                    level0SerializedImpacts ??= new BytesRef(this.pclass.maxImpactNumBytesAtLevel0);
+                    level1SerializedImpacts ??= new BytesRef(this.pclass.maxImpactNumBytesAtLevel1);
+                }
+
+                impactBuffer.GrowNoCopy(capacity);
+            }
+        }
+
         public bool CanReuse(IndexInput docIn, FieldInfo fieldInfo, int flags, bool needsImpacts)
         {
             return docIn == this.pclass.docIn && options == fieldInfo.IndexOptions && indexHasPayloads == fieldInfo.HasPayloads && this.flags == flags && this.needsImpacts == needsImpacts;
@@ -464,6 +494,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             if (Asserts.Enabled && !(needsFreq || (freqBuffer == AllOnesFreqs && AllOnes(freqBuffer))))
                 throw new InvalidOperationException("shared read-only freq buffer was modified");
             docFreq = termState.DocFreq;
+            MakeRoom();
             singletonDocID = termState.SingletonDocID;
             if (docFreq > 1)
             {
@@ -574,15 +605,17 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
         }
 
-        private void RefillFullBlock()
+        private void RefillFullBlock<T>(ref T docIn)
+            where T : IPostingsBytes, allows ref struct
         {
             int bitsPerValue = (sbyte)docIn.ReadByte();
             if (bitsPerValue > 0)
             {
                 // block is encoded as 256 packed integers that record the delta between doc IDs
-                forUtil.Decode(bitsPerValue, docInUtil, docBuffer);
+                forUtil.Decode(bitsPerValue, ref docIn, docBuffer);
                 PrefixSum(docBuffer, BlockSize, prevDocID);
                 encoding = DeltaEncoding.Packed;
+                docBits = bitsPerValue;
             }
             else
             {
@@ -606,7 +639,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 else
                 {
                     numLongs = -bitsPerValue;
-                    docIn.ReadLongs(docBitSet.Bits, 0, numLongs);
+                    docIn.ReadLongs(docBitSet.Bits, numLongs);
                 }
 
                 if (needsFreq)
@@ -632,10 +665,10 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             {
                 if (needsFreq)
                 {
-                    freqFP = docIn.FilePointer;
+                    freqFP = docIn.Position;
                 }
 
-                PForUtil.Skip(docIn);
+                PForUtil.Skip(ref docIn);
             }
 
             docCountLeft -= BlockSize;
@@ -644,7 +677,8 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             posDocBufferUpto = 0;
         }
 
-        private void RefillRemainder()
+        private void RefillRemainder<T>(ref T docIn)
+            where T : IPostingsBytes, allows ref struct
         {
             if (Asserts.Enabled && !(docCountLeft >= 0 && docCountLeft < BlockSize))
                 throw new InvalidOperationException("docCountLeft>=0&&docCountLeft<BLOCK_SIZE");
@@ -666,7 +700,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             else
             {
                 // Read vInts:
-                PostingsUtil.ReadVIntBlock(docIn, docBuffer, freqBuffer, docCountLeft, indexHasFreq, needsFreq);
+                PostingsUtil.ReadVIntBlock(ref docIn, docBuffer, freqBuffer, docCountLeft, indexHasFreq, needsFreq);
                 PrefixSum(docBuffer, docCountLeft, prevDocID);
                 docBuffer[docCountLeft] = NoMoreDocs;
                 freqFP = -1L;
@@ -674,35 +708,37 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 docCountLeft = 0;
             }
 
-            prevDocID = docBuffer[BlockSize - 1];
             docBufferUpto = 0;
             posDocBufferUpto = 0;
             encoding = DeltaEncoding.Packed;
+            docBits = sizeof(int) * 8;
             if (Asserts.Enabled && !(docBuffer[docBufferSize] == NoMoreDocs))
                 throw new InvalidOperationException("docBuffer[docBufferSize]==NO_MORE_DOCS");
         }
 
-        private void RefillDocs()
+        private void RefillDocs<T>(ref T docIn)
+            where T : IPostingsBytes, allows ref struct
         {
             if (Asserts.Enabled && !(docCountLeft >= 0))
                 throw new InvalidOperationException("docCountLeft>=0");
             if (docCountLeft >= BlockSize)
             {
-                RefillFullBlock();
+                RefillFullBlock(ref docIn);
             }
             else
             {
-                RefillRemainder();
+                RefillRemainder(ref docIn);
             }
         }
 
-        private void SkipLevel1To(int target)
+        private void SkipLevel1To<T>(ref T docIn, int target)
+            where T : IPostingsBytes, allows ref struct
         {
             while (true)
             {
                 prevDocID = level1LastDocID;
                 level0LastDocID = level1LastDocID;
-                docIn.Seek(level1DocEndFP);
+                docIn.Position = level1DocEndFP;
                 level0PosEndFP = level1PosEndFP;
                 level0BlockPosUpto = level1BlockPosUpto;
                 level0PayEndFP = level1PayEndFP;
@@ -717,19 +753,19 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
                 level1LastDocID += docIn.ReadVInt();
                 long delta = docIn.ReadVLong();
-                level1DocEndFP = delta + docIn.FilePointer;
+                level1DocEndFP = delta + docIn.Position;
                 if (indexHasFreq)
                 {
-                    long skip1EndFP = docIn.ReadShort() + docIn.FilePointer;
+                    long skip1EndFP = docIn.ReadShort() + docIn.Position;
                     int numImpactBytes = docIn.ReadShort();
                     if (needsImpacts && level1LastDocID >= target)
                     {
-                        docIn.ReadBytes(level1SerializedImpacts.Bytes, 0, numImpactBytes);
+                        docIn.ReadBytes(level1SerializedImpacts.Bytes, numImpactBytes);
                         level1SerializedImpacts.Length = numImpactBytes;
                     }
                     else
                     {
-                        docIn.SkipBytes(numImpactBytes);
+                        docIn.Position += numImpactBytes;
                     }
 
                     if (indexHasPos)
@@ -743,7 +779,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                         }
                     }
 
-                    if (Asserts.Enabled && !(docIn.FilePointer == skip1EndFP))
+                    if (Asserts.Enabled && !(docIn.Position == skip1EndFP))
                         throw new InvalidOperationException("docIn.GetFilePointer()==skip1EndFP");
                 }
 
@@ -754,7 +790,8 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
         }
 
-        private void DoMoveToNextLevel0Block()
+        private void DoMoveToNextLevel0Block<T>(ref T docIn)
+            where T : IPostingsBytes, allows ref struct
         {
             if (Asserts.Enabled && !(doc == level0LastDocID))
                 throw new InvalidOperationException("doc==level0LastDocID");
@@ -786,21 +823,21 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             {
                 // level0NumBytes
                 docIn.ReadVLong();
-                int docDelta = ReadVInt15(docIn);
+                int docDelta = ReadVInt15(ref docIn);
                 level0LastDocID += docDelta;
-                long blockLength = ReadVLong15(docIn);
-                level0DocEndFP = docIn.FilePointer + blockLength;
+                long blockLength = ReadVLong15(ref docIn);
+                level0DocEndFP = docIn.Position + blockLength;
                 if (indexHasFreq)
                 {
                     int numImpactBytes = docIn.ReadVInt();
                     if (needsImpacts)
                     {
-                        docIn.ReadBytes(level0SerializedImpacts.Bytes, 0, numImpactBytes);
+                        docIn.ReadBytes(level0SerializedImpacts.Bytes, numImpactBytes);
                         level0SerializedImpacts.Length = numImpactBytes;
                     }
                     else
                     {
-                        docIn.SkipBytes(numImpactBytes);
+                        docIn.Position += numImpactBytes;
                     }
 
                     if (indexHasPos)
@@ -815,21 +852,22 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                     }
                 }
 
-                RefillFullBlock();
+                RefillFullBlock(ref docIn);
             }
             else
             {
                 level0LastDocID = NoMoreDocs;
-                RefillRemainder();
+                RefillRemainder(ref docIn);
             }
         }
 
-        private void MoveToNextLevel0Block()
+        private void MoveToNextLevel0Block<T>(ref T docIn)
+            where T : IPostingsBytes, allows ref struct
         {
             if (doc == level1LastDocID)
             {
                 // advance level 1 skip data
-                SkipLevel1To(doc + 1);
+                SkipLevel1To(ref docIn, doc + 1);
             }
 
             // Now advance level 0 skip data
@@ -838,18 +876,19 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             {
                 // Optimize the common path for exhaustive evaluation
                 long level0NumBytes = docIn.ReadVLong();
-                long level0End = docIn.FilePointer + level0NumBytes;
-                level0LastDocID += ReadVInt15(docIn);
-                docIn.Seek(level0End);
-                RefillFullBlock();
+                long level0End = docIn.Position + level0NumBytes;
+                level0LastDocID += ReadVInt15(ref docIn);
+                docIn.Position = level0End;
+                RefillFullBlock(ref docIn);
             }
             else
             {
-                DoMoveToNextLevel0Block();
+                DoMoveToNextLevel0Block(ref docIn);
             }
         }
 
-        private void ReadLevel0PosData()
+        private void ReadLevel0PosData<T>(ref T docIn)
+            where T : IPostingsBytes, allows ref struct
         {
             level0PosEndFP += docIn.ReadVLong();
             level0BlockPosUpto = docIn.ReadByte() & 0xFF;
@@ -887,7 +926,8 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
         }
 
-        private void SkipLevel0To(int target)
+        private void SkipLevel0To<T>(ref T docIn, int target)
+            where T : IPostingsBytes, allows ref struct
         {
             long posFP;
             int posUpto;
@@ -903,38 +943,38 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 if (docCountLeft >= BlockSize)
                 {
                     long numSkipBytes = docIn.ReadVLong();
-                    long skip0End = docIn.FilePointer + numSkipBytes;
-                    int docDelta = ReadVInt15(docIn);
+                    long skip0End = docIn.Position + numSkipBytes;
+                    int docDelta = ReadVInt15(ref docIn);
                     level0LastDocID += docDelta;
                     bool found = target <= level0LastDocID;
-                    long blockLength = ReadVLong15(docIn);
-                    level0DocEndFP = docIn.FilePointer + blockLength;
+                    long blockLength = ReadVLong15(ref docIn);
+                    level0DocEndFP = docIn.Position + blockLength;
                     if (indexHasFreq)
                     {
                         if (found == false && needsPos == false)
                         {
-                            docIn.Seek(skip0End);
+                            docIn.Position = skip0End;
                         }
                         else
                         {
                             int numImpactBytes = docIn.ReadVInt();
                             if (needsImpacts && found)
                             {
-                                docIn.ReadBytes(level0SerializedImpacts.Bytes, 0, numImpactBytes);
+                                docIn.ReadBytes(level0SerializedImpacts.Bytes, numImpactBytes);
                                 level0SerializedImpacts.Length = numImpactBytes;
                             }
                             else
                             {
-                                docIn.SkipBytes(numImpactBytes);
+                                docIn.Position += numImpactBytes;
                             }
 
                             if (needsPos)
                             {
-                                ReadLevel0PosData();
+                                ReadLevel0PosData(ref docIn);
                             }
                             else
                             {
-                                docIn.Seek(skip0End);
+                                docIn.Position = skip0End;
                             }
                         }
                     }
@@ -944,7 +984,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                         break;
                     }
 
-                    docIn.Seek(level0DocEndFP);
+                    docIn.Position = level0DocEndFP;
                     docCountLeft -= BlockSize;
                 }
                 else
@@ -961,30 +1001,79 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
         }
 
+        private enum Step
+        {
+            ToNextBlock,
+            RefillBlock,
+            AdvanceShallow,
+            AdvanceAndRefill
+        }
+
+        /// <summary>
+        /// The only way to the postings of the documents: whatever a step reads there is protected once.
+        /// </summary>
+        private void Read(Step step, int target = 0)
+        {
+            if (docIn is MemorySegmentIndexInput.SingleSegmentImpl { curSegment: { } segment } mapped)
+            {
+                using MemorySegment.Access memory = segment.Open();
+                var bytes = new MappedPostings(memory, mapped.curPosition);
+                Read(ref bytes, step, target);
+                mapped.curPosition = bytes.Position;
+            }
+            else
+            {
+                // without an input if the only document came with the term
+                StreamedPostings bytes = docInUtil == null ? default : new StreamedPostings(docInUtil);
+                Read(ref bytes, step, target);
+            }
+        }
+
+        private void Read<T>(ref T docIn, Step step, int target)
+            where T : IPostingsBytes, allows ref struct
+        {
+            if (step == Step.ToNextBlock)
+            {
+                MoveToNextLevel0Block(ref docIn);
+                return;
+            }
+
+            if (step is Step.AdvanceShallow or Step.AdvanceAndRefill)
+            {
+                DoAdvanceShallow(ref docIn, target);
+            }
+
+            if (step is Step.RefillBlock or Step.AdvanceAndRefill)
+            {
+                RefillDocs(ref docIn);
+            }
+        }
+
         public override void AdvanceShallow(int target)
         {
             if (target > level0LastDocID)
             {
                 // advance level 0 skip data
-                DoAdvanceShallow(target);
+                Read(Step.AdvanceShallow, target);
                 needsRefilling = true;
             }
         }
 
-        private void DoAdvanceShallow(int target)
+        private void DoAdvanceShallow<T>(ref T docIn, int target)
+            where T : IPostingsBytes, allows ref struct
         {
             if (target > level1LastDocID)
             {
                 // advance skip data on level 1
-                SkipLevel1To(target);
+                SkipLevel1To(ref docIn, target);
             }
             else if (needsRefilling)
             {
-                docIn.Seek(level0DocEndFP);
+                docIn.Position = level0DocEndFP;
                 docCountLeft -= BlockSize;
             }
 
-            SkipLevel0To(target);
+            SkipLevel0To(ref docIn, target);
         }
 
         /// <summary>
@@ -1002,12 +1091,12 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             {
                 if (needsRefilling)
                 {
-                    RefillDocs();
+                    Read(Step.RefillBlock);
                     needsRefilling = false;
                 }
                 else
                 {
-                    MoveToNextLevel0Block();
+                    Read(Step.ToNextBlock);
                 }
             }
 
@@ -1032,12 +1121,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         {
             if (target > level0LastDocID || needsRefilling)
             {
-                if (target > level0LastDocID)
-                {
-                    DoAdvanceShallow(target);
-                }
-
-                RefillDocs();
+                Read(target > level0LastDocID ? Step.AdvanceAndRefill : Step.RefillBlock, target);
                 needsRefilling = false;
             }
 
@@ -1094,7 +1178,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 if (doc == level0LastDocID)
                 {
                     // refill
-                    MoveToNextLevel0Block();
+                    Read(Step.ToNextBlock);
                 }
 
                 switch (encoding)
@@ -1180,7 +1264,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             // Only return docs from the current block
             // +1 to make FixedBitSet#intoArray perform a bit faster, it uses a slower path if it doesn't
             // have a free slot after the last element
-            buffer.GrowNoCopy(BlockSize + 1);
+            buffer.GrowNoCopy(docBufferSize + 1);
             upTo = (int)Math.Min(upTo, level0LastDocID + 1L);
             // Frequencies are decoded lazily, calling Freq makes sure that the freq block is decoded
             _ = Freq;
@@ -1233,14 +1317,73 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
         }
 
+        /// <summary>
+        /// Java sets one bit after the other. Many go into the word of the bit before, and the processor can only read a word again when it has been
+        /// written.
+        /// </summary>
         private void BufferIntoBitSet(int start, int end, FixedBitSet bitSet, int offset)
         {
-            // bitSet#set and `doc - offset` get auto-vectorized
-            for (int i = start; i < end; ++i)
+            ReadOnlySpan<int> docs = docBuffer.AsSpan(start, end - start);
+            if (docs.IsEmpty)
             {
-                int doc = docBuffer[i];
-                bitSet.Set(doc - offset);
+                return;
             }
+
+            int firstWord = (docs[0] - offset) >> 6, words = ((docs[^1] - offset) >> 6) - firstWord + 1;
+            if (Vector256.IsHardwareAccelerated && words <= docs.Length / 4 && docBits <= 16)
+            {
+                MarkedIntoWords(docs, offset + (firstWord << 6), bitSet.Bits.AsSpan(firstWord, words));
+                return;
+            }
+
+            // Four parts of the buffer in turn: they are in different words
+            long[] bits = bitSet.Bits;
+            int part = docs.Length / 4;
+            ReadOnlySpan<int> second = docs.Slice(part, part), third = docs.Slice(2 * part, part), fourth = docs.Slice(3 * part, part);
+            for (int i = 0; i < second.Length; i++)
+            {
+                SetBit(bits, docs[i] - offset);
+                SetBit(bits, second[i] - offset);
+                SetBit(bits, third[i] - offset);
+                SetBit(bits, fourth[i] - offset);
+            }
+
+            for (int i = 4 * part; i < docs.Length; i++)
+            {
+                SetBit(bits, docs[i] - offset);
+            }
+        }
+
+        // one byte for every bit, all zero
+        private byte[] marks;
+
+        /// <summary>
+        /// Where many share a word, each first gets a byte of its own, which nobody has to read before. Then a vector makes the words. No byte is checked:
+        /// 256 gaps of 16 bits cannot overflow and end behind their beginning, so not even in a damaged index is a document outside of these words.
+        /// </summary>
+        private void MarkedIntoWords(ReadOnlySpan<int> docs, int offset, Span<long> words)
+        {
+            // at most a quarter as many words as documents
+            ref byte marks = ref MemoryMarshal.GetArrayDataReference(this.marks ??= new byte[BlockSize / 4 * 64]);
+            foreach (int doc in docs)
+            {
+                Unsafe.Add(ref marks, (nuint)(uint)(doc - offset)) = 0xFF;
+            }
+
+            for (int i = 0; i < words.Length; i++)
+            {
+                ref byte ofWord = ref Unsafe.Add(ref marks, i * 64);
+                ulong lower = Vector256.LoadUnsafe(ref ofWord).ExtractMostSignificantBits(), upper = Vector256.LoadUnsafe(ref ofWord, 32).ExtractMostSignificantBits();
+                Vector256<byte>.Zero.StoreUnsafe(ref ofWord);
+                Vector256<byte>.Zero.StoreUnsafe(ref ofWord, 32);
+                words[i] |= (long)(lower | upper << 32);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void SetBit(long[] bits, int index)
+        {
+            bits[index >> 6] |= 1L << index;
         }
 
         public override int DocIDRunEnd
@@ -1650,6 +1793,13 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
     internal static int ReadVInt15(DataInput @in)
     {
         short s = @in.ReadShort();
+        return s >= 0 ? s : (s & 0x7FFF) | (@in.ReadVInt() << 15);
+    }
+
+    internal static int ReadVInt15<T>(ref T @in)
+        where T : IPostingsBytes, allows ref struct
+    {
+        short s = @in.ReadShort();
         if (s >= 0)
         {
             return s;
@@ -1662,6 +1812,13 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
     /// <seealso cref="Lucene104PostingsWriter.WriteVLong15(DataOutput, long)"/>
     internal static long ReadVLong15(DataInput @in)
+    {
+        short s = @in.ReadShort();
+        return s >= 0 ? s : (s & 0x7FFFL) | (@in.ReadVLong() << 15);
+    }
+
+    internal static long ReadVLong15<T>(ref T @in)
+        where T : IPostingsBytes, allows ref struct
     {
         short s = @in.ReadShort();
         if (s >= 0)
