@@ -135,6 +135,7 @@ public abstract class CompressionMode
     private sealed class LZ4FastCompressor : Compressor
     {
         private readonly LZ4.FastCompressionHashTable ht;
+        private byte[] bytes = [];
         internal LZ4FastCompressor()
         {
             ht = new LZ4.FastCompressionHashTable();
@@ -143,7 +144,7 @@ public abstract class CompressionMode
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
             int len = (int)buffersInput.Length;
-            byte[] bytes = new byte[len];
+            bytes = ArrayUtil.GrowNoCopy(bytes, len);
             buffersInput.ReadBytes(bytes, 0, len);
             LZ4.Compress(bytes, 0, len, @out, ht);
         }

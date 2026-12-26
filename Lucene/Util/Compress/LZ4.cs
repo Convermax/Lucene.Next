@@ -1,5 +1,8 @@
 using System.Buffers.Binary;
 using System.Globalization;
+using System.Numerics;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 using Lucene.Store;
 
@@ -380,24 +383,24 @@ public sealed class LZ4
     /// 16 bits per offset. This is by far the most commonly used table since it gets used whenever
     /// compressing inputs whose size is &lt;= 64kB.
     /// </summary>
-    private class Table16 : Table
+    private sealed class Table16 : Table
     {
-        private readonly short[] table;
+        internal readonly ushort[] table;
         internal Table16(int size)
         {
-            this.table = new short[size];
+            this.table = new ushort[size];
         }
 
         internal override void Set(int index, int value)
         {
             if (Asserts.Enabled && !(value >= 0 && value < 1 << 16))
                 throw new InvalidOperationException("value>=0&&value<1<<16");
-            table[index] = (short)value;
+            table[index] = (ushort)value;
         }
 
         internal override int GetAndSet(int index, int value)
         {
-            int prev = ShortUtils.ToUnsignedInt(table[index]);
+            int prev = table[index];
             Set(index, value);
             return prev;
         }
@@ -410,9 +413,9 @@ public sealed class LZ4
     /// <summary>
     /// 32 bits per value, only used when inputs exceed 64kB, e.g. very large stored fields.
     /// </summary>
-    private class Table32 : Table
+    private sealed class Table32 : Table
     {
-        private readonly int[] table;
+        internal readonly int[] table;
         internal Table32(int size)
         {
             this.table = new int[size];
@@ -446,11 +449,158 @@ public sealed class LZ4
         private int end;
         private int hashLog;
         private Table hashTable;
+        private byte[] compressed = [];
         /// <summary>
         /// Sole constructor
         /// </summary>
         public FastCompressionHashTable()
         {
+        }
+
+        /// <summary>
+        /// What <see cref="CompressWithDictionary"/> does with this table, in a single loop: it finds the same matches and writes the same bytes. HotSpot
+        /// dissolves the calls that Java makes for every byte, .NET does not.
+        /// </summary>
+        internal void Compress(byte[] bytes, int dictOff, int dictLen, int len, DataOutput @out)
+        {
+            // what finds no match takes a byte more for every 255, and copies of 16 bytes run over the end
+            int most = len + len / 255 + 32;
+            if (compressed.Length < most)
+            {
+                compressed = GC.AllocateUninitializedArray<byte>(ArrayUtil.Oversize(most, 1));
+            }
+
+            ReadOnlySpan<byte> input = bytes.AsSpan(dictOff, dictLen + len);
+            int written;
+            if (len <= LastLiterals + MinMatch)
+            {
+                written = WriteLastLiterals(ref MemoryMarshal.GetReference(input), dictLen, len, ref MemoryMarshal.GetArrayDataReference(compressed), 0);
+            }
+            else
+            {
+                Reset(bytes, dictOff, dictLen + len);
+                written = hashTable is Table16 small ? Compress(input, dictLen, small.table, 32 - hashLog, compressed) : Compress(input, dictLen, ((Table32)hashTable).table, 32 - hashLog, compressed);
+            }
+
+            @out.WriteBytes(compressed, 0, written);
+        }
+
+        private static int Compress<T>(ReadOnlySpan<byte> input, int dictLen, T[] table, int hashShift, byte[] compressed)
+            where T : unmanaged, IBinaryInteger<T>
+        {
+            ref byte src = ref MemoryMarshal.GetReference(input);
+            ref byte dest = ref MemoryMarshal.GetArrayDataReference(compressed);
+            ref T entries = ref MemoryMarshal.GetArrayDataReference(table);
+            for (int i = 0; i < dictLen; i++)
+            {
+                Unsafe.Add(ref entries, (uint)(Read32(ref src, i) * -1640531535) >> hashShift) = T.CreateTruncating(i);
+            }
+
+            int limit = input.Length - LastLiterals, matchLimit = limit - MinMatch;
+            int off = dictLen, anchor = dictLen, o = 0;
+            while (true)
+            {
+                // find a match
+                int @ref;
+                while (true)
+                {
+                    if (off >= matchLimit)
+                    {
+                        return WriteLastLiterals(ref src, anchor, input.Length - anchor, ref dest, o);
+                    }
+
+                    int v = Read32(ref src, off);
+                    ref T entry = ref Unsafe.Add(ref entries, (uint)(v * -1640531535) >> hashShift);
+                    @ref = int.CreateTruncating(entry);
+                    entry = T.CreateTruncating(off);
+                    // an earlier input may have left what is not before this place
+                    if ((uint)(off - @ref - 1) < MaxDistance - 1 && Read32(ref src, @ref) == v)
+                    {
+                        break;
+                    }
+
+                    off++;
+                }
+
+                int end = EndOfMatch(ref src, @ref + MinMatch, off + MinMatch, limit);
+                int literalLen = off - anchor, matchLen = end - off - MinMatch;
+                Unsafe.Add(ref dest, o++) = (byte)(Math.Min(literalLen, 0x0F) << 4 | Math.Min(matchLen, 0x0F));
+                o = WriteLiterals(ref src, anchor, literalLen, literalLen <= 16 && anchor + 16 <= input.Length, ref dest, o);
+                int matchDec = off - @ref;
+                Unsafe.Add(ref dest, o) = (byte)matchDec;
+                Unsafe.Add(ref dest, o + 1) = (byte)(matchDec >> 8);
+                o += sizeof(short);
+                if (matchLen >= 0x0F)
+                {
+                    o = WriteLength(matchLen - 0x0F, ref dest, o);
+                }
+
+                off = anchor = end;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static int Read32(ref byte src, int i) => Unsafe.ReadUnaligned<int>(ref Unsafe.Add(ref src, i));
+
+        /// <summary>
+        /// Where the bytes from <c>off</c> on, up to <c>limit</c>, no longer are those from <c>ref</c> on.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static int EndOfMatch(ref byte src, int @ref, int off, int limit)
+        {
+            for (; off <= limit - sizeof(ulong); @ref += sizeof(ulong), off += sizeof(ulong))
+            {
+                ulong differ = Unsafe.ReadUnaligned<ulong>(ref Unsafe.Add(ref src, @ref)) ^ Unsafe.ReadUnaligned<ulong>(ref Unsafe.Add(ref src, off));
+                if (differ != 0)
+                {
+                    return off + ((BitConverter.IsLittleEndian ? BitOperations.TrailingZeroCount(differ) : BitOperations.LeadingZeroCount(differ)) >> 3);
+                }
+            }
+
+            while (off < limit && Unsafe.Add(ref src, @ref) == Unsafe.Add(ref src, off))
+            {
+                @ref++;
+                off++;
+            }
+
+            return off;
+        }
+
+        private static int WriteLastLiterals(ref byte src, int anchor, int literalLen, ref byte dest, int o)
+        {
+            Unsafe.Add(ref dest, o++) = (byte)(Math.Min(literalLen, 0x0F) << 4);
+            return WriteLiterals(ref src, anchor, literalLen, false, ref dest, o);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static int WriteLiterals(ref byte src, int anchor, int literalLen, bool readsUpTo16, ref byte dest, int o)
+        {
+            if (literalLen >= 0x0F)
+            {
+                o = WriteLength(literalLen - 0x0F, ref dest, o);
+            }
+
+            if (readsUpTo16)
+            {
+                Vector128.LoadUnsafe(ref src, (uint)anchor).StoreUnsafe(ref dest, (uint)o);
+            }
+            else
+            {
+                Unsafe.CopyBlockUnaligned(ref Unsafe.Add(ref dest, o), ref Unsafe.Add(ref src, anchor), (uint)literalLen);
+            }
+
+            return o + literalLen;
+        }
+
+        private static int WriteLength(int l, ref byte dest, int o)
+        {
+            for (; l >= 0xFF; l -= 0xFF)
+            {
+                Unsafe.Add(ref dest, o++) = 0xFF;
+            }
+
+            Unsafe.Add(ref dest, o++) = (byte)l;
+            return o;
         }
 
         internal override void Reset(byte[] bytes, int off, int len)
@@ -707,6 +857,12 @@ public sealed class LZ4
         if (dictLen > MaxDistance)
         {
             throw new ArgumentException("dictLen must not be greater than 64kB, but got " + dictLen);
+        }
+
+        if (ht is FastCompressionHashTable fast)
+        {
+            fast.Compress(bytes, dictOff, dictLen, len, @out);
+            return;
         }
 
         int end = dictOff + dictLen + len;
