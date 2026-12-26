@@ -2,27 +2,25 @@ using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
-using Lucene.Util;
 
 namespace Lucene.Search;
 
 public class TestTaskExecutor : LuceneTestCase, IDisposable
 {
-    private static ExecutorService executorService;
+    private static TaskScheduler scheduler;
     public TestTaskExecutor()
     {
-        executorService = Executors.NewFixedThreadPool(1, new NamedThreadFactory(typeof(TestTaskExecutor).GetSimpleName()));
+        scheduler = TestTaskSchedulers.CreateLimited(1);
     }
 
     public override void Dispose()
     {
         base.Dispose();
-        executorService.Shutdown();
     }
 
     public virtual void TestUnwrapIOExceptionFromExecutionException()
     {
-        TaskExecutor taskExecutor = new TaskExecutor(executorService);
+        TaskExecutor taskExecutor = new TaskExecutor(scheduler);
         IOException ioException = ExpectThrows<IOException>(typeof(IOException), () => taskExecutor.InvokeAll(Collections.SingletonList<Func<object>>(() =>
         {
             throw new IOException("io exception");
@@ -32,7 +30,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
     public virtual void TestUnwrapRuntimeExceptionFromExecutionException()
     {
-        TaskExecutor taskExecutor = new TaskExecutor(executorService);
+        TaskExecutor taskExecutor = new TaskExecutor(scheduler);
         Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), () => taskExecutor.InvokeAll(Collections.SingletonList<Func<object>>(() =>
         {
             throw new Exception("runtime");
@@ -43,7 +41,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
     public virtual void TestUnwrapErrorFromExecutionException()
     {
-        TaskExecutor taskExecutor = new TaskExecutor(executorService);
+        TaskExecutor taskExecutor = new TaskExecutor(scheduler);
         OutOfMemoryException outOfMemoryError = ExpectThrows<OutOfMemoryException>(typeof(OutOfMemoryException), () => taskExecutor.InvokeAll(Collections.SingletonList<Func<object>>(() =>
         {
             throw new OutOfMemoryException("oom");
@@ -54,7 +52,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
     public virtual void TestUnwrappedExceptions()
     {
-        TaskExecutor taskExecutor = new TaskExecutor(executorService);
+        TaskExecutor taskExecutor = new TaskExecutor(scheduler);
         Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), () => taskExecutor.InvokeAll(Collections.SingletonList<Func<object>>(() =>
         {
             throw new Exception("exc");
@@ -64,16 +62,15 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
     public virtual void TestInvokeAllFromTaskDoesNotDeadlockSameSearcher()
     {
-        DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(executorService);
-        DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(WrapperUtils.Create((Action v) => v()));
-        executorService.Submit<Func<object>>(() =>
+        DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(scheduler);
+        DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(TestTaskSchedulers.SameThread);
+        Task.Factory.StartNew(() =>
         {
-            DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(executorService);
-            return null;
-        }).Get();
+            DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(scheduler);
+        }, CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler).GetAwaiter().GetResult();
     }
 
-    private static void DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(Executor executor)
+    private static void DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(TaskScheduler executor)
     {
         using (Directory dir = NewDirectory())
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
@@ -93,7 +90,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
     private sealed class AnonymousIndexSearcher : IndexSearcher
     {
-        public AnonymousIndexSearcher(IndexReader r, Executor executor) : base(r, executor)
+        public AnonymousIndexSearcher(IndexReader r, TaskScheduler executor) : base(r, executor)
         {
         }
 
@@ -167,16 +164,15 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
     public virtual void TestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers()
     {
-        DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(executorService);
-        DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(WrapperUtils.Create((Action v) => v()));
-        executorService.Submit<Func<object>>(() =>
+        DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(scheduler);
+        DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(TestTaskSchedulers.SameThread);
+        Task.Factory.StartNew(() =>
         {
-            DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(executorService);
-            return null;
-        }).Get();
+            DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(scheduler);
+        }, CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler).GetAwaiter().GetResult();
     }
 
-    private static void DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(Executor executor)
+    private static void DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(TaskScheduler executor)
     {
         using (Directory dir = NewDirectory())
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
@@ -196,7 +192,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
     private sealed class AnonymousIndexSearcher1 : IndexSearcher
     {
-        public AnonymousIndexSearcher1(IndexReader r, Executor executor) : base(r, executor)
+        public AnonymousIndexSearcher1(IndexReader r, TaskScheduler executor) : base(r, executor)
         {
         }
 
@@ -209,9 +205,9 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
     private sealed class AnonymousLeafCollector1 : ILeafCollector
     {
         private DirectoryReader reader;
-        private Executor executor;
+        private TaskScheduler executor;
 
-        public AnonymousLeafCollector1(DirectoryReader reader, Executor executor)
+        public AnonymousLeafCollector1(DirectoryReader reader, TaskScheduler executor)
         {
             this.reader = reader;
             this.executor = executor;
@@ -235,9 +231,9 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
     private sealed class AnonymousCollector1 : ICollector
     {
         private DirectoryReader reader;
-        private Executor executor;
+        private TaskScheduler executor;
 
-        public AnonymousCollector1(DirectoryReader reader, Executor executor)
+        public AnonymousCollector1(DirectoryReader reader, TaskScheduler executor)
         {
             this.reader = reader;
             this.executor = executor;
@@ -254,9 +250,9 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
     private sealed class AnonymousCollectorManager1 : ICollectorManager<ICollector, JavaVoid>
     {
         private DirectoryReader reader;
-        private Executor executor;
+        private TaskScheduler executor;
 
-        public AnonymousCollectorManager1(DirectoryReader reader, Executor executor)
+        public AnonymousCollectorManager1(DirectoryReader reader, TaskScheduler executor)
         {
             this.reader = reader;
             this.executor = executor;
@@ -276,7 +272,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
     public virtual void TestInvokeAllDoesNotLeaveTasksBehind()
     {
         AtomicInt32 tasksStarted = new AtomicInt32(0);
-        TaskExecutor taskExecutor = new TaskExecutor(WrapperUtils.Create((command) =>
+        TaskExecutor taskExecutor = new TaskExecutor(TestTaskSchedulers.Inline((command) =>
         {
             tasksStarted.IncrementAndGet();
             command();
@@ -311,49 +307,42 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
     {
         // this test requires multiple threads, while all the other tests in this class rely on a single
         // threaded executor
-        ExecutorService multiThreadedExecutor = Executors.NewFixedThreadPool(2, new NamedThreadFactory(typeof(TestTaskExecutor).GetSimpleName()));
-        try
+        TaskScheduler multiThreadedScheduler = TestTaskSchedulers.CreateLimited(2);
+        TaskExecutor taskExecutor = new TaskExecutor(multiThreadedScheduler);
+        IList<Func<JavaVoid>> callables = new List<Func<JavaVoid>>();
+        // if we have multiple threads, make sure both are started before an exception is thrown,
+        // otherwise there may or may not be a suppressed exception
+        CountDownLatch latchA = new CountDownLatch(1);
+        CountDownLatch latchB = new CountDownLatch(1);
+        callables.Add(() =>
         {
-            TaskExecutor taskExecutor = new TaskExecutor(multiThreadedExecutor);
-            IList<Func<JavaVoid>> callables = new List<Func<JavaVoid>>();
-            // if we have multiple threads, make sure both are started before an exception is thrown,
-            // otherwise there may or may not be a suppressed exception
-            CountDownLatch latchA = new CountDownLatch(1);
-            CountDownLatch latchB = new CountDownLatch(1);
-            callables.Add(() =>
-            {
-                latchA.CountDown();
-                latchB.Await();
-                throw new Exception("exception A");
-            });
-            callables.Add((Func<JavaVoid>)(() =>
-            {
-                latchB.CountDown();
-                latchA.Await();
-                throw new InvalidOperationException("exception B");
-            }));
-            Exception exc = ExpectThrows<Exception>(typeof(Exception), () => taskExecutor.InvokeAll(callables));
-            Exception[] suppressed = exc.GetSuppressed();
-            AssertEquals(1, suppressed.Length);
-            if (exc.GetMessage().Equals("exception A"))
-            {
-                AssertEquals("exception B", suppressed[0].GetMessage());
-            }
-            else
-            {
-                AssertEquals("exception A", suppressed[0].GetMessage());
-                AssertEquals("exception B", exc.GetMessage());
-            }
+            latchA.CountDown();
+            latchB.Await();
+            throw new Exception("exception A");
+        });
+        callables.Add((Func<JavaVoid>)(() =>
+        {
+            latchB.CountDown();
+            latchA.Await();
+            throw new InvalidOperationException("exception B");
+        }));
+        Exception exc = ExpectThrows<Exception>(typeof(Exception), () => taskExecutor.InvokeAll(callables));
+        Exception[] suppressed = exc.GetSuppressed();
+        AssertEquals(1, suppressed.Length);
+        if (exc.GetMessage().Equals("exception A"))
+        {
+            AssertEquals("exception B", suppressed[0].GetMessage());
         }
-        finally
+        else
         {
-            TestUtil.ShutdownExecutorService(multiThreadedExecutor);
+            AssertEquals("exception A", suppressed[0].GetMessage());
+            AssertEquals("exception B", exc.GetMessage());
         }
     }
 
     public virtual void TestCancelTasksOnException()
     {
-        TaskExecutor taskExecutor = new TaskExecutor(WrapperUtils.Create((Action v) => v()));
+        TaskExecutor taskExecutor = new TaskExecutor(TestTaskSchedulers.SameThread);
         int numTasks = Random().NextInt(10, 50);
         int throwingTask = Random().NextInt(numTasks);
         bool error = Random().NextBoolean();
@@ -404,25 +393,23 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
     public virtual void TestTaskRejectionDoesNotFailExecution()
     {
-        using (ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.Milliseconds, new ArrayBlockingQueue(1), new NamedThreadFactory("TestTaskExecutor")))
+        TaskScheduler bounded = TestTaskSchedulers.CreateBoundedRejecting(1, 1);
+        // enough tasks to cause queuing and rejections on the scheduler
+        int taskCount = 1000;
+        List<Func<JavaVoid>> callables = new List<Func<JavaVoid>>(taskCount);
+        AtomicInt32 executedTasks = new AtomicInt32(0);
+        for (int i = 0; i < taskCount; i++)
         {
-            // enough tasks to cause queuing and rejections on the executor
-            int taskCount = 1000;
-            List<Func<JavaVoid>> callables = new List<Func<JavaVoid>>(taskCount);
-            AtomicInt32 executedTasks = new AtomicInt32(0);
-            for (int i = 0; i < taskCount; i++)
+            callables.Add(() =>
             {
-                callables.Add(() =>
-                {
-                    executedTasks.IncrementAndGet();
-                    return null;
-                });
-            }
-
-            TaskExecutor taskExecutor = new TaskExecutor(threadPoolExecutor);
-            var res = taskExecutor.InvokeAll(callables);
-            AssertEquals(taskCount, res.Count);
-            AssertEquals(taskCount, executedTasks.Get());
+                executedTasks.IncrementAndGet();
+                return null;
+            });
         }
+
+        TaskExecutor taskExecutor = new TaskExecutor(bounded);
+        var res = taskExecutor.InvokeAll(callables);
+        AssertEquals(taskCount, res.Count);
+        AssertEquals(taskCount, executedTasks.Get());
     }
 }

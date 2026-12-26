@@ -109,7 +109,7 @@ public class BpVectorReorderer : AbstractBPReorderer
         }
     }
 
-    private abstract class BaseRecursiveAction : RecursiveAction
+    private abstract class BaseRecursiveAction
     {
         protected readonly TaskExecutor executor;
         protected readonly int depth;
@@ -122,20 +122,19 @@ public class BpVectorReorderer : AbstractBPReorderer
         protected internal abstract void Compute();
         protected void InvokeAll(BaseRecursiveAction first, BaseRecursiveAction second)
         {
-            RecursiveAction.InvokeAll(first.Compute, second.Compute);
+            if (Asserts.Enabled && !(executor != null))
+                throw new InvalidOperationException("Only call invokeAll if shouldFork returned true");
+            executor.InvokeAll(new List<Func<JavaVoid>>(2)
+            {
+                () => { first.Compute(); return null; },
+                () => { second.Compute(); return null; },
+            });
         }
 
         protected bool ShouldFork(int problemSize, int totalProblemSize)
         {
             if (executor == null)
             {
-                return false;
-            }
-
-            if (SurplusQueuedTaskCount > 3)
-            {
-                // Fork tasks if this worker doesn't have more queued work than other workers
-                // See javadocs of #getSurplusQueuedTaskCount for more details
                 return false;
             }
 
@@ -529,16 +528,16 @@ public class BpVectorReorderer : AbstractBPReorderer
         }
     }
 
-    public override Lucene.Index.Sorter.DocMap ComputeDocMap(CodecReader reader, Directory tempDir, Executor executor)
+    public override Lucene.Index.Sorter.DocMap ComputeDocMap(CodecReader reader, Directory tempDir, TaskScheduler scheduler)
     {
         TaskExecutor taskExecutor;
-        if (executor == null)
+        if (scheduler == null)
         {
             taskExecutor = null;
         }
         else
         {
-            taskExecutor = new TaskExecutor(executor);
+            taskExecutor = new TaskExecutor(scheduler);
         }
 
         VectorSimilarityFunction? vectorScore = CheckField(reader, partitionField);
@@ -667,23 +666,15 @@ public class BpVectorReorderer : AbstractBPReorderer
             Usage();
         }
 
-        Executor executor;
-        if (threadCount != 1)
-        {
-            executor = new ForkJoinPool(threadCount, (p) => new ForkJoinWorkerThread(p), null, false);
-        }
-        else
-        {
-            executor = null;
-        }
+        TaskScheduler scheduler = threadCount != 1 ? new LimitedConcurrencyTaskScheduler(threadCount) : null;
 
         using (Directory dir = FSDirectory.Open(new DirectoryInfo(directory)))
         {
-            reorderer.ReorderIndexDirectory(dir, executor);
+            reorderer.ReorderIndexDirectory(dir, scheduler);
         }
     }
 
-    internal virtual void ReorderIndexDirectory(Directory directory, Executor executor)
+    internal virtual void ReorderIndexDirectory(Directory directory, TaskScheduler scheduler)
     {
         using (IndexReader reader = DirectoryReader.Open(directory))
         {
@@ -694,7 +685,7 @@ public class BpVectorReorderer : AbstractBPReorderer
                 foreach (LeafReaderContext ctx in reader.Leaves)
                 {
                     CodecReader codecReader = (CodecReader)ctx.Reader;
-                    writer.AddIndexes(SortingCodecReader.Wrap(codecReader, ComputeDocMap(codecReader, null, executor), null));
+                    writer.AddIndexes(SortingCodecReader.Wrap(codecReader, ComputeDocMap(codecReader, null, scheduler), null));
                 }
             }
         }

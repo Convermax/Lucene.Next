@@ -169,7 +169,7 @@ public abstract class MergePolicy
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class OneMerge
     {
-        internal readonly CompletableFuture<bool> mergeCompleted = new CompletableFuture<bool>();
+        internal readonly TaskCompletionSource<bool> mergeCompleted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         // used by IndexWriter; the sole output of a normal merge
         internal SegmentCommitInfo info;
         // Non-null only for a partitioned merge (getDocRangePartitions() != null), in
@@ -318,7 +318,7 @@ public abstract class MergePolicy
         internal void Dispose(bool success, bool segmentDropped, IOConsumer<MergeReader> readerConsumer)
         {
             // this method is final to ensure we never miss a super call to clean up and finish the merge
-            if (mergeCompleted.Complete(success) == false)
+            if (mergeCompleted.TrySetResult(success) == false)
             {
                 throw new InvalidOperationException("merge has already finished");
             }
@@ -340,7 +340,7 @@ public abstract class MergePolicy
         /// Wrap a reader prior to merging in order to add/remove fields or documents.
         /// </para>
         /// <para>
-        /// <b>NOTE:</b> It is illegal to reorder doc IDs here, use <see cref="Reorder(CodecReader, Directory, Executor)"/> instead.
+        /// <b>NOTE:</b> It is illegal to reorder doc IDs here, use <see cref="Reorder(CodecReader, Directory, TaskScheduler)"/> instead.
         /// </para>
         /// </summary>
         public virtual CodecReader WrapForMerge(CodecReader reader)
@@ -364,7 +364,7 @@ public abstract class MergePolicy
         /// <param name="executor">An executor that can be used to parallelize the reordering logic. May be
         ///     <c>null</c> if no concurrency is supported.</param>
         /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-        public virtual Sorter.DocMap Reorder(CodecReader reader, Directory dir, Executor executor)
+        public virtual Sorter.DocMap Reorder(CodecReader reader, Directory dir, TaskScheduler scheduler)
         {
             return null;
         }
@@ -597,20 +597,11 @@ public abstract class MergePolicy
         {
             try
             {
-                mergeCompleted.Get(timeout, timeUnit);
-                return true;
+                return mergeCompleted.Task.Wait(TimeSpan.FromMilliseconds(timeUnit.ToMillis(timeout)));
             }
             catch (System.Threading.ThreadInterruptedException e)
             {
                 throw new Util.ThreadInterruptedException(e);
-            }
-            catch (ExecutionException)
-            {
-                return false;
-            }
-            catch (TimeoutException)
-            {
-                return false;
             }
         }
 
@@ -618,7 +609,7 @@ public abstract class MergePolicy
         /// Returns true if the merge has finished or false if it's still running or has not been
         /// started. This method will not block.
         /// </summary>
-        internal virtual bool HasFinished => mergeCompleted.IsDone;
+        internal virtual bool HasFinished => mergeCompleted.Task.IsCompleted;
 
         /// <summary>
         /// Returns true iff the merge completed successfully or false if the merge succeeded with a
@@ -627,7 +618,7 @@ public abstract class MergePolicy
         /// </summary>
         internal virtual Optional<bool> HasCompletedSuccessfully()
         {
-            return Optional<bool>.OfNullable(mergeCompleted.GetNow((bool?)null));
+            return Optional<bool>.OfNullable(mergeCompleted.Task.IsCompletedSuccessfully ? mergeCompleted.Task.Result : (bool?)null);
         }
 
         /// <summary>
@@ -644,7 +635,7 @@ public abstract class MergePolicy
         {
             if (Asserts.Enabled && !mergeReaders.IsEmpty())
                 throw new InvalidOperationException("merge readers must be empty");
-            if (Asserts.Enabled && !(mergeCompleted.IsDone == false))
+            if (Asserts.Enabled && !(mergeCompleted.Task.IsCompleted == false))
                 throw new InvalidOperationException("merge is already done");
             List<MergeReader> readers = new List<MergeReader>(Segments.Count);
             try
@@ -705,9 +696,9 @@ public abstract class MergePolicy
             return @in.WrapForMerge(reader);
         }
 
-        public override Sorter.DocMap Reorder(CodecReader reader, Directory dir, Executor executor)
+        public override Sorter.DocMap Reorder(CodecReader reader, Directory dir, TaskScheduler scheduler)
         {
-            return @in.Reorder(reader, dir, executor);
+            return @in.Reorder(reader, dir, scheduler);
         }
     }
 
@@ -749,9 +740,9 @@ public abstract class MergePolicy
             return b.ToString();
         }
 
-        internal virtual CompletableFuture<JavaVoid> GetMergeCompletedFutures()
+        internal virtual Task GetMergeCompletedTask()
         {
-            return CompletableFuture<JavaVoid>.AllOf(Merges.Stream().Map((m) => m.mergeCompleted).ToArray());
+            return Task.WhenAll(Merges.Select(m => m.mergeCompleted.Task));
         }
 
         /// <summary>
@@ -761,17 +752,12 @@ public abstract class MergePolicy
         {
             try
             {
-                CompletableFuture<JavaVoid> future = GetMergeCompletedFutures();
-                future.Get();
+                GetMergeCompletedTask().GetAwaiter().GetResult();
                 return true;
             }
             catch (System.Threading.ThreadInterruptedException e)
             {
                 throw new Util.ThreadInterruptedException(e);
-            }
-            catch (ExecutionException)
-            {
-                return false;
             }
             catch (OperationCanceledException)
             {
@@ -786,21 +772,11 @@ public abstract class MergePolicy
         {
             try
             {
-                CompletableFuture<JavaVoid> future = GetMergeCompletedFutures();
-                future.Get(timeout);
-                return true;
+                return GetMergeCompletedTask().Wait(timeout);
             }
             catch (System.Threading.ThreadInterruptedException e)
             {
                 throw new Util.ThreadInterruptedException(e);
-            }
-            catch (ExecutionException)
-            {
-                return false;
-            }
-            catch (TimeoutException)
-            {
-                return false;
             }
         }
 
@@ -809,24 +785,7 @@ public abstract class MergePolicy
         /// </summary>
         internal virtual bool Await(long timeout, TimeUnit unit)
         {
-            try
-            {
-                CompletableFuture<JavaVoid> future = GetMergeCompletedFutures();
-                future.Get(timeout, unit);
-                return true;
-            }
-            catch (System.Threading.ThreadInterruptedException e)
-            {
-                throw new Util.ThreadInterruptedException(e);
-            }
-            catch (ExecutionException)
-            {
-                return false;
-            }
-            catch (TimeoutException)
-            {
-                return false;
-            }
+            return Await(TimeSpan.FromMilliseconds(unit.ToMillis(timeout)));
         }
     }
 
@@ -1204,7 +1163,7 @@ public abstract class MergePolicy
                 int completed = 0;
                 foreach (MergePolicy.OneMerge merge in spec.Merges)
                 {
-                    if (merge.mergeCompleted.IsDone)
+                    if (merge.mergeCompleted.Task.IsCompleted)
                     {
                         completed++;
                     }
@@ -1242,7 +1201,7 @@ public abstract class MergePolicy
         /// <returns>task that completes when merges finish</returns>
         public Task AwaitAsync()
         {
-            return spec == null ? Task.CompletedTask : spec.GetMergeCompletedFutures().AsTask();
+            return spec == null ? Task.CompletedTask : spec.GetMergeCompletedTask();
         }
 
         public override string ToString()

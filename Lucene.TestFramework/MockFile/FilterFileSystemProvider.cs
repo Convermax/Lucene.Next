@@ -168,9 +168,9 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
         return @delegate.NewFileChannel(ToDelegate(path), options, attrs);
     }
 
-    public override AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo path, HashSet<OpenOption> options, ExecutorService executor, params FileAttribute<object>[] attrs)
+    public override AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo path, HashSet<OpenOption> options, TaskScheduler scheduler, params FileAttribute<object>[] attrs)
     {
-        return @delegate.NewAsynchronousFileChannel(ToDelegate(path), options, executor, attrs);
+        return @delegate.NewAsynchronousFileChannel(ToDelegate(path), options, scheduler, attrs);
     }
 
     public override SeekableByteChannel NewByteChannel(FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)

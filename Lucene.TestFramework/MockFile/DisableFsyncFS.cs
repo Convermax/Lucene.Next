@@ -25,9 +25,9 @@ public class DisableFsyncFS : FilterFileSystemProvider
         }
     }
 
-    public override AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo path, HashSet<OpenOption> options, ExecutorService executor, params FileAttribute<object>[] attrs)
+    public override AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo path, HashSet<OpenOption> options, TaskScheduler scheduler, params FileAttribute<object>[] attrs)
     {
-        return new AnonymousFilterAsynchronousFileChannel(base.NewAsynchronousFileChannel(path, options, executor, attrs));
+        return new AnonymousFilterAsynchronousFileChannel(base.NewAsynchronousFileChannel(path, options, scheduler, attrs));
     }
 
     private sealed class AnonymousFilterAsynchronousFileChannel : FilterAsynchronousFileChannel

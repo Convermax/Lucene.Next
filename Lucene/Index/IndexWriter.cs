@@ -3932,18 +3932,18 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
         bool hasIndexSort = config.IndexSort != null;
         // Don't reorder if blocks can't be identified using the parent field.
         bool hasBlocksButNoParentField = readers.Stream().Map(v => v.MetaData).AnyMatch(v => v.HasBlocks) && readers.Stream().Map(v => v.FieldInfos).Map(v => v.ParentField).AnyMatch(Objects.IsNull);
-        Executor intraMergeExecutor = mergeScheduler.GetIntraMergeExecutor(merge);
+        TaskScheduler intraMergeScheduler = mergeScheduler.GetIntraMergeTaskScheduler(merge);
         if (hasIndexSort == false && hasBlocksButNoParentField == false && readers.IsEmpty() == false)
         {
             CodecReader mergedReader = SlowCompositeCodecReaderWrapper.Wrap(readers);
-            DocMap docMap = merge.Reorder(mergedReader, directory, intraMergeExecutor);
+            DocMap docMap = merge.Reorder(mergedReader, directory, intraMergeScheduler);
             if (docMap != null)
             {
                 readers = Collections.SingletonList(SortingCodecReader.Wrap(mergedReader, docMap, null));
             }
         }
 
-        SegmentMerger merger = new SegmentMerger(readers, segInfo, infoStream, trackingDir, globalFieldNumberMap, context, intraMergeExecutor, merge);
+        SegmentMerger merger = new SegmentMerger(readers, segInfo, infoStream, trackingDir, globalFieldNumberMap, context, intraMergeScheduler, merge);
         try
         {
             if (!merger.ShouldMerge)
@@ -6482,7 +6482,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             }
             // Only now, so that the checks just above are the ones that read the files.
             merge.MarkInputsVerified();
-            Executor intraMergeExecutor = mergeScheduler.GetIntraMergeExecutor(merge);
+            TaskScheduler intraMergeScheduler = mergeScheduler.GetIntraMergeTaskScheduler(merge);
             IList<MergeState.DocMap[]> docMapsPerOutput = new List<MergeState.DocMap[]>(outputCount);
             Volatile.Write(ref merge.mergeStartNS, JavaSystem.NanoTime());
             IList<SegmentCommitInfo> outInfos = new List<SegmentCommitInfo>(outputCount);
@@ -6519,7 +6519,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                     i++;
                 }
 
-                SegmentMerger merger = new SegmentMerger(mergeReaders, outInfo.Info, infoStream, dirWrapper, globalFieldNumberMap, context, intraMergeExecutor, merge);
+                SegmentMerger merger = new SegmentMerger(mergeReaders, outInfo.Info, infoStream, dirWrapper, globalFieldNumberMap, context, intraMergeScheduler, merge);
                 mergers.Add(merger);
                 outInfos.Add(outInfo);
                 dirWrappers.Add(dirWrapper);
@@ -6677,7 +6677,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                 mergeReaders.Add(wrappedReader);
             }
 
-            Executor intraMergeExecutor = mergeScheduler.GetIntraMergeExecutor(merge);
+            TaskScheduler intraMergeScheduler = mergeScheduler.GetIntraMergeTaskScheduler(merge);
             MergeState.DocMap[] reorderDocMaps = null;
             // Don't reorder if an explicit sort is configured.
             bool hasIndexSort = config.IndexSort != null;
@@ -6687,7 +6687,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
             {
                 // Create a merged view of the input segments. This effectively does the merge.
                 CodecReader mergedView = SlowCompositeCodecReaderWrapper.Wrap(mergeReaders);
-                Sorter.DocMap docMap = merge.Reorder(mergedView, directory, intraMergeExecutor);
+                Sorter.DocMap docMap = merge.Reorder(mergedView, directory, intraMergeScheduler);
                 if (docMap != null)
                 {
                     reorderDocMaps = new MergeState.DocMap[mergeReaders.Count];
@@ -6711,7 +6711,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
                 }
             }
 
-            SegmentMerger merger = new SegmentMerger(mergeReaders, merge.info.Info, infoStream, dirWrapper, globalFieldNumberMap, context, intraMergeExecutor, merge);
+            SegmentMerger merger = new SegmentMerger(mergeReaders, merge.info.Info, infoStream, dirWrapper, globalFieldNumberMap, context, intraMergeScheduler, merge);
             MergeState mergeState = merger.mergeState;
             MergeState.DocMap[] docMaps;
             try

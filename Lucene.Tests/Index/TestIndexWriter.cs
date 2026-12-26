@@ -1055,7 +1055,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             protected override bool IsOK(Exception th)
             {
-                return th is ObjectDisposedException || th is RejectedExecutionException || th is InvalidOperationException || (th is InvalidOperationException && th.GetMessage().Contains("this writer hit an unrecoverable error"));
+                return th is ObjectDisposedException || th is TaskSchedulerException || th is InvalidOperationException || (th is InvalidOperationException && th.GetMessage().Contains("this writer hit an unrecoverable error"));
             }
         }
 

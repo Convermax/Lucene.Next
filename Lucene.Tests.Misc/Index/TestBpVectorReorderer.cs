@@ -104,35 +104,27 @@ public class TestBpVectorReorderer : LuceneTestCase
     public virtual void TestEuclideanLinearConcurrent()
     {
         int concurrency = Random().NextInt(7) + 1;
-        // The default ForkJoinPool implementation uses a thread factory that removes all permissions on
-        // threads, so we need to create our own to avoid tests failing with FS-based directories.
-        ForkJoinPool pool = new ForkJoinPool(concurrency, (p) => new ForkJoinWorkerThread(p), null, Random().NextBoolean());
-        try
-        {
-            DoTestEuclideanLinear(pool);
-        }
-        finally
-        {
-            pool.Shutdown();
-        }
+        Random().NextBoolean();
+        TaskScheduler pool = TestTaskSchedulers.CreateLimited(concurrency);
+        DoTestEuclideanLinear(pool);
     }
 
-    private void DoTestEuclideanLinear(Executor executor)
+    private void DoTestEuclideanLinear(TaskScheduler scheduler)
     {
         // a set of 2d points on a line
         IList<float[]> vectors = RandomLinearVectors();
         IList<float[]> shuffled = ShuffleVectors(vectors);
-        TaskExecutor taskExecutor = GetTaskExecutor(executor);
+        TaskExecutor taskExecutor = GetTaskExecutor(scheduler);
         Lucene.Index.Sorter.DocMap map = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(shuffled, 2), VectorSimilarityFunction.Euclidean, taskExecutor);
         VerifyEuclideanLinear(map, vectors, shuffled);
     }
 
-    private static TaskExecutor GetTaskExecutor(Executor executor)
+    private static TaskExecutor GetTaskExecutor(TaskScheduler scheduler)
     {
         TaskExecutor taskExecutor;
-        if (executor != null)
+        if (scheduler != null)
         {
-            taskExecutor = new TaskExecutor(executor);
+            taskExecutor = new TaskExecutor(scheduler);
         }
         else
         {
@@ -142,7 +134,7 @@ public class TestBpVectorReorderer : LuceneTestCase
         return taskExecutor;
     }
 
-    private void DoTestQuantizedIndex(Executor executor)
+    private void DoTestQuantizedIndex(TaskScheduler scheduler)
     {
         // a set of 2d points on a line
         IList<float[]> vectors = RandomLinearVectors();
@@ -150,7 +142,7 @@ public class TestBpVectorReorderer : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             CreateQuantizedIndex(dir, shuffled);
-            reorderer.ReorderIndexDirectory(dir, executor);
+            reorderer.ReorderIndexDirectory(dir, scheduler);
             int[] newToOld = new int[vectors.Count];
             int[] oldToNew = new int[vectors.Count];
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -256,17 +248,9 @@ public class TestBpVectorReorderer : LuceneTestCase
     public virtual void TestDotProductConcurrent()
     {
         int concurrency = Random().NextInt(7) + 1;
-        // The default ForkJoinPool implementation uses a thread factory that removes all permissions on
-        // threads, so we need to create our own to avoid tests failing with FS-based directories.
-        ForkJoinPool pool = new ForkJoinPool(concurrency, (p) => new ForkJoinWorkerThread(p), null, Random().NextBoolean());
-        try
-        {
-            DoTestDotProductCircular(new TaskExecutor(pool));
-        }
-        finally
-        {
-            pool.Shutdown();
-        }
+        Random().NextBoolean();
+        TaskScheduler pool = TestTaskSchedulers.CreateLimited(concurrency);
+        DoTestDotProductCircular(new TaskExecutor(pool));
     }
 
     public virtual void DoTestDotProductCircular(TaskExecutor executor)

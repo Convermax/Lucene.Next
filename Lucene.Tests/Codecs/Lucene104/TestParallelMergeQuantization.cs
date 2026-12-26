@@ -16,18 +16,16 @@ namespace Lucene.Codecs.Lucene104;
 /// </summary>
 public class TestParallelMergeQuantization : LuceneTestCase
 {
-    private ExecutorService executor;
+    private TaskScheduler executor;
 
     public override void SetUp()
     {
         base.SetUp();
-        executor = Executors.NewFixedThreadPool(4, new NamedThreadFactory("merge-quantize-test"));
+        executor = TestTaskSchedulers.CreateLimited(4);
     }
 
     public override void TearDown()
     {
-        executor.Shutdown();
-        AssertTrue(executor.AwaitTermination(1, TimeUnit.Minutes));
         base.TearDown();
     }
 
@@ -145,7 +143,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
             // the same documents and deletions in both indexes; only the number of merge workers differs
             Index(serial, encoding, 1, null, vectors, sim, float16);
             // null: the merge's own executor
-            ExecutorService mergeExec = formatExecutor ? executor : null;
+            TaskScheduler mergeExec = formatExecutor ? executor : null;
             Index(parallel, encoding, 4, mergeExec, vectors, sim, float16);
             using (IndexReader a = DirectoryReader.Open(serial))
             using (IndexReader b = DirectoryReader.Open(parallel))
@@ -194,7 +192,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
         FloatVectorValues values = FloatVectorValues.FromFloats(vectors, dim);
         double[] serial = new double[dim];
         double[] parallel = new double[dim];
-        TaskExecutor sameThread = new TaskExecutor(WrapperUtils.Create((Action r) => r()));
+        TaskExecutor sameThread = new TaskExecutor(SameThreadTaskScheduler.Instance);
         TaskExecutor taskExecutor = new TaskExecutor(executor);
         int workers = 2 + Random().NextInt(3);
         AssertEquals(live, Lucene104ScalarQuantizedVectorsWriter.SumVectors(values, liveDocs, serial, sameThread, 1));
@@ -203,7 +201,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
         AssertArrayEquals(expected, serial, 1e-9);
     }
 
-    private static void Index(Directory dir, ScalarEncoding encoding, int workers, ExecutorService mergeExec, IList<float[]> vectors, VectorSimilarityFunction sim, bool float16)
+    private static void Index(Directory dir, ScalarEncoding encoding, int workers, TaskScheduler mergeExec, IList<float[]> vectors, VectorSimilarityFunction sim, bool float16)
     {
         var format = new Lucene104HnswScalarQuantizedVectorsFormat(encoding, 8, 20, workers, mergeExec);
         // three segments of whole flushes and no merge until forceMerge

@@ -35,7 +35,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     private SearcherLifetimeManager lifetimeMGR;
     private readonly IList<long> pastSearchers = new List<long>();
     private bool isNRT;
-    protected override void DoAfterWriter(ExecutorService es)
+    protected override void DoAfterWriter(TaskScheduler es)
     {
         SearcherFactory factory = new AnonymousSearcherFactory(this, es);
         if (Random().NextBoolean())
@@ -68,9 +68,9 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             return s;
         }
 
-        private readonly ExecutorService es;
+        private readonly TaskScheduler es;
         private readonly TestSearcherManager pclass;
-        public AnonymousSearcherFactory(TestSearcherManager pclass, ExecutorService es)
+        public AnonymousSearcherFactory(TestSearcherManager pclass, TaskScheduler es)
         {
             this.pclass = pclass;
             this.es = es;
@@ -78,7 +78,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     }
 
     [SuppressForbidden(reason: "Thread sleep")]
-    protected override void DoSearching(ExecutorService es, int maxIterations)
+    protected override void DoSearching(TaskScheduler es, int maxIterations)
     {
         ThreadWrapper reopenThread = new AnonymousThreadWrapper(this, maxIterations);
         reopenThread.SetDaemon(true);
@@ -224,7 +224,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         CountDownLatch awaitEnterWarm = new CountDownLatch(1);
         CountDownLatch awaitClose = new CountDownLatch(1);
         AtomicBoolean triedReopen = new AtomicBoolean(false);
-        ExecutorService es = Random().NextBoolean() ? null : Executors.NewCachedThreadPool(new NamedThreadFactory("testIntermediateClose"));
+        TaskScheduler es = Random().NextBoolean() ? null : TaskScheduler.Default;
         SearcherFactory factory = new AnonymousSearcherFactory1(triedReopen, awaitEnterWarm, awaitClose, es);
         SearcherManager searcherManager = Random().NextBoolean() ? new SearcherManager(dir, factory) : new SearcherManager(writer, Random().NextBoolean(), false, factory);
         if (Verbose)
@@ -271,11 +271,6 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         AssertNull("" + exc[0], exc[0]);
         writer.Dispose();
         dir.Dispose();
-        if (es != null)
-        {
-            es.Shutdown();
-            es.AwaitTermination(1, TimeUnit.Seconds);
-        }
     }
 
     private sealed class AnonymousSearcherFactory1 : SearcherFactory
@@ -300,8 +295,8 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         private readonly AtomicBoolean triedReopen;
         private readonly CountDownLatch awaitEnterWarm;
         private readonly CountDownLatch awaitClose;
-        private readonly ExecutorService es;
-        public AnonymousSearcherFactory1(AtomicBoolean triedReopen, CountDownLatch awaitEnterWarm, CountDownLatch awaitClose, ExecutorService es)
+        private readonly TaskScheduler es;
+        public AnonymousSearcherFactory1(AtomicBoolean triedReopen, CountDownLatch awaitEnterWarm, CountDownLatch awaitClose, TaskScheduler es)
         {
             this.triedReopen = triedReopen;
             this.awaitEnterWarm = awaitEnterWarm;

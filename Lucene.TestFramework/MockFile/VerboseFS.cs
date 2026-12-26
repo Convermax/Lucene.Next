@@ -185,12 +185,12 @@ public class VerboseFS : FilterFileSystemProvider
         throw new InvalidOperationException();
     }
 
-    public override AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo path, HashSet<OpenOption> options, ExecutorService executor, params FileAttribute<object>[] attrs)
+    public override AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo path, HashSet<OpenOption> options, TaskScheduler scheduler, params FileAttribute<object>[] attrs)
     {
         Exception exception = null;
         try
         {
-            return base.NewAsynchronousFileChannel(path, options, executor, attrs);
+            return base.NewAsynchronousFileChannel(path, options, scheduler, attrs);
         }
         catch (Exception t)
         {

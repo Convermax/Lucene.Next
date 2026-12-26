@@ -693,7 +693,7 @@ public class TestDirectoryReader : LuceneTestCase
     public virtual void TestGetIndexCommitWithExecutorService()
     {
         Directory d = NewDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReader"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             // set up writer
@@ -737,7 +737,6 @@ public class TestDirectoryReader : LuceneTestCase
         }
         finally
         {
-            executorService.Shutdown();
             d.Dispose();
         }
     }
@@ -767,7 +766,7 @@ public class TestDirectoryReader : LuceneTestCase
     {
         FileSystemInfo tempDir = CreateTempDir("doesnotexist");
         Directory dir = NewFSDirectory(tempDir);
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReader"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             ExpectThrows(typeof(IndexNotFoundException), () => DirectoryReader.Open(dir, executorService));
@@ -775,7 +774,6 @@ public class TestDirectoryReader : LuceneTestCase
         finally
         {
             dir.Dispose();
-            executorService.Shutdown();
         }
     }
 
@@ -1152,7 +1150,7 @@ public class TestDirectoryReader : LuceneTestCase
     {
         Directory dir = NewDirectory();
         CreateMultiSegmentIndex(dir, 5);
-        ExecutorService executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("TestDirectoryReader"));
+        TaskScheduler executor = TestTaskSchedulers.CreateLimited(1);
         try
         {
             DirectoryReader reader = DirectoryReader.Open(dir, executor);
@@ -1162,7 +1160,6 @@ public class TestDirectoryReader : LuceneTestCase
         }
         finally
         {
-            executor.Shutdown();
             dir.Dispose();
         }
     }
@@ -1171,7 +1168,7 @@ public class TestDirectoryReader : LuceneTestCase
     {
         Directory dir = NewDirectory();
         CreateMultiSegmentIndex(dir, 3);
-        ExecutorService executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("TestDirectoryReader"));
+        TaskScheduler executor = TestTaskSchedulers.CreateLimited(1);
         IComparer<LeafReader> sorter = WrapperUtils.Create<LeafReader>((r1, r2) => r1.NumDocs.CompareTo(r2.NumDocs));
         try
         {
@@ -1181,7 +1178,6 @@ public class TestDirectoryReader : LuceneTestCase
         }
         finally
         {
-            executor.Shutdown();
             dir.Dispose();
         }
     }
@@ -1196,7 +1192,7 @@ public class TestDirectoryReader : LuceneTestCase
         writer.Commit();
         writer.Dispose();
         IndexCommit commit = DirectoryReader.ListCommits(dir)[0];
-        ExecutorService executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("TestDirectoryReader"));
+        TaskScheduler executor = TestTaskSchedulers.CreateLimited(1);
         try
         {
             DirectoryReader reader = DirectoryReader.Open(commit, executor);
@@ -1206,7 +1202,6 @@ public class TestDirectoryReader : LuceneTestCase
         }
         finally
         {
-            executor.Shutdown();
             dir.Dispose();
         }
     }
@@ -1215,7 +1210,7 @@ public class TestDirectoryReader : LuceneTestCase
     {
         Directory dir = NewDirectory();
         CreateMultiSegmentIndex(dir, 3);
-        ExecutorService executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("TestDirectoryReader"));
+        TaskScheduler executor = TestTaskSchedulers.CreateLimited(1);
         IComparer<LeafReader> sorter = WrapperUtils.Create<LeafReader>((r1, r2) => r1.NumDocs.CompareTo(r2.NumDocs));
         try
         {
@@ -1230,7 +1225,6 @@ public class TestDirectoryReader : LuceneTestCase
         }
         finally
         {
-            executor.Shutdown();
             dir.Dispose();
         }
     }
@@ -1239,8 +1233,8 @@ public class TestDirectoryReader : LuceneTestCase
     {
         Directory dir = NewDirectory();
         CreateMultiSegmentIndex(dir, 3);
-        // Should work fine with null executor (fallback to sequential)
-        DirectoryReader reader = DirectoryReader.Open(dir, (ExecutorService)null);
+        // Should work fine with null scheduler (fallback to sequential)
+        DirectoryReader reader = DirectoryReader.Open(dir, (TaskScheduler)null);
         AssertNotNull(reader);
         AssertTrue(reader.NumDocs > 0);
         reader.Dispose();
@@ -1251,12 +1245,11 @@ public class TestDirectoryReader : LuceneTestCase
     {
         Directory dir = NewDirectory();
         CreateMultiSegmentIndex(dir, 3);
-        // Test with shutdown executor
-        ExecutorService executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("TestDirectoryReader"));
-        executor.Shutdown();
+        // Test with rejecting scheduler
+        TaskScheduler scheduler = new RejectingTaskScheduler();
         ExpectThrows(typeof(Exception), () =>
         {
-            DirectoryReader.Open(dir, executor);
+            DirectoryReader.Open(dir, scheduler);
         });
         dir.Dispose();
     }
@@ -1265,72 +1258,53 @@ public class TestDirectoryReader : LuceneTestCase
     {
         Directory dir = NewDirectory();
         CreateMultiSegmentIndex(dir, 3);
-        // Create an executor that fails on the second task but succeeds on others
-        ExecutorService executor = CreateExecutorServiceThatFailsOneTask();
+        // Create a scheduler that fails on the second task but succeeds on others
+        TaskScheduler scheduler = CreateTaskSchedulerThatFailsOneTask();
         try
         {
             ExpectThrows(typeof(Exception), () =>
             {
-                DirectoryReader.Open(dir, executor);
+                DirectoryReader.Open(dir, scheduler);
             });
         }
         finally
         {
-            executor.Shutdown();
             dir.Dispose();
         }
     }
 
-    private ExecutorService CreateExecutorServiceThatFailsOneTask()
+    private TaskScheduler CreateTaskSchedulerThatFailsOneTask()
     {
-        return new AnonymousExecutorService();
+        return new FailSecondTaskScheduler();
     }
 
-    private sealed class AnonymousExecutorService : ExecutorService
+    private sealed class RejectingTaskScheduler : TaskScheduler
+    {
+        protected override void QueueTask(Task task) => throw new TaskSchedulerException("Scheduler shut down");
+
+        protected override bool TryExecuteTaskInline(Task task, bool taskWasPreviouslyQueued) => false;
+
+        protected override IEnumerable<Task> GetScheduledTasks() => [];
+    }
+
+    private sealed class FailSecondTaskScheduler : TaskScheduler
     {
         private int taskCount = 0;
-        private readonly ExecutorService @delegate = Executors.NewFixedThreadPool(2, new NamedThreadFactory("TestDirectoryReader"));
-        public override IFuture<T> Submit<T>(Func<T> task)
+        private readonly TaskScheduler @delegate = TestTaskSchedulers.CreateLimited(2);
+
+        protected override void QueueTask(Task task)
         {
-            taskCount++;
-            if (taskCount == 2)
+            if (Interlocked.Increment(ref taskCount) == 2)
             {
-                // Second task fails
-                CompletableFuture<T> future = new CompletableFuture<T>();
-                future.CompleteExceptionally(new Exception(new IOException("Simulated failure on segment").Message, new IOException("Simulated failure on segment")));
-                return future;
+                throw new TaskSchedulerException("Simulated failure on segment", new IOException("Simulated failure on segment"));
             }
-            else
-            {
-                // Other tasks succeed normally
-                return @delegate.Submit(task);
-            }
+
+            Task.Factory.StartNew(() => TryExecuteTask(task), CancellationToken.None, TaskCreationOptions.DenyChildAttach, @delegate);
         }
 
-        public override void Shutdown()
-        {
-            @delegate.Shutdown();
-        }
+        protected override bool TryExecuteTaskInline(Task task, bool taskWasPreviouslyQueued) => false;
 
-        public override IList<Action> ShutdownNow()
-        {
-            return @delegate.ShutdownNow();
-        }
-
-        public override void Dispose()
-        {
-            @delegate.Dispose();
-        }
-
-        public override bool AwaitTermination(long timeout, TimeUnit unit)
-        {
-            return @delegate.AwaitTermination(timeout, unit);
-        }
-
-        public override void Execute(Action command)
-        {
-            @delegate.Execute(command);
-        }
+        protected override IEnumerable<Task> GetScheduledTasks() => [];
     }
 
     private void CreateMultiSegmentIndex(Directory dir, int numSegments)

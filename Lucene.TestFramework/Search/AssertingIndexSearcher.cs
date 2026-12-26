@@ -16,12 +16,12 @@ public class AssertingIndexSearcher : IndexSearcher
         this.random = new Random(random.NextInt());
     }
 
-    public AssertingIndexSearcher(Random random, IndexReader r, ExecutorService ex) : base(r, ex)
+    public AssertingIndexSearcher(Random random, IndexReader r, TaskScheduler ex) : base(r, ex)
     {
         this.random = new Random(random.NextInt());
     }
 
-    public AssertingIndexSearcher(Random random, IndexReaderContext context, ExecutorService ex) : base(context, ex)
+    public AssertingIndexSearcher(Random random, IndexReaderContext context, TaskScheduler ex) : base(context, ex)
     {
         this.random = new Random(random.NextInt());
     }

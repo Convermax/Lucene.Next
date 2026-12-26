@@ -225,7 +225,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 }
             }
 
-            @in.Merge(new MergeState(mergeState.DocMaps, mergeState.SegmentInfo, mergeState.MergeFieldInfos, mergeState.StoredFieldsReaders, mergeState.TermVectorsReaders, mergeState.NormsProducers, assertingProducers, mergeState.FieldInfos, mergeState.LiveDocs, mergeState.FieldsProducers, mergeState.PointsReaders, mergeState.KnnVectorsReaders, mergeState.MaxDocs, mergeState.InfoStream, mergeState.IntraMergeTaskExecutor, mergeState.NeedsIndexSort, mergeState.OneMerge));
+            @in.Merge(new MergeState(mergeState.DocMaps, mergeState.SegmentInfo, mergeState.MergeFieldInfos, mergeState.StoredFieldsReaders, mergeState.TermVectorsReaders, mergeState.NormsProducers, assertingProducers, mergeState.FieldInfos, mergeState.LiveDocs, mergeState.FieldsProducers, mergeState.PointsReaders, mergeState.KnnVectorsReaders, mergeState.MaxDocs, mergeState.InfoStream, mergeState.IntraMergeTaskScheduler, mergeState.NeedsIndexSort, mergeState.OneMerge));
         }
 
         public override void Dispose()

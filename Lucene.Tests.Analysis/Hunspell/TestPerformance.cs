@@ -1,7 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Lucene.Tests.Util;
-using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
 
@@ -94,44 +93,36 @@ public class TestPerformance : LuceneTestCase
         {
         });
         int cpus = Runtime.GetRuntime().AvailableProcessors();
-        ExecutorService executor = Executors.NewFixedThreadPool(cpus, new NamedThreadFactory("hunspellStemming-"));
-        try
+        TaskScheduler scheduler = TestTaskSchedulers.CreateLimited(cpus);
+        Measure("Stemming " + code, words.Count, (blackHole) => StemWords(words, stemmer, blackHole));
+        Measure("Multi-threaded stemming " + code, words.Count, (blackHole) =>
         {
-            Measure("Stemming " + code, words.Count, (blackHole) => StemWords(words, stemmer, blackHole));
-            Measure("Multi-threaded stemming " + code, words.Count, (blackHole) =>
+            IList<Task> futures = new List<Task>();
+            for (int i = 0; i < cpus; i++)
             {
-                IList<IFuture<JavaVoid>> futures = new List<IFuture<JavaVoid>>();
-                for (int i = 0; i < cpus; i++)
-                {
-                    Stemmer localStemmer = new Stemmer(dictionary);
-                    futures.Add(executor.Submit(() => StemWords(halfWords, localStemmer, blackHole)));
-                }
+                Stemmer localStemmer = new Stemmer(dictionary);
+                futures.Add(Task.Factory.StartNew(() => StemWords(halfWords, localStemmer, blackHole), CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler));
+            }
 
-                try
-                {
-                    foreach (IFuture<object> future in futures)
-                    {
-                        future.Get();
-                    }
-                }
-                catch (Exception e)
-                {
-                    throw new Exception(nameof(Exception), e);
-                }
-            });
-            Measure("Spellchecking " + code, words.Count, (blackHole) =>
+            try
             {
-                foreach (string word in words)
+                foreach (Task future in futures)
                 {
-                    blackHole.Accept(speller.Spell(word));
+                    future.GetAwaiter().GetResult();
                 }
-            });
-        }
-        finally
+            }
+            catch (Exception e)
+            {
+                throw new Exception(nameof(Exception), e);
+            }
+        });
+        Measure("Spellchecking " + code, words.Count, (blackHole) =>
         {
-            executor.Shutdown();
-            AssertTrue(executor.AwaitTermination(1, TimeUnit.Minutes));
-        }
+            foreach (string word in words)
+            {
+                blackHole.Accept(speller.Spell(word));
+            }
+        });
 
         JavaSystem.Out.Println();
     }

@@ -52,6 +52,7 @@
     <ProjectReference Include="..\Lucene.Support\Lucene.Support.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Lucene.Misc" />
     <InternalsVisibleTo Include="Lucene.Tests" />
     <InternalsVisibleTo Include="Lucene.TestFramework" />
   </ItemGroup>

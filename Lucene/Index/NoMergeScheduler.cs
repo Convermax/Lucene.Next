@@ -35,7 +35,7 @@ public sealed class NoMergeScheduler : MergeScheduler
         return this;
     }
 
-    public override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
+    public override TaskScheduler GetIntraMergeTaskScheduler(MergePolicy.OneMerge merge)
     {
         throw new NotSupportedException("NoMergeScheduler does not support merges");
     }

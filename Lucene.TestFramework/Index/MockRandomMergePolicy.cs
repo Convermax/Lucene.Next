@@ -216,7 +216,7 @@ public class MockRandomMergePolicy : MergePolicy
             public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
         }
 
-        public override Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Directory dir, Executor executor)
+        public override Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Directory dir, TaskScheduler scheduler)
         {
             if (r.NextBoolean())
             {
@@ -229,26 +229,9 @@ public class MockRandomMergePolicy : MergePolicy
                 return Reverse(reader);
             }
 
-            if (executor != null && r.NextBoolean())
+            if (scheduler != null && r.NextBoolean())
             {
-                // submit random work to the executor
-                Action dummyRunnable = () =>
-                {
-                };
-                FutureTask<JavaVoid> task = new FutureTask<JavaVoid>(dummyRunnable, null);
-                executor.Execute(task.Run);
-                try
-                {
-                    task.Get();
-                }
-                catch (System.Threading.ThreadInterruptedException e)
-                {
-                    throw new Lucene.Util.ThreadInterruptedException(e);
-                }
-                catch (ExecutionException e)
-                {
-                    throw IOUtils.RethrowAlways(e.GetCause());
-                }
+                Task.Factory.StartNew(() => { }, CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler).GetAwaiter().GetResult();
             }
 
             return null;

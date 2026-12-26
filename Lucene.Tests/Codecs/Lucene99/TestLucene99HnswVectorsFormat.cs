@@ -40,7 +40,7 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Lucene99HnswVectorsFormat(20, -1));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Lucene99HnswVectorsFormat(512 + 1, 20));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Lucene99HnswVectorsFormat(20, 3201));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Lucene99HnswVectorsFormat(20, 100, 1, new SameThreadExecutorService()));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Lucene99HnswVectorsFormat(20, 100, 1, SameThreadTaskScheduler.Instance));
     }
 
     public virtual void TestSimpleOffHeapSize()

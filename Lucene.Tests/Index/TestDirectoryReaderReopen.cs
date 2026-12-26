@@ -1131,7 +1131,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
     public virtual void TestReopenWithExecutor()
     {
         Directory dir1 = NewDirectory();
-        ExecutorService executorService1 = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService1 = TestTaskSchedulers.CreateLimited(4);
         try
         {
             CreateIndex(Random(), dir1, false);
@@ -1139,12 +1139,11 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService1.Shutdown();
         }
 
         dir1.Dispose();
         Directory dir2 = NewDirectory();
-        ExecutorService executorService2 = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService2 = TestTaskSchedulers.CreateLimited(4);
         try
         {
             CreateIndex(Random(), dir2, true);
@@ -1152,7 +1151,6 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService2.Shutdown();
         }
 
         dir2.Dispose();
@@ -1161,8 +1159,8 @@ public class TestDirectoryReaderReopen : LuceneTestCase
     private sealed class AnonymousTestReopen3 : TestReopen
     {
         private readonly Directory dir1;
-        private readonly ExecutorService executorService1;
-        public AnonymousTestReopen3(Directory dir1, ExecutorService executorService1)
+        private readonly TaskScheduler executorService1;
+        public AnonymousTestReopen3(Directory dir1, TaskScheduler executorService1)
         {
             this.dir1 = dir1;
             this.executorService1 = executorService1;
@@ -1182,8 +1180,8 @@ public class TestDirectoryReaderReopen : LuceneTestCase
     private sealed class AnonymousTestReopen4 : TestReopen
     {
         private readonly Directory dir2;
-        private readonly ExecutorService executorService2;
-        public AnonymousTestReopen4(Directory dir2, ExecutorService executorService2)
+        private readonly TaskScheduler executorService2;
+        public AnonymousTestReopen4(Directory dir2, TaskScheduler executorService2)
         {
             this.dir2 = dir2;
             this.executorService2 = executorService2;
@@ -1203,20 +1201,19 @@ public class TestDirectoryReaderReopen : LuceneTestCase
     public virtual void TestCommitReopenWithExecutor()
     {
         Directory dir = NewDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             DoTestReopenWithCommit(Random(), dir, true, executorService);
         }
         finally
         {
-            executorService.Shutdown();
         }
 
         dir.Dispose();
     }
 
-    private void DoTestReopenWithCommit(Random random, Directory dir, bool withReopen, ExecutorService executorService)
+    private void DoTestReopenWithCommit(Random random, Directory dir, bool withReopen, TaskScheduler executorService)
     {
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(random));
         iwc.OpenMode = OpenMode.Create;
@@ -1283,14 +1280,13 @@ public class TestDirectoryReaderReopen : LuceneTestCase
     public virtual void TestCommitRecreateWithExecutor()
     {
         Directory dir = NewDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             DoTestReopenWithCommit(Random(), dir, false, executorService);
         }
         finally
         {
-            executorService.Shutdown();
         }
 
         dir.Dispose();
@@ -1301,7 +1297,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         Directory dir = NewDirectory();
         // NOTE: this also controls the number of threads!
         int n = TestUtil.NextInt(Random(), 20, 40);
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
@@ -1390,7 +1386,6 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService.Shutdown();
         }
     }
 
@@ -1411,9 +1406,9 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         private readonly Directory dir;
         private readonly // NOTE: this also controls the number of threads!
         int n;
-        private readonly ExecutorService executorService;
+        private readonly TaskScheduler executorService;
         public AnonymousTestReopen5(Directory dir, // NOTE: this also controls the number of threads!
-        int n, ExecutorService executorService)
+        int n, TaskScheduler executorService)
         {
             this.dir = dir;
             this.n = n;
@@ -1473,8 +1468,8 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         private readonly TestReopen test;
         private readonly ICollection<DirectoryReader> readersToClose;
         private readonly IList<ReaderCouple> readers;
-        private readonly ExecutorService executorService;
-        public AnonymousReaderThreadTask2(TestDirectoryReaderReopen pclass, int index, DirectoryReader r, TestReopen test, ICollection<DirectoryReader> readersToClose, IList<ReaderCouple> readers, ExecutorService executorService)
+        private readonly TaskScheduler executorService;
+        public AnonymousReaderThreadTask2(TestDirectoryReaderReopen pclass, int index, DirectoryReader r, TestReopen test, ICollection<DirectoryReader> readersToClose, IList<ReaderCouple> readers, TaskScheduler executorService)
         {
             this.pclass = pclass;
             this.index = index;
@@ -1517,7 +1512,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
     public virtual void TestReopenOnCommitWithExecutor()
     {
         Directory dir = NewDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
@@ -1583,14 +1578,13 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService.Shutdown();
         }
     }
 
     public virtual void TestOpenIfChangedNRTToCommitWithExecutor()
     {
         Directory dir = NewDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
@@ -1613,14 +1607,13 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService.Shutdown();
         }
     }
 
     public virtual void TestOverDecRefDuringReopenWithExecutor()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())) { MergePolicy = NoMergePolicy.Instance };
@@ -1649,7 +1642,6 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService.Shutdown();
         }
     }
 
@@ -1680,7 +1672,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
     public virtual void TestNPEAfterInvalidReindex1WithExecutor()
     {
         Directory dir = new ByteBuffersDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { MergePolicy = NoMergePolicy.Instance });
@@ -1723,14 +1715,13 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService.Shutdown();
         }
     }
 
     public virtual void TestNPEAfterInvalidReindex2WithExecutor()
     {
         Directory dir = new ByteBuffersDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { MergePolicy = NoMergePolicy.Instance });
@@ -1769,14 +1760,13 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService.Shutdown();
         }
     }
 
     public virtual void TestNRTMdeletesWithExecutor()
     {
         Directory dir = NewDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())) { MergePolicy = NoMergePolicy.Instance };
@@ -1811,14 +1801,13 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService.Shutdown();
         }
     }
 
     public virtual void TestNRTMdeletes2WithExecutor()
     {
         Directory dir = NewDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())) { MergePolicy = NoMergePolicy.Instance };
@@ -1852,14 +1841,13 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService.Shutdown();
         }
     }
 
     public virtual void TestNRTMupdatesWithExecutor()
     {
         Directory dir = NewDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
@@ -1896,14 +1884,13 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService.Shutdown();
         }
     }
 
     public virtual void TestNRTMupdates2WithExecutor()
     {
         Directory dir = NewDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
@@ -1937,14 +1924,13 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService.Shutdown();
         }
     }
 
     public virtual void TestDeleteIndexFilesWhileReaderStillOpenWithExecutor()
     {
         Directory dir = new ByteBuffersDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
@@ -1978,14 +1964,13 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService.Shutdown();
         }
     }
 
     public virtual void TestReuseUnchangedLeafReaderOnDVUpdateWithExecutor()
     {
         Directory dir = NewDirectory();
-        ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReaderReopen"));
+        TaskScheduler executorService = TestTaskSchedulers.CreateLimited(4);
         try
         {
             IndexWriterConfig indexWriterConfig = NewIndexWriterConfig(NoMergePolicy.Instance);
@@ -2035,7 +2020,6 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         }
         finally
         {
-            executorService.Shutdown();
         }
     }
 }

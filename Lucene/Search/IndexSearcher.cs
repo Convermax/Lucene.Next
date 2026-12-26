@@ -115,12 +115,10 @@ public class IndexSearcher
     }
 
     /// <summary>
-    /// Runs searches for each segment separately, using the provided Executor. NOTE: if you are using
-    /// <see cref="Lucene.Store.NIOFSDirectory"/>, do not use the shutdownNow method of ExecutorService as this uses
-    /// Thread.interrupt under-the-hood which can silently close file descriptors (see <see href="https://issues.apache.org/jira/browse/LUCENE-2239">LUCENE-2239</see>).
+    /// Runs searches for each segment separately, using the provided <see cref="TaskScheduler"/>.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public IndexSearcher(IndexReader r, Executor executor) : this(r.Context, executor)
+    public IndexSearcher(IndexReader r, TaskScheduler scheduler) : this(r.Context, scheduler)
     {
     }
 
@@ -129,10 +127,8 @@ public class IndexSearcher
     /// Creates a searcher searching the provided top-level <see cref="IndexReaderContext"/>.
     /// </para>
     /// <para>
-    /// Given a non-<c>null</c> <see cref="Executor"/> this method runs searches for each segment
-    /// separately, using the provided Executor. NOTE: if you are using <see cref="Lucene.Store.NIOFSDirectory"/>, do not
-    /// use the shutdownNow method of ExecutorService as this uses Thread.interrupt under-the-hood
-    /// which can silently close file descriptors (see <see href="https://issues.apache.org/jira/browse/LUCENE-2239">LUCENE-2239</see>).
+    /// Given a non-<c>null</c> <see cref="TaskScheduler"/> this method runs searches for each segment
+    /// separately, using the provided scheduler.
     /// </para>
     /// </summary>
     /// <remarks>
@@ -140,15 +136,15 @@ public class IndexSearcher
     /// <para>See <c>IndexReader.GetContext()</c></para>
     /// </remarks>
     /// <seealso cref="IndexReaderContext"/>
-    public IndexSearcher(IndexReaderContext context, Executor executor)
+    public IndexSearcher(IndexReaderContext context, TaskScheduler scheduler)
     {
         if (Asserts.Enabled && !context.IsTopLevel)
             throw new InvalidOperationException("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader);
         reader = context.Reader;
-        this.taskExecutor = executor == null ? new TaskExecutor(WrapperUtils.Create((Action r) => r())) : new TaskExecutor(executor);
+        this.taskExecutor = new TaskExecutor(scheduler ?? SameThreadTaskScheduler.Instance);
         this.readerContext = context;
         leafContexts = context.Leaves;
-        if (executor == null)
+        if (scheduler == null)
         {
             leafSlices = leafContexts.IsEmpty() ? new LeafSlice[0] : new LeafSlice[]
             {
@@ -653,7 +649,7 @@ public class IndexSearcher
 
     /// <summary>
     /// Lower-level search API. Search all leaves using the given <see cref="ICollectorManager{T1, T2}"/>. This method
-    /// will use the searcher's <see cref="Executor"/> in order to parallelize execution of the collection on
+    /// will use the searcher's <see cref="TaskScheduler"/> in order to parallelize execution of the collection on
     /// the configured <see cref="Slices"/>.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>

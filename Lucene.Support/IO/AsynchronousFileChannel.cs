@@ -2,10 +2,10 @@ namespace Lucene.Support;
 
 public abstract class AsynchronousFileChannel : IDisposable
 {
-    public static AsynchronousFileChannel Open(FileSystemInfo path, ISet<OpenOption> opts, ExecutorService? executorService)
+    public static AsynchronousFileChannel Open(FileSystemInfo path, ISet<OpenOption> opts, TaskScheduler? scheduler)
     {
         var optSet = opts is HashSet<OpenOption> hs ? hs : new HashSet<OpenOption>(opts);
-        return Files.Provider(path).NewAsynchronousFileChannel(path, optSet, executorService, Array.Empty<FileAttribute<object>>());
+        return Files.Provider(path).NewAsynchronousFileChannel(path, optSet, scheduler, Array.Empty<FileAttribute<object>>());
     }
 
     public static AsynchronousFileChannel Open(FileSystemInfo path)
@@ -23,11 +23,11 @@ public abstract class AsynchronousFileChannel : IDisposable
 
     public abstract void Lock<A>(long position, long size, bool shared, A? attachment, CompletionHandler<FileLock, A> handler);
 
-    public abstract IFuture<FileLock> Lock(long position, long size, bool shared);
+    public abstract Task<FileLock> Lock(long position, long size, bool shared);
 
     public abstract void Read<A>(ByteBuffer dst, long position, A? attachment, CompletionHandler<int, A> handler);
 
-    public abstract IFuture<int> Read(ByteBuffer dst, long position);
+    public abstract Task<int> Read(ByteBuffer dst, long position);
 
     public abstract AsynchronousFileChannel Truncate(long size);
 
@@ -35,7 +35,7 @@ public abstract class AsynchronousFileChannel : IDisposable
 
     public abstract void Write<A>(ByteBuffer src, long position, A? attachment, CompletionHandler<int, A> handler);
 
-    public abstract IFuture<int> Write(ByteBuffer src, long position);
+    public abstract Task<int> Write(ByteBuffer src, long position);
 }
 
 internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
@@ -63,7 +63,7 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
         throw new NotImplementedException();
     }
 
-    public override IFuture<FileLock> Lock(long position, long size, bool shared)
+    public override Task<FileLock> Lock(long position, long size, bool shared)
     {
         throw new NotImplementedException();
     }
@@ -74,7 +74,7 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
         throw new NotImplementedException();
     }
 
-    public override IFuture<int> Read(ByteBuffer dst, long position)
+    public override Task<int> Read(ByteBuffer dst, long position)
     {
         throw new NotImplementedException();
     }
@@ -111,7 +111,7 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
         throw new NotImplementedException();
     }
 
-    public override IFuture<int> Write(ByteBuffer src, long position)
+    public override Task<int> Write(ByteBuffer src, long position)
     {
         throw new NotImplementedException();
     }

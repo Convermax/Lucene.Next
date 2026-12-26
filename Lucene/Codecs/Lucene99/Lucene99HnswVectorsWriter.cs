@@ -406,7 +406,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         long vectorIndexOffset = vectorIndex.FilePointer;
         OnHeapHnswGraph graph = null;
         int[][] vectorIndexNodeOffsets = null;
-        IHnswGraphMerger merger = CreateGraphMerger(fieldInfo, scorerSupplier, mergeState.IntraMergeTaskExecutor == null ? null : new TaskExecutor(mergeState.IntraMergeTaskExecutor), numMergeWorkers, mergeState.CheckAborted);
+        IHnswGraphMerger merger = CreateGraphMerger(fieldInfo, scorerSupplier, mergeState.IntraMergeTaskScheduler == null ? null : new TaskExecutor(mergeState.IntraMergeTaskScheduler), numMergeWorkers, mergeState.CheckAborted);
         for (int i = 0; i < mergeState.LiveDocs.Length; i++)
         {
             if (HasVectorValues(mergeState.FieldInfos[i], fieldInfo.Name))

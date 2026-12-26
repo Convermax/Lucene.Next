@@ -114,7 +114,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
             this.minNumDocs = minNumDocs;
         }
 
-        public override Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Directory dir, Executor executor)
+        public override Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Directory dir, TaskScheduler scheduler)
         {
             Lucene.Index.Sorter.DocMap docMap = null;
             // A partitioned merge decides which documents each of its outputs holds, which a
@@ -124,7 +124,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
             {
                 try
                 {
-                    docMap = this.pclass.reorderer.ComputeDocMap(reader, dir, executor);
+                    docMap = this.pclass.reorderer.ComputeDocMap(reader, dir, scheduler);
                 }
                 catch (NotEnoughRAMException)
                 {

@@ -107,9 +107,9 @@ public abstract class FilterDirectoryReader : DirectoryReader
         return WrapDirectoryReader(@in.DoOpenIfChanged());
     }
 
-    internal override DirectoryReader DoOpenIfChanged(ExecutorService executorService)
+    internal override DirectoryReader DoOpenIfChanged(TaskScheduler scheduler)
     {
-        return WrapDirectoryReader(@in.DoOpenIfChanged(executorService));
+        return WrapDirectoryReader(@in.DoOpenIfChanged(scheduler));
     }
 
     internal override DirectoryReader DoOpenIfChanged(IndexCommit commit)
@@ -117,9 +117,9 @@ public abstract class FilterDirectoryReader : DirectoryReader
         return WrapDirectoryReader(@in.DoOpenIfChanged(commit));
     }
 
-    internal override DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService)
+    internal override DirectoryReader DoOpenIfChanged(IndexCommit commit, TaskScheduler scheduler)
     {
-        return WrapDirectoryReader(@in.DoOpenIfChanged(commit, executorService));
+        return WrapDirectoryReader(@in.DoOpenIfChanged(commit, scheduler));
     }
 
     internal override DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes)
@@ -127,9 +127,9 @@ public abstract class FilterDirectoryReader : DirectoryReader
         return WrapDirectoryReader(@in.DoOpenIfChanged(writer, applyAllDeletes));
     }
 
-    internal override DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes, ExecutorService executorService)
+    internal override DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes, TaskScheduler scheduler)
     {
-        return WrapDirectoryReader(@in.DoOpenIfChanged(writer, applyAllDeletes, executorService));
+        return WrapDirectoryReader(@in.DoOpenIfChanged(writer, applyAllDeletes, scheduler));
     }
 
     public override long Version => @in.Version;

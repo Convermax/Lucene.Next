@@ -74,5 +74,5 @@ public abstract class AbstractBPReorderer : IIndexReorderer
         }
     }
 
-    public abstract Sorter.DocMap ComputeDocMap(CodecReader reader, Directory tempDir, Executor executor);
+    public abstract Sorter.DocMap ComputeDocMap(CodecReader reader, Directory tempDir, TaskScheduler scheduler);
 }

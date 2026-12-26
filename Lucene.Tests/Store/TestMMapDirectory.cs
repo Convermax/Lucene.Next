@@ -1,4 +1,5 @@
 using Lucene.Tests.Store;
+using Lucene.Tests.Util;
 using Lucene.Util;
 
 namespace Lucene.Store;
@@ -263,43 +264,36 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             }
 
             using (var @in = dir.OpenInput("test", IOContext.Readonce))
-            using (var executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("testConfined")))
             {
+                var executor = TestTaskSchedulers.CreateLimited(1);
                 // ensure accessible
                 AssertEquals(16L, @in.Slice("test", 0, @in.Length).Length);
                 AssertEquals(15L, @in.Slice("test", 1, @in.Length - 1).Length);
                 // ensure not accessible
                 Func<object> task1 = () => @in.Slice("test", 0, @in.Length);
-                var x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(executor.Submit(task1)));
+                var x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(Task.Factory.StartNew(task1, CancellationToken.None, TaskCreationOptions.DenyChildAttach, executor)));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 int offset = Random().NextInt((int)@in.Length);
                 int length = (int)@in.Length - offset;
                 Func<object> task2 = () => @in.Slice("test", offset, length);
-                x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(executor.Submit(task2)));
+                x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(Task.Factory.StartNew(task2, CancellationToken.None, TaskCreationOptions.DenyChildAttach, executor)));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 // slice.slice
                 var slice = @in.Slice("test", 0, @in.Length);
                 Func<object> task3 = () => slice.Slice("test", 0, @in.Length);
-                x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(executor.Submit(task3)));
+                x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(Task.Factory.StartNew(task3, CancellationToken.None, TaskCreationOptions.DenyChildAttach, executor)));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 // slice.clone
-                x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(executor.Submit(() => slice.Clone())));
+                x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(Task.Factory.StartNew(() => slice.Clone(), CancellationToken.None, TaskCreationOptions.DenyChildAttach, executor)));
                 AssertTrue(x.GetMessage().Contains("confined"));
             }
         }
     }
 
     internal static readonly Type Ise = typeof(InvalidOperationException);
-    internal static T GetAndUnwrap<T>(IFuture<T> future)
+    internal static T GetAndUnwrap<T>(Task<T> future)
     {
-        try
-        {
-            return future.Get();
-        }
-        catch (ExecutionException ee)
-        {
-            throw ee.GetCause();
-        }
+        return future.GetAwaiter().GetResult();
     }
 
     public virtual void TestArenas()
@@ -327,15 +321,12 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             int nThreads = 10;
             int perListSize = (names.Count() + nThreads) / nThreads;
             IList<IList<string>> nameLists = IntStream.Range(0, nThreads).MapToObj((i) => names.SubList(perListSize * i, Math.Min(perListSize * i + perListSize, names.Count))).ToList();
-            var threadFactory = new NamedThreadFactory("testArenas");
-            using (var executor = Executors.NewFixedThreadPool(nThreads, threadFactory))
+            var executor = TestTaskSchedulers.CreateLimited(nThreads);
+            var tasks = nameLists.Stream().Map((l) => new Func<JavaVoid>(new IndicesOpenTask(l, dir).Call)).ToList();
+            var futures = tasks.Select(t => Task.Factory.StartNew(t, CancellationToken.None, TaskCreationOptions.DenyChildAttach, executor)).ToList();
+            foreach (var future in futures)
             {
-                var tasks = nameLists.Stream().Map((l) => new Func<JavaVoid>(new IndicesOpenTask(l, dir).Call)).ToList();
-                var futures = tasks.Stream().Map(t => executor.Submit(t)).ToList();
-                foreach (var future in futures)
-                {
-                    future.Get();
-                }
+                future.GetAwaiter().GetResult();
             }
 
             AssertEquals(0, dir.arenas.Count);

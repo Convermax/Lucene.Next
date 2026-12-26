@@ -172,7 +172,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
     public virtual void TestSingleWorkerRepairMatchesSerial()
     {
         long savedRandSeed = HnswGraphBuilder.RandSeed;
-        ExecutorService exec = Executors.NewFixedThreadPool(1, new NamedThreadFactory("hnswRepair1"));
+        TaskScheduler exec = TestTaskSchedulers.CreateLimited(1);
         try
         {
             HnswGraphBuilder.RandSeed = 42;
@@ -224,7 +224,6 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         }
         finally
         {
-            exec.ShutdownNow();
             HnswGraphBuilder.RandSeed = savedRandSeed;
         }
     }
@@ -240,7 +239,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
     public virtual void TestConcurrentRepairIsThreadSafeAndRepairsFlaggedNodes()
     {
         long savedRandSeed = HnswGraphBuilder.RandSeed;
-        ExecutorService exec = Executors.NewFixedThreadPool(2, new NamedThreadFactory("hnswRepair2"));
+        TaskScheduler exec = TestTaskSchedulers.CreateLimited(2);
         try
         {
             HnswGraphBuilder.RandSeed = 42;
@@ -320,7 +319,6 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         }
         finally
         {
-            exec.ShutdownNow();
             HnswGraphBuilder.RandSeed = savedRandSeed;
         }
     }
@@ -342,76 +340,69 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         int addSize = 300;
         int total = baseSize + addSize;
         MockVectorValues vectors = MockVectorValues.FromValues(CreateRandomFloatVectors(total, dim, Random()));
-        ExecutorService mergeExec = Executors.NewFixedThreadPool(2, new NamedThreadFactory("hnsw-merge-worker"));
-        try
+        TaskScheduler mergeExec = TestTaskSchedulers.CreateLimited(2);
+        using (Directory dir = NewDirectory())
         {
-            using (Directory dir = NewDirectory())
+            MemoryStream infoBytes = new MemoryStream();
+            Codec codec = TestUtil.AlwaysKnnVectorsFormat( /* 2 merge workers + always build a graph (tinySegmentsThreshold = 0) */ new Lucene99HnswVectorsFormat(M, beamWidth, 2, mergeExec, 0));
+            // ingest with merging off, so the force-merge below sees exactly these two segments
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig() { Codec = codec, MergePolicy = NoMergePolicy.Instance }))
             {
-                MemoryStream infoBytes = new MemoryStream();
-                Codec codec = TestUtil.AlwaysKnnVectorsFormat( /* 2 merge workers + always build a graph (tinySegmentsThreshold = 0) */ new Lucene99HnswVectorsFormat(M, beamWidth, 2, mergeExec, 0));
-                // ingest with merging off, so the force-merge below sees exactly these two segments
-                using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig() { Codec = codec, MergePolicy = NoMergePolicy.Instance }))
+                for (int i = 0; i < baseSize; i++)
                 {
-                    for (int i = 0; i < baseSize; i++)
-                    {
-                        Document doc = new Document();
-                        doc.Add(KnnVectorField(field, vectors.GetVectorValue(i), similarityFunction));
-                        doc.Add(new StringField(IdField, Convert.ToString(i), Field.Store.No));
-                        w.AddDocument(doc);
-                    }
-
-                    w.Flush(); // segment 1 = the base graph
-                    for (int i = baseSize; i < total; i++)
-                    {
-                        Document doc = new Document();
-                        doc.Add(KnnVectorField(field, vectors.GetVectorValue(i), similarityFunction));
-                        doc.Add(new StringField(IdField, Convert.ToString(i), Field.Store.No));
-                        w.AddDocument(doc);
-                    }
-
-                    w.Flush(); // segment 2, deletion-free
-                    // Delete under the merger's reuse threshold, so the base segment is still chosen as the
-                    // reuse base, but carrying deletes so repair runs.
-                    int deletePct = TestUtil.NextInt(Random(), 1, IncrementalHnswGraphMerger.DeletePctThreshold - 1);
-                    int toDelete = baseSize * deletePct / 100;
-                    for (int d = 0; d < toDelete; d++)
-                    {
-                        w.DeleteDocuments(new Term(IdField, Convert.ToString(d)));
-                    }
-
-                    w.Commit();
+                    Document doc = new Document();
+                    doc.Add(KnnVectorField(field, vectors.GetVectorValue(i), similarityFunction));
+                    doc.Add(new StringField(IdField, Convert.ToString(i), Field.Store.No));
+                    w.AddDocument(doc);
                 }
 
-                using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig() { Codec = codec, InfoStream = new PrintStreamInfoStream(new StreamWriter(infoBytes, Encoding.UTF8).WithFlush()) }))
+                w.Flush(); // segment 1 = the base graph
+                for (int i = baseSize; i < total; i++)
                 {
-                    w.ForceMerge(1);
+                    Document doc = new Document();
+                    doc.Add(KnnVectorField(field, vectors.GetVectorValue(i), similarityFunction));
+                    doc.Add(new StringField(IdField, Convert.ToString(i), Field.Store.No));
+                    w.AddDocument(doc);
                 }
 
-                AssertTrue("expected the concurrent reuse+repair path to run", infoBytes.ToString(Encoding.UTF8).Contains("repaired reused graph"));
-                using (IndexReader reader = DirectoryReader.Open(dir))
+                w.Flush(); // segment 2, deletion-free
+                // Delete under the merger's reuse threshold, so the base segment is still chosen as the
+                // reuse base, but carrying deletes so repair runs.
+                int deletePct = TestUtil.NextInt(Random(), 1, IncrementalHnswGraphMerger.DeletePctThreshold - 1);
+                int toDelete = baseSize * deletePct / 100;
+                for (int d = 0; d < toDelete; d++)
                 {
-                    int liveCount = reader.NumDocs;
-                    AssertTrue("expected some docs to be deleted", liveCount < total);
-                    foreach (LeafReaderContext ctx in reader.Leaves)
-                    {
-                        HnswGraph graph = ((Lucene99HnswVectorsReader)((CodecReader)ctx.Reader).VectorReader.UnwrapReaderForField(field)).GetGraph(field);
-                        AssertEquals(liveCount, graph.Count);
-                        for (int node = 0; node < graph.Count; node++)
-                        {
-                            graph.Seek(0, node);
-                            AssertNotEquals("node " + node + " has no level-0 neighbors after repair", NoMoreDocs, graph.NextNeighbor());
-                        }
-                    }
-
-                    IndexSearcher searcher = NewSearcher(reader);
-                    TopDocs td = searcher.Search(KnnQuery(field, RandomVector(dim), 10), 10);
-                    AssertEquals("KNN search should return k results", 10, td.ScoreDocs.Length);
+                    w.DeleteDocuments(new Term(IdField, Convert.ToString(d)));
                 }
+
+                w.Commit();
             }
-        }
-        finally
-        {
-            mergeExec.ShutdownNow();
+
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig() { Codec = codec, InfoStream = new PrintStreamInfoStream(new StreamWriter(infoBytes, Encoding.UTF8).WithFlush()) }))
+            {
+                w.ForceMerge(1);
+            }
+
+            AssertTrue("expected the concurrent reuse+repair path to run", infoBytes.ToString(Encoding.UTF8).Contains("repaired reused graph"));
+            using (IndexReader reader = DirectoryReader.Open(dir))
+            {
+                int liveCount = reader.NumDocs;
+                AssertTrue("expected some docs to be deleted", liveCount < total);
+                foreach (LeafReaderContext ctx in reader.Leaves)
+                {
+                    HnswGraph graph = ((Lucene99HnswVectorsReader)((CodecReader)ctx.Reader).VectorReader.UnwrapReaderForField(field)).GetGraph(field);
+                    AssertEquals(liveCount, graph.Count);
+                    for (int node = 0; node < graph.Count; node++)
+                    {
+                        graph.Seek(0, node);
+                        AssertNotEquals("node " + node + " has no level-0 neighbors after repair", NoMoreDocs, graph.NextNeighbor());
+                    }
+                }
+
+                IndexSearcher searcher = NewSearcher(reader);
+                TopDocs td = searcher.Search(KnnQuery(field, RandomVector(dim), 10), 10);
+                AssertEquals("KNN search should return k results", 10, td.ScoreDocs.Length);
+            }
         }
     }
 

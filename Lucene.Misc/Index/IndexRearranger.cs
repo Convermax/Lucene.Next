@@ -70,7 +70,7 @@ public class IndexRearranger
 
     public virtual void Execute()
     {
-        ExecutorService executor = Executors.NewFixedThreadPool(Math.Min(Runtime.GetRuntime().AvailableProcessors(), segmentSelectors.Count), new NamedThreadFactory("rearranger"));
+        TaskScheduler scheduler = new LimitedConcurrencyTaskScheduler(Math.Min(Runtime.GetRuntime().AvailableProcessors(), segmentSelectors.Count));
         IndexWriterConfig createSegmentsConfig = new IndexWriterConfig(config.Analyzer);
         IndexWriterConfig applyDeletesConfig = new IndexWriterConfig(config.Analyzer);
         // Do not merge - each addIndexes call creates one segment
@@ -79,17 +79,15 @@ public class IndexRearranger
         using (IndexWriter writer = new IndexWriter(output, createSegmentsConfig))
         using (IndexReader reader = DirectoryReader.Open(input))
         {
-            CreateRearrangedIndex(writer, reader, segmentSelectors, executor);
+            CreateRearrangedIndex(writer, reader, segmentSelectors, scheduler);
         }
 
         FinalizeRearrange(output, segmentSelectors);
         using (IndexWriter writer = new IndexWriter(output, applyDeletesConfig))
         using (IndexReader reader = DirectoryReader.Open(writer))
         {
-            ApplyDeletes(writer, reader, deletedDocsSelector, executor);
+            ApplyDeletes(writer, reader, deletedDocsSelector, scheduler);
         }
-
-        executor.Shutdown();
     }
 
     /// <summary>
@@ -136,22 +134,15 @@ public class IndexRearranger
     /// Create the rearranged index as described by the segment selectors. Assume all documents in the
     /// original index are live.
     /// </summary>
-    private static void CreateRearrangedIndex(IndexWriter writer, IndexReader reader, IList<IDocumentSelector> selectors, ExecutorService executor)
+    private static void CreateRearrangedIndex(IndexWriter writer, IndexReader reader, IList<IDocumentSelector> selectors, TaskScheduler scheduler)
     {
-        List<IFuture<JavaVoid>> futures = new List<IFuture<JavaVoid>>();
+        List<Task> tasks = new List<Task>(selectors.Count);
         foreach (IDocumentSelector selector in selectors)
         {
-            Action addSegment = () =>
-            {
-                AddOneSegment(writer, reader, selector);
-            };
-            futures.Add(executor.Submit(addSegment));
+            tasks.Add(Task.Factory.StartNew(() => AddOneSegment(writer, reader, selector), CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler));
         }
 
-        foreach (IFuture<JavaVoid> future in futures)
-        {
-            future.Get();
-        }
+        Task.WhenAll(tasks).GetAwaiter().GetResult();
     }
 
     private static void AddOneSegment(IndexWriter writer, IndexReader reader, IDocumentSelector selector)
@@ -165,7 +156,7 @@ public class IndexRearranger
         writer.AddIndexes(readers);
     }
 
-    private static void ApplyDeletes(IndexWriter writer, IndexReader reader, IDocumentSelector selector, ExecutorService executor)
+    private static void ApplyDeletes(IndexWriter writer, IndexReader reader, IDocumentSelector selector, TaskScheduler scheduler)
     {
         if (selector == null)
         {
@@ -173,20 +164,14 @@ public class IndexRearranger
             return;
         }
 
-        List<IFuture<JavaVoid>> futures = new List<IFuture<JavaVoid>>();
+        List<Task> tasks = new List<Task>(reader.Leaves.Count);
         foreach (LeafReaderContext context in reader.Leaves)
         {
-            Action applyDeletesToSegment = () =>
-            {
-                ApplyDeletesToOneSegment(writer, (CodecReader)context.Reader, selector);
-            };
-            futures.Add(executor.Submit(applyDeletesToSegment));
+            CodecReader segmentReader = (CodecReader)context.Reader;
+            tasks.Add(Task.Factory.StartNew(() => ApplyDeletesToOneSegment(writer, segmentReader, selector), CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler));
         }
 
-        foreach (IFuture<JavaVoid> future in futures)
-        {
-            future.Get();
-        }
+        Task.WhenAll(tasks).GetAwaiter().GetResult();
     }
 
     private static void ApplyDeletesToOneSegment(IndexWriter writer, CodecReader segmentReader, IDocumentSelector selector)

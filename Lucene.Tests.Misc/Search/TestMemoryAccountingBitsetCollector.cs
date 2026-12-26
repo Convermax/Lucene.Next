@@ -81,7 +81,7 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
     {
         CollectorMemoryTracker tracker = new CollectorMemoryTracker("testMemoryTracker", long.MaxValue);
         MemoryAccountingBitsetCollectorManager bitsetCollectorManager = new MemoryAccountingBitsetCollectorManager(tracker);
-        IndexSearcher searcher = new AnonymousIndexSearcher(reader, WrapperUtils.Create((runnable) => runnable()));
+        IndexSearcher searcher = new AnonymousIndexSearcher(reader, TestTaskSchedulers.SameThread);
         // Use a mid-index match so any given leaf's slice split lands the match in a non-trivial
         // partition, and the highest-set bit differs from the other tests.
         MemoryAccountingBitsetCollectorManager.Result result = searcher.Search(new TermQuery(new Term("field", "500")), bitsetCollectorManager);
@@ -93,7 +93,7 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
 
     private sealed class AnonymousIndexSearcher : IndexSearcher
     {
-        public AnonymousIndexSearcher(IndexReader r, Executor executor) : base(r, executor)
+        public AnonymousIndexSearcher(IndexReader r, TaskScheduler scheduler) : base(r, scheduler)
         {
         }
 

@@ -25,17 +25,17 @@ public sealed class StandardDirectoryReader : DirectoryReader
         cacheHelper = new AnonymousCacheHelper(this);
     }
 
-    internal static DirectoryReader Open(Directory directory, IndexCommit commit, IComparer<LeafReader> leafSorter, ExecutorService executor)
+    internal static DirectoryReader Open(Directory directory, IndexCommit commit, IComparer<LeafReader> leafSorter, TaskScheduler scheduler)
     {
-        return Open(directory, Lucene.Util.Version.MinSupportedMajor, commit, leafSorter, executor);
+        return Open(directory, Lucene.Util.Version.MinSupportedMajor, commit, leafSorter, scheduler);
     }
 
     /// <summary>
     /// called from DirectoryReader.open(...) methods
     /// </summary>
-    internal static DirectoryReader Open(Directory directory, int minSupportedMajorVersion, IndexCommit commit, IComparer<LeafReader> leafSorter, ExecutorService executor)
+    internal static DirectoryReader Open(Directory directory, int minSupportedMajorVersion, IndexCommit commit, IComparer<LeafReader> leafSorter, TaskScheduler scheduler)
     {
-        return new AnonymousFindSegmentsFile(directory, minSupportedMajorVersion, executor, leafSorter).Run(commit);
+        return new AnonymousFindSegmentsFile(directory, minSupportedMajorVersion, scheduler, leafSorter).Run(commit);
     }
 
     private sealed class AnonymousFindSegmentsFile : SegmentInfos.FindSegmentsFile<DirectoryReader>
@@ -48,7 +48,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
             }
 
             SegmentInfos sis = SegmentInfos.ReadCommit(directory, segmentFileName, minSupportedMajorVersion);
-            SegmentReader[] readers = CreateSegmentReaders(sis, null, executor);
+            SegmentReader[] readers = CreateSegmentReaders(sis, null, scheduler);
             try
             {
                 // This may throw CorruptIndexException if there are too many docs, so
@@ -64,13 +64,13 @@ public sealed class StandardDirectoryReader : DirectoryReader
 
         private new readonly Directory directory;
         private readonly int minSupportedMajorVersion;
-        private readonly ExecutorService executor;
+        private readonly TaskScheduler scheduler;
         private readonly IComparer<LeafReader> leafSorter;
-        public AnonymousFindSegmentsFile(Directory directory, int minSupportedMajorVersion, ExecutorService executor, IComparer<LeafReader> leafSorter) : base(directory)
+        public AnonymousFindSegmentsFile(Directory directory, int minSupportedMajorVersion, TaskScheduler scheduler, IComparer<LeafReader> leafSorter) : base(directory)
         {
             this.directory = directory;
             this.minSupportedMajorVersion = minSupportedMajorVersion;
-            this.executor = executor;
+            this.scheduler = scheduler;
             this.leafSorter = leafSorter;
         }
     }
@@ -132,48 +132,56 @@ public sealed class StandardDirectoryReader : DirectoryReader
     }
 
     /// <summary>
-    /// This constructor is only used for <see cref="DoOpenIfChanged(SegmentInfos, ExecutorService)"/> and
+    /// This constructor is only used for <see cref="DoOpenIfChanged(SegmentInfos, TaskScheduler)"/> and
     /// NRT replication
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static DirectoryReader Open(Directory directory, SegmentInfos infos, IReadOnlyList<LeafReader> oldReaders, IComparer<LeafReader> leafSorter, ExecutorService executor)
+    public static DirectoryReader Open(Directory directory, SegmentInfos infos, IReadOnlyList<LeafReader> oldReaders, IComparer<LeafReader> leafSorter, TaskScheduler scheduler)
     {
-        SegmentReader[] newReaders = CreateSegmentReaders(infos, oldReaders, executor);
+        SegmentReader[] newReaders = CreateSegmentReaders(infos, oldReaders, scheduler);
         return new StandardDirectoryReader(directory, newReaders, null, infos, leafSorter, false, false);
     }
 
     /// <summary>
     /// Creates segment readers, will prefer to reuse existing segment readers if possible *
     /// </summary>
-    private static SegmentReader[] CreateSegmentReaders(SegmentInfos sis, IReadOnlyList<LeafReader> oldReaders, ExecutorService executor)
+    private static SegmentReader[] CreateSegmentReaders(SegmentInfos sis, IReadOnlyList<LeafReader> oldReaders, TaskScheduler scheduler)
     {
         // we put the old SegmentReaders in a map, that allows us
         // to lookup a reader using its segment name
         IDictionary<string, int> previousSegmentReaders = MapPreviousReaders(oldReaders);
         SegmentReader[] readers = new SegmentReader[sis.Count()];
-        if (executor != null)
+        if (scheduler != null)
         {
-            IList<IFuture<SegmentReader>> futures = new List<IFuture<SegmentReader>>();
+            IList<Task<SegmentReader>> futures = new List<Task<SegmentReader>>();
+            Exception firstException = null;
             for (int i = sis.Count() - 1; i >= 0; i--)
             {
                 SegmentCommitInfo commitInfo = sis.GetInfo(i);
                 SegmentReader oldReader = GetOldSegmentReader(oldReaders, previousSegmentReaders.TryGetValue(commitInfo.Info.Name, out int oldReaderIndex) ? oldReaderIndex : (int?)null, commitInfo);
-                futures.Add(executor.Submit(() => CreateOrReuseSegmentReader(commitInfo, oldReader, sis.IndexCreatedVersionMajor)));
+                try
+                {
+                    futures.Add(Task.Factory.StartNew(() => CreateOrReuseSegmentReader(commitInfo, oldReader, sis.IndexCreatedVersionMajor), CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler));
+                }
+                catch (Exception e)
+                {
+                    firstException = e;
+                    break;
+                }
             }
 
-            Exception firstException = null;
             for (int i = 0; i < futures.Count; i++)
             {
                 try
                 {
-                    readers[sis.Count() - 1 - i] = futures[i].Get();
+                    readers[sis.Count() - 1 - i] = futures[i].GetAwaiter().GetResult();
                 }
-                catch (Exception e) when (e is ExecutionException or System.Threading.ThreadInterruptedException)
+                catch (Exception e)
                 {
                     // If there is an exception creating the reader we still process
-                    // the rest of the completed futures to allow us to close created readers
+                    // the rest of the completed tasks to allow us to close created readers
                     if (firstException == null)
-                        firstException = new Exception(e.Message, e);
+                        firstException = e;
                 }
             }
 
@@ -182,19 +190,12 @@ public sealed class StandardDirectoryReader : DirectoryReader
                 // If its a new reader decRef should close... otherwise old readers we will remove the new
                 // refs that were created
                 DecRefWhileSuppressingException(firstException, readers);
-                // Unwrap IOExceptions
-                Exception cause = firstException.GetCause();
-                if (cause is ExecutionException && cause.GetCause() is IOException)
-                {
-                    throw (IOException)cause.GetCause();
-                }
-
-                throw firstException;
+                throw IOUtils.RethrowAlways(firstException);
             }
         }
         else
         {
-            // No Executor Service has been passed in fallback to sequentially processing on the caller
+            // No TaskScheduler has been passed in; fall back to sequentially processing on the caller
             // thread
             try
             {
@@ -355,9 +356,9 @@ public sealed class StandardDirectoryReader : DirectoryReader
         return DoOpenIfChanged((IndexCommit)null, null);
     }
 
-    internal override DirectoryReader DoOpenIfChanged(ExecutorService executorService)
+    internal override DirectoryReader DoOpenIfChanged(TaskScheduler scheduler)
     {
-        return DoOpenIfChanged((IndexCommit)null, executorService);
+        return DoOpenIfChanged((IndexCommit)null, scheduler);
     }
 
     internal override DirectoryReader DoOpenIfChanged(IndexCommit commit)
@@ -375,18 +376,18 @@ public sealed class StandardDirectoryReader : DirectoryReader
         }
     }
 
-    internal override DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService)
+    internal override DirectoryReader DoOpenIfChanged(IndexCommit commit, TaskScheduler scheduler)
     {
         EnsureOpen();
         // If we were obtained by writer.getReader(), re-ask the
         // writer to get a new reader.
         if (writer != null)
         {
-            return DoOpenFromWriter(commit, executorService);
+            return DoOpenFromWriter(commit, scheduler);
         }
         else
         {
-            return DoOpenNoWriter(commit, executorService);
+            return DoOpenNoWriter(commit, scheduler);
         }
     }
 
@@ -403,12 +404,12 @@ public sealed class StandardDirectoryReader : DirectoryReader
         }
     }
 
-    internal override DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes, ExecutorService executorService)
+    internal override DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes, TaskScheduler scheduler)
     {
         EnsureOpen();
         if (writer == this.writer && applyAllDeletes == this.applyAllDeletes)
         {
-            return DoOpenFromWriter(null, executorService);
+            return DoOpenFromWriter(null, scheduler);
         }
         else
         {
@@ -416,11 +417,11 @@ public sealed class StandardDirectoryReader : DirectoryReader
         }
     }
 
-    private DirectoryReader DoOpenFromWriter(IndexCommit commit, ExecutorService executorService)
+    private DirectoryReader DoOpenFromWriter(IndexCommit commit, TaskScheduler scheduler)
     {
         if (commit != null)
         {
-            return DoOpenFromCommit(commit, executorService);
+            return DoOpenFromCommit(commit, scheduler);
         }
 
         if (writer.NrtIsCurrent(segmentInfos))
@@ -439,7 +440,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
         return reader;
     }
 
-    private DirectoryReader DoOpenNoWriter(IndexCommit commit, ExecutorService executorService)
+    private DirectoryReader DoOpenNoWriter(IndexCommit commit, TaskScheduler scheduler)
     {
         if (commit == null)
         {
@@ -461,12 +462,12 @@ public sealed class StandardDirectoryReader : DirectoryReader
             }
         }
 
-        return DoOpenFromCommit(commit, executorService);
+        return DoOpenFromCommit(commit, scheduler);
     }
 
-    private DirectoryReader DoOpenFromCommit(IndexCommit commit, ExecutorService executorService)
+    private DirectoryReader DoOpenFromCommit(IndexCommit commit, TaskScheduler scheduler)
     {
-        return new AnonymousFindSegmentsFile1(directory, executorService, this).Run(commit);
+        return new AnonymousFindSegmentsFile1(directory, scheduler, this).Run(commit);
     }
 
     private sealed class AnonymousFindSegmentsFile1 : SegmentInfos.FindSegmentsFile<DirectoryReader>
@@ -474,24 +475,24 @@ public sealed class StandardDirectoryReader : DirectoryReader
         protected override DirectoryReader DoBody(string segmentFileName)
         {
             SegmentInfos infos = SegmentInfos.ReadCommit(directory, segmentFileName);
-            return this.pclass.DoOpenIfChanged(infos, executorService);
+            return this.pclass.DoOpenIfChanged(infos, scheduler);
         }
 
         private new readonly Directory directory;
-        private readonly ExecutorService executorService;
+        private readonly TaskScheduler scheduler;
         private readonly StandardDirectoryReader pclass;
 
-        public AnonymousFindSegmentsFile1(Directory directory, ExecutorService executorService, StandardDirectoryReader pclass) : base(directory)
+        public AnonymousFindSegmentsFile1(Directory directory, TaskScheduler scheduler, StandardDirectoryReader pclass) : base(directory)
         {
             this.directory = directory;
-            this.executorService = executorService;
+            this.scheduler = scheduler;
             this.pclass = pclass;
         }
     }
 
-    internal DirectoryReader DoOpenIfChanged(SegmentInfos infos, ExecutorService executorService)
+    internal DirectoryReader DoOpenIfChanged(SegmentInfos infos, TaskScheduler scheduler)
     {
-        return StandardDirectoryReader.Open(directory, infos, SequentialSubReaders, subReadersSorter, executorService);
+        return StandardDirectoryReader.Open(directory, infos, SequentialSubReaders, subReadersSorter, scheduler);
     }
 
     public override long Version

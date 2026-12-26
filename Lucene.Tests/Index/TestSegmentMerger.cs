@@ -59,7 +59,7 @@ public class TestSegmentMerger : LuceneTestCase
     {
         Codec codec = Codec.Default;
         SegmentInfo si = new SegmentInfo(mergedDir, Version.Latest, null, mergedSegment, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
-        SegmentMerger merger = new SegmentMerger(Arrays.AsList(reader1, reader2), si, InfoStream.Default, mergedDir, new FieldInfos.FieldNumbers(null, null), NewIOContext(Random(), IOContext.Merge(new MergeInfo(-1, -1, false, -1))), new SameThreadExecutorService(), null);
+        SegmentMerger merger = new SegmentMerger(Arrays.AsList(reader1, reader2), si, InfoStream.Default, mergedDir, new FieldInfos.FieldNumbers(null, null), NewIOContext(Random(), IOContext.Merge(new MergeInfo(-1, -1, false, -1))), SameThreadTaskScheduler.Instance, null);
         MergeState mergeState = merger.Merge();
         merger.CleanupMerge();
         int docsMerged = mergeState.SegmentInfo.MaxDoc;

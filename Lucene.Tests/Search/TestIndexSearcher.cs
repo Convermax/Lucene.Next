@@ -42,7 +42,7 @@ public class TestIndexSearcher : LuceneTestCase
     // should not throw exception
     public virtual void TestHugeN()
     {
-        ExecutorService service = new ThreadPoolExecutor(4, 4, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Action>(), new NamedThreadFactory("TestIndexSearcher"));
+        TaskScheduler service = TestTaskSchedulers.CreateLimited(4);
         IndexSearcher[] searchers = new IndexSearcher[]
         {
             new IndexSearcher(reader),
@@ -86,8 +86,6 @@ public class TestIndexSearcher : LuceneTestCase
                 }
             }
         }
-
-        TestUtil.ShutdownExecutorService(service);
     }
 
     public virtual void TestSearchAfterPassedMaxDoc()
@@ -216,7 +214,7 @@ public class TestIndexSearcher : LuceneTestCase
 
     public virtual void TestGetSlicesNoLeavesWithExecutor()
     {
-        IndexSearcher.LeafSlice[] slices = new IndexSearcher(new MultiReader(), WrapperUtils.Create((Action v) => v())).Slices;
+        IndexSearcher.LeafSlice[] slices = new IndexSearcher(new MultiReader(), TestTaskSchedulers.SameThread).Slices;
         AssertEquals(0, slices.Length);
     }
 
@@ -243,7 +241,7 @@ public class TestIndexSearcher : LuceneTestCase
 
         {
             // force creation of multiple slices, and provide an executor
-            IndexSearcher searcher = new AnonymousIndexSearcher(r, WrapperUtils.Create((Action v) => v()));
+            IndexSearcher searcher = new AnonymousIndexSearcher(r, TestTaskSchedulers.SameThread);
             IndexSearcher.LeafSlice[] slices = searcher.Slices;
             foreach (IndexSearcher.LeafSlice slice in slices)
             {
@@ -258,7 +256,7 @@ public class TestIndexSearcher : LuceneTestCase
 
     private sealed class AnonymousIndexSearcher : IndexSearcher
     {
-        public AnonymousIndexSearcher(IndexReader r, Executor executor) : base(r, executor)
+        public AnonymousIndexSearcher(IndexReader r, TaskScheduler executor) : base(r, executor)
         {
         }
 
@@ -272,7 +270,7 @@ public class TestIndexSearcher : LuceneTestCase
     {
         IList<LeafReaderContext> leaves = reader.Leaves;
         AtomicInt32 numExecutions = new AtomicInt32(0);
-        IndexSearcher searcher = new AnonymousIndexSearcher1(reader, WrapperUtils.Create((task) =>
+        IndexSearcher searcher = new AnonymousIndexSearcher1(reader, TestTaskSchedulers.Inline((task) =>
         {
             numExecutions.IncrementAndGet();
             task();
@@ -283,7 +281,7 @@ public class TestIndexSearcher : LuceneTestCase
 
     private sealed class AnonymousIndexSearcher1 : IndexSearcher
     {
-        public AnonymousIndexSearcher1(IndexReader r, Executor executor) : base(r, executor)
+        public AnonymousIndexSearcher1(IndexReader r, TaskScheduler executor) : base(r, executor)
         {
         }
 
@@ -307,7 +305,7 @@ public class TestIndexSearcher : LuceneTestCase
 
     public virtual void TestSegmentPartitionsSameSlice()
     {
-        IndexSearcher indexSearcher = new AnonymousIndexSearcher2(reader, WrapperUtils.Create((Action v) => v()));
+        IndexSearcher indexSearcher = new AnonymousIndexSearcher2(reader, TestTaskSchedulers.SameThread);
         AssumeTrue("Needs at least 2 docs in the same segment", indexSearcher.leafContexts.Stream().AllMatch((ctx) => ctx.Reader.MaxDoc > 1));
         InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => _ = indexSearcher.Slices);
         AssertEquals("The same slice targets multiple leaf partitions of the same leaf reader context. A physical segment should rather get partitioned to be searched concurrently from as many slices as the number of leaf partitions it is split into.", e.GetMessage());
@@ -315,7 +313,7 @@ public class TestIndexSearcher : LuceneTestCase
 
     private sealed class AnonymousIndexSearcher2 : IndexSearcher
     {
-        public AnonymousIndexSearcher2(IndexReader r, Executor executor) : base(r, executor)
+        public AnonymousIndexSearcher2(IndexReader r, TaskScheduler executor) : base(r, executor)
         {
         }
 

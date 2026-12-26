@@ -68,8 +68,8 @@ public class TestMultiSliceMerge : LuceneTestCase
 
     public virtual void TestMultipleSlicesOfSameIndexSearcher()
     {
-        Executor executor1 = WrapperUtils.Create((runnable) => runnable());
-        Executor executor2 = WrapperUtils.Create((runnable) => runnable());
+        TaskScheduler executor1 = TestTaskSchedulers.SameThread;
+        TaskScheduler executor2 = TestTaskSchedulers.SameThread;
         IndexSearcher[] searchers = new IndexSearcher[]
         {
             new IndexSearcher(reader1, executor1),
@@ -83,8 +83,8 @@ public class TestMultiSliceMerge : LuceneTestCase
 
     public virtual void TestMultipleSlicesOfMultipleIndexSearchers()
     {
-        Executor executor1 = WrapperUtils.Create((runnable) => runnable());
-        Executor executor2 = WrapperUtils.Create((runnable) => runnable());
+        TaskScheduler executor1 = TestTaskSchedulers.SameThread;
+        TaskScheduler executor2 = TestTaskSchedulers.SameThread;
         IndexSearcher[] searchers = new IndexSearcher[]
         {
             new IndexSearcher(reader1, executor1),

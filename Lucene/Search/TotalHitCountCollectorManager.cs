@@ -51,7 +51,7 @@ public class TotalHitCountCollectorManager : ICollectorManager<TotalHitCountColl
     /// being retrieved from <see cref="LRUQueryCache"/> (which returns counts for the entire segment while
     /// we'd need only that of the current leaf partition).
     /// </summary>
-    private readonly IDictionary<object, IFuture<bool>> earlyTerminatedMap = new ConcurrentDictionary<object, IFuture<bool>>();
+    private readonly IDictionary<object, Task<bool>> earlyTerminatedMap = new ConcurrentDictionary<object, Task<bool>>();
     public virtual TotalHitCountCollector NewCollector()
     {
         if (hasSegmentPartitions)
@@ -85,19 +85,19 @@ public class TotalHitCountCollectorManager : ICollectorManager<TotalHitCountColl
 
     private class LeafPartitionAwareTotalHitCountCollector : TotalHitCountCollector
     {
-        private readonly IDictionary<object, IFuture<bool>> earlyTerminatedMap;
-        internal LeafPartitionAwareTotalHitCountCollector(IDictionary<object, IFuture<bool>> earlyTerminatedMap)
+        private readonly IDictionary<object, Task<bool>> earlyTerminatedMap;
+        internal LeafPartitionAwareTotalHitCountCollector(IDictionary<object, Task<bool>> earlyTerminatedMap)
         {
             this.earlyTerminatedMap = earlyTerminatedMap;
         }
 
         public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
-            IFuture<bool> earlyTerminated = earlyTerminatedMap.GetValueOrDefaultNullable(context.Id);
+            Task<bool> earlyTerminated = earlyTerminatedMap.GetValueOrDefaultNullable(context.Id);
             if (earlyTerminated == null)
             {
-                CompletableFuture<bool> firstEarlyTerminated = new CompletableFuture<bool>();
-                IFuture<bool> previousEarlyTerminated = earlyTerminatedMap.PutIfAbsent(context.Id, firstEarlyTerminated);
+                TaskCompletionSource<bool> firstEarlyTerminated = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                Task<bool> previousEarlyTerminated = earlyTerminatedMap.PutIfAbsent(context.Id, firstEarlyTerminated.Task);
                 if (previousEarlyTerminated == null)
                 {
                     // first thread for a given leaf gets to decide what the next threads targeting the same
@@ -105,12 +105,12 @@ public class TotalHitCountCollectorManager : ICollectorManager<TotalHitCountColl
                     try
                     {
                         ILeafCollector leafCollector = base.GetLeafCollector(context);
-                        firstEarlyTerminated.Complete(false);
+                        firstEarlyTerminated.SetResult(false);
                         return leafCollector;
                     }
                     catch (CollectionTerminatedException)
                     {
-                        firstEarlyTerminated.Complete(true);
+                        firstEarlyTerminated.SetResult(true);
                         throw;
                     }
                 }
@@ -120,7 +120,7 @@ public class TotalHitCountCollectorManager : ICollectorManager<TotalHitCountColl
 
             try
             {
-                if (earlyTerminated.Get())
+                if (earlyTerminated.GetAwaiter().GetResult())
                 {
                     // first partition of the same leaf early terminated, do the same for subsequent ones
                     throw new CollectionTerminatedException();
@@ -130,10 +130,6 @@ public class TotalHitCountCollectorManager : ICollectorManager<TotalHitCountColl
             {
                 Thread.CurrentThread.Interrupt();
                 throw new Util.ThreadInterruptedException(e);
-            }
-            catch (ExecutionException e)
-            {
-                throw new Exception(nameof(ExecutionException), e);
             }
 
             // first partition of the same leaf computed hit counts, do the same for subsequent ones

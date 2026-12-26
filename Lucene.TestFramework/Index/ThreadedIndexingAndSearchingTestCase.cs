@@ -40,7 +40,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
     }
 
     // Called once to run searching
-    protected abstract void DoSearching(ExecutorService es, int maxIterations);
+    protected abstract void DoSearching(TaskScheduler es, int maxIterations);
     protected virtual Directory GetDirectory(Directory @in)
     {
         return @in;
@@ -500,7 +500,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         }
     }
 
-    protected virtual void DoAfterWriter(ExecutorService es)
+    protected virtual void DoAfterWriter(TaskScheduler es)
     {
     }
 
@@ -576,7 +576,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 
         writer = new IndexWriter(dir, conf);
         TestUtil.ReduceOpenFiles(writer);
-        ExecutorService es = Random().NextBoolean() ? null : Executors.NewCachedThreadPool(new NamedThreadFactory(testName));
+        TaskScheduler es = Random().NextBoolean() ? null : TaskScheduler.Default;
         DoAfterWriter(es);
         int NUM_INDEX_THREADS = TestUtil.NextInt(Random(), 2, 4);
         int MAX_ITERATIONS = LuceneTestCase.TestNightly ? 200 : 10 * RandomMultiplier;
@@ -730,15 +730,6 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         finally
         {
             writer.Dispose();
-        }
-
-        // Cannot close until after writer is closed because
-        // writer has merged segment warmer that uses IS to run
-        // searches, and that IS may be using this es!
-        if (es != null)
-        {
-            es.Shutdown();
-            es.AwaitTermination(1, TimeUnit.Seconds);
         }
 
         TestUtil.CheckIndex(dir);

@@ -7,10 +7,10 @@ public class ScorerIndexSearcher : IndexSearcher
 {
     /// <summary>
     /// Creates a searcher searching the provided index. Search on individual segments will be run in
-    /// the provided {@link Executor}.
+    /// the provided <see cref="TaskScheduler"/>.
     /// </summary>
-    /// <remarks>@seeIndexSearcher#IndexSearcher(IndexReader, Executor)</remarks>
-    public ScorerIndexSearcher(IndexReader r, Executor executor) : base(r, executor)
+    /// <remarks>@seeIndexSearcher#IndexSearcher(IndexReader, TaskScheduler)</remarks>
+    public ScorerIndexSearcher(IndexReader r, TaskScheduler scheduler) : base(r, scheduler)
     {
     }
 

@@ -42,9 +42,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <param name="directory">the index directory</param>
     /// <param name="executorService">used to open segment readers in parallel</param>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
-    public static DirectoryReader Open(Directory directory, ExecutorService executorService)
+    public static DirectoryReader Open(Directory directory, TaskScheduler scheduler)
     {
-        return StandardDirectoryReader.Open(directory, null, null, executorService);
+        return StandardDirectoryReader.Open(directory, null, null, scheduler);
     }
 
     /// <summary>
@@ -73,9 +73,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     ///     through segments and segments' documents.</param>
     /// <param name="executorService">used to open segment readers in parallel</param>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
-    public static DirectoryReader Open(Directory directory, IComparer<LeafReader> leafSorter, ExecutorService executorService)
+    public static DirectoryReader Open(Directory directory, IComparer<LeafReader> leafSorter, TaskScheduler scheduler)
     {
-        return StandardDirectoryReader.Open(directory, null, leafSorter, executorService);
+        return StandardDirectoryReader.Open(directory, null, leafSorter, scheduler);
     }
 
     /// <summary>
@@ -127,9 +127,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <param name="commit">the commit point to open</param>
     /// <param name="executorService">used to open segment readers in parallel</param>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
-    public static DirectoryReader Open(IndexCommit commit, ExecutorService executorService)
+    public static DirectoryReader Open(IndexCommit commit, TaskScheduler scheduler)
     {
-        return StandardDirectoryReader.Open(commit.Directory, commit, null, executorService);
+        return StandardDirectoryReader.Open(commit.Directory, commit, null, scheduler);
     }
 
     /// <summary>
@@ -170,9 +170,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     ///     through segments and segments' documents</param>
     /// <param name="executorService">used to open segment readers in parallel</param>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
-    public static DirectoryReader Open(IndexCommit commit, int minSupportedMajorVersion, IComparer<LeafReader> leafSorter, ExecutorService executorService)
+    public static DirectoryReader Open(IndexCommit commit, int minSupportedMajorVersion, IComparer<LeafReader> leafSorter, TaskScheduler scheduler)
     {
-        return StandardDirectoryReader.Open(commit.Directory, minSupportedMajorVersion, commit, leafSorter, executorService);
+        return StandardDirectoryReader.Open(commit.Directory, minSupportedMajorVersion, commit, leafSorter, scheduler);
     }
 
     /// <summary>
@@ -221,9 +221,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance which you must
     ///     eventually close</returns>
-    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, ExecutorService executorService)
+    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, TaskScheduler scheduler)
     {
-        DirectoryReader newReader = oldReader.DoOpenIfChanged(executorService);
+        DirectoryReader newReader = oldReader.DoOpenIfChanged(scheduler);
         if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
@@ -244,12 +244,12 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
 
     /// <summary>
     /// If the IndexCommit differs from what the provided reader is searching, open and return a new
-    /// reader; else, return null. Executor service used to open segment readers in parallel.
+    /// reader; else, return null. TaskScheduler used to open segment readers in parallel.
     /// </summary>
     /// <seealso cref="OpenIfChanged(DirectoryReader)"/>
-    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, IndexCommit commit, ExecutorService executorService)
+    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, IndexCommit commit, TaskScheduler scheduler)
     {
-        DirectoryReader newReader = oldReader.DoOpenIfChanged(commit, executorService);
+        DirectoryReader newReader = oldReader.DoOpenIfChanged(commit, scheduler);
         if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
@@ -345,9 +345,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <param name="executorService">used to open segment readers in parallel</param>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, IndexWriter writer, ExecutorService executorService)
+    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, IndexWriter writer, TaskScheduler scheduler)
     {
-        return OpenIfChanged(oldReader, writer, true, executorService);
+        return OpenIfChanged(oldReader, writer, true, scheduler);
     }
 
     /// <summary>
@@ -385,9 +385,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     /// <seealso cref="OpenIfChanged(DirectoryReader, IndexWriter)"/>
-    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, IndexWriter writer, bool applyAllDeletes, ExecutorService executorService)
+    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, IndexWriter writer, bool applyAllDeletes, TaskScheduler scheduler)
     {
-        DirectoryReader newReader = oldReader.DoOpenIfChanged(writer, applyAllDeletes, executorService);
+        DirectoryReader newReader = oldReader.DoOpenIfChanged(writer, applyAllDeletes, scheduler);
         if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
@@ -512,11 +512,11 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// Implement this method to support <see cref="OpenIfChanged(DirectoryReader)"/>. If this reader does
     /// not support reopen, return <c>null</c>, so client code is happy. This should be consistent
     /// with <see cref="IsCurrent"/> (should always return <c>true</c>) if reopen is not supported.
-    /// ExecutorService provides intra-opening concurrency.
+    /// TaskScheduler provides intra-opening concurrency.
     /// </summary>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    internal abstract DirectoryReader DoOpenIfChanged(ExecutorService executorService);
+    internal abstract DirectoryReader DoOpenIfChanged(TaskScheduler scheduler);
     /// <summary>
     /// Implement this method to support <see cref="OpenIfChanged(DirectoryReader, IndexCommit)"/>. If this
     /// reader does not support reopen from a specific <see cref="IndexCommit"/>, throw <see cref="NotSupportedException"/>.
@@ -526,11 +526,11 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     internal abstract DirectoryReader DoOpenIfChanged(IndexCommit commit);
     /// <summary>
     /// Implement this method to support <see cref="OpenIfChanged(DirectoryReader, IndexCommit)"/>. If this
-    /// reader does not support reopen from a specific <see cref="IndexCommit"/>, throw <see cref="NotSupportedException"/>. ExecutorService provides intra-opening concurrency.
+    /// reader does not support reopen from a specific <see cref="IndexCommit"/>, throw <see cref="NotSupportedException"/>. TaskScheduler provides intra-opening concurrency.
     /// </summary>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    internal abstract DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService);
+    internal abstract DirectoryReader DoOpenIfChanged(IndexCommit commit, TaskScheduler scheduler);
     /// <summary>
     /// Implement this method to support <see cref="OpenIfChanged(DirectoryReader, IndexWriter, bool)"/>.
     /// If this reader does not support reopen from <see cref="IndexWriter"/>, throw <see cref="NotSupportedException"/>.
@@ -540,11 +540,11 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     internal abstract DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes);
     /// <summary>
     /// Implement this method to support <see cref="OpenIfChanged(DirectoryReader, IndexWriter, bool)"/>.
-    /// If this reader does not support reopen from <see cref="IndexWriter"/>, throw <see cref="NotSupportedException"/>. ExecutorService used to open segment readers in parallel.
+    /// If this reader does not support reopen from <see cref="IndexWriter"/>, throw <see cref="NotSupportedException"/>. TaskScheduler used to open segment readers in parallel.
     /// </summary>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    internal abstract DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes, ExecutorService executorService);
+    internal abstract DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes, TaskScheduler scheduler);
     /// <summary>
     /// <para>
     /// Version number when this IndexReader was opened.

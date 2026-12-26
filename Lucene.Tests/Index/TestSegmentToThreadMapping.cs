@@ -360,7 +360,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
         w.Commit();
         IndexReader r = w.GetReader();
         w.Dispose();
-        IndexSearcher s = new IndexSearcher(r, new NoOpExecutor());
+        IndexSearcher s = new IndexSearcher(r, new NoOpTaskScheduler());
         IndexSearcher.LeafSlice[] slices = s.Slices;
         AssertNotNull(slices);
         foreach (IndexSearcher.LeafSlice leafSlice in slices)
@@ -376,11 +376,15 @@ public class TestSegmentToThreadMapping : LuceneTestCase
         IOUtils.Dispose(r, dir);
     }
 
-    private sealed class NoOpExecutor : Executor
+    private sealed class NoOpTaskScheduler : TaskScheduler
     {
-        public override void Execute(Action work)
+        protected override void QueueTask(Task task)
         {
         }
+
+        protected override bool TryExecuteTaskInline(Task task, bool taskWasPreviouslyQueued) => false;
+
+        protected override IEnumerable<Task> GetScheduledTasks() => [];
     }
 
     public virtual void TestIntraSliceDocIDOrderWithPartitions()

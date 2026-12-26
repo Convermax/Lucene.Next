@@ -9,7 +9,7 @@ namespace Lucene.Index;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class MergeScheduler : IDisposable
 {
-    private readonly ExecutorService executor = new SameThreadExecutorService();
+    private readonly TaskScheduler scheduler = SameThreadTaskScheduler.Instance;
     /// <summary>
     /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
     /// </summary>
@@ -33,13 +33,12 @@ public abstract class MergeScheduler : IDisposable
     }
 
     /// <summary>
-    /// Provides an executor for parallelism during a single merge operation. By default, the method
-    /// returns a <see cref="SameThreadExecutorService"/> where all intra-merge actions occur in their
-    /// calling thread.
+    /// Provides a <see cref="TaskScheduler"/> for parallelism during a single merge operation. By default,
+    /// all intra-merge actions execute inline on their calling thread.
     /// </summary>
-    public virtual Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
+    public virtual TaskScheduler GetIntraMergeTaskScheduler(MergePolicy.OneMerge merge)
     {
-        return executor;
+        return scheduler;
     }
 
     /// <summary>
@@ -47,7 +46,6 @@ public abstract class MergeScheduler : IDisposable
     /// </summary>
     public virtual void Dispose()
     {
-        executor.Shutdown();
     }
 
     /// <summary>

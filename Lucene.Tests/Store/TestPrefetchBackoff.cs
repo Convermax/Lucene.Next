@@ -1,5 +1,4 @@
 using Lucene.Tests.Util;
-using Lucene.Util;
 using static Lucene.Store.PrefetchBackoff;
 
 namespace Lucene.Store;
@@ -156,34 +155,27 @@ public class TestPrefetchBackoff : LuceneTestCase
     {
         PrefetchBackoff backoff = new PrefetchBackoff();
         int threads = 8;
-        ExecutorService exec = Executors.NewFixedThreadPool(threads, new NamedThreadFactory("TestPrefetchBackoff"));
-        try
+        TaskScheduler exec = TestTaskSchedulers.CreateLimited(threads);
+        IList<Task> futures = new List<Task>();
+        for (int t = 0; t < threads; t++)
         {
-            IList<IFuture<JavaVoid>> futures = new List<IFuture<JavaVoid>>();
-            for (int t = 0; t < threads; t++)
-            {
-                futures.Add(exec.Submit(() => Hit(backoff, N)));
-            }
-
-            foreach (IFuture<JavaVoid> f in futures)
-            {
-                f.Get();
-            }
-
-            futures.Clear();
-            for (int t = 0; t < threads; t++)
-            {
-                futures.Add(exec.Submit(() => AssertSampling(backoff, backoff.NextCounterStart())));
-            }
-
-            foreach (IFuture<JavaVoid> f in futures)
-            {
-                f.Get();
-            }
+            futures.Add(Task.Factory.StartNew(() => Hit(backoff, N), CancellationToken.None, TaskCreationOptions.DenyChildAttach, exec));
         }
-        finally
+
+        foreach (Task f in futures)
         {
-            exec.Shutdown();
+            f.GetAwaiter().GetResult();
+        }
+
+        futures.Clear();
+        for (int t = 0; t < threads; t++)
+        {
+            futures.Add(Task.Factory.StartNew(() => AssertSampling(backoff, backoff.NextCounterStart()), CancellationToken.None, TaskCreationOptions.DenyChildAttach, exec));
+        }
+
+        foreach (Task f in futures)
+        {
+            f.GetAwaiter().GetResult();
         }
     }
 }

@@ -13,7 +13,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
         useNonNrtReaders = Random().NextBoolean();
     }
 
-    protected override void DoSearching(ExecutorService es, int maxIterations)
+    protected override void DoSearching(TaskScheduler es, int maxIterations)
     {
         bool anyOpenDelFiles = false;
         DirectoryReader r = DirectoryReader.Open(writer);
@@ -94,7 +94,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
         return @in;
     }
 
-    protected override void DoAfterWriter(ExecutorService es)
+    protected override void DoAfterWriter(TaskScheduler es)
     {
         // Force writer to do reader pooling, always, so that
         // all merged segments, even for merges before

@@ -233,7 +233,7 @@ public class MultiPassIndexSplitter
             }
         }
 
-        protected override void DoClose()
+        protected internal override void DoClose()
         {
         }
 

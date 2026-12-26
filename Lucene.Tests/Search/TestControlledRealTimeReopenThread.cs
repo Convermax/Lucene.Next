@@ -215,7 +215,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         lastGens.Set(gen);
     }
 
-    protected override void DoAfterWriter(ExecutorService es)
+    protected override void DoAfterWriter(TaskScheduler es)
     {
         TimeSpan minReopenSec = TimeSpan.FromMilliseconds((long)(1 + 5 * Random().NextDouble()));
         TimeSpan maxReopenSec = TimeSpan.FromMilliseconds((long)(minReopenSec.TotalMilliseconds * (100 + 10 * Random().NextDouble())));
@@ -250,9 +250,9 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             return s;
         }
 
-        private readonly ExecutorService es;
+        private readonly TaskScheduler es;
         private readonly TestControlledRealTimeReopenThread pclass;
-        public AnonymousSearcherFactory(TestControlledRealTimeReopenThread pclass, ExecutorService es)
+        public AnonymousSearcherFactory(TestControlledRealTimeReopenThread pclass, TaskScheduler es)
         {
             this.pclass = pclass;
             this.es = es;
@@ -277,7 +277,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         }
     }
 
-    protected override void DoSearching(ExecutorService es, int maxIterations)
+    protected override void DoSearching(TaskScheduler es, int maxIterations)
     {
         RunSearchThreads(maxIterations);
     }

@@ -1,4 +1,4 @@
-using Lucene.Util;
+using Lucene.Tests.Util;
 
 namespace Lucene.Tests.MockFile;
 
@@ -61,19 +61,11 @@ public class TestLeakFS : MockFileSystemTestCase
         Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
         file.Write(5);
         file.Dispose();
-        ExecutorService executorService = Executors.NewFixedThreadPool(1, new NamedThreadFactory("async-io"));
-        try
-        {
-            AsynchronousFileChannel leak = AsynchronousFileChannel.Open(dir.Resolve("stillopen"), Collections.EmptySet<OpenOption>(), executorService);
-            Exception e = ExpectThrows<Exception>(typeof(Exception), () => dir.GetFileSystem().Dispose());
-            AssertTrue(e.GetMessage().Contains("file handle leaks"));
-            leak.Dispose();
-        }
-        finally
-        {
-            executorService.Shutdown();
-            executorService.AwaitTermination(5, TimeUnit.Seconds);
-        }
+        TaskScheduler scheduler = TestTaskSchedulers.CreateLimited(1);
+        AsynchronousFileChannel leak = AsynchronousFileChannel.Open(dir.Resolve("stillopen"), Collections.EmptySet<OpenOption>(), scheduler);
+        Exception e = ExpectThrows<Exception>(typeof(Exception), () => dir.GetFileSystem().Dispose());
+        AssertTrue(e.GetMessage().Contains("file handle leaks"));
+        leak.Dispose();
     }
 
     /// <summary>

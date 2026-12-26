@@ -1,3 +1,4 @@
+using Lucene.Tests.Util;
 using Lucene.Util;
 using StandardOpenOption = Lucene.Support.OpenOption;
 
@@ -155,21 +156,13 @@ public class TestVerboseFS : MockFileSystemTestCase
     {
         InfoStreamListener stream = new InfoStreamListener("newAsynchronousFileChannel");
         FileSystemInfo dir = Wrap(CreateTempDir(), stream);
-        ExecutorService executorService = Executors.NewFixedThreadPool(1, new NamedThreadFactory("async-io"));
-        try
-        {
-            HashSet<StandardOpenOption> opts = Set.Of(StandardOpenOption.CreateNew, StandardOpenOption.Read, StandardOpenOption.Write);
-            AsynchronousFileChannel channel = AsynchronousFileChannel.Open(dir.Resolve("foobar"), opts, executorService);
-            AssertTrue(stream.SawMessage());
-            channel.Dispose();
-            ExpectThrows<IOException>(typeof(IOException), () => AsynchronousFileChannel.Open(dir.Resolve("foobar"), opts, executorService));
-            ExpectThrows<FileNotFoundException>(typeof(FileNotFoundException), () => AsynchronousFileChannel.Open(dir.Resolve("doesNotExist.rip")));
-        }
-        finally
-        {
-            executorService.Shutdown();
-            executorService.AwaitTermination(5, TimeUnit.Seconds);
-        }
+        TaskScheduler scheduler = TestTaskSchedulers.CreateLimited(1);
+        HashSet<StandardOpenOption> opts = Set.Of(StandardOpenOption.CreateNew, StandardOpenOption.Read, StandardOpenOption.Write);
+        AsynchronousFileChannel channel = AsynchronousFileChannel.Open(dir.Resolve("foobar"), opts, scheduler);
+        AssertTrue(stream.SawMessage());
+        channel.Dispose();
+        ExpectThrows<IOException>(typeof(IOException), () => AsynchronousFileChannel.Open(dir.Resolve("foobar"), opts, scheduler));
+        ExpectThrows<FileNotFoundException>(typeof(FileNotFoundException), () => AsynchronousFileChannel.Open(dir.Resolve("doesNotExist.rip")));
     }
 
     /// <summary>

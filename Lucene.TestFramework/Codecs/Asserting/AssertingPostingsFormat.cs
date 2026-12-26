@@ -231,7 +231,7 @@ public class AssertingPostingsFormat : PostingsFormat
                 }
             }
 
-            @in.Merge(new MergeState(mergeState.DocMaps, mergeState.SegmentInfo, mergeState.MergeFieldInfos, mergeState.StoredFieldsReaders, mergeState.TermVectorsReaders, mergeState.NormsProducers, mergeState.DocValuesProducers, mergeState.FieldInfos, mergeState.LiveDocs, assertingProducers, mergeState.PointsReaders, mergeState.KnnVectorsReaders, mergeState.MaxDocs, mergeState.InfoStream, mergeState.IntraMergeTaskExecutor, mergeState.NeedsIndexSort, mergeState.OneMerge), norms);
+            @in.Merge(new MergeState(mergeState.DocMaps, mergeState.SegmentInfo, mergeState.MergeFieldInfos, mergeState.StoredFieldsReaders, mergeState.TermVectorsReaders, mergeState.NormsProducers, mergeState.DocValuesProducers, mergeState.FieldInfos, mergeState.LiveDocs, assertingProducers, mergeState.PointsReaders, mergeState.KnnVectorsReaders, mergeState.MaxDocs, mergeState.InfoStream, mergeState.IntraMergeTaskScheduler, mergeState.NeedsIndexSort, mergeState.OneMerge), norms);
         }
 
         public override void Dispose()

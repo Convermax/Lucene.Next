@@ -86,9 +86,9 @@ public class ConcurrentMergeScheduler : MergeScheduler
     private bool doAutoIOThrottle = false;
     private double forceMergeMBPerSec = double.PositiveInfinity;
     /// <summary>
-    /// The executor provided for intra-merge parallelization
+    /// The scheduler provided for intra-merge parallelization.
     /// </summary>
-    internal CachedExecutor intraMergeExecutor;
+    internal CachedScheduler intraMergeScheduler;
     /// <summary>
     /// Sole constructor, with all settings set to default values.
     /// </summary>
@@ -321,17 +321,17 @@ public class ConcurrentMergeScheduler : MergeScheduler
         }
     }
 
-    public override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
+    public override TaskScheduler GetIntraMergeTaskScheduler(MergePolicy.OneMerge merge)
     {
-        if (Asserts.Enabled && !(intraMergeExecutor != null))
+        if (Asserts.Enabled && !(intraMergeScheduler != null))
             throw new InvalidOperationException("scaledExecutor is not initialized");
         // don't do multithreaded merges for small merges
         if (merge.EstimatedMergeBytes < MinBigMergeMb * 1024 * 1024)
         {
-            return base.GetIntraMergeExecutor(merge);
+            return base.GetIntraMergeTaskScheduler(merge);
         }
 
-        return intraMergeExecutor;
+        return intraMergeScheduler;
     }
 
     public override Directory WrapForMerge(MergePolicy.OneMerge merge, Directory @in)
@@ -551,17 +551,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     public override void Dispose()
     {
         base.Dispose();
-        try
-        {
-            Sync();
-        }
-        finally
-        {
-            if (intraMergeExecutor != null)
-            {
-                intraMergeExecutor.Shutdown();
-            }
-        }
+        Sync();
     }
 
     /// <summary>
@@ -645,9 +635,9 @@ public class ConcurrentMergeScheduler : MergeScheduler
     {
         base.Initialize(infoStream, directory);
         InitDynamicDefaults(directory);
-        if (intraMergeExecutor == null)
+        if (intraMergeScheduler == null)
         {
-            intraMergeExecutor = new CachedExecutor(this);
+            intraMergeScheduler = new CachedScheduler(this);
         }
     }
 
@@ -1107,39 +1097,30 @@ public class ConcurrentMergeScheduler : MergeScheduler
     }
 
     /// <summary>
-    /// This executor provides intra-merge threads for parallel execution of merge tasks. It provides a
-    /// limited number of threads to execute merge tasks. In particular, if the number of
-    /// `mergeThreads` is equal to `maxThreadCount`, then the executor will execute the merge task in
-    /// the calling thread.
+    /// Provides intra-merge concurrency on <see cref="TaskScheduler.Default"/> while running tasks
+    /// inline when the merge scheduler has no free worker slots.
     /// </summary>
-    internal class CachedExecutor : Executor
+    internal class CachedScheduler : TaskScheduler
     {
         private readonly AtomicInt32 activeCount = new AtomicInt32(0);
-        private readonly ThreadPoolExecutor executor;
-        public CachedExecutor(ConcurrentMergeScheduler pclass)
+        private readonly ConcurrentMergeScheduler pclass;
+
+        public CachedScheduler(ConcurrentMergeScheduler pclass)
         {
             this.pclass = pclass;
-            this.executor = new ThreadPoolExecutor(0, 1024, 1L, TimeUnit.Minutes, new SynchronousQueue(), new NamedThreadFactory("CachedExecutor"));
         }
 
-        internal void Shutdown()
-        {
-            executor.Shutdown();
-        }
-
-        public override void Execute(Action command)
+        protected override void QueueTask(Task task)
         {
             bool isThreadAvailable;
-            // we need to check if a thread is available before submitting the task to the executor
-            // synchronize on CMS to get an accurate count of current threads
+            // Synchronize on CMS to read mergeThreads.Count alongside maxThreadCount.
             lock (this.pclass)
             {
                 int max = this.pclass.maxThreadCount - this.pclass.mergeThreads.Count - 1;
-                int value = activeCount.Get();
-                if (value < max)
+                if (activeCount.Get() < max)
                 {
-                    activeCount.IncrementAndGet();
-                    if (Asserts.Enabled && !(activeCount.Get() > 0))
+                    int count = activeCount.IncrementAndGet();
+                    if (Asserts.Enabled && !(count > 0))
                         throw new InvalidOperationException("active count must be greater than 0 after increment");
                     isThreadAvailable = true;
                 }
@@ -1151,35 +1132,41 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
             if (isThreadAvailable)
             {
-                executor.Execute(() =>
+                Task.Factory.StartNew(() =>
                 {
                     try
                     {
-                        command();
-                    }
-                    catch (Exception exc)
-                    {
-                        if (this.pclass.suppressExceptions == false)
-                        {
-                            // suppressExceptions is normally only set during
-                            // testing.
-                            this.pclass.HandleMergeException(exc);
-                        }
+                        RunAndReport(task);
                     }
                     finally
                     {
-                        activeCount.DecrementAndGet();
-                        if (Asserts.Enabled && !(activeCount.Get() >= 0))
+                        int count = activeCount.DecrementAndGet();
+                        if (Asserts.Enabled && !(count >= 0))
                             throw new InvalidOperationException("unexpected negative active count");
                     }
-                });
+                }, CancellationToken.None, TaskCreationOptions.DenyChildAttach, TaskScheduler.Default);
             }
             else
             {
-                command();
+                RunAndReport(task);
             }
         }
 
-        private readonly ConcurrentMergeScheduler pclass;
+        private void RunAndReport(Task task)
+        {
+            if (TryExecuteTask(task) && task.IsFaulted && task.Exception != null && this.pclass.suppressExceptions == false)
+            {
+                this.pclass.HandleMergeException(task.Exception.InnerException ?? task.Exception);
+            }
+        }
+
+        protected override bool TryExecuteTaskInline(Task task, bool taskWasPreviouslyQueued)
+        {
+            // Refuse previously queued tasks so the worker that reserved activeCount runs and
+            // decrements it once without racing an inline caller.
+            return !taskWasPreviouslyQueued && TryExecuteTask(task);
+        }
+
+        protected override IEnumerable<Task> GetScheduledTasks() => [];
     }
 }

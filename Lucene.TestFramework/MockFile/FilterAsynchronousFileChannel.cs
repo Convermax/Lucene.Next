@@ -42,7 +42,7 @@ public class FilterAsynchronousFileChannel : AsynchronousFileChannel
         @delegate.Lock(position, size, shared, attachment, handler);
     }
 
-    public override IFuture<FileLock> Lock(long position, long size, bool shared)
+    public override Task<FileLock> Lock(long position, long size, bool shared)
     {
         return @delegate.Lock(position, size, shared);
     }
@@ -57,7 +57,7 @@ public class FilterAsynchronousFileChannel : AsynchronousFileChannel
         @delegate.Read(dst, position, attachment, handler);
     }
 
-    public override IFuture<int> Read(ByteBuffer dst, long position)
+    public override Task<int> Read(ByteBuffer dst, long position)
     {
         return @delegate.Read(dst, position);
     }
@@ -67,7 +67,7 @@ public class FilterAsynchronousFileChannel : AsynchronousFileChannel
         @delegate.Write(src, position, attachment, handler);
     }
 
-    public override IFuture<int> Write(ByteBuffer src, long position)
+    public override Task<int> Write(ByteBuffer src, long position)
     {
         return @delegate.Write(src, position);
     }

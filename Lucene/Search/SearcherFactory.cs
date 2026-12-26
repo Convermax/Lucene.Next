@@ -17,7 +17,7 @@ namespace Lucene.Search;
 ///
 /// <list type="bullet">
 /// <item><description>Setting a custom scoring model: <c>IndexSearcher.SetSimilarity(Similarity)</c></description></item>
-/// <item><description>Parallel per-segment search: <see cref="IndexSearcher.IndexSearcher(IndexReader, Executor)"/></description></item>
+/// <item><description>Parallel per-segment search: <see cref="IndexSearcher.IndexSearcher(IndexReader, TaskScheduler)"/></description></item>
 /// <item><description>Return custom subclasses of IndexSearcher (for example that implement distributed scoring)</description></item>
 /// <item><description>Run queries to warm your IndexSearcher before it is used. Note: when using near-realtime
 ///       search you may want to also <c>IndexWriterConfig.SetMergedSegmentWarmer(IndexWriter.IndexReaderWarmer)</c> to warm newly

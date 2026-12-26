@@ -147,7 +147,7 @@ public class TestDoc : LuceneTestCase
         Codec codec = Codec.Default;
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(si1.Info.Dir);
         SegmentInfo si = new SegmentInfo(si1.Info.Dir, Version.Latest, null, merged, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
-        SegmentMerger merger = new SegmentMerger(Arrays.AsList(r1, r2), si, InfoStream.Default, trackingDir, new FieldInfos.FieldNumbers(null, null), context, new SameThreadExecutorService(), null);
+        SegmentMerger merger = new SegmentMerger(Arrays.AsList(r1, r2), si, InfoStream.Default, trackingDir, new FieldInfos.FieldNumbers(null, null), context, SameThreadTaskScheduler.Instance, null);
         merger.Merge();
         merger.CleanupMerge();
         r1.Dispose();

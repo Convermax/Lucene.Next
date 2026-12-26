@@ -30,9 +30,7 @@ namespace Lucene.Misc.Index;
 ///
 /// Directory targetDir = FSDirectory.open(targetPath);
 /// BPIndexReorderer reorderer = new BPIndexReorderer();
-/// ForkJoinPool pool = new ForkJoinPool(Runtime.getRuntime().availableProcessors(),
-///     p -&gt; new ForkJoinWorkerThread(p) {}, null, false);
-/// reorderer.setForkJoinPool(pool);
+/// reorderer.ComputeDocMap(SlowCodecReaderWrapper.Wrap(reader), targetDir, TaskScheduler.Default);
 /// reorderer.setFields(Collections.singleton("body"));
 /// CodecReader reorderedReaderView = reorderer.reorder(SlowCodecReaderWrapper.wrap(reader), targetDir);
 /// try (IndexWriter w = new IndexWriter(targetDir, new IndexWriterConfig().setOpenMode(OpenMode.CREATE))) {
@@ -804,9 +802,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
     /// <summary>
     /// Expert: Compute the <c>DocMap</c> that holds the new doc ID numbering. This is exposed to
-    /// enable integration into <see cref="BPReorderingMergePolicy"/>, <see cref="Reorder(CodecReader, Directory, Executor)"/> should be preferred in general.
+    /// enable integration into <see cref="BPReorderingMergePolicy"/>, <see cref="Reorder(CodecReader, Directory, TaskScheduler)"/> should be preferred in general.
     /// </summary>
-    public override Lucene.Index.Sorter.DocMap ComputeDocMap(CodecReader reader, Directory tempDir, Executor executor)
+    public override Lucene.Index.Sorter.DocMap ComputeDocMap(CodecReader reader, Directory tempDir, TaskScheduler scheduler)
     {
         if (DocRAMRequirements(reader.MaxDoc) >= ramBudgetMB * 1024 * 1024)
         {
@@ -826,7 +824,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             }
         }
 
-        TaskExecutor taskExecutor = executor == null ? null : new TaskExecutor(executor);
+        TaskExecutor taskExecutor = scheduler == null ? null : new TaskExecutor(scheduler);
         int[] newToOld = ComputePermutation(reader, fields, tempDir, taskExecutor);
         int[] oldToNew = new int[newToOld.Length];
         for (int i = 0; i < newToOld.Length; ++i)
@@ -868,17 +866,14 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// be used in a call to <c>IndexWriter.AddIndexes(CodecReader[])</c>.
     /// </para>
     /// <para>
-    /// The provided <see cref="Executor"/> can be used to perform reordering concurrently. A value of
+    /// The provided <see cref="TaskScheduler"/> can be used to perform reordering concurrently. A value of
     /// <c>null</c> indicates that reordering should be performed in the current thread.
-    /// </para>
-    /// <para>
-    /// <b>NOTE</b>: The provided <see cref="Executor"/> must not reject tasks.
     /// </para>
     /// </summary>
     /// <exception cref="Lucene.Misc.Index.AbstractBPReorderer.NotEnoughRAMException">if not enough RAM is provided</exception>
-    public CodecReader Reorder(CodecReader reader, Directory tempDir, Executor executor)
+    public CodecReader Reorder(CodecReader reader, Directory tempDir, TaskScheduler scheduler)
     {
-        Lucene.Index.Sorter.DocMap docMap = ComputeDocMap(reader, tempDir, executor);
+        Lucene.Index.Sorter.DocMap docMap = ComputeDocMap(reader, tempDir, scheduler);
         return SortingCodecReader.Wrap(reader, docMap, null);
     }
 

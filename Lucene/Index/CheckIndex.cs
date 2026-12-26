@@ -660,40 +660,10 @@ public sealed class CheckIndex : IDisposable
     /// </para></param>
     public Status DoCheckIndex(IList<string> onlySegments)
     {
-        ExecutorService executorService = null;
-        // if threadCount == 1, then no executor is created and use the main thread to do index checking
-        // sequentially
-        if (threadCount > 1)
-        {
-            executorService = Executors.NewFixedThreadPool(threadCount, new NamedThreadFactory("async-check-index"));
-        }
-
+        // if threadCount == 1, then no scheduler is created and the main thread checks segments sequentially
+        TaskScheduler scheduler = threadCount > 1 ? new LimitedConcurrencyTaskScheduler(threadCount) : null;
         Msg(infoStream, "Checking index with threadCount: " + threadCount);
-        try
-        {
-            return DoCheckIndex(onlySegments, executorService);
-        }
-        finally
-        {
-            if (executorService != null)
-            {
-                executorService.Shutdown();
-                try
-                {
-                    executorService.AwaitTermination(5, TimeUnit.Seconds);
-                }
-                catch (System.Threading.ThreadInterruptedException e)
-                {
-                    Msg(infoStream, "ERROR: Interrupted exception occurred when shutting down executor service");
-                    if (infoStream != null)
-                        e.PrintStackTrace(infoStream);
-                }
-                finally
-                {
-                    executorService.ShutdownNow();
-                }
-            }
-        }
+        return DoCheckIndex(onlySegments, scheduler);
     }
 
     /// <summary>
@@ -701,13 +671,13 @@ public sealed class CheckIndex : IDisposable
     /// Returns a <see cref="Status"/> instance detailing the state of the index.
     /// </para>
     /// <para>
-    /// This method allows caller to pass in customized ExecutorService to speed up the check.
+    /// This method allows caller to pass in a custom <see cref="TaskScheduler"/> to speed up the check.
     /// </para>
     /// <para>
     /// <b>WARNING</b>: make sure you only call this when the index is not opened by any writer.
     /// </para>
     /// </summary>
-    public Status DoCheckIndex(IList<string> onlySegments, ExecutorService executorService)
+    public Status DoCheckIndex(IList<string> onlySegments, TaskScheduler scheduler)
     {
         EnsureOpen();
         long startNS = JavaSystem.NanoTime();
@@ -894,7 +864,7 @@ public sealed class CheckIndex : IDisposable
         result.newSegments.Clear();
         result.MaxSegmentName = -1;
         // checks segments sequentially
-        if (executorService == null)
+        if (scheduler == null)
         {
             for (int i = 0; i < numSegments; i++)
             {
@@ -913,7 +883,7 @@ public sealed class CheckIndex : IDisposable
         else
         {
             MemoryStream[] outputs = new MemoryStream[numSegments];
-            CompletableFuture<Status.SegmentInfoStatus>[] futures = new CompletableFuture<Status.SegmentInfoStatus>[numSegments];
+            Task<Status.SegmentInfoStatus>[] futures = new Task<Status.SegmentInfoStatus>[numSegments];
             // checks segments concurrently
             IList<SegmentCommitInfo> segmentCommitInfos = new List<SegmentCommitInfo>();
             foreach (SegmentCommitInfo sci in lastCommit)
@@ -953,7 +923,7 @@ public sealed class CheckIndex : IDisposable
                 stream.AutoFlush = true;
                 Msg(stream, (1 + i) + " of " + numSegments + ": name=" + info.Info.Name + " maxDoc=" + info.Info.MaxDoc);
                 outputs[i] = output;
-                futures[i] = RunAsyncSegmentCheck<SegmentInfoStatus>(() => TestSegment(finalSis, info, stream), executorService);
+                futures[i] = RunAsyncSegmentCheck<SegmentInfoStatus>(() => TestSegment(finalSis, info, stream), scheduler);
             }
 
             for (int i = 0; i < numSegments; i++)
@@ -969,7 +939,7 @@ public sealed class CheckIndex : IDisposable
                 Status.SegmentInfoStatus segmentInfoStatus = null;
                 try
                 {
-                    segmentInfoStatus = futures[i].Get();
+                    segmentInfoStatus = futures[i].GetAwaiter().GetResult();
                 }
                 catch (System.Threading.ThreadInterruptedException e)
                 {
@@ -980,12 +950,12 @@ public sealed class CheckIndex : IDisposable
                     if (infoStream != null)
                         e.PrintStackTrace(infoStream);
                 }
-                catch (ExecutionException e)
+                catch (Exception e)
                 {
                     Msg(infoStream, output.ToString(Encoding.UTF8));
                     if (Asserts.Enabled && !failFast)
                         throw new InvalidOperationException("failFast");
-                    throw new CheckIndexException("Segment " + info.Info.Name + " check failed.", e.GetCause());
+                    throw new CheckIndexException("Segment " + info.Info.Name + " check failed.", e);
                 }
 
                 Msg(infoStream, output);
@@ -1043,24 +1013,9 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
-    private CompletableFuture<R> RunAsyncSegmentCheck<R>(Func<R> asyncCallable, ExecutorService executorService)
+    private Task<R> RunAsyncSegmentCheck<R>(Func<R> asyncCallable, TaskScheduler scheduler)
     {
-        return CompletableFuture<R>.SupplyAsync(CallableToSupplier(asyncCallable), executorService);
-    }
-
-    private Func<T> CallableToSupplier<T>(Func<T> callable)
-    {
-        return () =>
-        {
-            try
-            {
-                return callable();
-            }
-            catch (Exception e)
-            {
-                throw new CompletionException(nameof(Exception), e);
-            }
-        };
+        return Task.Factory.StartNew(asyncCallable, CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler);
     }
 
     private Status.SegmentInfoStatus TestSegment(SegmentInfos sis, SegmentCommitInfo info, TextWriter infoStream)

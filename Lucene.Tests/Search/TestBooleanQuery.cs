@@ -184,13 +184,11 @@ public class TestBooleanQuery : LuceneTestCase
         MultiReader multireader = new MultiReader(reader1, reader2);
         IndexSearcher searcher = NewSearcher(multireader);
         AssertEquals(0, searcher.Search(query.Build(), 10).TotalHits.Value);
-        ExecutorService es = Executors.NewCachedThreadPool(new NamedThreadFactory("NRT search threads"));
+        TaskScheduler es = TaskScheduler.Default;
         searcher = new IndexSearcher(multireader, es);
         if (Verbose)
             JavaSystem.Out.Println("rewritten form: " + searcher.Rewrite(query.Build()));
         AssertEquals(0, searcher.Search(query.Build(), 10).TotalHits.Value);
-        es.Shutdown();
-        es.AwaitTermination(1, TimeUnit.Seconds);
         multireader.Dispose();
         reader1.Dispose();
         reader2.Dispose();

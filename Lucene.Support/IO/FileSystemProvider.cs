@@ -128,7 +128,7 @@ public class FileSystemProvider
         });
     }
 
-    public virtual AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo path, HashSet<OpenOption> options, ExecutorService? executor, FileAttribute<object>[] attrs)
+    public virtual AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo path, HashSet<OpenOption> options, TaskScheduler? scheduler, FileAttribute<object>[] attrs)
     {
         return new AsynchronousFileChannelImpl(Files.OpenStream(path, options.ToArray(), FileShare.ReadWrite, useAsync: true));
     }

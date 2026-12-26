@@ -75,31 +75,41 @@ public class TestClassloadingDeadlock : JUnitAssert
         IList<Func<object>> tasks = ListUtils.Of<Func<object>>((() => Codec.Default), (() => Codec.ForName(codecName)), (() => PostingsFormat.ForName(pfName)), (() => DocValuesFormat.ForName(dvfName)), (() => Codec.AvailableCodecs), (() => PostingsFormat.AvailablePostingsFormats), (() => DocValuesFormat.AvailableDocValuesFormats), (() => TestSecrets.IndexWriterAccess), (() => lookup.EnsureInitialized(typeof(Lucene.Index.IndexWriter))), (() => lookup.EnsureInitialized(typeof(SegmentReader))));
         int numTasks = tasks.Count, numThreads = numTasks * 2;
         CopyOnWriteArrayList<ThreadWrapper> allThreads = new CopyOnWriteArrayList<ThreadWrapper>();
-        ExecutorService pool = Executors.NewFixedThreadPool(numThreads, new AnonymousNamedThreadFactory("deadlockchecker", allThreads));
         CyclicBarrier barrier = new CyclicBarrier(numThreads);
-        IntStream.Range(0, numThreads).ForEach(((taskNo) => pool.Execute((() =>
+        CountDownLatch done = new CountDownLatch(numThreads);
+        for (int i = 0; i < numThreads; i++)
         {
-            try
+            int taskNo = i;
+            ThreadWrapper thread = new ThreadWrapper(() =>
             {
-                // Await a common barrier point for all threads and then
-                // run racy code. This is intentional.
-                barrier.Await();
-                tasks[taskNo % numTasks]();
-            }
-            catch (Exception t)
-            {
-                lock (args)
+                try
                 {
-                    JavaSystem.Err.Println(Thread.CurrentThread.GetName() + " failed to call racy method:");
-                    t.PrintStackTrace(JavaSystem.Err);
+                    // Await a common barrier point for all threads and then
+                    // run racy code. This is intentional.
+                    barrier.Await();
+                    tasks[taskNo % numTasks]();
                 }
+                catch (Exception t)
+                {
+                    lock (args)
+                    {
+                        JavaSystem.Err.Println(Thread.CurrentThread.GetName() + " failed to call racy method:");
+                        t.PrintStackTrace(JavaSystem.Err);
+                    }
 
-                // signal failure to caller
-                Runtime.GetRuntime().Halt(1);
-            }
-        }))));
-        pool.Shutdown();
-        if (!pool.AwaitTermination(MaxTimeSeconds, TimeUnit.Seconds))
+                    // signal failure to caller
+                    Runtime.GetRuntime().Halt(1);
+                }
+                finally
+                {
+                    done.CountDown();
+                }
+            }, "deadlockchecker-" + i);
+            allThreads.Add(thread);
+            thread.Start();
+        }
+
+        if (!done.Await(MaxTimeSeconds, TimeUnit.Seconds))
         {
             // Try to collect stacks so that we can better diagnose the failure.
             JavaSystem.Err.Println("Pool didn't return after " + MaxTimeSeconds + " seconds, classloader deadlock? Dumping stack traces.");
@@ -110,22 +120,6 @@ public class TestClassloadingDeadlock : JUnitAssert
 
             // signal failure to caller
             Runtime.GetRuntime().Halt(1);
-        }
-    }
-
-    private sealed class AnonymousNamedThreadFactory : NamedThreadFactory
-    {
-        private readonly CopyOnWriteArrayList<ThreadWrapper> allThreads;
-        public AnonymousNamedThreadFactory(string threadNamePrefix, CopyOnWriteArrayList<ThreadWrapper> allThreads) : base(threadNamePrefix)
-        {
-            this.allThreads = allThreads;
-        }
-
-        public override ThreadWrapper NewThread(Action r)
-        {
-            ThreadWrapper t = base.NewThread(r);
-            allThreads.Add(t);
-            return t;
         }
     }
 }

@@ -45,7 +45,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     /// </summary>
     /// <param name="numMergeWorkers">tasks that quantize the vectors of a merged field; 1 quantizes them on
     /// the merging thread</param>
-    /// <param name="mergeExec">the executor for those tasks, or null to use the merge's <c>MergeState.IntraMergeTaskExecutor</c></param>
+    /// <param name="mergeExec">the executor for those tasks, or null to use the merge's <c>MergeState.IntraMergeTaskScheduler</c></param>
     internal Lucene104ScalarQuantizedVectorsWriter(SegmentWriteState state, ScalarEncoding encoding, FlatVectorsWriter rawVectorDelegate, Lucene104ScalarQuantizedVectorScorer vectorsScorer, int numMergeWorkers, TaskExecutor mergeExec) : base(vectorsScorer)
     {
         this.numMergeWorkers = numMergeWorkers;
@@ -409,13 +409,13 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
                 return mergeExec;
             }
 
-            if (mergeState.IntraMergeTaskExecutor != null)
+            if (mergeState.IntraMergeTaskScheduler != null)
             {
-                return new TaskExecutor(mergeState.IntraMergeTaskExecutor);
+                return new TaskExecutor(mergeState.IntraMergeTaskScheduler);
             }
         }
 
-        return new TaskExecutor(WrapperUtils.Create((Action r) => r()));
+        return new TaskExecutor(SameThreadTaskScheduler.Instance);
     }
 
     /// <summary>

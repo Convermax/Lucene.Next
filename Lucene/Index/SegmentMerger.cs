@@ -19,7 +19,7 @@ internal sealed class SegmentMerger
     private readonly FieldInfos.Builder fieldInfosBuilder;
     internal readonly ThreadWrapper mergeStateCreationThread;
     // note, just like in codec apis Directory 'dir' is NOT the same as segmentInfo.dir!!
-    internal SegmentMerger(IReadOnlyList<CodecReader> readers, SegmentInfo segmentInfo, InfoStream infoStream, Directory dir, FieldInfos.FieldNumbers fieldNumbers, IOContext context, Executor intraMergeTaskExecutor, MergePolicy.OneMerge oneMerge)
+    internal SegmentMerger(IReadOnlyList<CodecReader> readers, SegmentInfo segmentInfo, InfoStream infoStream, Directory dir, FieldInfos.FieldNumbers fieldNumbers, IOContext context, TaskScheduler intraMergeTaskScheduler, MergePolicy.OneMerge oneMerge)
     {
         if (context.Context != UsageContext.Merge)
         {
@@ -31,7 +31,7 @@ internal sealed class SegmentMerger
         this.codec = segmentInfo.Codec;
         this.context = context;
         this.fieldInfosBuilder = new FieldInfos.Builder(fieldNumbers);
-        this.mergeState = new MergeState(readers, segmentInfo, infoStream, intraMergeTaskExecutor, oneMerge);
+        this.mergeState = new MergeState(readers, segmentInfo, infoStream, intraMergeTaskScheduler, oneMerge);
         Version minVersion = Version.Latest;
         foreach (CodecReader reader in readers)
         {

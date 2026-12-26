@@ -3,14 +3,14 @@ using Lucene.Util;
 namespace Lucene.Tests.Util;
 
 /// <summary>
-/// Lazily sets up and shuts down an {@link ExecutorService} shared by all tests in a suite.
+/// Lazily sets up a <see cref="TaskScheduler"/> shared by all tests in a suite.
 /// </summary>
 internal sealed class SharedExecutorService : IBeforeAfterCallback
 {
     private int threadCount;
     // Just for sanity checks; we don't need full thread coordination here.
     private volatile bool active;
-    private ExecutorService executor;
+    private TaskScheduler scheduler;
 
     public void Before()
     {
@@ -21,35 +21,24 @@ internal sealed class SharedExecutorService : IBeforeAfterCallback
 
     public void After()
     {
-        if (executor != null)
-        {
-            TestUtil.ShutdownExecutorService(executor);
-        }
-
-        executor = null;
+        scheduler = null;
         active = false;
     }
 
     /// <summary>
-    /// Returns the shared executor. Must be called within the before-after scope.
+    /// Returns the shared scheduler. Must be called within the before-after scope.
     /// </summary>
-    public ExecutorService Get()
+    public TaskScheduler Get()
     {
         lock (this)
         {
             if (!active)
             {
-                throw new InvalidOperationException("Shared executor is not available outside of the suite scope.");
+                throw new InvalidOperationException("Shared scheduler is not available outside of the suite scope.");
             }
 
-            if (executor == null)
-            {
-                executor = new ThreadPoolExecutor(threadCount, threadCount, 0L, TimeUnit.Milliseconds, new LinkedBlockingQueue<Action>(), new NamedThreadFactory("LuceneTestCase"));
-                // uncomment to intensify LUCENE-3840
-                // executor.prestartAllCoreThreads();
-            }
-
-            return executor;
+            scheduler ??= new LimitedConcurrencyTaskScheduler(threadCount);
+            return scheduler;
         }
     }
 }

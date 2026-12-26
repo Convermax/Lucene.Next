@@ -19,7 +19,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
 {
     private KnnVectorsFormat format;
     private ScalarEncoding encoding;
-    private ExecutorService mergeExec;
+    private TaskScheduler mergeExec;
 
     [Before]
     public override void SetUp()
@@ -32,7 +32,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
         if (Random().NextBoolean())
         {
             numMergeWorkers = 2 + Random().NextInt(3);
-            mergeExec = Executors.NewFixedThreadPool(numMergeWorkers, new NamedThreadFactory("merge-workers"));
+            mergeExec = TestTaskSchedulers.CreateLimited(numMergeWorkers);
         }
 
         format = new Lucene104HnswScalarQuantizedVectorsFormat(encoding, Lucene99HnswVectorsFormat.DefaultMaxConn, Lucene99HnswVectorsFormat.DefaultBeamWidth, numMergeWorkers, mergeExec);
@@ -41,13 +41,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
 
     public override void TearDown()
     {
-        if (mergeExec != null)
-        {
-            mergeExec.Shutdown();
-            AssertTrue(mergeExec.AwaitTermination(1, TimeUnit.Minutes));
-            mergeExec = null;
-        }
-
+        mergeExec = null;
         base.TearDown();
     }
 
@@ -196,7 +190,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
         ExpectThrows(typeof(ArgumentException), () => new Lucene104HnswScalarQuantizedVectorsFormat(20, -1));
         ExpectThrows(typeof(ArgumentException), () => new Lucene104HnswScalarQuantizedVectorsFormat(512 + 1, 20));
         ExpectThrows(typeof(ArgumentException), () => new Lucene104HnswScalarQuantizedVectorsFormat(20, 3201));
-        ExpectThrows(typeof(ArgumentException), () => new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.UnsignedByte, 20, 100, 1, new SameThreadExecutorService()));
+        ExpectThrows(typeof(ArgumentException), () => new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.UnsignedByte, 20, 100, 1, SameThreadTaskScheduler.Instance));
     }
 
     // Ensures that all expected vector similarity functions are translatable in the format.

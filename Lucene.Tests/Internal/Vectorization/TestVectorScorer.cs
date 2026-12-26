@@ -4,7 +4,6 @@ using Lucene.Codecs.Lucene95;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
-using Lucene.Util;
 using Lucene.Util.Hnsw;
 
 namespace Lucene.Internal.Vectorization;
@@ -254,14 +253,14 @@ public class TestVectorScorer : LuceneTestCase
                     var expectedScore2 = scorer1.Score(3);
                     var scorer = MemsegScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
                     var tasks = ListUtils.Of<Func<Optional<Exception>>>(new AssertingScoreCallable(scorer.Copy().GetScorer(), 0, 1, expectedScore1).Call, new AssertingScoreCallable(scorer.Copy().GetScorer(), 2, 3, expectedScore2).Call);
-                    var executor = Executors.NewFixedThreadPool(2, new NamedThreadFactory("copiesThreads"));
-                    var results = executor.InvokeAll(tasks);
-                    executor.Shutdown();
-                    AssertTrue(executor.AwaitTermination(30, TimeUnit.Seconds));
-                    AssertEquals(results.Stream().Filter(v => !v.IsDone).Count(), 0L);
+                    var executor = TestTaskSchedulers.CreateLimited(2);
+                    var results = tasks.Select(t => Task.Factory.StartNew(t, CancellationToken.None, TaskCreationOptions.DenyChildAttach, executor)).ToList();
+                    Task.WhenAll(results).GetAwaiter().GetResult();
+                    AssertEquals(results.Count(v => !v.IsCompleted), 0);
                     foreach (var res in results)
                     {
-                        AssertTrue("Unexpected exception" + res.Get(), res.Get().IsEmpty());
+                        var val = res.GetAwaiter().GetResult();
+                        AssertTrue("Unexpected exception" + val, val.IsEmpty());
                     }
                 }
             }

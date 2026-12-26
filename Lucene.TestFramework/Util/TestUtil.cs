@@ -2115,27 +2115,6 @@ public sealed class TestUtil
     }
 
     /// <summary>
-    /// Shutdown {@link ExecutorService} and wait for its.
-    /// </summary>
-    public static void ShutdownExecutorService(ExecutorService ex)
-    {
-        if (ex != null)
-        {
-            try
-            {
-                ex.Shutdown();
-                ex.AwaitTermination(1, TimeUnit.Seconds);
-            }
-            catch (System.Threading.ThreadInterruptedException e)
-            {
-                // Just report it on the syserr.
-                JavaSystem.Err.Println("Could not properly close executor service.");
-                e.PrintStackTrace(JavaSystem.Err);
-            }
-        }
-    }
-
-    /// <summary>
     /// Returns a valid (compiling) Pattern instance with random stuff inside. Be careful when applying
     /// random patterns to longer strings as certain types of patterns may explode into exponential
     /// times in backtracking implementations (such as Java's).

@@ -46,14 +46,14 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
             w.FlushNextBuffer();
 
             // Give "a" a "tag" value: a field new to the two segments being merged.
-            FutureTask<JavaVoid> lateUpdate = new FutureTask<JavaVoid>((Func<JavaVoid>)(() =>
+            Task<JavaVoid> lateUpdate = new Task<JavaVoid>(() =>
             {
                 w.UpdateBinaryDocValue(new Term("id", "a"), "tag", new BytesRef("a"));
                 w.AddDocument(new Document());
                 w.FlushNextBuffer();
                 return null;
-            }));
-            ThreadWrapper late = new ThreadWrapper(lateUpdate.Run, "late");
+            });
+            ThreadWrapper late = new ThreadWrapper(() => lateUpdate.RunSynchronously(SameThreadTaskScheduler.Instance), "late");
             late.Start();
             AssertTrue(held.Await(60, TimeUnit.Seconds));
             try
@@ -66,7 +66,7 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
                 late.Join();
             }
 
-            lateUpdate.Get();
+            lateUpdate.GetAwaiter().GetResult();
 
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {

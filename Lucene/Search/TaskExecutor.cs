@@ -3,37 +3,24 @@ using Lucene.Util;
 namespace Lucene.Search;
 
 /// <summary>
-/// Executor wrapper responsible for the execution of concurrent tasks. Used to parallelize search
+/// Scheduler wrapper responsible for the execution of concurrent tasks. Used to parallelize search
 /// across segments as well as query rewrite in some cases. Exposes a single <c>InvokeAll(ICollection)</c> method that takes a collection of <see cref="Func{TResult}"/>s and executes them
-/// concurrently. Once all but one task have been submitted to the executor, it tries to run as many
+/// concurrently. Once all but one task have been submitted to the scheduler, it tries to run as many
 /// tasks as possible on the calling thread, then waits for all tasks that have been executed in
-/// parallel on the executor to be completed and then returns a list with the obtained results.
+/// parallel on the scheduler to be completed and then returns a list with the obtained results.
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class TaskExecutor
 {
-    private readonly Executor executor;
+    private readonly TaskScheduler scheduler;
+
     /// <summary>
-    /// Creates a TaskExecutor instance
+    /// Creates a TaskExecutor instance.
     /// </summary>
-    /// <param name="executor">the executor to be used for running tasks concurrently</param>
-    public TaskExecutor(Executor executor)
+    /// <param name="scheduler">the scheduler to be used for running tasks concurrently</param>
+    public TaskExecutor(TaskScheduler scheduler)
     {
-        Objects.RequireNonNull(executor, "Executor is null");
-        this.executor = WrapperUtils.Create((r) =>
-        {
-            try
-            {
-                executor.Execute(r);
-            }
-            catch (RejectedExecutionException)
-            {
-                // execute directly on the current thread in case of rejection to ensure a rejecting
-                // executor only reduces parallelism and does not
-                // result in failure
-                r();
-            }
-        });
+        this.scheduler = Objects.RequireNonNull(scheduler, "TaskScheduler is null");
     }
 
     /// <summary>
@@ -45,75 +32,91 @@ public sealed class TaskExecutor
     /// </summary>
     /// <param name="callables">the callables to execute</param>
     /// <returns>a list containing the results from the tasks execution</returns>
-    /// <remarks>"&gt;the return type of the task execution</remarks>
     public IList<T> InvokeAll<T>(ICollection<Func<T>> callables)
     {
-        List<RunnableFuture<T>> futures = new List<RunnableFuture<T>>(callables.Count);
-        foreach (Func<T> callable in callables)
+        int count = callables.Count;
+        if (count == 0)
         {
-            futures.Add(new Task<T>(callable, futures));
+            return new List<T>(0);
         }
 
-        int count = futures.Count;
-        // taskId provides the first index of an un-executed task in #futures
-        AtomicInt32 taskId = new AtomicInt32(0);
-        // we fork execution count - 1 tasks to execute at least one task on the current thread to
-        // minimize needless forking and blocking of the current thread
-        if (count > 1)
+        if (count == 1)
         {
-            Action work = () =>
+            foreach (Func<T> callable in callables)
             {
-                int id = taskId.GetAndIncrement();
-                if (id < count)
-                {
-                    futures[id].Run();
-                }
-            };
-            for (int j = 0; j < count - 1; j++)
+                return new List<T>(1) { callable() };
+            }
+        }
+
+        WorkItem<T>[] items = new WorkItem<T>[count];
+        int idx = 0;
+        foreach (Func<T> callable in callables)
+        {
+            items[idx++] = new WorkItem<T>(callable, items);
+        }
+
+        // taskId provides the first index of an un-executed task in items
+        AtomicInt32 taskId = new AtomicInt32(0);
+        // we fork count - 1 tasks to execute at least one task on the current thread to
+        // minimize needless forking and blocking of the current thread
+        Action work = () =>
+        {
+            int next = taskId.GetAndIncrement();
+            if (next < count)
             {
-                executor.Execute(work);
+                items[next].Run();
+            }
+        };
+        for (int j = 0; j < count - 1; j++)
+        {
+            try
+            {
+                Task.Factory.StartNew(work, CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler);
+            }
+            catch (TaskSchedulerException)
+            {
+                // Execute directly on the current thread when the scheduler rejects queuing so
+                // rejection only reduces parallelism rather than failing the call.
+                work();
             }
         }
 
         // try to execute as many tasks as possible on the current thread to minimize context
-        // switching in case of long running concurrent
-        // tasks as well as dead-locking if the current thread is part of #executor for executors that
-        // have limited or no parallelism
+        // switching as well as dead-locking if the current thread is part of a bounded scheduler
         int id;
         while ((id = taskId.GetAndIncrement()) < count)
         {
-            futures[id].Run();
+            items[id].Run();
             if (id >= count - 1)
             {
-                // save redundant CAS in case this was the last task
                 break;
             }
         }
 
-        return CollectResults(futures);
+        return CollectResults(items);
     }
 
-    private static IList<T> CollectResults<T>(IList<RunnableFuture<T>> futures)
+    private static IList<T> CollectResults<T>(WorkItem<T>[] items)
     {
         Exception exc = null;
-        IList<T> results = new List<T>(futures.Count);
-        foreach (IFuture<T> future in futures)
+        IList<T> results = new List<T>(items.Length);
+        foreach (WorkItem<T> item in items)
         {
             try
             {
-                results.Add(future.Get());
+                results.Add(item.Get());
             }
             catch (System.Threading.ThreadInterruptedException e)
             {
                 exc = IOUtils.UseOrSuppress(exc, new Lucene.Util.ThreadInterruptedException(e));
             }
-            catch (ExecutionException e)
+            catch (Exception e)
             {
-                exc = IOUtils.UseOrSuppress(exc, e.GetCause());
+                exc = IOUtils.UseOrSuppress(exc, e);
             }
         }
 
-        if (Asserts.Enabled && !AssertAllFuturesCompleted<RunnableFuture<T>, T>(futures))
+        if (Asserts.Enabled && !AssertAllCompleted(items))
             throw new InvalidOperationException("Some tasks are still running?");
         if (exc != null)
         {
@@ -125,15 +128,14 @@ public sealed class TaskExecutor
 
     public override string ToString()
     {
-        return "TaskExecutor(" + "executor=" + executor + ')';
+        return "TaskExecutor(scheduler=" + scheduler + ')';
     }
 
-    private static bool AssertAllFuturesCompleted<T, K>(IEnumerable<T> futures)
-        where T : RunnableFuture<K>
+    private static bool AssertAllCompleted<T>(WorkItem<T>[] items)
     {
-        foreach (T future in futures)
+        foreach (WorkItem<T> item in items)
         {
-            if (future.IsDone == false)
+            if (!item.IsDone)
             {
                 return false;
             }
@@ -142,57 +144,59 @@ public sealed class TaskExecutor
         return true;
     }
 
-    private static void CancelAll<T>(IEnumerable<IFuture<T>> futures)
+    private static void CancelAll<T>(WorkItem<T>[] items)
     {
-        foreach (IFuture<T> future in futures)
+        foreach (WorkItem<T> item in items)
         {
-            future.Cancel(false);
+            item.Cancel();
         }
     }
 
-    private class Task<T> : FutureTask<T>
+    private sealed class WorkItem<T>
     {
+        private readonly Func<T> callable;
+        private readonly WorkItem<T>[] items;
         private readonly AtomicBoolean startedOrCancelled = new AtomicBoolean(false);
-        private readonly IReadOnlyCollection<IFuture<T>> futures;
-        public Task(Func<T> callable, IReadOnlyCollection<IFuture<T>> futures) : base(callable)
+        private readonly TaskCompletionSource<T> done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        internal WorkItem(Func<T> callable, WorkItem<T>[] items)
         {
-            this.futures = futures;
+            this.callable = callable;
+            this.items = items;
         }
 
-        public override void Run()
+        internal bool IsDone => done.Task.IsCompleted;
+
+        internal void Run()
         {
-            if (startedOrCancelled.CompareAndSet(false, true))
+            if (!startedOrCancelled.CompareAndSet(false, true))
             {
-                base.Run();
+                return;
+            }
+
+            try
+            {
+                done.TrySetResult(callable());
+            }
+            catch (Exception t)
+            {
+                done.TrySetException(t);
+                CancelAll(items);
             }
         }
 
-        protected override void SetException(Exception t)
+        internal void Cancel()
         {
-            base.SetException(t);
-            CancelAll(futures);
-        }
-
-        public override bool Cancel(bool mayInterruptIfRunning)
-        {
-            if (Asserts.Enabled && !(mayInterruptIfRunning == false))
-                throw new InvalidOperationException("cancelling tasks that are running is not supported");
-            /*
-             Future#get (called in #collectResults) throws CancellationException when invoked against a running task that has been cancelled but
-             leaves the task running. We rather want to make sure that invokeAll does not leave any running tasks behind when it returns.
-             Overriding cancel ensures that tasks that are already started will complete normally once cancelled, and Future#get will
-             wait for them to finish instead of throwing CancellationException. A cleaner way would have been to override FutureTask#get and
-             make it wait for cancelled tasks, but FutureTask#awaitDone is private. Tasks that are cancelled before they are started will be no-op.
-             */
             if (startedOrCancelled.CompareAndSet(false, true))
             {
-                // task is cancelled hence it has no results to return. That's fine: they would be
-                // ignored anyway.
-                Set(default(T));
-                return true;
+                // Tasks cancelled before starting produce no result; their results are ignored.
+                done.TrySetResult(default(T));
             }
+        }
 
-            return false;
+        internal T Get()
+        {
+            return done.Task.GetAwaiter().GetResult();
         }
     }
 }

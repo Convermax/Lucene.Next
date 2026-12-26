@@ -53,16 +53,8 @@ public class TestHnswMergeAbort : LuceneTestCase
     /// </summary>
     public virtual void TestRollbackDuringConcurrentMerge()
     {
-        ExecutorService mergeExec = Executors.NewFixedThreadPool(2, new NamedThreadFactory("hnsw-merge-worker"));
-        try
-        {
-            DoTestRollbackDuringMerge(true, new Lucene99HnswVectorsFormat(16, BeamWidth, 2, mergeExec, TinySegmentsThreshold), "build graph from " + LiveDocsAfterDeletes + " vectors, with 2 workers");
-        }
-        finally
-        {
-            mergeExec.Shutdown();
-            AssertTrue(mergeExec.AwaitTermination(30, TimeUnit.Seconds));
-        }
+        TaskScheduler mergeExec = TestTaskSchedulers.CreateLimited(2);
+        DoTestRollbackDuringMerge(true, new Lucene99HnswVectorsFormat(16, BeamWidth, 2, mergeExec, TinySegmentsThreshold), "build graph from " + LiveDocsAfterDeletes + " vectors, with 2 workers");
     }
 
     /// <summary>

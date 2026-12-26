@@ -43,7 +43,7 @@ public class TestOfflineSorter : LuceneTestCase
         }
     }
 
-    private ExecutorService RandomExecutorServiceOrNull()
+    private TaskScheduler RandomExecutorServiceOrNull()
     {
         if (Random().NextBoolean())
         {
@@ -52,7 +52,7 @@ public class TestOfflineSorter : LuceneTestCase
         else
         {
             int maxThreads = TestNightly ? TestUtil.NextInt(Random(), 2, 6) : 2;
-            return new ThreadPoolExecutor(1, maxThreads, long.MaxValue, TimeUnit.Milliseconds, new LinkedBlockingQueue<Action>(), new NamedThreadFactory("TestOfflineSorter"));
+            return TestTaskSchedulers.CreateLimited(maxThreads);
         }
     }
 
@@ -61,13 +61,8 @@ public class TestOfflineSorter : LuceneTestCase
         // Sort 20 mb worth of data with 1mb buffer, binary merging.
         using (Directory dir = NewFSDirectory(CreateTempDir()))
         {
-            ExecutorService exec = RandomExecutorServiceOrNull();
+            TaskScheduler exec = RandomExecutorServiceOrNull();
             OfflineSorter.SortInfo info = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DefaultComparator, BufferSize.Megabytes(1), 2, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)OfflineSorter.Mb * 20));
-            if (exec != null)
-            {
-                exec.ShutdownNow();
-            }
-
             AssertTrue(info.MergeRounds > 10);
         }
     }
@@ -77,13 +72,8 @@ public class TestOfflineSorter : LuceneTestCase
         // Sort 10 mb worth of data with 512kb buffer.
         using (Directory dir = NewFSDirectory(CreateTempDir()))
         {
-            ExecutorService exec = RandomExecutorServiceOrNull();
+            TaskScheduler exec = RandomExecutorServiceOrNull();
             OfflineSorter.SortInfo sortInfo = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DefaultComparator, BufferSize.Kilobytes(512), OfflineSorter.MaxTempfiles, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)OfflineSorter.Mb * 10));
-            if (exec != null)
-            {
-                exec.ShutdownNow();
-            }
-
             AssertEquals(3, sortInfo.MergeRounds);
         }
     }
@@ -94,12 +84,8 @@ public class TestOfflineSorter : LuceneTestCase
         // Sort 100MB worth of data with 15mb buffer.
         using (Directory dir = NewFSDirectory(CreateTempDir()))
         {
-            ExecutorService exec = RandomExecutorServiceOrNull();
+            TaskScheduler exec = RandomExecutorServiceOrNull();
             CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DefaultComparator, BufferSize.Megabytes(16), OfflineSorter.MaxTempfiles, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)OfflineSorter.Mb * 100));
-            if (exec != null)
-            {
-                exec.ShutdownNow();
-            }
         }
     }
 
@@ -562,13 +548,9 @@ public class TestOfflineSorter : LuceneTestCase
             CodecUtil.WriteFooter(@out);
         }
 
-        ExecutorService exec = RandomExecutorServiceOrNull();
+        TaskScheduler exec = RandomExecutorServiceOrNull();
         OfflineSorter sorter = new OfflineSorter(dir, "foo", OfflineSorter.DefaultComparator, BufferSize.Megabytes(4), OfflineSorter.MaxTempfiles, sizeof(int), exec, TestUtil.NextInt(Random(), 1, 4));
         sorter.Sort(@out.Name);
-        if (exec != null)
-        {
-            exec.ShutdownNow();
-        }
 
         // 1 MB of ints with 4 MH heap allowed should have been sorted in a single heap partition:
         AssertEquals(0, sorter.sortInfo.MergeRounds);
@@ -645,7 +627,7 @@ public class TestOfflineSorter : LuceneTestCase
 
     private sealed class AnonymousOfflineSorter : OfflineSorter
     {
-        public AnonymousOfflineSorter(Directory dir, string tempFileNamePrefix, IComparer<BytesRef> comparator, BufferSize ramBufferSize, int maxTempfiles, int valueLength, ExecutorService exec, int maxPartitionsInRAM) : base(dir, tempFileNamePrefix, comparator, ramBufferSize, maxTempfiles, valueLength, exec, maxPartitionsInRAM)
+        public AnonymousOfflineSorter(Directory dir, string tempFileNamePrefix, IComparer<BytesRef> comparator, BufferSize ramBufferSize, int maxTempfiles, int valueLength, TaskScheduler exec, int maxPartitionsInRAM) : base(dir, tempFileNamePrefix, comparator, ramBufferSize, maxTempfiles, valueLength, exec, maxPartitionsInRAM)
         {
         }
 

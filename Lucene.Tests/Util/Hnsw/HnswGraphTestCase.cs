@@ -1023,11 +1023,11 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             expects.Add(expect);
         }
 
-        ExecutorService exec = Executors.NewFixedThreadPool(4, new NamedThreadFactory("onHeapHnswSearch"));
-        IList<IFuture<IKnnCollector>> futures = new List<IFuture<IKnnCollector>>();
+        TaskScheduler exec = TestTaskSchedulers.CreateLimited(4);
+        IList<Task<IKnnCollector>> futures = new List<Task<IKnnCollector>>();
         foreach (T query in queries)
         {
-            futures.Add(exec.Submit(() =>
+            futures.Add(Task.Factory.StartNew(() =>
             {
                 IKnnCollector actual;
                 try
@@ -1040,16 +1040,19 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                 }
 
                 return actual;
-            }));
+            }, CancellationToken.None, TaskCreationOptions.DenyChildAttach, exec));
         }
 
         IList<IKnnCollector> actuals = new List<IKnnCollector>();
-        foreach (IFuture<IKnnCollector> future in futures)
+        foreach (Task<IKnnCollector> future in futures)
         {
-            actuals.Add(future.Get(10, TimeUnit.Seconds));
-        }
+            if (!future.Wait(TimeSpan.FromSeconds(10)))
+            {
+                throw new TimeoutException("timed out waiting for search task");
+            }
 
-        exec.ShutdownNow();
+            actuals.Add(future.GetAwaiter().GetResult());
+        }
         for (int i = 0; i < expects.Count; i++)
         {
             TopDocs expect = expects[i].GetTopDocs();
@@ -1081,13 +1084,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         int dim = AtLeast(10);
         KnnVectorValues vectors = VectorValues(size, dim);
         IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
-        ExecutorService exec = Executors.NewFixedThreadPool(4, new NamedThreadFactory("hnswMerge"));
+        TaskScheduler exec = TestTaskSchedulers.CreateLimited(4);
         TaskExecutor taskExecutor = new TaskExecutor(exec);
         HnswGraphBuilder.RandSeed = Random().NextLong();
         HnswConcurrentMergeBuilder builder = new HnswConcurrentMergeBuilder(taskExecutor, 4, scorerSupplier, 30, new OnHeapHnswGraph(10, size), null);
         builder.SetBatchSize(100);
         builder.Build(size);
-        exec.ShutdownNow();
         OnHeapHnswGraph graph = builder.GetCompletedGraph();
         AssertTrue(graph.EntryNode != -1);
         AssertEquals(size, graph.Count);
@@ -1354,36 +1356,25 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         LongAdder scoreCount = new LongAdder();
         IRandomVectorScorerSupplier scorerSupplier = new CountingScorerSupplier(BuildScorerSupplier(mergedVectors), scoreCount);
         FieldInfo fieldInfo = reader.Leaves[0].Reader.FieldInfos.GetFieldInfo(MergeField);
-        ExecutorService exec = null;
-        try
+        IncrementalHnswGraphMerger merger;
+        if (numWorkers == 0)
         {
-            IncrementalHnswGraphMerger merger;
-            if (numWorkers == 0)
-            {
-                merger = new IncrementalHnswGraphMerger(fieldInfo, scorerSupplier, MergeM, MergeBeamWidth);
-            }
-            else
-            {
-                exec = Executors.NewFixedThreadPool(numWorkers, new NamedThreadFactory("hnswMerge"));
-                merger = new ConcurrentHnswMerger(fieldInfo, scorerSupplier, MergeM, MergeBeamWidth, new TaskExecutor(exec), numWorkers);
-            }
-
-            foreach (LeafReaderContext ctx in reader.Leaves)
-            {
-                CodecReader segment = (CodecReader)ctx.Reader;
-                merger.AddReader(segment.VectorReader, docMaps[ctx.Ord], segment.LiveDocs);
-            }
-
-            OnHeapHnswGraph graph = merger.Merge(mergedVectors, InfoStream.NoOutput, mergedVectors.Count);
-            return new MergeResult<T>(graph, liveVectors, scoreCount.Sum);
+            merger = new IncrementalHnswGraphMerger(fieldInfo, scorerSupplier, MergeM, MergeBeamWidth);
         }
-        finally
+        else
         {
-            if (exec != null)
-            {
-                TestUtil.ShutdownExecutorService(exec);
-            }
+            TaskScheduler exec = TestTaskSchedulers.CreateLimited(numWorkers);
+            merger = new ConcurrentHnswMerger(fieldInfo, scorerSupplier, MergeM, MergeBeamWidth, new TaskExecutor(exec), numWorkers);
         }
+
+        foreach (LeafReaderContext ctx in reader.Leaves)
+        {
+            CodecReader segment = (CodecReader)ctx.Reader;
+            merger.AddReader(segment.VectorReader, docMaps[ctx.Ord], segment.LiveDocs);
+        }
+
+        OnHeapHnswGraph graph = merger.Merge(mergedVectors, InfoStream.NoOutput, mergedVectors.Count);
+        return new MergeResult<T>(graph, liveVectors, scoreCount.Sum);
     }
 
     /// <summary>

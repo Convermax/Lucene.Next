@@ -48,7 +48,7 @@ public class TestReaderClosed : LuceneTestCase
         catch (ObjectDisposedException)
         {
         }
-        catch (RejectedExecutionException)
+        catch (TaskSchedulerException)
         {
         }
     }

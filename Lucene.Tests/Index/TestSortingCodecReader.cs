@@ -118,35 +118,27 @@ public class TestSortingCodecReader : LuceneTestCase
                 w.ForceMerge(1);
             }
 
-            ExecutorService executor = Executors.NewFixedThreadPool(4, new NamedThreadFactory("copy"));
-            try
+            TaskScheduler executor = TestTaskSchedulers.CreateLimited(4);
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                using (DirectoryReader reader = DirectoryReader.Open(dir))
+                CodecReader sorted = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(GetOnlyLeafReader(reader)), new Sort(new SortField("foo", SortFieldType.Int)));
+                KnnVectorsReader vectors = sorted.VectorReader;
+                foreach (KnnVectorValues values in ListUtils.Of<KnnVectorValues>(vectors.GetFloatVectorValues("float"), vectors.GetByteVectorValues("byte"), vectors.GetFloat16VectorValues("float16")))
                 {
-                    CodecReader sorted = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(GetOnlyLeafReader(reader)), new Sort(new SortField("foo", SortFieldType.Int)));
-                    KnnVectorsReader vectors = sorted.VectorReader;
-                    foreach (KnnVectorValues values in ListUtils.Of<KnnVectorValues>(vectors.GetFloatVectorValues("float"), vectors.GetByteVectorValues("byte"), vectors.GetFloat16VectorValues("float16")))
+                    object[] expected = ReadAll(values);
+                    IList<Task<object[]>> workers = new List<Task<object[]>>();
+                    for (int t = 0; t < 4; t++)
                     {
-                        object[] expected = ReadAll(values);
-                        IList<IFuture<object[]>> workers = new List<IFuture<object[]>>();
-                        for (int t = 0; t < 4; t++)
-                        {
-                            KnnVectorValues copy = values.Copy();
-                            workers.Add(executor.Submit(() => ReadAll(copy)));
-                        }
+                        KnnVectorValues copy = values.Copy();
+                        workers.Add(Task.Factory.StartNew(() => ReadAll(copy), CancellationToken.None, TaskCreationOptions.DenyChildAttach, executor));
+                    }
 
-                        AssertArrayEquals(expected, ReadAll(values));
-                        foreach (IFuture<object[]> worker in workers)
-                        {
-                            AssertArrayEquals(expected, worker.Get());
-                        }
+                    AssertArrayEquals(expected, ReadAll(values));
+                    foreach (Task<object[]> worker in workers)
+                    {
+                        AssertArrayEquals(expected, worker.GetAwaiter().GetResult());
                     }
                 }
-            }
-            finally
-            {
-                executor.Shutdown();
-                AssertTrue(executor.AwaitTermination(1, TimeUnit.Minutes));
             }
         }
     }

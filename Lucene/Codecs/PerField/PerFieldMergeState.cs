@@ -27,7 +27,7 @@ internal sealed class PerFieldMergeState
         }
 
         var mergeFieldInfos = new FilterFieldInfos(@in.MergeFieldInfos, fields);
-        return new MergeState(@in.DocMaps, @in.SegmentInfo, mergeFieldInfos, @in.StoredFieldsReaders, @in.TermVectorsReaders, @in.NormsProducers, @in.DocValuesProducers, fieldInfos, @in.LiveDocs, fieldsProducers, @in.PointsReaders, @in.KnnVectorsReaders, @in.MaxDocs, @in.InfoStream, @in.IntraMergeTaskExecutor, @in.NeedsIndexSort, @in.OneMerge);
+        return new MergeState(@in.DocMaps, @in.SegmentInfo, mergeFieldInfos, @in.StoredFieldsReaders, @in.TermVectorsReaders, @in.NormsProducers, @in.DocValuesProducers, fieldInfos, @in.LiveDocs, fieldsProducers, @in.PointsReaders, @in.KnnVectorsReaders, @in.MaxDocs, @in.InfoStream, @in.IntraMergeTaskScheduler, @in.NeedsIndexSort, @in.OneMerge);
     }
 
     private class FilterFieldInfos : FieldInfos

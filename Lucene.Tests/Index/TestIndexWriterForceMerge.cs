@@ -306,10 +306,10 @@ public class TestIndexWriterForceMerge : LuceneTestCase
 
     private sealed class AnonymousConcurrentMergeScheduler : ConcurrentMergeScheduler
     {
-        public override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
+        public override TaskScheduler GetIntraMergeTaskScheduler(MergePolicy.OneMerge merge)
         {
             // always enable parallel merges
-            return intraMergeExecutor;
+            return intraMergeScheduler;
         }
     }
 

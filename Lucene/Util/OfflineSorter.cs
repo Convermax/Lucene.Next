@@ -42,7 +42,7 @@ public class OfflineSorter
     private readonly Directory dir;
     private readonly int valueLength;
     private readonly string tempFileNamePrefix;
-    private readonly ExecutorService exec;
+    private readonly TaskScheduler scheduler;
     private readonly Support.Semaphore partitionsInRAM;
     /// <summary>
     /// A bit more descriptive unit for constructors.
@@ -202,15 +202,15 @@ public class OfflineSorter
 
     /// <summary>
     /// All-details constructor. If <c>valueLength</c> is -1 (the default), the length of each value
-    /// differs; otherwise, all values have the specified length. If you pass a non-null <c>ExecutorService</c> then it will be used to run sorting operations that can be run concurrently,
+    /// differs; otherwise, all values have the specified length. If you pass a non-null <see cref="TaskScheduler"/> then it will be used to run sorting operations that can be run concurrently,
     /// and maxPartitionsInRAM is the maximum concurrent in-memory partitions. Thus the maximum
     /// possible RAM used by this class while sorting is <c>maxPartitionsInRAM * ramBufferSize</c>.
     /// </summary>
-    public OfflineSorter(Directory dir, string tempFileNamePrefix, IComparer<BytesRef> comparator, BufferSize ramBufferSize, int maxTempfiles, int valueLength, ExecutorService exec, int maxPartitionsInRAM)
+    public OfflineSorter(Directory dir, string tempFileNamePrefix, IComparer<BytesRef> comparator, BufferSize ramBufferSize, int maxTempfiles, int valueLength, TaskScheduler scheduler, int maxPartitionsInRAM)
     {
-        if (exec != null)
+        if (scheduler != null)
         {
-            this.exec = exec;
+            this.scheduler = scheduler;
             if (maxPartitionsInRAM <= 0)
             {
                 throw new ArgumentException("maxPartitionsInRAM must be > 0; got " + maxPartitionsInRAM);
@@ -218,7 +218,7 @@ public class OfflineSorter
         }
         else
         {
-            this.exec = new SameThreadExecutorService();
+            this.scheduler = SameThreadTaskScheduler.Instance;
             maxPartitionsInRAM = 1;
         }
 
@@ -264,7 +264,7 @@ public class OfflineSorter
     {
         sortInfo = new OfflineSorter.SortInfo(this);
         long startMS = JavaSystem.CurrentTimeMillis();
-        IList<IFuture<Partition>> segments = new List<IFuture<Partition>>();
+        IList<Task<Partition>> segments = new List<Task<Partition>>();
         int[] levelCounts = new int[1];
         // So we can remove any partially written temp files on exception:
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
@@ -288,7 +288,7 @@ public class OfflineSorter
                     }
 
                     var job = new SortPartitionTask(trackingDir, part, this);
-                    segments.Add(exec.Submit(job.Call));
+                    segments.Add(Task.Factory.StartNew(job.Call, CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler));
                     sortInfo.TempMergeFiles++;
                     sortInfo.LineCount += part.Count;
                     levelCounts[0]++;
@@ -372,9 +372,9 @@ public class OfflineSorter
     /// <summary>
     /// Merge the most recent <c>maxTempFile</c> partitions into a new partition.
     /// </summary>
-    internal virtual void MergePartitions(Directory trackingDir, IList<IFuture<Partition>> segments)
+    internal virtual void MergePartitions(Directory trackingDir, IList<Task<Partition>> segments)
     {
-        IList<IFuture<Partition>> segmentsToMerge;
+        IList<Task<Partition>> segmentsToMerge;
         if (segments.Count > maxTempFiles)
         {
             segmentsToMerge = segments.SubList(segments.Count - maxTempFiles, segments.Count);
@@ -385,9 +385,9 @@ public class OfflineSorter
         }
 
         sortInfo.MergeRounds++;
-        MergePartitionsTask task = new MergePartitionsTask(trackingDir, new List<IFuture<Partition>>(segmentsToMerge), this);
+        MergePartitionsTask task = new MergePartitionsTask(trackingDir, new List<Task<Partition>>(segmentsToMerge), this);
         segmentsToMerge.Clear();
-        segments.Add(exec.Submit(task.Call));
+        segments.Add(Task.Factory.StartNew(task.Call, CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler));
         sortInfo.TempMergeFiles++;
     }
 
@@ -714,21 +714,15 @@ public class OfflineSorter
         private readonly OfflineSorter pclass;
     }
 
-    private Partition GetPartition(IFuture<Partition> future)
+    private Partition GetPartition(Task<Partition> task)
     {
         try
         {
-            return future.Get();
+            return task.GetAwaiter().GetResult();
         }
         catch (System.Threading.ThreadInterruptedException ie)
         {
             throw new ThreadInterruptedException(ie);
-        }
-        catch (ExecutionException ee)
-        {
-            // Theoretically cause can be null; guard against that.
-            Exception cause = ee.GetCause();
-            throw IOUtils.RethrowAlways(cause != null ? cause : ee);
         }
     }
 
@@ -738,8 +732,8 @@ public class OfflineSorter
     private class MergePartitionsTask
     {
         private readonly Directory dir;
-        private readonly IList<IFuture<Partition>> segmentsToMerge;
-        public MergePartitionsTask(Directory dir, IList<IFuture<Partition>> segmentsToMerge, OfflineSorter pclass)
+        private readonly IList<Task<Partition>> segmentsToMerge;
+        public MergePartitionsTask(Directory dir, IList<Task<Partition>> segmentsToMerge, OfflineSorter pclass)
         {
             this.pclass = pclass;
             this.dir = dir;
@@ -749,7 +743,7 @@ public class OfflineSorter
         public virtual Partition Call()
         {
             long totalCount = 0;
-            foreach (IFuture<Partition> segment in segmentsToMerge)
+            foreach (Task<Partition> segment in segmentsToMerge)
             {
                 totalCount += this.pclass.GetPartition(segment).Count;
             }
@@ -825,7 +819,7 @@ public class OfflineSorter
             }
 
             IList<string> toDelete = new List<string>();
-            foreach (IFuture<Partition> segment in segmentsToMerge)
+            foreach (Task<Partition> segment in segmentsToMerge)
             {
                 toDelete.Add(this.pclass.GetPartition(segment).FileName);
             }

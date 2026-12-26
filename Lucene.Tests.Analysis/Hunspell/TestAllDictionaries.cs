@@ -117,7 +117,7 @@ public class TestAllDictionaries : LuceneTestCase
         AtomicInt64 totalMemory = new AtomicInt64();
         AtomicInt64 totalWords = new AtomicInt64();
         int threads = Runtime.GetRuntime().AvailableProcessors();
-        ExecutorService executor = Executors.NewFixedThreadPool(threads, new NamedThreadFactory("dictCheck-"));
+        TaskScheduler scheduler = TestTaskSchedulers.CreateLimited(threads);
         IList<DirectoryInfo> failures = Collections.SynchronizedList(new List<DirectoryInfo>());
         Func<DirectoryInfo, JavaVoid> process = (DirectoryInfo aff) =>
         {
@@ -151,22 +151,20 @@ public class TestAllDictionaries : LuceneTestCase
             return null;
         };
         IList<Func<JavaVoid>> tasks = FindAllAffixFiles().Map((aff) => (Func<JavaVoid>)(() => process.Apply(aff))).ToList();
-        try
+        IList<Task<JavaVoid>> futures = new List<Task<JavaVoid>>(tasks.Count);
+        foreach (Func<JavaVoid> task in tasks)
         {
-            foreach (IFuture<JavaVoid> future in executor.InvokeAll(tasks))
-            {
-                future.Get();
-            }
-
-            if (!failures.IsEmpty())
-            {
-                throw new InvalidOperationException("Certain dictionaries failed to parse:\n  - " + failures.Stream().Map((path) => path.ToAbsolutePath().ToString()).Collect(Collectors.Joining("\n  - ")));
-            }
+            futures.Add(Task.Factory.StartNew(task, CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler));
         }
-        finally
+
+        foreach (Task<JavaVoid> future in futures)
         {
-            executor.Shutdown();
-            AssertTrue(executor.AwaitTermination(1, TimeUnit.Minutes));
+            future.GetAwaiter().GetResult();
+        }
+
+        if (!failures.IsEmpty())
+        {
+            throw new InvalidOperationException("Certain dictionaries failed to parse:\n  - " + failures.Stream().Map((path) => path.ToAbsolutePath().ToString()).Collect(Collectors.Joining("\n  - ")));
         }
 
         JavaSystem.Out.Println("Total dictionaries loaded: " + tasks.Count);

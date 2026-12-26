@@ -2959,7 +2959,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         }
         else
         {
-            ExecutorService ex;
+            TaskScheduler ex;
             if (random.NextBoolean())
             {
                 ex = null;
@@ -2969,7 +2969,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 ex = sharedExecutor.Get();
                 if (Verbose)
                 {
-                    JavaSystem.Out.Println("NOTE: newSearcher using shared ExecutorService");
+                    JavaSystem.Out.Println("NOTE: newSearcher using shared TaskScheduler");
                 }
             }
 
@@ -3018,7 +3018,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         private readonly int maxDocPerSlice;
         private readonly int maxSegmentsPerSlice;
         private readonly Concurrency concurrency;
-        public AnonymousAssertingIndexSearcher(Random random, IndexReader r, ExecutorService ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(random, r, ex)
+        public AnonymousAssertingIndexSearcher(Random random, IndexReader r, TaskScheduler ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(random, r, ex)
         {
             this.maxDocPerSlice = maxDocPerSlice;
             this.maxSegmentsPerSlice = maxSegmentsPerSlice;
@@ -3036,7 +3036,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         private readonly int maxDocPerSlice;
         private readonly int maxSegmentsPerSlice;
         private readonly Concurrency concurrency;
-        public AnonymousAssertingIndexSearcher1(Random random, IndexReaderContext arg1, ExecutorService ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(random, arg1, ex)
+        public AnonymousAssertingIndexSearcher1(Random random, IndexReaderContext arg1, TaskScheduler ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(random, arg1, ex)
         {
             this.maxDocPerSlice = maxDocPerSlice;
             this.maxSegmentsPerSlice = maxSegmentsPerSlice;
@@ -3054,7 +3054,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         private readonly int maxDocPerSlice;
         private readonly int maxSegmentsPerSlice;
         private readonly Concurrency concurrency;
-        public AnonymousIndexSearcher(IndexReader r, ExecutorService ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(r, ex)
+        public AnonymousIndexSearcher(IndexReader r, TaskScheduler ex, int maxDocPerSlice, int maxSegmentsPerSlice, Concurrency concurrency) : base(r, ex)
         {
             this.maxDocPerSlice = maxDocPerSlice;
             this.maxSegmentsPerSlice = maxSegmentsPerSlice;
@@ -3141,12 +3141,12 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// </summary>
     private class IntraMergeConcurrentMergeScheduler : ConcurrentMergeScheduler
     {
-        public override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
+        public override TaskScheduler GetIntraMergeTaskScheduler(MergePolicy.OneMerge merge)
         {
-            if (Asserts.Enabled && !(intraMergeExecutor != null))
+            if (Asserts.Enabled && !(intraMergeScheduler != null))
                 throw new InvalidOperationException("scaledExecutor is not initialized");
-            // Always do the intra merge executor to ensure we test it
-            return intraMergeExecutor;
+            // Always do the intra merge scheduler to ensure we test it
+            return intraMergeScheduler;
         }
     }
 

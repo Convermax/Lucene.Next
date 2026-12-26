@@ -18,20 +18,12 @@ public class TestBPIndexReorderer : LuceneTestCase
     public virtual void TestSingleTermWithForkJoinPool()
     {
         int concurrency = TestUtil.NextInt(Random(), 1, 8);
-        // The default ForkJoinPool implementation uses a thread factory that removes all permissions on
-        // threads, so we need to create our own to avoid tests failing with FS-based directories.
-        ForkJoinPool pool = new ForkJoinPool(concurrency, (p) => new ForkJoinWorkerThread(p), null, Random().NextBoolean());
-        try
-        {
-            DoTestSingleTerm(pool);
-        }
-        finally
-        {
-            pool.Shutdown();
-        }
+        Random().NextBoolean();
+        TaskScheduler pool = TestTaskSchedulers.CreateLimited(concurrency);
+        DoTestSingleTerm(pool);
     }
 
-    public virtual void DoTestSingleTerm(ForkJoinPool pool)
+    public virtual void DoTestSingleTerm(TaskScheduler pool)
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
@@ -97,20 +89,12 @@ public class TestBPIndexReorderer : LuceneTestCase
     public virtual void TestSingleTermWithBlocksAndForkJoinPool()
     {
         int concurrency = TestUtil.NextInt(Random(), 1, 8);
-        // The default ForkJoinPool implementation uses a thread factory that removes all permissions on
-        // threads, so we need to create our own to avoid tests failing with FS-based directories.
-        ForkJoinPool pool = new ForkJoinPool(concurrency, (p) => new ForkJoinWorkerThread(p), null, Random().NextBoolean());
-        try
-        {
-            DoTestSingleTermWithBlocks(pool);
-        }
-        finally
-        {
-            pool.Shutdown();
-        }
+        Random().NextBoolean();
+        TaskScheduler pool = TestTaskSchedulers.CreateLimited(concurrency);
+        DoTestSingleTermWithBlocks(pool);
     }
 
-    private void DoTestSingleTermWithBlocks(ForkJoinPool pool)
+    private void DoTestSingleTermWithBlocks(TaskScheduler pool)
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();

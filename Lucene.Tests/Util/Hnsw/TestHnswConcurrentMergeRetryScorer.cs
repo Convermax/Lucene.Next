@@ -58,7 +58,7 @@ public class TestHnswConcurrentMergeRetryScorer : LuceneTestCase
         {
             // with this seed node 1 (worker 0) and node 3 (worker 1) both open a new top level
             HnswGraphBuilder.RandSeed = 42;
-            HnswConcurrentMergeBuilder builder = new HnswConcurrentMergeBuilder(new TaskExecutor(WrapperUtils.Create((Action r) => forkedWorker1 = r)), 2, supplier, 10, graph, null);
+            HnswConcurrentMergeBuilder builder = new HnswConcurrentMergeBuilder(new TaskExecutor(TestTaskSchedulers.Inline(r => forkedWorker1 = r)), 2, supplier, 10, graph, null);
             builder.SetBatchSize(2);
             builder.Build(X.Length);
         }

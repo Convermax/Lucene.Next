@@ -129,12 +129,12 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             return th is ObjectDisposedException || (th is InvalidOperationException && th.GetMessage().Contains("this writer hit an unrecoverable error"));
         }
 
-        public // override here to ensure even tiny merges get the parallel executor
- override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
+        public // override here to ensure even tiny merges get the parallel scheduler
+ override TaskScheduler GetIntraMergeTaskScheduler(MergePolicy.OneMerge merge)
         {
-            if (Asserts.Enabled && !(intraMergeExecutor != null))
-                throw new InvalidOperationException("intraMergeExecutor is not initialized");
-            return intraMergeExecutor;
+            if (Asserts.Enabled && !(intraMergeScheduler != null))
+                throw new InvalidOperationException("intraMergeScheduler is not initialized");
+            return intraMergeScheduler;
         }
     }
 
@@ -290,12 +290,12 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousConcurrentMergeScheduler : ConcurrentMergeScheduler
     {
-        public // override here to ensure even tiny merges get the parallel executor
- override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
+        public // override here to ensure even tiny merges get the parallel scheduler
+ override TaskScheduler GetIntraMergeTaskScheduler(MergePolicy.OneMerge merge)
         {
-            if (Asserts.Enabled && !(intraMergeExecutor != null))
+            if (Asserts.Enabled && !(intraMergeScheduler != null))
                 throw new InvalidOperationException("scaledExecutor is not initialized");
-            return intraMergeExecutor;
+            return intraMergeScheduler;
         }
     }
 
@@ -424,7 +424,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     {
         protected override void DoMerge(IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
-            AssertTrue(this.GetIntraMergeExecutor(merge) is SameThreadExecutorService);
+            AssertTrue(this.GetIntraMergeTaskScheduler(merge) is SameThreadTaskScheduler);
             base.DoMerge(mergeSource, merge);
         }
     }
@@ -439,14 +439,14 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             MergePolicy.OneMerge merge = new MergePolicy.OneMerge(ListUtils.Of(new SegmentCommitInfo(new SegmentInfo(dir, Version.Latest, null, "test", 0, false, false, Codec.Default, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null), 0, 0, 0, 0, 0, new byte[16])));
             mergeScheduler.Initialize(InfoStream.NoOutput, dir);
             mergeScheduler.SetMaxMergesAndThreads(6, 6);
-            Executor executor = mergeScheduler.intraMergeExecutor;
+            TaskScheduler scheduler = mergeScheduler.intraMergeScheduler;
             AtomicInt32 threadsExecutedOnPool = new AtomicInt32();
             AtomicInt32 threadsExecutedOnSelf = new AtomicInt32();
             CountDownLatch latch = new CountDownLatch(1);
             int totalThreads = 4;
             for (int i = 0; i < totalThreads; i++)
             {
-                mergeScheduler.mergeThreads.Add(new AnonymousMergeThread(mergeScheduler, mergeSource, merge, executor, threadsExecutedOnSelf, threadsExecutedOnPool, latch));
+                mergeScheduler.mergeThreads.Add(new AnonymousMergeThread(mergeScheduler, mergeSource, merge, scheduler, threadsExecutedOnSelf, threadsExecutedOnPool, latch));
             }
 
             foreach (ConcurrentMergeScheduler.MergeThread thread in mergeScheduler.mergeThreads)
@@ -461,6 +461,10 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
             latch.CountDown();
             mergeScheduler.Sync();
+            foreach (ConcurrentMergeScheduler.MergeThread thread in mergeScheduler.mergeThreads)
+            {
+                ((AnonymousMergeThread)thread).task?.GetAwaiter().GetResult();
+            }
             AssertEquals(3, threadsExecutedOnSelf.Get());
             AssertEquals(1, threadsExecutedOnPool.Get());
         }
@@ -496,14 +500,15 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
     private sealed class AnonymousMergeThread : ConcurrentMergeScheduler.MergeThread
     {
-        private readonly Executor executor;
+        private readonly TaskScheduler scheduler;
         private readonly AtomicInt32 threadsExecutedOnSelf;
         private readonly AtomicInt32 threadsExecutedOnPool;
         private readonly CountDownLatch latch;
+        internal Task task;
 
-        public AnonymousMergeThread(ConcurrentMergeScheduler pclass, ConcurrentMergeScheduler.IMergeSource mergeSource, MergePolicy.OneMerge merge, Executor executor, AtomicInt32 threadsExecutedOnSelf, AtomicInt32 threadsExecutedOnPool, CountDownLatch latch) : base(pclass, mergeSource, merge)
+        public AnonymousMergeThread(ConcurrentMergeScheduler pclass, ConcurrentMergeScheduler.IMergeSource mergeSource, MergePolicy.OneMerge merge, TaskScheduler scheduler, AtomicInt32 threadsExecutedOnSelf, AtomicInt32 threadsExecutedOnPool, CountDownLatch latch) : base(pclass, mergeSource, merge)
         {
-            this.executor = executor;
+            this.scheduler = scheduler;
             this.threadsExecutedOnSelf = threadsExecutedOnSelf;
             this.threadsExecutedOnPool = threadsExecutedOnPool;
             this.latch = latch;
@@ -511,7 +516,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
         public override void Run()
         {
-            executor.Execute(() =>
+            task = Task.Factory.StartNew(() =>
             {
                 if (Thread.CurrentThread == this)
                 {
@@ -530,7 +535,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                 {
                     throw new Exception(nameof(System.Threading.ThreadInterruptedException), e);
                 }
-            });
+            }, CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler);
         }
     }
 
