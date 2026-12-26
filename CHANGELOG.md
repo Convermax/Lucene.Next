@@ -42,10 +42,12 @@ Faster:
 - Small searches: a rare word takes a third less time and half the memory.
 - Indexing vectors of floats: a sixth less time.
 - Counting the documents that have a field: at once also where some are deleted, if all of a segment had it.
+- The first use, in an application of many assemblies: codecs, formats and analyzers are looked for only where they can be. With 195 assemblies a quarter of a second instead of 1.1.
 
 Repaired:
 
 - `Lucene.Support.BreakIterator` finds words, sentences and lines as the JDK 25 does, but for rare chains of punctuation. Analyzers that split texts into sentences first are affected.
+- An application holding a class that could not be loaded, of whatever library, could not use Lucene at all: `ReflectionTypeLoadException` from the first index it opened.
 - Documents that are added while another thread commits could get into that commit although it had begun before them. A race, which Java has too.
 - Segments with more than 2,147,482,624 documents: their deletions can be written, and `CheckIndex` does not call them broken any more. Java fails there.
 
