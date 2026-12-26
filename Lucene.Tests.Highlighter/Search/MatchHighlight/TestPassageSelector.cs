@@ -5,6 +5,7 @@ namespace Lucene.Search.MatchHighlight;
 
 public class TestPassageSelector : LuceneTestCase
 {
+    [Fact]
     public virtual void CheckEmptyExtra()
     {
         CheckPassages("foo >>bar<< baz abc", "foo bar baz abc", 300, 100, new OffsetRange(4, 7), new OffsetRange(4, 7));
@@ -14,11 +15,13 @@ public class TestPassageSelector : LuceneTestCase
         CheckPassages(">>foo< bar >baz<< abc", "foo bar baz abc", 300, 100, new OffsetRange(0, 11), new OffsetRange(0, 3), new OffsetRange(8, 11));
     }
 
+    [Fact]
     public virtual void CheckOddOverlaps()
     {
         CheckPassages("foo >bar >baz<<> abc< xyz", "foo bar baz abc xyz", 300, 100, new OffsetRange(4, 11), new OffsetRange(8, 15));
     }
 
+    [Fact]
     public virtual void OneMarker()
     {
         CheckPassages(">0<123456789a", "0123456789a", 300, 1, new OffsetRange(0, 1));
@@ -26,6 +29,7 @@ public class TestPassageSelector : LuceneTestCase
         CheckPassages(">0123456789a<", "0123456789a", 300, 1, new OffsetRange(0, 11));
     }
 
+    [Fact]
     public virtual void NoHighlights()
     {
         CheckPassages("0123456789a", "0123456789a", 300, 1);
@@ -33,6 +37,7 @@ public class TestPassageSelector : LuceneTestCase
         CheckPassages("0123|45678", "0123456789a", 15, 2, new OffsetRange[0], new OffsetRange[] { new OffsetRange(0, 4), new OffsetRange(4, 9) });
     }
 
+    [Fact]
     public virtual void OneMarkerTruncated()
     {
         CheckPassages(">0<12...", "0123456789a", 4, 1, new OffsetRange(0, 1));
@@ -41,6 +46,7 @@ public class TestPassageSelector : LuceneTestCase
         CheckPassages("...3>45<6...", "0123456789a", 4, 1, new OffsetRange(4, 6));
     }
 
+    [Fact]
     public virtual void HighlightLargerThanWindow()
     {
         string value = "0123456789a";
@@ -48,12 +54,14 @@ public class TestPassageSelector : LuceneTestCase
         CheckPassages("...>123456<...", value, 6, 1, new OffsetRange(1, value.Length));
     }
 
+    [Fact]
     public virtual void OverlappingResultsDontPushOutLowerScoringResults()
     {
         string value = "a fair amount of space and then two matches here and then two big long spaces for matches";
         CheckPassages("...and then >two< >matches<...|...and then >two< big lon...", value, 20, 2, Ranges(new OffsetRange(32, 35), new OffsetRange(36, 43), new OffsetRange(58, 61)));
     }
 
+    [Fact]
     public virtual void HighlightLargerThanWindowWithSubranges()
     {
         string value = "0123456789a";
@@ -61,33 +69,39 @@ public class TestPassageSelector : LuceneTestCase
         CheckPassages(">01<...|>45<...", value, 2, 2, new OffsetRange[] { new OffsetRange(0, value.Length) }, new OffsetRange[] { new OffsetRange(0, 3), new OffsetRange(4, value.Length) });
     }
 
+    [Fact]
     public virtual void TwoMarkers()
     {
         CheckPassages("0>12<3>45<6789a", "0123456789a", 300, 1, new OffsetRange(1, 3), new OffsetRange(4, 6));
         CheckPassages("0>123<>45<6789a", "0123456789a", 300, 1, new OffsetRange(1, 4), new OffsetRange(4, 6));
     }
 
+    [Fact]
     public virtual void NoMarkers()
     {
         CheckPassages("0123456789a", "0123456789a", 300, 1);
         CheckPassages("0123...", "0123456789a", 4, 1);
     }
 
+    [Fact]
     public virtual void MarkersOutsideValue()
     {
         CheckPassages("0123456789a", "0123456789a", 300, 1, new OffsetRange(100, 200));
     }
 
+    [Fact]
     public virtual void LargeWindow()
     {
         CheckPassages("01234>567<89a", "0123456789a", int.MaxValue, 1, new OffsetRange(5, 8));
     }
 
+    [Fact]
     public virtual void TwoPassages()
     {
         CheckPassages("0>12<3...|...6>78<9...", "0123456789a", 4, 2, new OffsetRange(1, 3), new OffsetRange(7, 9));
     }
 
+    [Fact]
     public virtual void EmptyRanges()
     {
         // Empty ranges cover the highlight, so it is omitted.
@@ -95,6 +109,7 @@ public class TestPassageSelector : LuceneTestCase
         CheckPassages("6789...", "0123456789a", 4, 2, Ranges(new OffsetRange(0, 1)), Ranges(new OffsetRange(0, 0), new OffsetRange(2, 2), new OffsetRange(6, 11)));
     }
 
+    [Fact]
     public virtual void DefaultPassages()
     {
         // No highlights, multiple value ranges.
@@ -107,12 +122,14 @@ public class TestPassageSelector : LuceneTestCase
         CheckPassages("0123...|5678...", "0123456789", 4, 2, Ranges(), Ranges(new OffsetRange(0, 5), new OffsetRange(5, 10)));
     }
 
+    [Fact]
     public virtual void WhitespaceBoundaries()
     {
         PassageSelector selector = new PassageSelector(PassageSelector.DefaultScorer, new BreakIteratorShrinkingAdjuster());
         CheckPassages("...>  value  <...", "x          value          y", 9, 1, selector, new OffsetRange(9, 18));
     }
 
+    [Fact]
     public virtual void PassageScoring()
     {
         // More highlights per passage -> better passage
@@ -127,6 +144,7 @@ public class TestPassageSelector : LuceneTestCase
         CheckPassages(">01<23...", "0123456789a", 4, 1, new OffsetRange(0, 2), new OffsetRange(8, 10));
     }
 
+    [Fact]
     public virtual void RangeWindows()
     {
         // Add constraint windows to split the three highlights.
@@ -142,6 +160,7 @@ public class TestPassageSelector : LuceneTestCase
         CheckPassages("012>34<|>56<789", "0123456789", 100, 10, Ranges(new OffsetRange(3, 7)), Ranges(new OffsetRange(0, 5), new OffsetRange(5, 10)));
     }
 
+    [Fact]
     public virtual void RandomizedSanityCheck()
     {
         PassageSelector selector = new PassageSelector();
