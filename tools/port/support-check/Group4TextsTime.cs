@@ -846,9 +846,13 @@ internal static class Group4TextsTime
         private int idx;
         public override char Current => idx >= s.Length ? Done : s[idx];
         public override char First() { idx = 0; return s.Length == 0 ? Done : s[0]; }
-        public override char Next() { idx++; return idx >= s.Length ? Done : s[idx]; }
+        public override char Last() { idx = s.Length == 0 ? 0 : s.Length - 1; return Current; }
+        public override char Next() { if (idx < s.Length - 1) { idx++; return s[idx]; } idx = s.Length; return Done; }
+        public override char Previous() { if (idx > 0) { idx--; return s[idx]; } return Done; }
+        public override char SetIndex(int position) { if (position < 0 || position > s.Length) throw new ArgumentException("Invalid index"); idx = position; return Current; }
         public override int BeginIndex => 0;
         public override int EndIndex => s.Length;
+        public override int Index => idx;
     }
 
     private static string DumpBreaks(BreakIterator bi, string text)
@@ -866,6 +870,9 @@ internal static class Group4TextsTime
         @out.Section("BreakIterator");
         BreakIterator sent = BreakIterator.GetSentenceInstance(Locale.Root);
         BreakIterator word = BreakIterator.GetWordInstance(Locale.Root);
+        BreakIterator line = BreakIterator.GetLineInstance(Locale.Root);
+        BreakIterator[] modes = [word, sent, line];
+        string[] modeNames = ["word", "sent", "line"];
 
         string[] sTests =
         [
@@ -886,12 +893,23 @@ internal static class Group4TextsTime
         @out.Line("sent.isBoundary0", sent.IsBoundary(0));
         @out.Line("sent.isBoundaryNeg", @out.Catch(() => sent.IsBoundary(-1)));
         @out.Line("sent.followingOob", @out.Catch(() => sent.Following(999)));
+        @out.Line("sent.precedingOob", @out.Catch(() => sent.Preceding(-1)));
         @out.Line("sent.setNull", @out.Catch(() => sent.SetText((string)null!)));
 
         sent.SetText("First. Second.");
         var sentClone = (BreakIterator)sent.Clone();
         sent.Next();
         @out.Line("sent.cloneIndep", sent.Current + ":" + sentClone.Current);
+        @out.Line("sent.textIndex", sent.GetText().Index + ":" + sentClone.GetText().Index);
+        @out.Line("sent.next2", sent.Next(2) + ":" + sent.Current);
+        @out.Line("sent.nextNeg1", sent.Next(-1) + ":" + sent.Current);
+        @out.Line("sent.next0", sent.Next(0) + ":" + sent.Current);
+        @out.Line("sent.preceding5", sent.Preceding(5) + ":" + sent.Current);
+        @out.Line("sent.preceding0", sent.Preceding(0) + ":" + sent.Current);
+        @out.Line("sent.isBoundary3", (sent.IsBoundary(3) ? "true" : "false") + ":" + sent.Current);
+        @out.Line("sent.isBoundary7", (sent.IsBoundary(7) ? "true" : "false") + ":" + sent.Current);
+        @out.Line("sent.isBoundaryEnd", (sent.IsBoundary(14) ? "true" : "false") + ":" + sent.Current);
+        @out.Line("sent.followingEnd", sent.Following(14) + ":" + sent.Current);
 
         sent.SetText(new SimpleCharIter("A. B."));
         var cib = new StringBuilder();
@@ -899,12 +917,148 @@ internal static class Group4TextsTime
         for (int b = sent.Next(); b != BreakIterator.Done; b = sent.Next()) cib.Append(',').Append(b);
         @out.Line("sent.charIter", cib.ToString());
 
+        var slice = new StringCharacterIterator("XX First. Second. YY", 3, 17, 5);
+        @out.Line("sci.bounds", slice.BeginIndex + ":" + slice.EndIndex + ":" + slice.Index + ":" + slice.Current);
+        @out.Line("sci.firstLast", slice.First() + ":" + slice.Last() + ":" + slice.Next() + ":" + slice.Previous());
+        @out.Line("sci.setOob", @out.Catch(() => slice.SetIndex(2)));
+        @out.Line("sci.emptySlice", new StringCharacterIterator("abc", 1, 1, 1).Current == CharacterIterator.Done);
+        @out.Line("sci.eq", slice.Equals(slice.Clone()));
+        sent.SetText(slice);
+        var sliceBreaks = new StringBuilder();
+        sliceBreaks.Append(sent.Current);
+        for (int b = sent.Next(); b != BreakIterator.Done; b = sent.Next()) sliceBreaks.Append(',').Append(b);
+        @out.Line("sent.slice", sliceBreaks.ToString());
+        @out.Line("sent.sliceTextIdx", sent.GetText().Index);
+        @out.Line("sent.slicePrev", sent.Previous() + "," + sent.Previous() + "," + sent.Previous());
+
         string[] wTests = ["", "hello world", "foo123 bar!", "a+b=c\r\nd"];
         for (int i = 0; i < wTests.Length; i++)
         {
             @out.Line("word." + i, DumpBreaks(word, wTests[i]));
             @out.Count();
         }
+
+        string[] corpus =
+        [
+            "Apache Lucene(TM) is a high-performance, full-featured text search engine library written entirely in Java."
+                + "\nIt is a technology suitable for nearly any application that requires\n"
+                + "full-text search, especially cross-platform. \nApache Lucene is an open source project available for free download.",
+            "Dr. Smith went to U.S.A. on Jan. 5, 2025! He paid $3.14 for didn't-miss v2.1 items.\n"
+                + "next line lower.\n\nNew para! \"Quoted.\" (Parens.) foo_bar 1,000.50; end?\r\nDone.",
+            "Привет, мир! Это тест интернет-магазин и т.д. Цена 12.5 руб. или 1,000 руб.\n"
+                + "вторая строка с маленькой буквы.\n\nНовый абзац! «Цитата.» (Скобки.) Проверка.",
+            "こんにちは世界。これはテストです！カタカナと漢字と123.45とABC。\n\n新しい段落です。東京タワーに行きました。",
+        ];
+        string[] corpusNames = ["scanner", "edges", "ru", "ja"];
+        for (int c = 0; c < corpus.Length; c++)
+        {
+            for (int m = 0; m < modes.Length; m++)
+            {
+                @out.Line($"corpus.{corpusNames[c]}.{modeNames[m]}", DumpBreaks(modes[m], corpus[c]));
+                @out.Count();
+            }
+        }
+
+        string[] tokens =
+        [
+            "hello", "world", "Test", "UPPER", "café", "Été", "привет", "Мир", "αβγ", "Ωmega",
+            "שלום", "مرحبا", "こんにちは", "カタカナ", "東京", "한국어", "e\u0300", "a\u0301b", "か\u3099",
+            "\uD83D\uDE00", "\uD835\uDC00a", "\uD840\uDC00",
+            "0", "42", "1,000", "3.14", "1,000.50", "$3.14", "€99", "£5.00", "-42", "50%",
+            "v2.1", "foo-bar", "foo_bar", "don't", "Dr.", "U.S.A.", "\uD835\uDFCE",
+        ];
+        string[] wrapOpen = ["(", "[", "{", "\"", "'", "«", "\u201C"];
+        string[] wrapClose = [")", "]", "}", "\"", "'", "»", "\u201D"];
+        string[] seps =
+        [
+            " ", "  ", "\t", "\u00A0", ", ", ". ", "! ", "? ", "; ", ": ", "... ",
+            "\n", "\r\n", "\n\n", "\r", " - ", "/", "。", "、", "！", "",
+        ];
+        var rng = new Rng(0x4141_0004L);
+        var rev = new List<int>();
+        var fwd = new List<int>();
+        for (int t = 0; t < 2500; t++)
+        {
+            int n = rng.NextInt(9) + 4;
+            var sb = new StringBuilder();
+            for (int k = 0; k < n; k++)
+            {
+                if (k > 0) sb.Append(seps[rng.NextInt(seps.Length)]);
+                string tok = tokens[rng.NextInt(tokens.Length)];
+                if (rng.NextInt(6) == 0)
+                {
+                    int w = rng.NextInt(wrapOpen.Length);
+                    sb.Append(wrapOpen[w]).Append(tok).Append(wrapClose[w]);
+                }
+                else
+                {
+                    sb.Append(tok);
+                }
+            }
+            string s = sb.ToString();
+            for (int m = 0; m < modes.Length; m++)
+            {
+                BreakIterator bi = modes[m];
+                bi.SetText(s);
+                fwd.Clear();
+                fwd.Add(bi.Current);
+                @out.Mix(bi.Current);
+                for (int b = bi.Next(); b != BreakIterator.Done; b = bi.Next())
+                {
+                    fwd.Add(b);
+                    @out.Mix(b);
+                }
+                if (t < 200)
+                {
+                    rev.Clear();
+                    bi.Last();
+                    rev.Add(bi.Current);
+                    for (int b = bi.Previous(); b != BreakIterator.Done; b = bi.Previous())
+                        rev.Add(b);
+                    if (m != 1)
+                    {
+                        for (int r = rev.Count - 1; r >= 0; r--)
+                            @out.Mix(rev[r]);
+                    }
+                    else
+                    {
+                        if (rev.Count != fwd.Count)
+                            throw new InvalidOperationException($"sent.Previous count mismatch at t={t}: {rev.Count} vs {fwd.Count}");
+                        for (int r = 0; r < fwd.Count; r++)
+                        {
+                            if (rev[rev.Count - 1 - r] != fwd[r])
+                                throw new InvalidOperationException($"sent.Previous mismatch at t={t}");
+                        }
+                    }
+                }
+                if (t < 50)
+                {
+                    for (int q = 0; q < 4; q++)
+                    {
+                        int off = rng.NextInt(s.Length + 1);
+                        @out.Mix(bi.Following(off));
+                        if (m != 1)
+                        {
+                            @out.Mix(bi.Preceding(off));
+                        }
+                        else
+                        {
+                            int gotPrec = bi.Preceding(off);
+                            int expPrec = BreakIterator.Done;
+                            foreach (int b in fwd)
+                            {
+                                if (b < off) expPrec = b;
+                                else break;
+                            }
+                            if (gotPrec != expPrec)
+                                throw new InvalidOperationException($"sent.Preceding({off})={gotPrec}, expected {expPrec}");
+                        }
+                    }
+                }
+                @out.Count();
+            }
+        }
+        @out.DigestLine("random.2500");
         @out.Count(6);
 
         @out.EndSection("BreakIterator");

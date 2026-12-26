@@ -780,6 +780,9 @@ final class Group4TextsTime {
         out.section("BreakIterator");
         BreakIterator sent = BreakIterator.getSentenceInstance(Locale.ROOT);
         BreakIterator word = BreakIterator.getWordInstance(Locale.ROOT);
+        BreakIterator line = BreakIterator.getLineInstance(Locale.ROOT);
+        BreakIterator[] modes = { word, sent, line };
+        String[] modeNames = { "word", "sent", "line" };
 
         String[] sTests = {
             "",
@@ -798,12 +801,23 @@ final class Group4TextsTime {
         out.line("sent.isBoundary0", sent.isBoundary(0));
         out.line("sent.isBoundaryNeg", out.catchEx(() -> sent.isBoundary(-1)));
         out.line("sent.followingOob", out.catchEx(() -> sent.following(999)));
+        out.line("sent.precedingOob", out.catchEx(() -> sent.preceding(-1)));
         out.line("sent.setNull", out.catchEx(() -> sent.setText((String)null)));
 
         sent.setText("First. Second.");
         BreakIterator sentClone = (BreakIterator)sent.clone();
         sent.next();
         out.line("sent.cloneIndep", sent.current() + ":" + sentClone.current());
+        out.line("sent.textIndex", sent.getText().getIndex() + ":" + sentClone.getText().getIndex());
+        out.line("sent.next2", sent.next(2) + ":" + sent.current());
+        out.line("sent.nextNeg1", sent.next(-1) + ":" + sent.current());
+        out.line("sent.next0", sent.next(0) + ":" + sent.current());
+        out.line("sent.preceding5", sent.preceding(5) + ":" + sent.current());
+        out.line("sent.preceding0", sent.preceding(0) + ":" + sent.current());
+        out.line("sent.isBoundary3", sent.isBoundary(3) + ":" + sent.current());
+        out.line("sent.isBoundary7", sent.isBoundary(7) + ":" + sent.current());
+        out.line("sent.isBoundaryEnd", sent.isBoundary(14) + ":" + sent.current());
+        out.line("sent.followingEnd", sent.following(14) + ":" + sent.current());
 
         sent.setText(new StringCharacterIterator("A. B."));
         StringBuilder cib = new StringBuilder();
@@ -811,11 +825,108 @@ final class Group4TextsTime {
         for (int b = sent.next(); b != BreakIterator.DONE; b = sent.next()) cib.append(',').append(b);
         out.line("sent.charIter", cib.toString());
 
+        StringCharacterIterator slice = new StringCharacterIterator("XX First. Second. YY", 3, 17, 5);
+        out.line("sci.bounds", slice.getBeginIndex() + ":" + slice.getEndIndex() + ":" + slice.getIndex() + ":" + slice.current());
+        out.line("sci.firstLast", slice.first() + ":" + slice.last() + ":" + slice.next() + ":" + slice.previous());
+        out.line("sci.setOob", out.catchEx(() -> slice.setIndex(2)));
+        out.line("sci.emptySlice", new StringCharacterIterator("abc", 1, 1, 1).current() == java.text.CharacterIterator.DONE);
+        out.line("sci.eq", slice.equals(slice.clone()));
+        sent.setText(slice);
+        StringBuilder sliceBreaks = new StringBuilder();
+        sliceBreaks.append(sent.current());
+        for (int b = sent.next(); b != BreakIterator.DONE; b = sent.next()) sliceBreaks.append(',').append(b);
+        out.line("sent.slice", sliceBreaks.toString());
+        out.line("sent.sliceTextIdx", sent.getText().getIndex());
+        out.line("sent.slicePrev", sent.previous() + "," + sent.previous() + "," + sent.previous());
+
         String[] wTests = { "", "hello world", "foo123 bar!", "a+b=c\r\nd" };
         for (int i = 0; i < wTests.length; i++) {
             out.line("word." + i, dumpBreaks(word, wTests[i]));
             out.count();
         }
+
+        String[] corpus = {
+            "Apache Lucene(TM) is a high-performance, full-featured text search engine library written entirely in Java."
+                + "\nIt is a technology suitable for nearly any application that requires\n"
+                + "full-text search, especially cross-platform. \nApache Lucene is an open source project available for free download.",
+            "Dr. Smith went to U.S.A. on Jan. 5, 2025! He paid $3.14 for didn't-miss v2.1 items.\n"
+                + "next line lower.\n\nNew para! \"Quoted.\" (Parens.) foo_bar 1,000.50; end?\r\nDone.",
+            "Привет, мир! Это тест интернет-магазин и т.д. Цена 12.5 руб. или 1,000 руб.\n"
+                + "вторая строка с маленькой буквы.\n\nНовый абзац! «Цитата.» (Скобки.) Проверка.",
+            "こんにちは世界。これはテストです！カタカナと漢字と123.45とABC。\n\n新しい段落です。東京タワーに行きました。",
+        };
+        String[] corpusNames = { "scanner", "edges", "ru", "ja" };
+        for (int c = 0; c < corpus.length; c++) {
+            for (int m = 0; m < modes.length; m++) {
+                out.line("corpus." + corpusNames[c] + "." + modeNames[m], dumpBreaks(modes[m], corpus[c]));
+                out.count();
+            }
+        }
+
+        String[] tokens = {
+            "hello", "world", "Test", "UPPER", "café", "Été", "привет", "Мир", "αβγ", "Ωmega",
+            "שלום", "مرحبا", "こんにちは", "カタカナ", "東京", "한국어", "e\u0300", "a\u0301b", "か\u3099",
+            "\uD83D\uDE00", "\uD835\uDC00a", "\uD840\uDC00",
+            "0", "42", "1,000", "3.14", "1,000.50", "$3.14", "€99", "£5.00", "-42", "50%",
+            "v2.1", "foo-bar", "foo_bar", "don't", "Dr.", "U.S.A.", "\uD835\uDFCE",
+        };
+        String[] wrapOpen = { "(", "[", "{", "\"", "'", "«", "\u201C" };
+        String[] wrapClose = { ")", "]", "}", "\"", "'", "»", "\u201D" };
+        String[] seps = {
+            " ", "  ", "\t", "\u00A0", ", ", ". ", "! ", "? ", "; ", ": ", "... ",
+            "\n", "\r\n", "\n\n", "\r", " - ", "/", "。", "、", "！", "",
+        };
+        Rng rng = new Rng(0x4141_0004L);
+        java.util.ArrayList<Integer> rev = new java.util.ArrayList<>();
+        java.util.ArrayList<Integer> fwd = new java.util.ArrayList<>();
+        for (int t = 0; t < 2500; t++) {
+            int n = rng.nextInt(9) + 4;
+            StringBuilder sb = new StringBuilder();
+            for (int k = 0; k < n; k++) {
+                if (k > 0) sb.append(seps[rng.nextInt(seps.length)]);
+                String tok = tokens[rng.nextInt(tokens.length)];
+                if (rng.nextInt(6) == 0) {
+                    int w = rng.nextInt(wrapOpen.length);
+                    sb.append(wrapOpen[w]).append(tok).append(wrapClose[w]);
+                } else {
+                    sb.append(tok);
+                }
+            }
+            String s = sb.toString();
+            for (int m = 0; m < modes.length; m++) {
+                BreakIterator bi = modes[m];
+                bi.setText(s);
+                fwd.clear();
+                fwd.add(bi.current());
+                out.mix(bi.current());
+                for (int b = bi.next(); b != BreakIterator.DONE; b = bi.next()) {
+                    fwd.add(b);
+                    out.mix(b);
+                }
+                if (t < 200 && m != 1) {
+                    rev.clear();
+                    bi.last();
+                    rev.add(bi.current());
+                    for (int b = bi.previous(); b != BreakIterator.DONE; b = bi.previous()) {
+                        rev.add(b);
+                    }
+                    for (int r = rev.size() - 1; r >= 0; r--) {
+                        out.mix(rev.get(r));
+                    }
+                }
+                if (t < 50) {
+                    for (int q = 0; q < 4; q++) {
+                        int off = rng.nextInt(s.length() + 1);
+                        out.mix(bi.following(off));
+                        if (m != 1) {
+                            out.mix(bi.preceding(off));
+                        }
+                    }
+                }
+                out.count();
+            }
+        }
+        out.digestLine("random.2500");
         out.count(6);
 
         out.endSection("BreakIterator");

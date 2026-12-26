@@ -45,9 +45,9 @@ public abstract class CharArrayIterator : CharacterIterator
 
     public override int EndIndex => length;
 
-    public virtual int Index => index - start;
+    public override int Index => index - start;
 
-    public virtual char Last()
+    public override char Last()
     {
         index = (limit == start) ? limit : limit - 1;
         return Current;
@@ -66,7 +66,7 @@ public abstract class CharArrayIterator : CharacterIterator
         }
     }
 
-    public virtual char Previous()
+    public override char Previous()
     {
         if (--index < start)
         {
@@ -79,7 +79,7 @@ public abstract class CharArrayIterator : CharacterIterator
         }
     }
 
-    public virtual char SetIndex(int position)
+    public override char SetIndex(int position)
     {
         if (position < BeginIndex || position > EndIndex)
             throw new ArgumentException("Illegal Position: " + position);

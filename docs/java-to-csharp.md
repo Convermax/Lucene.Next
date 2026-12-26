@@ -136,7 +136,7 @@ Known to do less, and accepted:
 - `LinkedHashMap` and `LinkedHashSet` are a plain `Dictionary` and `HashSet`: they keep the order as long as nothing is removed. Where something is, take `LinkedDictionary`.
 - `Logger.Warning` goes to the console.
 - `CompletableFuture.SupplyAsync` works on the calling thread: `CheckIndex` uses one thread whatever it is told.
-- `BreakIterator.GetWordInstance` has no Thai dictionary segmentation, so `ThaiTokenizer.DbbiAvailable` is false and `ThaiTokenizer` throws `NotSupportedException`.
+- `BreakIterator` is a clean-room managed implementation matching JDK 25 for `Locale.Root`, with no locale-specific tailoring or Thai dictionary segmentation (so `ThaiTokenizer.DbbiAvailable` is false and `ThaiTokenizer` throws `NotSupportedException`). Rare unstructured adjacent punctuation or control-character chains (such as combining marks on punctuation or quotes, consecutive hyphens with currency or brackets, or Devanagari danda / U+000B / U+0085 combinations) can differ slightly from the JDK in sentence and line modes. `SentenceBreakIterator.Previous()` and `Preceding()` stay consistent with `Next()` rather than reproducing JDK's mid-abbreviation backward stops (for example inside `Dr.`).
 - `EnumMap` inherits `Dictionary` because callers declare it as one, so it iterates in insertion order rather than enum order (`BooleanQuery` inserts its keys in enum order).
 - `IdentityHashMap` inherits `Dictionary` because callers declare it as one, so it rejects `null` keys.
 - `Collections.NewSetFromMap` returns a detached `HashSet` snapshot because callers declare it as one, so mutations to the map do not reflect in the set and `ConcurrentDictionary` does not yield a thread-safe set.
