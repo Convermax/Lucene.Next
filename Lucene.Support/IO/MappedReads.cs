@@ -28,6 +28,11 @@ internal static unsafe class MappedReads
         internal readonly nuint Page;
         [FieldOffset(8)]
         internal readonly int Thread;
+        // The readers of this thread for the pages before and behind: one search reads from methods on both sides of a border
+        [FieldOffset(16)]
+        internal Reader? Before;
+        [FieldOffset(24)]
+        internal Reader? Behind;
         [FieldOffset(128)]
         internal long Arena;
 
@@ -96,8 +101,10 @@ internal static unsafe class MappedReads
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static Reader Find(nuint page, ref Reader? last)
     {
+        Reader? reader = last is null ? null : last.Page == page + 1 ? last.Before : last.Page == page - 1 ? last.Behind : null;
+        if (reader is not null)
+            return reader;
         List<Reader> own = MappedReads.own ??= new();
-        Reader? reader = null;
         foreach (Reader known in own)
         {
             if (known.Page == page)
@@ -107,6 +114,14 @@ internal static unsafe class MappedReads
         if (reader is null)
         {
             reader = new Reader(page);
+            foreach (Reader known in own)
+            {
+                if (known.Page == page - 1)
+                    (known.Behind, reader.Before) = (reader, known);
+                else if (known.Page == page + 1)
+                    (known.Before, reader.Behind) = (reader, known);
+            }
+
             own.Add(reader);
             lock (Readers.All)
             {
