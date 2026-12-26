@@ -880,11 +880,11 @@ public class TestBlockJoin : LuceneTestCase
 
                     if (agg == ScoreMode.None)
                     {
-                        AssertTrue("Wrong child weight description", childWeightExplanation.Description.StartsWith("ConstantScore("));
+                        AssertTrue("Wrong child weight description", childWeightExplanation.Description.StartsWith("ConstantScore(", StringComparison.Ordinal));
                     }
                     else
                     {
-                        AssertTrue("Wrong child weight description", childWeightExplanation.Description.StartsWith("weight(child"));
+                        AssertTrue("Wrong child weight description", childWeightExplanation.Description.StartsWith("weight(child", StringComparison.Ordinal));
                     }
                 }
             }

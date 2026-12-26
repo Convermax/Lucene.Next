@@ -520,7 +520,7 @@ public class TestTermGroupFacetCollectorManager : AbstractGroupingTestCase
             }
             else
             {
-                return a.CompareTo(b);
+                return string.CompareOrdinal(a, b);
             }
         }));
         Dictionary<string, Dictionary<NullableKey<string>, HashSet<string>>> searchTermToFacetToGroups = new Dictionary<string, Dictionary<NullableKey<string>, HashSet<string>>>();
@@ -644,7 +644,7 @@ public class TestTermGroupFacetCollectorManager : AbstractGroupingTestCase
             facetValues = new HashSet<string>();
             foreach (string facetValue in context.facetValues)
             {
-                if (facetValue != null && facetValue.StartsWith(facetPrefix))
+                if (facetValue != null && facetValue.StartsWith(facetPrefix, StringComparison.Ordinal))
                 {
                     facetValues.Add(facetValue);
                 }

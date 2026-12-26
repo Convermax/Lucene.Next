@@ -588,7 +588,7 @@ public class TestGrouping : LuceneTestCase
         IList<GroupDoc> filteredDocs = new List<GroupDoc>();
         foreach (GroupDoc d in groupDocs)
         {
-            if (d.content.StartsWith(searchTerm))
+            if (d.content.StartsWith(searchTerm, StringComparison.Ordinal))
             {
                 filteredDocs.Add(d);
             }

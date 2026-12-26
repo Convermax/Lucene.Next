@@ -402,7 +402,7 @@ public class TestAllGroupHeadsCollector : LuceneTestCase
         Dictionary<NullableKey<BytesRef>, IList<GroupDoc>> groupHeads = new Dictionary<NullableKey<BytesRef>, IList<GroupDoc>>();
         foreach (GroupDoc groupDoc in groupDocs)
         {
-            if (!groupDoc.content.StartsWith(searchTerm))
+            if (!groupDoc.content.StartsWith(searchTerm, StringComparison.Ordinal))
             {
                 continue;
             }
