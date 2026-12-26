@@ -34,7 +34,7 @@ namespace Lucene.Store;
 /// <seealso cref="Directory"/>
 public abstract class IndexInput : DataInput, IDisposable
 {
-    private readonly string resourceDescription;
+    private protected readonly ResourceDescription description;
     /// <summary>
     /// resourceDescription should be a non-null, opaque string describing this resource; it's returned
     /// from <see cref="ToString"/>.
@@ -46,7 +46,20 @@ public abstract class IndexInput : DataInput, IDisposable
             throw new ArgumentException("resourceDescription must not be null");
         }
 
-        this.resourceDescription = resourceDescription;
+        description = new ResourceDescription(resourceDescription, null);
+    }
+
+    private protected IndexInput(ResourceDescription description)
+    {
+        this.description = description;
+    }
+
+    /// <summary>
+    /// What an input is. Java puts the text together for every slice, and a search makes several. Here that waits until somebody asks.
+    /// </summary>
+    internal sealed class ResourceDescription(string name, ResourceDescription sliceOf)
+    {
+        public override string ToString() => sliceOf == null ? name : sliceOf + " [slice=" + name + "]";
     }
 
     /// <summary>
@@ -92,7 +105,7 @@ public abstract class IndexInput : DataInput, IDisposable
     public abstract long Length { get; }
     public override string ToString()
     {
-        return resourceDescription;
+        return description.ToString();
     }
 
     /// <summary>

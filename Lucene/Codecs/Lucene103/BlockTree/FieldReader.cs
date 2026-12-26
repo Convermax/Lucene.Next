@@ -100,6 +100,41 @@ public sealed class FieldReader : Terms
         return new SegmentTermsEnum(this, NewReader());
     }
 
+    internal override TermsEnum GetIterator(BytesRef term, TermState state)
+    {
+        return new KnownTermsEnum(this, term, (BlockTermState)state);
+    }
+
+    /// <summary>
+    /// Java makes a <see cref="SegmentTermsEnum"/> with its buffers for every word of a query, only to ask it for the postings.
+    /// </summary>
+    private sealed class KnownTermsEnum(FieldReader field, BytesRef term, BlockTermState state) : BaseTermsEnum
+    {
+        public override BytesRef Term => term;
+
+        public override long Ord => throw new NotSupportedException();
+
+        public override int DocFreq => state.DocFreq;
+
+        public override long TotalTermFreq => state.TotalTermFreq;
+
+        public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
+        {
+            return field.parent.postingsReader.GetPostings(field.fieldInfo, state, reuse, flags);
+        }
+
+        public override ImpactsEnum GetImpacts(int flags)
+        {
+            return field.parent.postingsReader.GetImpacts(field.fieldInfo, state, flags);
+        }
+
+        public override BytesRef Next() => throw new NotSupportedException();
+
+        public override SeekStatus SeekCeil(BytesRef text) => throw new NotSupportedException();
+
+        public override void SeekExact(long ord) => throw new NotSupportedException();
+    }
+
     public override long Count => numTerms;
 
     public override long SumTotalTermFreq => sumTotalTermFreq;

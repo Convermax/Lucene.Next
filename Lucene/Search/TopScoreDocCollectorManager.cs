@@ -88,6 +88,12 @@ public class TopScoreDocCollectorManager : ICollectorManager<TopScoreDocCollecto
 
     public virtual TopDocs Reduce(ICollection<TopScoreDocCollector> collectors)
     {
+        if (collectors.Count == 1)
+        {
+            // nothing to merge
+            return collectors.First().GetTopDocs();
+        }
+
         TopDocs[] topDocs = new TopDocs[collectors.Count];
         int i = 0;
         foreach (TopScoreDocCollector collector in collectors)

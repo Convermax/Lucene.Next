@@ -85,7 +85,17 @@ public sealed class TermStates
         if (Asserts.Enabled && !(context != null))
             throw new InvalidOperationException("context!=null");
         TermStates perReaderTermState = new TermStates(needsStats ? null : term, context);
-        if (needsStats)
+        if (needsStats && context.Leaves.Count == 1)
+        {
+            // There is no other segment to look into while this one is being read
+            Terms terms = context.Leaves[0].Reader.GetTerms(term.Field);
+            TermsEnum termsEnum = terms?.GetIterator();
+            if (termsEnum != null && termsEnum.SeekExact(term.Bytes))
+            {
+                perReaderTermState.Register(termsEnum.GetTermState(), 0, termsEnum.DocFreq, termsEnum.TotalTermFreq);
+            }
+        }
+        else if (needsStats)
         {
             PendingTermLookup[] pendingTermLookups = new PendingTermLookup[0];
             foreach (LeafReaderContext ctx in context.Leaves)

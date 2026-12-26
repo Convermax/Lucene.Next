@@ -139,36 +139,24 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
     {
         if (ord >= stack.Length)
         {
-            SegmentTermsEnumFrame[] next = new SegmentTermsEnumFrame[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NumBytesObjectRef)];
-            Array.Copy(stack, 0, next, 0, stack.Length);
-            for (int stackOrd = stack.Length; stackOrd < next.Length; stackOrd++)
-            {
-                next[stackOrd] = new SegmentTermsEnumFrame(this, stackOrd);
-            }
-
-            stack = next;
+            Array.Resize(ref stack, ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NumBytesObjectRef));
         }
 
-        if (Asserts.Enabled && !(stack[ord].ord == ord))
+        // Java makes several at once, of which most lookups need one
+        SegmentTermsEnumFrame frame = stack[ord] ??= new SegmentTermsEnumFrame(this, ord);
+        if (Asserts.Enabled && !(frame.ord == ord))
             throw new InvalidOperationException("stack[ord].ord==ord");
-        return stack[ord];
+        return frame;
     }
 
     private TrieReader.Node GetNode(int ord)
     {
         if (ord >= nodes.Length)
         {
-            TrieReader.Node[] next = new TrieReader.Node[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NumBytesObjectRef)];
-            Array.Copy(nodes, 0, next, 0, nodes.Length);
-            for (int nodeOrd = nodes.Length; nodeOrd < next.Length; nodeOrd++)
-            {
-                next[nodeOrd] = new TrieReader.Node();
-            }
-
-            nodes = next;
+            Array.Resize(ref nodes, ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NumBytesObjectRef));
         }
 
-        return nodes[ord];
+        return nodes[ord] ??= new TrieReader.Node();
     }
 
     // Pushes a frame we seek'd to
@@ -243,11 +231,21 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         return true;
     }
 
-    private IOBooleanSupplier PrepareSeekExact(BytesRef target, bool prefetch)
+    private enum Place
+    {
+        Nowhere,
+        CurrentTerm,
+        CurrentFrame
+    }
+
+    /// <summary>
+    /// What Java's prepareSeekExact does until it knows the block that the term is in, if there is one.
+    /// </summary>
+    private Place FindFrame(BytesRef target)
     {
         if (fr.Count > 0 && (target.CompareTo(fr.Min) < 0 || target.CompareTo(fr.Max) > 0))
         {
-            return null;
+            return Place.Nowhere;
         }
 
         term.Grow(1 + target.Length);
@@ -338,7 +336,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     // if (DEBUG) {
                     //   System.out.println("  target is same as current; return true");
                     // }
-                    return IOBooleanSupplier.ToSupplier(() => true);
+                    return Place.CurrentTerm;
                 }
                 else
                 {
@@ -383,10 +381,10 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                     // if (DEBUG) {
                     //   System.out.println("  FAST NotFound term=" + ToStringUtils.bytesRefToString(term));
                     // }
-                    return null;
+                    return Place.Nowhere;
                 }
 
-                return GetIOBooleanSupplier(target, prefetch);
+                return Place.CurrentFrame;
             }
             else
             {
@@ -419,10 +417,20 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
             // if (DEBUG) {
             //   System.out.println("  FAST NotFound term=" + ToStringUtils.bytesRefToString(term));
             // }
-            return null;
+            return Place.Nowhere;
         }
 
-        return GetIOBooleanSupplier(target, prefetch);
+        return Place.CurrentFrame;
+    }
+
+    private IOBooleanSupplier PrepareSeekExact(BytesRef target, bool prefetch)
+    {
+        return FindFrame(target) switch
+        {
+            Place.Nowhere => null,
+            Place.CurrentTerm => IOBooleanSupplier.ToSupplier(() => true),
+            _ => GetIOBooleanSupplier(target, prefetch)
+        };
     }
 
     private IOBooleanSupplier GetIOBooleanSupplier(BytesRef target, bool prefetch)
@@ -440,23 +448,17 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         return new AnonymousIOBooleanSupplier(this, target, doDefer);
     }
 
+    private bool ScanFrame(BytesRef target)
+    {
+        currentFrame.LoadBlock();
+        return currentFrame.ScanToTerm(target, true) == SeekStatus.Found;
+    }
+
     private sealed class AnonymousIOBooleanSupplier : IOBooleanSupplier
     {
         public bool Get()
         {
-            this.pclass.currentFrame.LoadBlock();
-            TermsEnum.SeekStatus result = this.pclass.currentFrame.ScanToTerm(target, true);
-            if (result == SeekStatus.Found)
-            {
-                // if (DEBUG) {
-                //   System.out.println("  return FOUND term=" + term.utf8ToString() + " " + term);
-                // }
-                return true;
-            }
-            else
-            {
-                return false;
-            }
+            return this.pclass.ScanFrame(target);
         }
 
         public bool DoDefer()
@@ -482,8 +484,12 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
 
     public override bool SeekExact(BytesRef target)
     {
-        IOBooleanSupplier termExistsSupplier = PrepareSeekExact(target, false);
-        return termExistsSupplier != null && termExistsSupplier.Get();
+        return FindFrame(target) switch
+        {
+            Place.Nowhere => false,
+            Place.CurrentTerm => true,
+            _ => ScanFrame(target)
+        };
     }
 
     public override TermsEnum.SeekStatus SeekCeil(BytesRef target)

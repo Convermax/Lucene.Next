@@ -52,7 +52,8 @@ internal class TrieReader
     internal readonly Node root;
     internal TrieReader(IndexInput input, long rootFP)
     {
-        this.access = input.GetRandomAccessSlice(0, input.Length);
+        // a mapped input answers both ways, without a second object
+        this.access = input is MemorySegmentIndexInput mapped ? mapped : input.GetRandomAccessSlice(0, input.Length);
         this.input = input;
         this.root = new Node();
         Load(root, rootFP);

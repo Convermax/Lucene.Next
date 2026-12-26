@@ -675,6 +675,12 @@ public class IndexSearcher
                 throw new InvalidOperationException("leafContexts.IsEmpty()");
             return collectorManager.Reduce(Collections.SingletonList(firstCollector));
         }
+        else if (leafSlices.Length == 1)
+        {
+            // The executor would run the only task in this thread too. Java wraps it in a list and a future first
+            Search(leafSlices[0].Partitions, weight, firstCollector);
+            return collectorManager.Reduce([firstCollector]);
+        }
         else
         {
             IList<C> collectors = new List<C>(leafSlices.Length);

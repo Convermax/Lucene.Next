@@ -211,14 +211,33 @@ public class BM25Similarity : Similarity
     {
         Explanation idf = termStats.Length == 1 ? IdfExplain(fieldStats, termStats[0]) : IdfExplain(fieldStats, termStats);
         float avgdl = AvgFieldLength(fieldStats);
-        float[] cache = new float[256];
-        for (int i = 0; i < cache.Length; i++)
+        return new BM25Scorer(boost, k1, b, idf, avgdl, NormInverses(avgdl));
+    }
+
+    /// <summary>
+    /// Java computes these 256 numbers for every word of every query. They depend on the average length alone, so those of the last few fields are kept.
+    /// </summary>
+    private float[] NormInverses(float avgdl)
+    {
+        ref KnownLength slot = ref knownLengths[(uint)BitConverter.SingleToInt32Bits(avgdl) * 2654435769 >> 29];
+        KnownLength known = slot;
+        if (known == null || known.Avgdl != avgdl)
         {
-            cache[i] = 1F / (k1 * ((1 - b) + b * LengthTable[i] / avgdl));
+            float[] cache = new float[256];
+            for (int i = 0; i < cache.Length; i++)
+            {
+                cache[i] = 1F / (k1 * ((1 - b) + b * LengthTable[i] / avgdl));
+            }
+
+            slot = known = new KnownLength(avgdl, cache);
         }
 
-        return new BM25Scorer(boost, k1, b, idf, avgdl, cache);
+        return known.NormInverses;
     }
+
+    private sealed record KnownLength(float Avgdl, float[] NormInverses);
+
+    private readonly KnownLength[] knownLengths = new KnownLength[8];
 
     /// <summary>
     /// Field statistics for the BM25 model.

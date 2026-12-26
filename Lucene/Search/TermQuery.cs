@@ -127,8 +127,7 @@ public class TermQuery : Query
                         return null;
                     }
 
-                    termsEnum = context.Reader.GetTerms(this.pclass.pclass.term.Field).GetIterator();
-                    termsEnum.SeekExact(this.pclass.pclass.term.Bytes, state);
+                    termsEnum = context.Reader.GetTerms(this.pclass.pclass.term.Field).GetIterator(this.pclass.pclass.term.Bytes, state);
                 }
 
                 return termsEnum;
@@ -221,9 +220,7 @@ public class TermQuery : Query
                 return null;
             }
 
-            TermsEnum termsEnum = context.Reader.GetTerms(this.pclass.term.Field).GetIterator();
-            termsEnum.SeekExact(this.pclass.term.Bytes, state);
-            return termsEnum;
+            return context.Reader.GetTerms(this.pclass.term.Field).GetIterator(this.pclass.term.Bytes, state);
         }
 
         private bool TermNotInReader(LeafReader reader, Term term)

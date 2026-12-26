@@ -42,15 +42,15 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
         PrefetchBackoff backoff = new PrefetchBackoff();
         if (segments.Length == 1)
         {
-            return new SingleSegmentImpl(resourceDescription, arena, segments[0], length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
+            return new SingleSegmentImpl(new ResourceDescription(resourceDescription, null), arena, segments[0], length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
         }
         else
         {
-            return new MultiSegmentImpl(resourceDescription, arena, segments, 0, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
+            return new MultiSegmentImpl(new ResourceDescription(resourceDescription, null), arena, segments, 0, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
         }
     }
 
-    private MemorySegmentIndexInput(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription)
+    private MemorySegmentIndexInput(ResourceDescription resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription)
     {
         this.arena = arena;
         this.segments = segments;
@@ -742,11 +742,11 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
         if (segments.Length == 1)
         {
             // a segment of its own, which remembers the thread that reads it
-            clone = new SingleSegmentImpl(ToString(), null, segments[0]?.AsSlice(0, length), length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
+            clone = new SingleSegmentImpl(description, null, segments[0]?.AsSlice(0, length), length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
         }
         else
         {
-            clone = new MultiSegmentImpl(ToString(), null, segments, ((MultiSegmentImpl)this).offset, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
+            clone = new MultiSegmentImpl(description, null, segments, ((MultiSegmentImpl)this).offset, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
         }
 
         try
@@ -836,7 +836,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
             offset = offset & chunkSizeMask;
         }
 
-        string newResourceDescription = GetFullSliceDescription(sliceDescription);
+        ResourceDescription newResourceDescription = sliceDescription == null ? description : new ResourceDescription(sliceDescription, description);
         if (slices.Length == 1)
         {
             return new SingleSegmentImpl(newResourceDescription, null, slices[0]?.AsSlice(offset, length), length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
@@ -889,7 +889,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
     /// </summary>
     internal sealed class SingleSegmentImpl : MemorySegmentIndexInput
     {
-        internal SingleSegmentImpl(string resourceDescription, Arena arena, MemorySegment segment, long length, int chunkSizePower, bool confined, Func<IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription, arena, new MemorySegment[] { segment }, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff)
+        internal SingleSegmentImpl(ResourceDescription resourceDescription, Arena arena, MemorySegment segment, long length, int chunkSizePower, bool confined, Func<IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription, arena, new MemorySegment[] { segment }, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff)
         {
             this.curSegmentIndex = 0;
         }
@@ -1042,7 +1042,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
     internal sealed class MultiSegmentImpl : MemorySegmentIndexInput
     {
         internal readonly long offset;
-        internal MultiSegmentImpl(string resourceDescription, Arena arena, MemorySegment[] segments, long offset, long length, int chunkSizePower, bool confined, Func<IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription, arena, segments, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff)
+        internal MultiSegmentImpl(ResourceDescription resourceDescription, Arena arena, MemorySegment[] segments, long offset, long length, int chunkSizePower, bool confined, Func<IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription, arena, segments, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff)
         {
             this.offset = offset;
             try

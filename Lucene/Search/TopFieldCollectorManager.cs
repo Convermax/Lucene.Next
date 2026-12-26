@@ -125,6 +125,12 @@ public class TopFieldCollectorManager : ICollectorManager<TopFieldCollector, Top
 
     public virtual TopFieldDocs Reduce(ICollection<TopFieldCollector> collectors)
     {
+        if (collectors.Count == 1)
+        {
+            // nothing to merge
+            return collectors.First().GetTopDocs();
+        }
+
         TopFieldDocs[] topDocs = new TopFieldDocs[collectors.Count];
         int i = 0;
         foreach (TopFieldCollector collector in collectors)

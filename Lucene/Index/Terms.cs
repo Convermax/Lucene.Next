@@ -37,6 +37,18 @@ public abstract class Terms
     /// Returns an iterator that will step through all terms. This method will not return null.
     /// </summary>
     public abstract TermsEnum GetIterator();
+
+    /// <summary>
+    /// An iterator that stands on a term of which the state is known. It need not move from there: whoever asks wants the statistics of the term and
+    /// its postings.
+    /// </summary>
+    internal virtual TermsEnum GetIterator(BytesRef term, TermState state)
+    {
+        TermsEnum termsEnum = GetIterator();
+        termsEnum.SeekExact(term, state);
+        return termsEnum;
+    }
+
     /// <summary>
     /// <para>
     /// Returns a TermsEnum that iterates over all terms and documents that are accepted by the
