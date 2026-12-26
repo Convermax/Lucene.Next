@@ -80,7 +80,7 @@ public class FieldTermStack
 
         // sort by position
         List<TermInfo> sorted = new List<TermInfo>(termList);
-        sorted.Sort();
+        Collections.Sort(sorted);
         termList.Clear();
         foreach (TermInfo ti in sorted)
         {

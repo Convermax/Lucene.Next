@@ -79,6 +79,12 @@ public abstract class FieldFragList
         /// <param name="Boost">used for scoring split WeightedPhraseInfos.</param>
         public record SubInfo(string Text, IList<Toffs> TermsOffsets, int Seqnum, float Boost)
         {
+            // Java's record compares the lists by what is in them
+            public virtual bool Equals(SubInfo other) =>
+                other != null && Text == other.Text && Objects.Equals(TermsOffsets, other.TermsOffsets) && Seqnum == other.Seqnum && Boost.Equals(other.Boost);
+
+            public override int GetHashCode() => HashCode.Combine(Text, TermsOffsets.Count, Seqnum, Boost);
+
             public override string ToString()
             {
                 StringBuilder sb = new StringBuilder();
