@@ -30,6 +30,7 @@
     <ProjectReference Include="..\Lucene.Extensions\Lucene.Extensions.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Lucene.Facet\Lucene.Facet.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Lucene.Highlighter\Lucene.Highlighter.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Lucene.Join\Lucene.Join.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Lucene.Memory\Lucene.Memory.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Lucene.Misc\Lucene.Misc.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Lucene.Queries\Lucene.Queries.csproj" PrivateAssets="all" />

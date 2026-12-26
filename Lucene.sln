@@ -53,6 +53,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Highlighter", "Lucen
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Tests.Highlighter", "Lucene.Tests.Highlighter\Lucene.Tests.Highlighter.csproj", "{11D33E5F-A962-4AC5-B9C8-EF00CB228A27}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lucene.Join", "Lucene.Join\Lucene.Join.csproj", "{F5D3C6D6-FA84-4010-A372-1027BC388C5F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -363,6 +365,18 @@ Global
 		{11D33E5F-A962-4AC5-B9C8-EF00CB228A27}.Release|x64.Build.0 = Release|Any CPU
 		{11D33E5F-A962-4AC5-B9C8-EF00CB228A27}.Release|x86.ActiveCfg = Release|Any CPU
 		{11D33E5F-A962-4AC5-B9C8-EF00CB228A27}.Release|x86.Build.0 = Release|Any CPU
+		{F5D3C6D6-FA84-4010-A372-1027BC388C5F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F5D3C6D6-FA84-4010-A372-1027BC388C5F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F5D3C6D6-FA84-4010-A372-1027BC388C5F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F5D3C6D6-FA84-4010-A372-1027BC388C5F}.Debug|x64.Build.0 = Debug|Any CPU
+		{F5D3C6D6-FA84-4010-A372-1027BC388C5F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F5D3C6D6-FA84-4010-A372-1027BC388C5F}.Debug|x86.Build.0 = Debug|Any CPU
+		{F5D3C6D6-FA84-4010-A372-1027BC388C5F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F5D3C6D6-FA84-4010-A372-1027BC388C5F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F5D3C6D6-FA84-4010-A372-1027BC388C5F}.Release|x64.ActiveCfg = Release|Any CPU
+		{F5D3C6D6-FA84-4010-A372-1027BC388C5F}.Release|x64.Build.0 = Release|Any CPU
+		{F5D3C6D6-FA84-4010-A372-1027BC388C5F}.Release|x86.ActiveCfg = Release|Any CPU
+		{F5D3C6D6-FA84-4010-A372-1027BC388C5F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
