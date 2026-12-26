@@ -181,7 +181,7 @@ public class BKDReader : PointValues
         return new BKDPointTree(indexIn.Slice("packedIndex", indexStartPointer, numIndexBytes), this.@in.Clone(), config, numLeaves, version, pointCount, minPackedValue, maxPackedValue, isTreeBalanced);
     }
 
-    private class BKDPointTree : PointValues.IPointTree
+    internal class BKDPointTree : PointValues.IPointTree
     {
         private int nodeID;
         // during clone, the node root can be different to 1
@@ -194,6 +194,8 @@ public class BKDReader : PointValues
         private readonly IndexInput leafNodes;
         // holds the minimum (left most) leaf block file pointer for each level we've recursed to:
         private readonly long[] leafBlockFPStack;
+        // the node of each level whose data was read last, 0 for none:
+        private readonly int[] nodesRead;
         // holds the address, in the off-heap index, after reading the node data of each level:
         private readonly int[] readNodeDataPositions;
         // holds the address, in the off-heap index, of the right-node of each level:
@@ -263,6 +265,7 @@ public class BKDReader : PointValues
             splitValuesStack = new byte[treeDepth][];
             splitValuesStack[0] = new byte[config.PackedIndexBytesLength];
             leafBlockFPStack = new long[treeDepth + 1];
+            nodesRead = new int[treeDepth + 1];
             readNodeDataPositions = new int[treeDepth + 1];
             rightNodePositions = new int[treeDepth];
             splitDimsPos = new int[treeDepth];
@@ -434,6 +437,81 @@ public class BKDReader : PointValues
                 if (Asserts.Enabled && !IsLeafNode)
                     throw new InvalidOperationException("nodeID=" + nodeID + " is not a leaf");
                 return leafBlockFPStack[level];
+            }
+        }
+
+        internal bool IsOfOneDimension => config.NumDims == 1 && config.NumIndexDims == 1;
+
+        /// <summary>
+        /// What <see cref="PointValues.EstimatePointCount(PointValues.IntersectVisitor)"/> says for a range in one dimension. Where the general way goes to
+        /// both children of a node and compares the bounds of each, the value that divides them is enough here: only a child in which the range begins or
+        /// ends is read.
+        /// </summary>
+        internal long EstimatePointCount(ReadOnlySpan<byte> lower, ReadOnlySpan<byte> upper, long upperBound)
+        {
+            ReadOnlySpan<byte> min = minPackedValue.AsSpan(0, config.BytesPerDim), max = maxPackedValue.AsSpan(0, config.BytesPerDim);
+            if (min.SequenceCompareTo(upper) > 0 || max.SequenceCompareTo(lower) < 0)
+            {
+                return 0L;
+            }
+
+            return EstimatePointCount(lower, upper, lower.SequenceCompareTo(min) <= 0, max.SequenceCompareTo(upper) <= 0, upperBound);
+        }
+
+        private long EstimatePointCount(ReadOnlySpan<byte> lower, ReadOnlySpan<byte> upper, bool fromStart, bool toEnd, long upperBound)
+        {
+            if (fromStart && toEnd)
+            {
+                return Count;
+            }
+
+            if (IsLeafNode)
+            {
+                // Assume half the points matched
+                return (Count + 1) / 2;
+            }
+
+            ReadOnlySpan<byte> split = splitValuesStack[level].AsSpan(0, config.BytesPerDim);
+            bool left = lower.SequenceCompareTo(split) <= 0, right = split.SequenceCompareTo(upper) <= 0;
+            int node = nodeID;
+            long cost = 0;
+            level++;
+            if (left)
+            {
+                nodeID = 2 * node;
+                if (!(fromStart && right || IsLeafNode))
+                {
+                    ReadNodeData(true, readNodeDataPositions[level - 1]);
+                }
+
+                cost = EstimatePointCount(lower, upper, fromStart, right, upperBound);
+            }
+
+            if (right && cost < upperBound)
+            {
+                nodeID = 2 * node + 1;
+                if (!(left && toEnd || IsLeafNode))
+                {
+                    ReadNodeData(false, rightNodePositions[level - 1]);
+                }
+
+                cost += EstimatePointCount(lower, upper, left, toEnd, upperBound - cost);
+            }
+
+            level--;
+            nodeID = node;
+            return cost;
+        }
+
+        /// <summary>
+        /// Does nothing if this node was the last one read in its level. Who sorts by a number asks again and again for ranges of which one end moves a little.
+        /// </summary>
+        private void ReadNodeData(bool isLeft, int position)
+        {
+            if (nodesRead[level] != nodeID)
+            {
+                innerNodes.Seek(position);
+                ReadNodeData(isLeft);
             }
         }
 
@@ -628,6 +706,7 @@ public class BKDReader : PointValues
 
         private void ReadNodeData(bool isLeft)
         {
+            nodesRead[level] = nodeID;
             leafBlockFPStack[level] = leafBlockFPStack[level - 1];
             if (isLeft == false)
             {

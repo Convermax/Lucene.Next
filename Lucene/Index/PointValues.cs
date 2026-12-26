@@ -466,7 +466,7 @@ public abstract class PointValues
         try
         {
             PointValues.IPointTree pointTree = GetPointTree();
-            long count = EstimatePointCount(visitor, pointTree, long.MaxValue);
+            long count = Estimate(visitor, pointTree, long.MaxValue);
             if (Asserts.Enabled && !(pointTree.MoveToParent() == false))
                 throw new InvalidOperationException("pointTree.MoveToParent()==false");
             return count;
@@ -483,7 +483,17 @@ public abstract class PointValues
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static bool IsEstimatedPointCountGreaterThanOrEqualTo(PointValues.IntersectVisitor visitor, PointValues.IPointTree pointTree, long upperBound)
     {
-        return EstimatePointCount(visitor, pointTree, upperBound) >= upperBound;
+        return Estimate(visitor, pointTree, upperBound) >= upperBound;
+    }
+
+    private static long Estimate(PointValues.IntersectVisitor visitor, PointValues.IPointTree pointTree, long upperBound)
+    {
+        if (pointTree is BKDReader.BKDPointTree { IsOfOneDimension: true } tree && visitor.IsRange(out byte[] lower, out byte[] upper, out bool outside) && !outside)
+        {
+            return tree.EstimatePointCount(lower, upper, upperBound);
+        }
+
+        return EstimatePointCount(visitor, pointTree, upperBound);
     }
 
     /// <summary>
