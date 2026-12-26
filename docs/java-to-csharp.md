@@ -98,7 +98,7 @@ How Java became C# here, where the translation goes wrong, and what is different
 | `"" + list`, `sb.append(map)`, `"" + thread` | The same, which prints the name of the type: ``System.Collections.Generic.List`1[System.String]`` | `JavaText.Format(list)`. `find-silent-defects` lists them |
 | `s.hashCode()`, where an order, a file or a random choice follows it | `s.GetHashCode()`, which is another number in every process | `s.HashCode()`, Java's own |
 | `String.format("%d", n)` | `String.Format("%d", n)`, which prints `%d` | `{0}`. A build stops at a pattern that does not match its arguments (CA2241) |
-| `s.substring(start, end)`, `sb.append(s, start, end)` | `s.Substring(start, end)`, `sb.Append(s, start, end)`, which take a length | `s.SubstringFromTo(start, end)`, `sb.AppendFromTo(s, start, end)`. `find-silent-defects` lists the calls whose last argument is called an end; `substring(2, 11)` it does not see |
+| `s.substring(start, end)`, `sb.append(s, start, end)` | `s.Substring(start, end)`, `sb.Append(s, start, end)`, which take a length | `s.SubstringFromTo(start, end)`, `sb.AppendFromTo(s, start, end)`. `find-silent-defects` lists the calls whose last argument is called an end or is the length of the text itself; `substring(2, 11)` it does not see |
 | A text block, `"""` | A literal with the indentation of the source and with `\r\n` | Without the indentation its lines have in common, and with `\n` |
 | `s.split("\\s+")`, `s.split(" +")` | `s.Split("\\s+")`, which looks for that literal text | `s.SplitRegex("\\s+")` |
 | `s.split(" ")` | The same call. Java drops the empty strings at the end, .NET keeps them | `s.SplitJava(" ")` |

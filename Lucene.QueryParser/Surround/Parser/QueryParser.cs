@@ -566,7 +566,7 @@ public class QueryParser : IQueryParserConstants
                     term = JjConsumeToken(Quoted);
                     {
                         if ("" != null)
-                            return GetTermQuery(term.Image.Substring(1, term.Image.Length - 1), true);
+                            return GetTermQuery(term.Image.SubstringFromTo(1, term.Image.Length - 1), true);
                     }
                 }
 
@@ -620,7 +620,7 @@ public class QueryParser : IQueryParserConstants
 
                     {
                         if ("" != null)
-                            return GetPrefixQuery(term.Image.Substring(1, term.Image.Length - 2), true);
+                            return GetPrefixQuery(term.Image.SubstringFromTo(1, term.Image.Length - 2), true);
                     }
                 }
 

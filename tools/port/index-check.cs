@@ -2,6 +2,7 @@
 #:project ../../Lucene/Lucene.csproj
 #:project ../../Lucene.Facet/Lucene.Facet.csproj
 #:project ../../Lucene.Queries/Lucene.Queries.csproj
+#:project ../../Lucene.QueryParser/Lucene.QueryParser.csproj
 #:project ../../Lucene.Memory/Lucene.Memory.csproj
 #:project ../../Lucene.Highlighter/Lucene.Highlighter.csproj
 #:project ../../Lucene.Join/Lucene.Join.csproj
@@ -12,9 +13,11 @@
 // Compares this library with Java's own Lucene, by the files of an index and by what is found in them. index-check/IndexCheck.java is the same
 // program in Java: both write 6,000 made-up documents with every kind of field, once plain, once sorted, compressed and merged into one compound
 // file, with deleted documents and updated values; both put everything that an index holds into checksums and ask 33 queries, each in four orders.
+// And both let four query parsers take 4,000 random texts apart, half of which are wrong: the queries and the messages have to be the same.
 //
 // usage: dotnet index-check.cs write <folder>                          writes the two indexes
 //        dotnet index-check.cs read <folder>                           checks them, prints the checksums and the hits
+//        dotnet index-check.cs parse                                   what the query parsers make of random texts
 //        dotnet index-check.cs analyze <file>                          the checksum of the tokens of a file of texts
 //        dotnet index-check.cs java <jdk 25> <lucene checkout> <folder>
 //             compiles Java's core and lets both write and read. Whatever they find has to be the same in both indexes, whoever reads
@@ -38,6 +41,9 @@ using Lucene.Facet.Taxonomy;
 using Lucene.Facet.Taxonomy.Directories;
 using Lucene.Index;
 using Lucene.Index.Memory;
+using Lucene.QueryParsers.Classic;
+using Lucene.QueryParsers.ComplexPhrase;
+using Lucene.QueryParsers.Flexible.Standard;
 using Lucene.Search;
 using Lucene.Search.Grouping;
 using Lucene.Search.Highlight;
@@ -62,9 +68,10 @@ switch (args)
 {
     case ["write", var folder]: foreach (string kind in new[] { "plain", "sorted" }) Writing.Write(Path.Combine(folder, kind), kind == "sorted"); Writing.WriteFacets(Path.Combine(folder, "facets")); Writing.WriteHighlight(Path.Combine(folder, "highlight")); Writing.WriteJoin(Path.Combine(folder, "join")); Writing.WriteSuggest(Path.Combine(folder, "suggest")); return 0;
     case ["read", var folder]: foreach (string kind in new[] { "plain", "sorted" }) { Console.WriteLine("=== " + kind); Reading.Read(Path.Combine(folder, kind)); } Console.WriteLine("=== facets"); Reading.ReadFacets(Path.Combine(folder, "facets")); Console.WriteLine("=== highlight"); Reading.ReadHighlight(Path.Combine(folder, "highlight")); Console.WriteLine("=== join"); Reading.ReadJoin(Path.Combine(folder, "join")); Console.WriteLine("=== suggest"); Reading.ReadSuggest(Path.Combine(folder, "suggest")); return 0;
+    case ["parse"]: Parsing.Parse(); return 0;
     case ["analyze", var file]: Reading.Analyze(file); return 0;
     case ["java", var jdk, var lucene, var folder]: return Both.Compare(jdk, lucene, folder);
-    default: Console.Error.WriteLine("index-check write | read | analyze | java"); return 1;
+    default: Console.Error.WriteLine("index-check write | read | parse | analyze | java"); return 1;
 }
 
 // ---- what both languages count alike
@@ -98,6 +105,52 @@ sealed class Sum
     public void Add(BytesRef? b) { if (b == null) Add(-1); else Add(b.Bytes.AsSpan(b.Offset, b.Length)); }
     public void Add(string s) => Add(Encoding.UTF8.GetBytes(s));
     public override string ToString() => $"{n} {h:x}";
+}
+
+// ---- what the query parsers make of a text
+
+static class Parsing
+{
+    private static readonly string[] Pieces =
+    [
+        "shoes", "running", "a", "title", "price", "10", "2.5", "2,", "2024-01-05", "AND", "OR", "NOT", "TO", "&&", "||", "!", "+", "-", "(", ")", "(", ")", ":", ":", ":", "\"", "\"", "~", "~2", "~0.5", "^", "^2",
+        "^x", "[", "]", "{", "}", "*", "?", "boot*", "b?t", "\\", "\\+", "\\", "/", "/ab.*/", "<", "<=", ">", ">=", "=", "@", "@2", "fn:ordered(", "fn:", "w", "3w", "2n", ",", "or(", "and(", " ", " ", " ", " ", " ", " ", "\t", "\u00e9",
+        "\u65e5\u672c", "'", "."
+    ];
+
+    private static readonly string[] Clauses =
+    [
+        "title:shoes", "+price:[10 TO 50]", "\"running shoes\"~2", "(a OR title:b*)^2", "-x", "price:{* TO 5}", "f:(a b)", "wo~", "word", "\"word\"", "\"wor\"*", "day:[2024-01-05 TO 2024-02-01]", "a 3w \"b c\"", "and(a, b*)"
+    ];
+
+    public static void Parse()
+    {
+        Dice dice = new(5); using StandardAnalyzer analyzer = new();
+        for (int i = 0; i < 4000; i++)
+        {
+            StringBuilder made = new();
+            for (int k = 1 + dice.Next(dice.Next(2) == 0 ? 4 : 9); k > 0; k--)
+            {
+                made.Append(dice.Next(2) == 0 ? Pieces[dice.Next(Pieces.Length)] : Clauses[dice.Next(Clauses.Length)]);
+                if (dice.Next(3) > 0) made.Append(' ');
+            }
+
+            string text = made.ToString();
+            Outcome("classic", text, () => new QueryParser("text", analyzer) { Locale = Locale.Root }.Parse(text));
+            Outcome("flexible", text, () => new StandardQueryParser(analyzer) { Locale = Locale.Root }.Parse(text, "text"));
+            Outcome("complex", text, () => new ComplexPhraseQueryParser("text", analyzer) { Locale = Locale.Root }.Parse(text));
+            Outcome("surround", text, () => Lucene.QueryParsers.Surround.Parser.QueryParser.Parse(text));
+        }
+    }
+
+    // Which exception it is when something else goes wrong differs between the languages
+    private static void Outcome(string parser, string text, Func<object> parse)
+    {
+        string outcome;
+        try { outcome = parse().ToString()!; }
+        catch (Exception e) { outcome = e.GetType().Name.EndsWith("ParseException") ? "! " + e.Message : "another exception"; }
+        Console.WriteLine($"{parser} [{text}] {outcome}".Replace("\r", "").Replace("\n", "\\n"));
+    }
 }
 
 // ---- writing
@@ -1115,12 +1168,13 @@ static class Both
             queries = Path.Combine(lucene, "lucene", "queries", "src"), memory = Path.Combine(lucene, "lucene", "memory", "src"),
             highlighter = Path.Combine(lucene, "lucene", "highlighter", "src"), join = Path.Combine(lucene, "lucene", "join", "src"),
             grouping = Path.Combine(lucene, "lucene", "grouping", "src"), analysis = Path.Combine(lucene, "lucene", "analysis", "common", "src"),
-            suggest = Path.Combine(lucene, "lucene", "suggest", "src"), list = classes + ".txt";
-        File.WriteAllLines(list, new[] { Path.Combine(core, "java"), Path.Combine(core, "java25"), Path.Combine(facet, "java"), Path.Combine(queries, "java"), Path.Combine(memory, "java"), Path.Combine(highlighter, "java"), Path.Combine(join, "java"), Path.Combine(grouping, "java"), Path.Combine(analysis, "java"), Path.Combine(suggest, "java") }
+            suggest = Path.Combine(lucene, "lucene", "suggest", "src"), parsers = Path.Combine(lucene, "lucene", "queryparser", "src"), list = classes + ".txt";
+        File.WriteAllLines(list, new[] { Path.Combine(core, "java"), Path.Combine(core, "java25"), Path.Combine(facet, "java"), Path.Combine(queries, "java"), Path.Combine(memory, "java"), Path.Combine(highlighter, "java"), Path.Combine(join, "java"), Path.Combine(grouping, "java"), Path.Combine(analysis, "java"), Path.Combine(suggest, "java"), Path.Combine(parsers, "java") }
             .SelectMany(dir => IODir.GetFiles(dir, "*.java", SearchOption.AllDirectories))
+            .Where(file => !file.Contains(Path.Combine("queryparser", "xml"))) // needs the sandbox
             .Where(file => Path.GetFileName(file) is not ("module-info.java" or "package-info.java")).Select(file => '"' + file.Replace('\\', '/') + '"'));
         Run(Path.Combine(jdk, "bin", "javac"), "-nowarn", "-proc:none", "--add-modules", "jdk.incubator.vector,jdk.management,java.logging", "-encoding", "UTF-8", "-d", classes, "@" + list);
-        foreach (string resRoot in new[] { Path.Combine(core, "resources"), Path.Combine(analysis, "resources"), Path.Combine(suggest, "resources") })
+        foreach (string resRoot in new[] { Path.Combine(core, "resources"), Path.Combine(analysis, "resources"), Path.Combine(suggest, "resources"), Path.Combine(parsers, "resources") })
         {
             foreach (string file in IODir.GetFiles(resRoot, "*", SearchOption.AllDirectories))
             {
@@ -1161,6 +1215,7 @@ static class Both
         Same("Java's index, read by Java and by us", javaByJava, Ours("read", byJava), true);
         Same("our index, read by Java and by us", Java("read", byUs), oursByOurs, true);
         Same("Java's index and ours, each read by its own", javaByJava, oursByOurs, false);
+        Same("random texts, taken apart by Java's query parsers and by ours", Java("parse"), Ours("parse"), true);
         foreach (string kind in new[] { "plain", "sorted" }) Files(kind, Path.Combine(byJava, kind), Path.Combine(byUs, kind));
         Files("facets/index", Path.Combine(byJava, "facets", "index"), Path.Combine(byUs, "facets", "index"));
         Files("facets/taxo", Path.Combine(byJava, "facets", "taxo"), Path.Combine(byUs, "facets", "taxo"));

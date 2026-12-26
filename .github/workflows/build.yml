@@ -90,6 +90,7 @@ jobs:
           lucene/grouping/src
           lucene/analysis/common/src
           lucene/suggest/src
+          lucene/queryparser/src
 
     - uses: actions/setup-dotnet@v6
       with:

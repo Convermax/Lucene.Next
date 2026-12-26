@@ -339,7 +339,7 @@ public abstract class RSLPStemmerBase
 
     private static string ParseString(string s)
     {
-        return s.Substring(1, s.Length - 2);
+        return s.SubstringFromTo(1, s.Length - 1);
     }
 
     private static string ReadLine(LineNumberReader r)

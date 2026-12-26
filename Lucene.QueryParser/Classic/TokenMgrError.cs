@@ -72,7 +72,7 @@ public class TokenMgrError : Exception
                     if ((ch = str.CharAt(i)) < 0x20 || ch > 0x7e)
                     {
                         string s = "0000" + Convert.ToString(ch, 16);
-                        retval.Append("\\u" + s.Substring(s.Length - 4, s.Length));
+                        retval.Append("\\u" + s.Substring(s.Length - 4));
                     }
                     else
                     {

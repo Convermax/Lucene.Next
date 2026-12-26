@@ -140,6 +140,8 @@ static bool TakesEndForLength(InvocationExpressionSyntax call, string name, Sema
 {
     SeparatedSyntaxList<ArgumentSyntax> arguments = call.ArgumentList.Arguments;
     if (arguments.Count != (name switch { "Substring" => 2, "Append" => 3, _ => -1 }) || model.GetSymbolInfo(call).Symbol?.ContainingType.ToString() is not ("string" or "System.Text.StringBuilder")) return false;
+    // s.Substring(1, s.Length - 1): a length, but of what begins at 0
+    if (arguments[^2].ToString() != "0" && call.Expression is MemberAccessExpressionSyntax { Expression: { } text } && arguments[^1].ToString().StartsWith(text + ".Length", StringComparison.Ordinal)) return true;
     return arguments[^2].ToString() != "0" && arguments[^1].Expression is IdentifierNameSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax
         && arguments[^1].ToString().Split('.')[^1] is { } last && (last.StartsWith("end", StringComparison.OrdinalIgnoreCase) || last.Contains("End") || last.Contains("Limit"));
 }

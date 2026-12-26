@@ -95,9 +95,45 @@ public class IndexCheck {
     switch (args[0]) {
       case "write" -> { for (String kind : new String[] {"plain", "sorted"}) write(Path.of(args[1], kind), kind.equals("sorted")); writeFacets(Path.of(args[1], "facets")); writeHighlight(Path.of(args[1], "highlight")); writeJoin(Path.of(args[1], "join")); writeSuggest(Path.of(args[1], "suggest")); }
       case "read" -> { for (String kind : new String[] {"plain", "sorted"}) { out.println("=== " + kind); read(Path.of(args[1], kind)); } out.println("=== facets"); readFacets(Path.of(args[1], "facets")); out.println("=== highlight"); readHighlight(Path.of(args[1], "highlight")); out.println("=== join"); readJoin(Path.of(args[1], "join")); out.println("=== suggest"); readSuggest(Path.of(args[1], "suggest")); }
+      case "parse" -> parse();
       case "analyze" -> analyze(Path.of(args[1]));
       default -> throw new IllegalArgumentException(args[0]);
     }
+  }
+
+  // ---- what the query parsers make of a text
+
+  static final String[] PIECES = {
+        "shoes", "running", "a", "title", "price", "10", "2.5", "2,", "2024-01-05", "AND", "OR", "NOT", "TO", "&&", "||", "!", "+", "-", "(", ")", "(", ")", ":", ":", ":", "\"", "\"", "~", "~2", "~0.5", "^", "^2",
+        "^x", "[", "]", "{", "}", "*", "?", "boot*", "b?t", "\\", "\\+", "\\", "/", "/ab.*/", "<", "<=", ">", ">=", "=", "@", "@2", "fn:ordered(", "fn:", "w", "3w", "2n", ",", "or(", "and(", " ", " ", " ", " ", " ", " ", "\t", "\u00e9",
+        "\u65e5\u672c", "'", "."
+  };
+
+  static final String[] CLAUSES = {
+        "title:shoes", "+price:[10 TO 50]", "\"running shoes\"~2", "(a OR title:b*)^2", "-x", "price:{* TO 5}", "f:(a b)", "wo~", "word", "\"word\"", "\"wor\"*", "day:[2024-01-05 TO 2024-02-01]", "a 3w \"b c\"", "and(a, b*)"
+  };
+
+  static void parse() {
+    Dice dice = new Dice(5); StandardAnalyzer analyzer = new StandardAnalyzer();
+    for (int i = 0; i < 4000; i++) {
+      StringBuilder made = new StringBuilder();
+      for (int k = 1 + dice.next(dice.next(2) == 0 ? 4 : 9); k > 0; k--) {
+        made.append(dice.next(2) == 0 ? PIECES[dice.next(PIECES.length)] : CLAUSES[dice.next(CLAUSES.length)]);
+        if (dice.next(3) > 0) made.append(' ');
+      }
+
+      String text = made.toString();
+      outcome("classic", text, () -> { var p = new org.apache.lucene.queryparser.classic.QueryParser("text", analyzer); p.setLocale(Locale.ROOT); return p.parse(text); });
+      outcome("flexible", text, () -> { var p = new org.apache.lucene.queryparser.flexible.standard.StandardQueryParser(analyzer); p.setLocale(Locale.ROOT); return p.parse(text, "text"); });
+      outcome("complex", text, () -> { var p = new org.apache.lucene.queryparser.complexPhrase.ComplexPhraseQueryParser("text", analyzer); p.setLocale(Locale.ROOT); return p.parse(text); });
+      outcome("surround", text, () -> org.apache.lucene.queryparser.surround.parser.QueryParser.parse(text));
+    }
+  }
+
+  static void outcome(String parser, String text, java.util.concurrent.Callable<Object> parse) {
+    String outcome;
+    try { outcome = parse.call().toString(); } catch (Throwable e) { outcome = e.getClass().getSimpleName().endsWith("ParseException") ? "! " + e.getMessage() : "another exception"; }
+    out.println((parser + " [" + text + "] " + outcome).replace("\r", "").replace("\n", "\\n"));
   }
 
   // ---- what both languages count alike
