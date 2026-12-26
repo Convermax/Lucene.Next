@@ -1,4 +1,4 @@
 name	state	total	failed	slow	skipped	seconds	names	slowNames
-Lucene.Index.Memory.TestMemoryIndex	done	27	0	0	0	1.1		
-Lucene.Index.Memory.TestMemoryIndexAgainstDirectory	done	13	0	0	0	3.0		
-Lucene.Index.Memory.TestSlicedIntBlockPool	done	2	0	0	0	1.3		
+Lucene.Index.Memory.TestMemoryIndex	done	27	0	0	0	1.3		
+Lucene.Index.Memory.TestMemoryIndexAgainstDirectory	done	13	0	0	0	2.6		
+Lucene.Index.Memory.TestSlicedIntBlockPool	done	2	0	0	0	1.9		

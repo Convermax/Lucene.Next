@@ -6,7 +6,7 @@ Updated 2026-12-26.
 | --- | --- |
 | Mirrors Java at | `02ea8d1dd88` of `branch_11x`, 2026-12-22 (before 11.0), with 22 changes ahead of it |
 | Runs on | `net11.0` |
-| Tests, on Windows | 14,310 of 14,791 pass, 481 skipped, 0 failed (12 projects, 0 worse; `Lucene.Tests.Join` 106/109 with 3 nightly skipped, `Lucene.Tests.Grouping` 56/56); on Linux before facets: 13,055 of 13,522 pass, 467 skipped; at night 3,521 more pass and none fails. One fails now and then, for which .NET is to blame |
+| Tests | 14,315 of 14,791 pass on Linux, 14,308 on Windows, none fails, the rest are skipped (12 projects). At night 3,609 pass, none fails. 24 of Java's 26 largest tests pass |
 | `query-check`, 12 seeds, on Windows and Linux | 10,405 of 10,405 |
 | Against Java's own Lucene | Each reads the index of the other: same terms, values, hits, facet counts, highlighted passages, `MemoryIndex` scores, joins and groups, 1,475 lines ([../testing.md](../testing.md)) |
 | Published | `Lucene.Next` 11.0.0-beta.2, on 2026-12-26 |
@@ -22,26 +22,33 @@ Whole modules that are not ported: [README.md](README.md), "Not ported".
 
 ## Tests
 
-60 s per test, with `run-tests.mjs`, on 2026-12-25 on Linux (with "Decode the documents of a range with vectors"). `Lucene.Tests.Facet` ran on 2026-12-26 on Windows (150 s per class; 13,359 of 13,836 pass across all 8 projects there, 0 failed).
+On 2026-12-26 at `44b4d4393`, with `run-tests.mjs`, none failed. On Linux:
 
 | Project | Tests | Pass | Skipped |
 | --- | --- | --- | --- |
-| `Lucene.Tests` | 9,055 | 8,746 | 309 |
+| `Lucene.Tests` | 9,071 | 8,762 | 309 |
 | `Lucene.Tests.Analysis` | 1,975 | 1,933 | 42 |
 | `Lucene.Tests.Codecs` | 703 | 625 | 78 |
+| `Lucene.Tests.Highlighter` | 730 | 730 | 0 |
 | `Lucene.Tests.TestFramework` | 554 | 529 | 25 |
 | `Lucene.Tests.Queries` | 538 | 533 | 5 |
 | `Lucene.Tests.QueryParser` | 506 | 505 | 1 |
-| `Lucene.Tests.Facet` | 314 | 308 | 6 |
+| `Lucene.Tests.Facet` | 316 | 310 | 6 |
 | `Lucene.Tests.Misc` | 191 | 184 | 7 |
+| `Lucene.Tests.Join` | 109 | 106 | 3 |
+| `Lucene.Tests.Grouping` | 56 | 56 | 0 |
+| `Lucene.Tests.Memory` | 42 | 42 | 0 |
 
-One test fails in every second or third run, and will: `TestIndexWriter.TestThreadInterruptDeadlock`. .NET interrupts a thread that waits for a `lock`, Java never does. See [../java-to-csharp.md](../java-to-csharp.md), "Different on purpose".
+Two tests fail now and then, and will:
 
-Of the skipped tests 302 run only at night and 26 are Java's monsters. 25 need the Thai dictionary of the JDK. The rest Java skips too: [../testing.md](../testing.md), "What is skipped". Tests that start a JVM are left out of the build; `writer-check startup` does what one of them is for.
+- `TestIndexWriter.TestThreadInterruptDeadlock`, in every second or third run. .NET interrupts a thread that waits for a `lock`, Java never does. See [../java-to-csharp.md](../java-to-csharp.md), "Different on purpose".
+- `TestShapeDocValues.TestLatLonPolygonCentroid`, once in many runs, with "at least three non-collinear points required". Java's test takes any polygon that it draws, also one whose points lie on a line. The test beside it leaves those out.
 
-The nightly tests ran to their end for the first time on 2026-12-25, at `0f78e6c0d` on Linux and one commit earlier on Windows: 137 classes, 3,520 tests passed, none failed. The day before, 20 classes had run out of time. Tests share a `Random` between threads, and .NET's does not stand that: it ends up saying 0 for ever, and what should be slow "one time in 200" was slow always. They ran once more on Linux after the walk over matches was gone through: 3,521 passed, none failed.
+Of the skipped tests 310 run only at night and 26 are Java's monsters. 25 need the Thai dictionary of the JDK. The rest Java skips too: [../testing.md](../testing.md), "What is skipped". Tests that start a JVM are left out of the build; `writer-check startup` does what one of them is for. In December 2026 we looked for tests of Java that never ran here: `tools/port/find-lost-tests.cs`.
 
-Java's monsters, first run on 2026-12-25: 17 of 26 pass, among them stored fields of more than 4 GB and two billion positions, values and bytes of postings. `TestLucene90LiveDocsFormat.TestOverflow` and `Test2BDocs` fail through two faults of Java's own, which Java's code shows too ([README.md](README.md), "Faults elsewhere"). The other seven take hours and have not been through yet.
+**The nightly tests** ran on 2026-12-26 at `471cc9c26` on Linux, after postings, scoring and merging had been rewritten: 142 classes, 3,588 tests passed, none failed. The two classes of join came later: 21 passed.
+
+**Java's monsters:** 24 of 26 pass, among them two billion documents, terms, points and values, and stored fields of more than 4 GB. `TestLucene90LiveDocsFormat.TestOverflow` and `Test2BDocs` had failed through two faults of Java's own, which are repaired here ([README.md](README.md), "Faults elsewhere"). Two we could not run: `Test4BBKDPoints.Test2D` needs more than 145 GB of disk, `TestSimpleTextLiveDocsFormat.TestOverflow` more than 12 GB of memory.
 
 One race was Java's own: `DocumentsWriterFlushControl.nextPendingFlush` checks out a writer without looking again whether a full flush has begun in the meantime. An assert reported it as `expected: DWDQ`, about once in a thousand runs of an extreme stress test (`writer-check documents`), and in every run once the gap between the two looks was made longer. Here the second look is under the lock, and 420 runs with the long gap had no error. Java still has it.
 
@@ -59,7 +66,7 @@ All with the same 200,000 made-up products, in turn on one core of a Linux serve
 | Merging, per document | 3.6 | 2.2 | 7.3 | 7.2 | 7.0 |
 | A rare word | 2.8 | 2.6 | 5.4 | 8.5 | 4.1 |
 | A frequent word | 50 | 34 | 345 | 423 | 327 |
-| Three words, all required | 48 | 45 | 174 | 305 | 129 |
+| Three words, all required | 45 | 33 | 174 | 305 | 129 |
 | Five words, any of them | 104 | 87 | 1,012 | 1,045 | 859 |
 | A phrase | 426 | 233 | 729 | 908 | 604 |
 | Words that start with a text | 555 | 488 | 3,184 | 3,338 | 2,287 |
@@ -75,10 +82,14 @@ All with the same 200,000 made-up products, in turn on one core of a Linux serve
 | ... counted by five price ranges | 647 | 127 | 3,142 | 2,554 | |
 | ... by brand and category without a taxonomy | 804 | 271 | 2,805 | 2,648 | |
 | Choosing a category, with the counts of the others beside it | 1,525 | 1,094 | 2,047 | 4,400 | |
+| Two passages each out of twenty texts of 350 words, analyzed again | 1,085 | 583 | | | |
+| ... with the offsets in the postings | 769 | 317 | | | |
+| Joining: the best twenty of 40,000 documents, by a frequent word in their children | 113 | 65 | | | |
+| The hits of a frequent word, the best of each of twenty brands | 1,097 | 1,227 | | | |
 | The twenty nearest vectors | 20 | 20 | n/a | n/a | n/a |
 | All documents | 436 | 0.6 | 876 | 867 | 876 |
-| Two frequent words, both required | 128 | 108 | 614 | 732 | 545 |
-| A frequent and a rare word, both required | 8.2 | 9.0 | 41 | 112 | 27 |
+| Two frequent words, both required | 115 | 88 | 614 | 732 | 545 |
+| A frequent and a rare word, both required | 7.8 | 8.4 | 41 | 112 | 27 |
 | Two frequent words, either of them | 125 | 101 | 930 | 956 | 785 |
 | A phrase with up to three words between | 564 | 436 | 922 | 1,199 | 830 |
 | Each match with its score: a frequent word | 202 | 172 | 366 | 440 | 340 |
@@ -97,12 +108,12 @@ All with the same 200,000 made-up products, in turn on one core of a Linux serve
 | Indexing a document, where the index is sorted by price | 19 | 16 | n/a | n/a | n/a |
 | Merging such an index, per document | 29 | 9.8 | n/a | n/a | n/a |
 
-- **Three rows are left where Java is faster:** a frequent word with a rare one, and the two that walk over every value of a field. A step of such a walk waits until the processor can read back the document it has just written down, and HotSpot keeps that in a register ([../performance.md](../performance.md), "Tried").
+- **Four rows are left where Java is faster:** a frequent word with a rare one, grouping, and the two that walk over every value of a field. A step of such a walk waits until the processor can read back the document it has just written down, and HotSpot keeps that in a register ([../performance.md](../performance.md), "Tried").
 - **Indexing is without vectors here,** which 4.8 does not have. With them, one product in eight with 96 floats, a product takes 34 µs, in Java 39.
 - **Merging a sorted index** takes its documents one by one, and more than half of the time went into term vectors. Java decodes a block of up to 128 documents anew for each of them, we do it once.
 - **4.8 looks at every match and counts them all.** Since then Lucene skips what cannot get among the best twenty, and stops counting at 1,000. "All documents" takes less than a microsecond here, because hits of equal score are not collected once there are twenty.
 - **4.8 is faster in two places:** where a program walks over all words that start with a text without `ConstantScoreRewrite` ([../performance.md](../performance.md), "What a program can do"), and where it reads every position of a word. Its sources of December also read a term vector as fast.
-- **With `NIOFSDirectory`** reading the file costs more than searching: a frequent word takes 109 µs instead of 34, a rare one 49 instead of 2.6, two frequent words 320 instead of 108, one sorted by a number 213 instead of 49.
+- **With `NIOFSDirectory`** reading the file costs more than searching: a frequent word takes 89 µs instead of 32, a rare one 32 instead of 2.6, two frequent words 248 instead of 88, one sorted by a number 151 instead of 49. Java takes 1.4 to 2.1 times as long there.
 - **Alone or after others.** Each search is measured in a process that has done those above it before, as a server has. .NET decides once what it expects behind a call, by what came first, and HotSpot decides anew when it was wrong.
 
 ### Vectors, against usearch

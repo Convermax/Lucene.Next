@@ -94,13 +94,13 @@ We looked at others in December 2026. NUnit, MSTest and TUnit want an attribute 
 
 ### The nightly tests
 
-302 tests in 137 classes run only with `tests.nightly=true`, and others then do ten times as much:
+310 tests in 144 classes run only with `tests.nightly=true`, and others then do ten times as much:
 
 ```
 env tests.nightly=true tests.timeout=3600000 node tools/port/run-tests.mjs run . Lucene.Tests .tmp/run/nightly.tsv --jobs 8 --timeout 3600
 ```
 
-`tests.timeout` is the limit of one test in milliseconds, `--timeout` that of a class in seconds. Without them they are 300 and 600 seconds at night, which is too little for six classes; the longest, `TestLucene90DocValuesFormatMergeInstance`, takes 35 minutes. On 2026-12-25 all 137 classes ran to their end on both systems: 3,520 tests passed, none failed.
+`tests.timeout` is the limit of one test in milliseconds, `--timeout` that of a class in seconds. Without them they are 300 and 600 seconds at night, which is too little for six classes; the longest, `TestLucene90DocValuesFormatMergeInstance`, takes 35 minutes. On 2026-12-26 all of them ran to their end on Linux: 3,609 tests passed, none failed.
 
 ### The monsters
 
@@ -110,7 +110,7 @@ env tests.nightly=true tests.timeout=3600000 node tools/port/run-tests.mjs run .
 env tests.monster=true ./Lucene.Tests.exe -method Lucene.Index.Test4GBStoredFields.Test -noColor -noLogo
 ```
 
-Before 2026-12-25 none had ever run here. How far they are is in [port/STATUS.md](port/STATUS.md). Run them on a server: some write 30 GB, and some take hours.
+24 of them pass, the other two need more disk or memory than we had ([port/STATUS.md](port/STATUS.md)). Run them on a server: some write 100 GB, and some take two hours. What a test draws can make it ten times as long: `TestIndexWriterMaxDocs.TestExactlyAtTrueLimit` does not end in six hours when its two billion documents get term vectors. With `TESTS_SEED=1 tests.codec=Lucene104 tests.directory=MMapDirectory` it takes 30 minutes.
 
 ### What is skipped
 

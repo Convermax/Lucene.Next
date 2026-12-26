@@ -119,7 +119,7 @@ All three indexed the same 200,000 made-up products and were asked for the same 
 | Merging, per document | 3.6 | 2.2 | 7.2 |
 | A rare word | 2.8 | 2.6 | 5.4 |
 | A frequent word | 50 | 34 | 345 |
-| Three words, all required | 48 | 45 | 174 |
+| Three words, all required | 45 | 33 | 174 |
 | Five words, any of them | 104 | 87 | 1,012 |
 | A phrase | 426 | 233 | 729 |
 | Words that start with a text | 555 | 488 | 3,184 |
