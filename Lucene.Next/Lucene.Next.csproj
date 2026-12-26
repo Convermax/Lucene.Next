@@ -36,6 +36,7 @@
     <ProjectReference Include="..\Lucene.Misc\Lucene.Misc.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Lucene.Queries\Lucene.Queries.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Lucene.QueryParser\Lucene.QueryParser.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\Lucene.Suggest\Lucene.Suggest.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Lucene.Support\Lucene.Support.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\Snowball\Snowball.csproj" PrivateAssets="all" />
   </ItemGroup>

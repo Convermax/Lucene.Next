@@ -1,0 +1,469 @@
+using Lucene.Index;
+using Lucene.Util;
+
+namespace Lucene.Search.Spell;
+
+/// <summary>
+/// A spell checker whose sole function is to offer suggestions by combining multiple terms into one
+/// word and/or breaking terms into multiple words.
+/// </summary>
+public class WordBreakSpellChecker
+{
+    private int minSuggestionFrequency = 1;
+    private int minBreakWordLength = 1;
+    private int maxCombineWordLength = 20;
+    private int maxChanges = 1;
+    private int maxEvaluations = 1000;
+
+    /// <summary>
+    /// Term that can be used to prohibit adjacent terms from being combined
+    /// </summary>
+    public static readonly Term SeparatorTerm = new Term("", "");
+
+    /// <summary>
+    /// Creates a new spellchecker with default configuration values
+    /// </summary>
+    /// <seealso cref="MaxChanges"/>
+    /// <seealso cref="MaxCombineWordLength"/>
+    /// <seealso cref="MaxEvaluations"/>
+    /// <seealso cref="MinBreakWordLength"/>
+    /// <seealso cref="MinSuggestionFrequency"/>
+    public WordBreakSpellChecker()
+    {
+    }
+
+    /// <summary>
+    /// Determines the order to list word break suggestions
+    /// </summary>
+    public enum BreakSuggestionSortMethod
+    {
+        /// <summary>
+        /// Sort by Number of word breaks, then by the Sum of all the component term's frequencies
+        /// </summary>
+        NumChangesThenSummedFrequency, /**
+     * Sort by Number of word breaks, then by the Maximum of all the component term's frequencies
+     */ NumChangesThenMaxFrequency
+    }
+
+    /// <summary>
+    /// Generate suggestions by breaking the passed-in term into multiple words. The scores returned
+    /// are equal to the number of word breaks needed so a lower score is generally preferred over a
+    /// higher score.
+    /// </summary>
+    /// <param name="suggestMode">- default = <see cref="SuggestMode.SuggestWhenNotInIndex"/></param>
+    /// <param name="sortMethod">- default = <see cref="BreakSuggestionSortMethod.NumChangesThenMaxFrequency"/></param>
+    /// <returns>one or more arrays of words formed by breaking up the original term</returns>
+    /// <exception cref="IOException">If there is a low-level I/O error.</exception>
+    public virtual SuggestWord[][] SuggestWordBreaks(Term term, int maxSuggestions, IndexReader ir, SuggestMode suggestMode, BreakSuggestionSortMethod sortMethod)
+    {
+        if (maxSuggestions < 1)
+        {
+            return new SuggestWord[0][];
+        }
+
+        IComparer<SuggestWordArrayWrapper> queueComparator = sortMethod == BreakSuggestionSortMethod.NumChangesThenMaxFrequency ? new LengthThenMaxFreqComparator() : new LengthThenSumFreqComparator();
+        JavaPriorityQueue<SuggestWordArrayWrapper> suggestions = new JavaPriorityQueue<SuggestWordArrayWrapper>(queueComparator);
+
+        int origFreq = ir.GetDocFreq(term);
+        if (origFreq > 0 && suggestMode == SuggestMode.SuggestWhenNotInIndex)
+        {
+            return new SuggestWord[0][];
+        }
+
+        int useMinSuggestionFrequency = minSuggestionFrequency;
+        if (suggestMode == SuggestMode.SuggestMorePopular)
+        {
+            useMinSuggestionFrequency = (origFreq == 0 ? 1 : origFreq);
+        }
+
+        GenerateBreakUpSuggestions(term, ir, 1, maxSuggestions, useMinSuggestionFrequency, new SuggestWord[0], suggestions, 0, sortMethod);
+
+        SuggestWord[][] suggestionArray = new SuggestWord[suggestions.Count][];
+        for (int i = suggestions.Count - 1; i >= 0; i--)
+        {
+            suggestionArray[i] = suggestions.Poll().suggestWords;
+        }
+
+        return suggestionArray;
+    }
+
+    /// <summary>
+    /// <para>
+    /// Generate suggestions by combining one or more of the passed-in terms into single words. The
+    /// returned <see cref="CombineSuggestion"/> contains both a <see cref="SuggestWord"/> and also an array
+    /// detailing which passed-in terms were involved in creating this combination. The scores returned
+    /// are equal to the number of word combinations needed, also one less than the length of the array
+    /// <see cref="CombineSuggestion.OriginalTermIndexes()"/>. Generally, a suggestion with a lower score is
+    /// preferred over a higher score.
+    /// </para>
+    /// <para>
+    /// To prevent two adjacent terms from being combined (for instance, if one is mandatory and the
+    /// other is prohibited), separate the two terms with <see cref="WordBreakSpellChecker.SeparatorTerm"/>
+    /// </para>
+    /// <para>
+    /// When suggestMode equals <see cref="SuggestMode.SuggestWhenNotInIndex"/>, each suggestion will
+    /// include at least one term not in the index.
+    /// </para>
+    /// <para>
+    /// When suggestMode equals <see cref="SuggestMode.SuggestMorePopular"/>, each suggestion will have
+    /// the same, or better frequency than the most-popular included term.
+    /// </para>
+    /// </summary>
+    /// <returns>an array of words generated by combining original terms</returns>
+    /// <exception cref="IOException">If there is a low-level I/O error.</exception>
+    public virtual CombineSuggestion[] SuggestWordCombinations(Term[] terms, int maxSuggestions, IndexReader ir, SuggestMode suggestMode)
+    {
+        if (maxSuggestions < 1)
+        {
+            return new CombineSuggestion[0];
+        }
+
+        int[] origFreqs = null;
+        if (suggestMode != SuggestMode.SuggestAlways)
+        {
+            origFreqs = new int[terms.Length];
+            for (int i = 0; i < terms.Length; i++)
+            {
+                origFreqs[i] = ir.GetDocFreq(terms[i]);
+            }
+        }
+
+        IComparer<CombineSuggestionWrapper> queueComparator = new CombinationsThenFreqComparator();
+        JavaPriorityQueue<CombineSuggestionWrapper> suggestions = new JavaPriorityQueue<CombineSuggestionWrapper>(queueComparator);
+
+        int thisTimeEvaluations = 0;
+        for (int i = 0; i < terms.Length - 1; i++)
+        {
+            if (terms[i].Equals(SeparatorTerm))
+            {
+                continue;
+            }
+
+            string leftTermText = terms[i].Text;
+            int leftTermLength = leftTermText.CodePointCount(0, leftTermText.Length);
+            if (leftTermLength > maxCombineWordLength)
+            {
+                continue;
+            }
+
+            int maxFreq = 0;
+            int minFreq = int.MaxValue;
+            if (origFreqs != null)
+            {
+                maxFreq = origFreqs[i];
+                minFreq = origFreqs[i];
+            }
+
+            string combinedTermText = leftTermText;
+            int combinedLength = leftTermLength;
+            for (int j = i + 1; j < terms.Length && j - i <= maxChanges; j++)
+            {
+                if (terms[j].Equals(SeparatorTerm))
+                {
+                    break;
+                }
+
+                string rightTermText = terms[j].Text;
+                int rightTermLength = rightTermText.CodePointCount(0, rightTermText.Length);
+                combinedTermText += rightTermText;
+                combinedLength += rightTermLength;
+                if (combinedLength > maxCombineWordLength)
+                {
+                    break;
+                }
+
+                if (origFreqs != null)
+                {
+                    maxFreq = Math.Max(maxFreq, origFreqs[j]);
+                    minFreq = Math.Min(minFreq, origFreqs[j]);
+                }
+
+                Term combinedTerm = new Term(terms[0].Field, combinedTermText);
+                int combinedTermFreq = ir.GetDocFreq(combinedTerm);
+
+                if (suggestMode != SuggestMode.SuggestMorePopular || combinedTermFreq >= maxFreq)
+                {
+                    if (suggestMode != SuggestMode.SuggestWhenNotInIndex || minFreq == 0)
+                    {
+                        if (combinedTermFreq >= minSuggestionFrequency)
+                        {
+                            int[] origIndexes = new int[j - i + 1];
+                            origIndexes[0] = i;
+                            for (int k = 1; k < origIndexes.Length; k++)
+                            {
+                                origIndexes[k] = i + k;
+                            }
+
+                            SuggestWord word = new SuggestWord();
+                            word.Freq = combinedTermFreq;
+                            word.Score = origIndexes.Length - 1;
+                            word.String = combinedTerm.Text;
+                            CombineSuggestionWrapper suggestion = new CombineSuggestionWrapper(new CombineSuggestion(word, origIndexes), (origIndexes.Length - 1));
+                            suggestions.Offer(suggestion);
+                            if (suggestions.Count > maxSuggestions)
+                            {
+                                suggestions.Poll();
+                            }
+                        }
+                    }
+                }
+
+                thisTimeEvaluations++;
+                if (thisTimeEvaluations == maxEvaluations)
+                {
+                    break;
+                }
+            }
+        }
+
+        CombineSuggestion[] combineSuggestions = new CombineSuggestion[suggestions.Count];
+        for (int i = suggestions.Count - 1; i >= 0; i--)
+        {
+            combineSuggestions[i] = suggestions.Poll().CombineSuggestion;
+        }
+
+        return combineSuggestions;
+    }
+
+    private int GenerateBreakUpSuggestions(Term term, IndexReader ir, int numberBreaks, int maxSuggestions, int useMinSuggestionFrequency, SuggestWord[] prefix, JavaPriorityQueue<SuggestWordArrayWrapper> suggestions, int totalEvaluations, BreakSuggestionSortMethod sortMethod)
+    {
+        string termText = term.Text;
+        int termLength = termText.CodePointCount(0, termText.Length);
+        int useMinBreakWordLength = Math.Max(minBreakWordLength, 1);
+
+        if (termLength < (useMinBreakWordLength * 2))
+        {
+            return totalEvaluations;
+        }
+
+        // Two phase breadth first search.
+        //
+        // Phase #1: checking for bi-sects of our termText, and recording the
+        // positions of valid leftText splits for later
+        int maxSplitPosition = termLength - useMinBreakWordLength;
+        BitSet validLeftSplitPositions = new FixedBitSet(termText.Length);
+
+        for (int i = useMinBreakWordLength; i <= maxSplitPosition; i++)
+        {
+            if (totalEvaluations >= maxEvaluations)
+            {
+                return totalEvaluations;
+            }
+
+            totalEvaluations++;
+            int end = termText.OffsetByCodePoints(0, i);
+            string leftText = termText.SubstringFromTo(0, end);
+            string rightText = termText.Substring(end);
+            SuggestWord leftWord = GenerateSuggestWord(ir, term.Field, leftText);
+            if (leftWord.Freq >= useMinSuggestionFrequency)
+            {
+                validLeftSplitPositions.Set(end);
+                SuggestWord rightWord = GenerateSuggestWord(ir, term.Field, rightText);
+                if (rightWord.Freq >= useMinSuggestionFrequency)
+                {
+                    suggestions.Offer(new SuggestWordArrayWrapper(NewSuggestion(prefix, leftWord, rightWord)));
+                    if (suggestions.Count > maxSuggestions)
+                    {
+                        suggestions.Poll();
+                    }
+                }
+            }
+        }
+
+        // if we are about to exceed our maxChanges *OR* we have a full list of
+        // suggestions, we can return now.
+        //
+        // (because any subsequent suggestions are guaranteed to have more changes
+        // then anything currently in the queue, and not be competitive)
+        int newNumberBreaks = numberBreaks + 1;
+        if (totalEvaluations >= maxEvaluations || newNumberBreaks > maxChanges || suggestions.Count >= maxSuggestions)
+        {
+            return totalEvaluations;
+        }
+
+        // Phase #2: recursing on the right side of any valid leftText terms
+        BitSetIterator leftIter = new BitSetIterator(validLeftSplitPositions, 0);
+        for (int pos = leftIter.NextDoc(); pos != BitSetIterator.NoMoreDocs; pos = leftIter.NextDoc())
+        {
+            string leftText = termText.SubstringFromTo(0, pos);
+            string rightText = termText.Substring(pos);
+            SuggestWord leftWord = GenerateSuggestWord(ir, term.Field, leftText);
+            totalEvaluations = GenerateBreakUpSuggestions(new Term(term.Field, rightText), ir, newNumberBreaks, maxSuggestions, useMinSuggestionFrequency, NewPrefix(prefix, leftWord), suggestions, totalEvaluations, sortMethod);
+            if (totalEvaluations >= maxEvaluations)
+            {
+                break;
+            }
+        }
+
+        return totalEvaluations;
+    }
+
+    private SuggestWord[] NewPrefix(SuggestWord[] oldPrefix, SuggestWord append)
+    {
+        SuggestWord[] newPrefix = new SuggestWord[oldPrefix.Length + 1];
+        Array.Copy(oldPrefix, 0, newPrefix, 0, oldPrefix.Length);
+        newPrefix[newPrefix.Length - 1] = append;
+        return newPrefix;
+    }
+
+    private SuggestWord[] NewSuggestion(SuggestWord[] prefix, SuggestWord append1, SuggestWord append2)
+    {
+        SuggestWord[] newSuggestion = new SuggestWord[prefix.Length + 2];
+        int score = prefix.Length + 1;
+        for (int i = 0; i < prefix.Length; i++)
+        {
+            SuggestWord word = new SuggestWord();
+            word.String = prefix[i].String;
+            word.Freq = prefix[i].Freq;
+            word.Score = score;
+            newSuggestion[i] = word;
+        }
+
+        append1.Score = score;
+        append2.Score = score;
+        newSuggestion[newSuggestion.Length - 2] = append1;
+        newSuggestion[newSuggestion.Length - 1] = append2;
+        return newSuggestion;
+    }
+
+    private SuggestWord GenerateSuggestWord(IndexReader ir, string fieldname, string text)
+    {
+        Term term = new Term(fieldname, text);
+        int freq = ir.GetDocFreq(term);
+        SuggestWord word = new SuggestWord();
+        word.Freq = freq;
+        word.Score = 1;
+        word.String = text;
+        return word;
+    }
+
+    /// <summary>
+    /// Returns the minimum frequency a term must have to be part of a suggestion.
+    /// </summary>
+    /// <seealso cref="MinSuggestionFrequency"/>
+    public virtual int MinSuggestionFrequency
+    {
+        get => minSuggestionFrequency;
+        set => this.minSuggestionFrequency = value;
+    }
+
+    /// <summary>
+    /// Returns the maximum length of a combined suggestion
+    /// </summary>
+    /// <seealso cref="MaxCombineWordLength"/>
+    public virtual int MaxCombineWordLength
+    {
+        get => maxCombineWordLength;
+        set => this.maxCombineWordLength = value;
+    }
+
+    /// <summary>
+    /// Returns the minimum size of a broken word
+    /// </summary>
+    /// <seealso cref="MinBreakWordLength"/>
+    public virtual int MinBreakWordLength
+    {
+        get => minBreakWordLength;
+        set => this.minBreakWordLength = value;
+    }
+
+    /// <summary>
+    /// Returns the maximum number of changes to perform on the input
+    /// </summary>
+    /// <seealso cref="MaxChanges"/>
+    public virtual int MaxChanges
+    {
+        get => maxChanges;
+        set => this.maxChanges = value;
+    }
+
+    /// <summary>
+    /// Returns the maximum number of word combinations to evaluate.
+    /// </summary>
+    /// <seealso cref="MaxEvaluations"/>
+    public virtual int MaxEvaluations
+    {
+        get => maxEvaluations;
+        set => this.maxEvaluations = value;
+    }
+
+    private class LengthThenMaxFreqComparator : IComparer<SuggestWordArrayWrapper>
+    {
+        public virtual int Compare(SuggestWordArrayWrapper o1, SuggestWordArrayWrapper o2)
+        {
+            if (o1.suggestWords.Length != o2.suggestWords.Length)
+            {
+                return o2.suggestWords.Length - o1.suggestWords.Length;
+            }
+
+            if (o1.freqMax != o2.freqMax)
+            {
+                return o1.freqMax - o2.freqMax;
+            }
+
+            return 0;
+        }
+    }
+
+    private class LengthThenSumFreqComparator : IComparer<SuggestWordArrayWrapper>
+    {
+        public virtual int Compare(SuggestWordArrayWrapper o1, SuggestWordArrayWrapper o2)
+        {
+            if (o1.suggestWords.Length != o2.suggestWords.Length)
+            {
+                return o2.suggestWords.Length - o1.suggestWords.Length;
+            }
+
+            if (o1.freqSum != o2.freqSum)
+            {
+                return o1.freqSum - o2.freqSum;
+            }
+
+            return 0;
+        }
+    }
+
+    private class CombinationsThenFreqComparator : IComparer<CombineSuggestionWrapper>
+    {
+        public virtual int Compare(CombineSuggestionWrapper o1, CombineSuggestionWrapper o2)
+        {
+            if (o1.NumCombinations != o2.NumCombinations)
+            {
+                return o2.NumCombinations - o1.NumCombinations;
+            }
+
+            if (o1.CombineSuggestion.Suggestion.Freq != o2.CombineSuggestion.Suggestion.Freq)
+            {
+                return o1.CombineSuggestion.Suggestion.Freq - o2.CombineSuggestion.Suggestion.Freq;
+            }
+
+            return 0;
+        }
+    }
+
+    private class SuggestWordArrayWrapper
+    {
+        internal readonly SuggestWord[] suggestWords;
+        internal readonly int freqMax;
+        internal readonly int freqSum;
+
+        internal SuggestWordArrayWrapper(SuggestWord[] suggestWords)
+        {
+            this.suggestWords = suggestWords;
+            int aFreqSum = 0;
+            int aFreqMax = 0;
+            foreach (SuggestWord sw in suggestWords)
+            {
+                aFreqSum += sw.Freq;
+                aFreqMax = Math.Max(aFreqMax, sw.Freq);
+            }
+
+            this.freqSum = aFreqSum;
+            this.freqMax = aFreqMax;
+        }
+    }
+
+    private record CombineSuggestionWrapper(CombineSuggestion CombineSuggestion, int NumCombinations)
+    {
+    }
+}
