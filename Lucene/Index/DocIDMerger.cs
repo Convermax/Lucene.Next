@@ -1,7 +1,5 @@
 using static Lucene.Search.DocIdSetIterator;
 // javadocs
-using Lucene.Search;
-using Lucene.Util;
 
 namespace Lucene.Index;
 
@@ -144,11 +142,19 @@ public abstract class DocIDMerger<T>
         }
     }
 
+    /// <summary>
+    /// Java keeps the subs in a priority queue. Here a heap of numbers takes its place, the next document of a sub above, and the place of the sub below: they are
+    /// compared without a call and without looking into the sub, once or more for every document and every posting of a sorted merge.
+    /// </summary>
     private class SortedDocIDMerger : DocIDMerger<T>
     {
-        private readonly IList<T> subs;
+        private readonly T[] subs;
         private T current;
-        private readonly PriorityQueue<T> queue;
+        private int currentSub;
+
+        // from 1 on, the smallest first
+        private readonly long[] queue;
+        private int queueSize;
         private int queueMinDocID;
         internal SortedDocIDMerger(IList<T> subs, int maxCount)
         {
@@ -157,47 +163,34 @@ public abstract class DocIDMerger<T>
                 throw new ArgumentException();
             }
 
-            this.subs = subs;
-            queue = PriorityQueue<T>.UsingComparator(maxCount - 1, WrapperUtils.Create<T>((a, b) =>
-            {
-                if (Asserts.Enabled && !(a.MappedDocID != b.MappedDocID))
-                    throw new InvalidOperationException("a.mappedDocID!=b.mappedDocID");
-                return a.MappedDocID.CompareTo(b.MappedDocID);
-            }));
+            this.reusedSubs = subs;
+            this.subs = new T[maxCount];
+            queue = new long[maxCount + 1];
             Reset();
         }
 
-        private void SetQueueMinDocID()
-        {
-            if (queue.Count > 0)
-            {
-                queueMinDocID = queue.Top.MappedDocID;
-            }
-            else
-            {
-                queueMinDocID = DocIdSetIterator.NoMoreDocs;
-            }
-        }
+        // its owner may fill it anew before a reset
+        private readonly IList<T> reusedSubs;
 
         public override void Reset()
         {
-            // caller may not have fully consumed the queue:
-            queue.Clear();
+            queueSize = 0;
             current = null;
-            bool first = true;
-            foreach (T sub in subs)
+            int count = reusedSubs.Count;
+            for (int i = 0; i < count; i++)
             {
-                if (first)
+                T sub = subs[i] = reusedSubs[i];
+                if (i == 0)
                 {
                     // by setting mappedDocID = -1, this entry is guaranteed to be the top of the queue
                     // so the first call to next() will advance it
                     sub.MappedDocID = -1;
                     current = sub;
-                    first = false;
+                    currentSub = 0;
                 }
                 else if (sub.NextMappedDoc() != NoMoreDocs)
                 {
-                    queue.Add(sub);
+                    Insert(Entry(sub.MappedDocID, i));
                 } // else all docs in this sub were deleted; do not add it to the queue!
             }
 
@@ -214,32 +207,59 @@ public abstract class DocIDMerger<T>
                 return current;
             }
 
-            if (nextDoc == NoMoreDocs)
+            if (nextDoc == NoMoreDocs && queueSize == 0)
             {
-                if (queue.Count == 0)
-                {
-                    current = null;
-                }
-                else
-                {
-                    current = queue.Pop();
-                }
-            }
-            else
-            {
-                // queue cannot be empty here: if it were, queueMinDocID == NoMoreDocs, and any valid
-                // nextDoc would satisfy nextDoc < queueMinDocID, taking the fast path above
-                if (Asserts.Enabled && !(queueMinDocID == queue.Top.MappedDocID))
-                    throw new InvalidOperationException("queueMinDocID==queue.Top().mappedDocID");
-                if (Asserts.Enabled && !(nextDoc > queueMinDocID))
-                    throw new InvalidOperationException("nextDoc>queueMinDocID");
-                T newCurrent = queue.Top;
-                queue.UpdateTop(current);
-                current = newCurrent;
+                return current = null;
             }
 
+            // queue cannot be empty here: if it were, queueMinDocID == NoMoreDocs, and any valid
+            // nextDoc would satisfy nextDoc < queueMinDocID, taking the fast path above
+            int nextSub = (int)queue[1];
+            ReplaceTop(nextDoc == NoMoreDocs ? queue[queueSize--] : Entry(nextDoc, currentSub));
+            currentSub = nextSub;
             SetQueueMinDocID();
-            return current;
+            return current = subs[nextSub];
+        }
+
+        private static long Entry(int doc, int sub) => (long)doc << 32 | (uint)sub;
+
+        private void SetQueueMinDocID()
+        {
+            queueMinDocID = queueSize > 0 ? (int)(queue[1] >> 32) : NoMoreDocs;
+        }
+
+        private void Insert(long entry)
+        {
+            int i = ++queueSize;
+            for (; i > 1 && entry < queue[i >> 1]; i >>= 1)
+            {
+                queue[i] = queue[i >> 1];
+            }
+
+            queue[i] = entry;
+        }
+
+        private void ReplaceTop(long entry)
+        {
+            long[] queue = this.queue;
+            int size = queueSize, i = 1;
+            for (int child = 2; child <= size; child = i << 1)
+            {
+                if (child < size && queue[child + 1] < queue[child])
+                {
+                    child++;
+                }
+
+                if (entry <= queue[child])
+                {
+                    break;
+                }
+
+                queue[i] = queue[child];
+                i = child;
+            }
+
+            queue[i] = entry;
         }
     }
 }
