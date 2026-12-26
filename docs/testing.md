@@ -22,7 +22,7 @@ dotnet build tools/port/writer-check.cs -o .tmp/writer-check
 docker run --rm --cpus 6 --memory 3g -v "$(pwd -W)/.tmp/writer-check:/app:ro" mcr.microsoft.com/dotnet/sdk:11.0-resolute dotnet /app/writer-check.dll
 ```
 
-Built with `-p:LucenePackage=<version>` they test that package instead of the checkout ([releasing.md](releasing.md)). This goes from beta.2 on: before, the namespaces had other names.
+Built with `-p:LucenePackage=<version>` they test that package instead of the checkout ([releasing.md](releasing.md)). This goes from beta.3 on: before, much had other names.
 
 ## Against Java's own Lucene
 

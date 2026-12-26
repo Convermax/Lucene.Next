@@ -9,7 +9,7 @@ Updated 2026-12-26.
 | Tests | 14,568 of 15,052 pass on Linux, 14,566 on Windows, none fails, the rest are skipped (13 projects). At night 3,623 pass, none fails. 24 of Java's 26 largest tests pass |
 | `query-check`, 12 seeds, on Windows and Linux | 10,405 of 10,405 |
 | Against Java's own Lucene | Each reads the index of the other: same terms, values, hits, facet counts, highlighted passages, `MemoryIndex` scores, joins, groups, completion postings and suggestions, 1,505 lines. What the query parsers and all analyzers, tokenizers and filters make of random texts is the same too, 51,000 lines ([../testing.md](../testing.md)) |
-| Published | `Lucene.Next` 11.0.0-beta.2, on 2026-12-26 |
+| Published | `Lucene.Next` 11.0.0-beta.3, on 2026-12-26 |
 
 ## What the build leaves out
 

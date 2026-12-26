@@ -90,8 +90,6 @@ Vectors: 2 hits
   0.690  Road running shoes, light
 ```
 
-The example needs 11.0.0-beta.2 or newer. beta.1 still had the names of Java, such as `hits.scoreDocs`: the [change log](https://github.com/Convermax/Lucene.Next/blob/main/CHANGELOG.md) says what is called differently now.
-
 ## Lucene.Next or Lucene.NET?
 
 | | Lucene.Next | [Apache Lucene.NET](https://github.com/apache/lucenenet/) |
@@ -173,7 +171,7 @@ Most of the distance to 4.8 is what Lucene has learned since. Then it looked at 
 ## How we know that it works
 
 - **Java's own tests** are ported with the code: more than 15,000 run on Windows and Linux.
-- **Java itself.** Both libraries write the same documents and read each other's index. Every term, position, value, vector, stored field, facet count, highlighted passage, join, group, completion posting and suggestion has to agree, and so do the hits of 33 queries.
+- **Java itself.** Both libraries write the same documents and read each other's index. Every term, position, value, vector, stored field, facet count, highlighted passage, join, group, completion posting and suggestion has to agree, and so do the hits of 33 queries. The query parsers and every analyzer, tokenizer and filter are compared on random texts.
 - **Brute force.** Random documents are searched with thirteen kinds of queries, and the hits compared with an answer that was worked out the slow way.
 - **The JDK.** Some of its classes had to be rebuilt for the port. 800,000 calls to them are compared with JDK 21.
 

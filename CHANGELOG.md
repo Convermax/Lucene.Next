@@ -2,7 +2,20 @@
 
 What a program notices, version by version. Until 11.0.0 names and the format of the index may still change; when they do, it says so here.
 
-## 11.0.0-beta.3 (not published yet)
+## 11.0.0-beta.3 (2026-12-26)
+
+**Six more modules, and most searches take less time than in Java.** The [README](README.md#speed) has the numbers, and says where Java is still faster. A program that uses beta.2 has a few lines to change. The usual ones:
+
+| beta.2 | Now |
+| --- | --- |
+| `config.SetOpenMode(OpenMode.Create).SetRAMBufferSizeMB(64)` | The properties `OpenMode` and `RAMBufferSizeMB`, which an initializer can set. So it is with merge policies |
+| `stream.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute))` | `stream.AddAttribute<IOffsetAttribute>()` |
+| `new IndexSearcher(reader, executor)` | A `TaskScheduler` instead of the executor |
+| `ICharSequence` | `string` or `ReadOnlySpan<char>` |
+
+**Indexes of beta.2 stay readable.**
+
+In detail:
 
 - `Lucene.Store.AlreadyClosedException` is gone. Nothing ever threw it: whatever is used after it was closed throws .NET's `ObjectDisposedException`.
 - The chainable `SetX` methods of `IndexWriterConfig`, `LiveIndexWriterConfig`, `TieredMergePolicy` and `TemporalMergePolicy` are read/write properties now (`OpenMode`, `RAMBufferSizeMB`, `SegmentsPerTier`, `TemporalField` and the rest), and `IndexWriterConfig.SetInfoStream(TextWriter)` is gone (assign `new PrintStreamInfoStream(writer)` to `InfoStream`). Builders and `ICharTermAttribute.SetEmpty` / `SetLength` keep their methods.
