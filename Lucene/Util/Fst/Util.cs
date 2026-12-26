@@ -327,7 +327,7 @@ public sealed class Util
                     {
                         // tricky: instead of comparing output == 0, we must
                         // express it via the comparator compare(output, 0) == 0
-                        if (comparator.Compare(NO_OUTPUT, path.Arc.Output) == 0)
+                        if (path.Arc.Output == NO_OUTPUT || comparator.Compare(NO_OUTPUT, path.Arc.Output) == 0)
                         {
                             if (queue == null)
                             {

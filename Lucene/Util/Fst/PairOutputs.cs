@@ -145,6 +145,17 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
             throw new InvalidOperationException("Valid(prefix)");
         if (Asserts.Enabled && !Valid(output))
             throw new InvalidOperationException("Valid(output)");
+        // most arcs have nothing to add, and a pair never changes
+        if (output == noOutput)
+        {
+            return prefix;
+        }
+
+        if (prefix == noOutput)
+        {
+            return output;
+        }
+
         return NewPair(outputs1.Add(prefix.Output1, output.Output1), outputs2.Add(prefix.Output2, output.Output2));
     }
 
