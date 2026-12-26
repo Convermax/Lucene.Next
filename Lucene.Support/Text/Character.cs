@@ -37,12 +37,6 @@ public static class Character
     /// <param name="limit">the end in the array of what may be read</param>
     public static int CodePointAt(char[] text, int index, int limit) => CodePointAt(text.AsSpan(0, limit), index);
 
-    public static int CodePointAt(this ICharSequence text, int index)
-    {
-        char c = text[index];
-        return char.IsHighSurrogate(c) && index + 1 < text.Length && char.IsLowSurrogate(text[index + 1]) ? ToCodePoint(c, text[index + 1]) : c;
-    }
-
     public static int CodePointCount(ReadOnlySpan<char> text)
     {
         int count = text.Length;
@@ -60,17 +54,6 @@ public static class Character
 
     public static int CodePointCount(this string text, int start, int end) => CodePointCount(text.AsSpan(start, end - start));
     public static int CodePointCount(char[] text, int offset, int count) => CodePointCount(text.AsSpan(offset, count));
-
-    public static int CodePointCount(this ICharSequence text, int start, int end)
-    {
-        int count = 0;
-        for (int i = start; i < end; count++)
-        {
-            i += i + 1 < end && char.IsSurrogatePair(text[i], text[i + 1]) ? 2 : 1;
-        }
-
-        return count;
-    }
 
     private static int OffsetByCodePoints(ReadOnlySpan<char> text, int index, int codePointOffset)
     {

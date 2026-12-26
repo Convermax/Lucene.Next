@@ -545,11 +545,6 @@ public static class CollectionUtils
         return str[index];
     }
 
-    public static char CharAt(this ICharSequence str, int index)
-    {
-        return str[index];
-    }
-
     public static TV? RemoveAt<TK, TV>(this IDictionary<TK, TV> dic, TK key)
     {
         if (dic.TryGetValue(key, out var val))

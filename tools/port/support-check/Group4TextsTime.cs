@@ -79,7 +79,7 @@ internal static class Group4TextsTime
         @out.Line("matches.nlFail", new Regex("a.b").Matcher("a\nb").Matches());
         @out.Line("matches.str", "123".Matches("\\d+"));
         @out.Line("matches.strPart", "x123".Matches("\\d+"));
-        @out.Line("matches.cs", "01\\d+".Matches(CharBuffer.Wrap(new StringBuilder("0199"))));
+        @out.Line("matches.cs", new Regex("01\\d+").Matcher(new StringBuilder("0199")).Matches());
         @out.Line("pattern.str", new Regex("ab+c").Pattern());
         @out.Count(10);
 

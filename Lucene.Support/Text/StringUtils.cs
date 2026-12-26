@@ -275,16 +275,6 @@ public static class StringUtils
         return true;
     }
 
-    public static ICharSequence SubSequence(this string str, int start, int end)
-    {
-        return CharBuffer.Wrap(str.Substring(start, end - start));
-    }
-
-    public static ICharSequence SubSequence(this ICharSequence str, int start, int end)
-    {
-        return str.Subsequence(start, end - start);
-    }
-
     public static string Substring(this StringBuilder str, int start, int end)
     {
         if (start < 0 || start > end || end > str.Length)

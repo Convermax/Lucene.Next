@@ -12,7 +12,6 @@ public class Matcher
     private readonly Regex regex;
     private string val;
     private StringBuilder? sbSource;
-    private ICharSequence? csSource;
     private Match? currentMatch;
     private int searchStart;
     private int appendPos;
@@ -28,13 +27,6 @@ public class Matcher
     {
         this.regex = regex;
         sbSource = source;
-        val = source.ToString();
-    }
-
-    public Matcher(Regex regex, ICharSequence source)
-    {
-        this.regex = regex;
-        csSource = source;
         val = source.ToString();
     }
 
@@ -165,8 +157,6 @@ public class Matcher
     {
         if (sbSource is not null)
             val = sbSource.ToString();
-        else if (csSource is not null)
-            val = csSource.ToString();
     }
 
     public void AppendReplacement(StringBuilder output, string replacement)
@@ -351,15 +341,7 @@ public class Matcher
     public void Reset(string input)
     {
         sbSource = null;
-        csSource = null;
         val = input;
-        Reset();
-    }
-
-    public void Reset(ICharSequence input)
-    {
-        sbSource = null;
-        csSource = input;
         Reset();
     }
 
@@ -374,7 +356,6 @@ public class Matcher
 
     public void Reset(StringBuilder input)
     {
-        csSource = null;
         sbSource = input;
         Reset();
     }
