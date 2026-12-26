@@ -63,6 +63,7 @@ How Java became C# here, where the translation goes wrong, and what is different
 | `catch (Error e)`, `e instanceof Error` | `catch (Exception e)`, `e is Exception`: every failure becomes a fatal one | `catch (Exception e) when (e.IsBad())`, `e.IsBad()` |
 | `catch (Throwable t) { ...; throw t; }` | `throw t;`, which resets the stack trace | `throw;` |
 | `assert cond : msg;` | `Trace.Fail`, which ends the process, `Debug.Fail`, which does nothing in Release, or a check that always runs: one that looks at a whole block in every step made phrases three times slower | `if (Asserts.Enabled && !(cond)) throw new InvalidOperationException(msg);`. A loop that only feeds an assert needs the switch too. |
+| `throw` and `catch` where nothing is wrong: a prepared exception without a stack, `catch (ArrayIndexOutOfBoundsException e)` at the end of an array, `catch (ParseException e) { /* not a date */ }` | The same, which takes .NET two microseconds and more | A flag, a length that is looked at first, `Try...`. `speed-check` tells when something it measures throws |
 | `future.get()` | `Task.Result` or `Wait`, which wrap the failure in an `AggregateException` no translated `catch` expects | `.GetAwaiter().GetResult()`, which rethrows the original exception type and stack trace |
 | `catch (IOException e)` for a refused access | The same. .NET throws `UnauthorizedAccessException`, which is not an `IOException` | Every file operation goes through `Files` or `FileChannel`: they throw `AccessDeniedException` and the other types Java has |
 | `catch (NumberFormatException e)`, and other exceptions of the JDK | The stand-in of that name, which nothing throws | What .NET throws there: `FormatException` or `OverflowException`, `DecoderFallbackException`. `find-translator-defects.cs` lists what is left |
@@ -168,6 +169,7 @@ Known to do less, and accepted:
 - `DisiPriorityQueueN` has numbers in its heap, the document of each clause and its place, where Java has the clauses. So only the first clause may move on while it is in the heap, any other has to be added anew. Java's callers keep to that.
 - `BufferedIndexInput.DefaultBufferSize` is 4096, like .NET's own file buffers, not 1024.
 - A text that `IOUtils.GetDecodingReader` reads from a stream may begin with a byte order mark, which is dropped. In Java it stays, and the first word of such a list is one that nothing matches.
+- The query parsers look ahead without an exception, as JavaCC lets them do in C++, and their `ICharStream` can say that it is at the end. `DateFormat.TryParse` says that a text is no date.
 - `ByteSlicePool` and `ByteSliceReader` are public, and `FST.Arc.Output` can be set, for programs that write an index of their own or walk over an FST themselves.
 - A test gets 60 seconds. One second, as it was, failed hundreds of sound tests.
 - `MemorySegmentIndexInput.BuildSlice` says "Already closed" when another thread closes the file at that very moment. Java lets a `NullPointerException` out. A search for vectors takes a slice for every query, so `writer-check vectors` met it.

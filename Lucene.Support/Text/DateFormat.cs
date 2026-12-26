@@ -74,6 +74,12 @@ public abstract class DateFormat : ICloneable
 
     public abstract string Format(DateTime date);
     public abstract DateTime Parse(string dateString);
+
+    /// <summary>
+    /// As <see cref="Parse"/>, but returns false if the text is not a date, which is no error where a text only might be one.
+    /// </summary>
+    public abstract bool TryParse(string? dateString, out DateTime date);
+
     public abstract void SetTimeZone(TimeZoneInfo tz);
     public abstract object Clone();
 }

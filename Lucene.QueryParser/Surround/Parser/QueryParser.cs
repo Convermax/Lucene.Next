@@ -655,7 +655,7 @@ public class QueryParser : IQueryParserConstants
             float f;
             try
             {
-                f = float.Parse(weight.Image, CultureInfo.InvariantCulture);
+                f = float.Parse(weight.Image, NumberStyles.Float, CultureInfo.InvariantCulture);
             }
             catch (Exception floatExc)
             {
@@ -683,13 +683,10 @@ public class QueryParser : IQueryParserConstants
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_1());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_1() || jj_done;
         }
         finally
         {
@@ -843,13 +840,13 @@ public class QueryParser : IQueryParserConstants
         throw GenerateParseException();
     }
 
-    private sealed class LookaheadSuccess : Exception
-    {
-    }
-
-    private static readonly LookaheadSuccess jj_ls = new LookaheadSuccess();
+    // Whether the look-ahead has seen as many tokens as it wanted. In Java that is an exception, as JavaCC writes it for Java. For C++ it writes a
+    // flag, and in .NET an exception takes longer than the rest of a small query. Everything after it says "no match", which leads back to who asked.
+    private bool jj_done;
     private bool JjScanToken(int kind)
     {
+        if (jj_done)
+            return true;
         if (jj_scanpos == jj_lastpos)
         {
             jj_la--;
@@ -884,7 +881,11 @@ public class QueryParser : IQueryParserConstants
         if (jj_scanpos.Kind != kind)
             return true;
         if (jj_la == 0 && jj_scanpos == jj_lastpos)
-            throw jj_ls;
+        {
+            jj_done = true;
+            return true;
+        }
+
         return false;
     }
 
@@ -1054,30 +1055,30 @@ public class QueryParser : IQueryParserConstants
         jj_rescan = true;
         for (int i = 0; i < 1; i++)
         {
-            try
+            JJCalls p = jj_2_rtns[i];
+            do
             {
-                JJCalls p = jj_2_rtns[i];
-                do
+                if (p.gen > jj_gen)
                 {
-                    if (p.gen > jj_gen)
+                    jj_la = p.arg;
+                    jj_lastpos = jj_scanpos = p.first;
+                    jj_done = false;
+                    switch (i)
                     {
-                        jj_la = p.arg;
-                        jj_lastpos = jj_scanpos = p.first;
-                        switch (i)
-                        {
-                            case 0:
-                                Jj_3_1();
-                                break;
-                        }
+                        case 0:
+                            Jj_3_1();
+                            break;
                     }
 
-                    p = p.next;
+                    if (jj_done)
+                    {
+                        break;
+                    }
                 }
-                while (p != null);
+
+                p = p.next;
             }
-            catch (LookaheadSuccess)
-            {
-            }
+            while (p != null);
         }
 
         jj_rescan = false;

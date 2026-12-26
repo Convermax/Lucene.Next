@@ -21,6 +21,24 @@ public interface ICharStream
     /// </summary>
     char ReadChar();
     /// <summary>
+    /// As <see cref="ReadChar"/>, but returns false at the end of the input instead of throwing an exception. Every query ends there. Not in Java.
+    /// The default implementation catches the exception, which is slow.
+    /// </summary>
+    bool TryReadChar(out char next)
+    {
+        try
+        {
+            next = ReadChar();
+            return true;
+        }
+        catch (IOException)
+        {
+            next = default;
+            return false;
+        }
+    }
+
+    /// <summary>
     /// Returns the column number of the last character for current token (being matched after the last
     /// call to BeginTOken).
     /// </summary>
@@ -51,6 +69,24 @@ public interface ICharStream
     /// remain in the buffer between two successive calls to this method to implement backup correctly.
     /// </summary>
     char BeginToken();
+    /// <summary>
+    /// As <see cref="BeginToken"/>, but returns false at the end of the input instead of throwing an exception. Not in Java. The default
+    /// implementation catches the exception, which is slow.
+    /// </summary>
+    bool TryBeginToken(out char next)
+    {
+        try
+        {
+            next = BeginToken();
+            return true;
+        }
+        catch (IOException)
+        {
+            next = default;
+            return false;
+        }
+    }
+
     /// <summary>
     /// Returns a string made up of characters from the marked token beginning to the current buffer
     /// position. Implementations have the choice of returning anything that they want to. For example,

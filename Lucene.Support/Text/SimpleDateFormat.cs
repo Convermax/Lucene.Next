@@ -74,7 +74,20 @@ public class SimpleDateFormat : DateFormat
         if (dateString is null)
             throw new NullReferenceException();
 
-        int pos = 0;
+        return TryParse(dateString, out DateTime date, out int errorOffset) ? date : throw new ParseException($"Unparseable date: \"{dateString}\"", errorOffset);
+    }
+
+    public override bool TryParse(string? dateString, out DateTime date)
+    {
+        date = default;
+        return dateString is not null && TryParse(dateString, out date, out _);
+    }
+
+    // pos is where the error is if it returns false
+    private bool TryParse(string dateString, out DateTime date, out int pos)
+    {
+        date = default;
+        pos = 0;
         bool hasYear = false;
         bool ambiguousTwoDigitYear = false;
         int year = 1970;
@@ -96,7 +109,7 @@ public class SimpleDateFormat : DateFormat
             if (!tok.IsField)
             {
                 if (!dateString.AsSpan(pos).StartsWith(tok.Literal, StringComparison.Ordinal))
-                    throw new ParseException($"Unparseable date: \"{dateString}\"", pos);
+                    return false;
                 pos += tok.Literal.Length;
                 continue;
             }
@@ -112,14 +125,12 @@ public class SimpleDateFormat : DateFormat
             {
                 case 'y':
                     {
-                        int numStart = pos;
-                        int val = ReadInt(dateString, ref pos, maxDigits, IsLenient, out int digitCount, out bool hadSign);
+                        if (!TryReadInt(dateString, ref pos, maxDigits, IsLenient, out int val, out int digitCount, out bool hadSign))
+                            return false;
                         hasYear = true;
                         year = val;
                         if (tok.Length <= 2 && digitCount == 2 && !hadSign && val >= 0)
                             ambiguousTwoDigitYear = true;
-                        else if (!IsLenient && digitCount == 0)
-                            throw new ParseException($"Unparseable date: \"{dateString}\"", numStart);
                         break;
                     }
                 case 'M':
@@ -128,11 +139,12 @@ public class SimpleDateFormat : DateFormat
                         {
                             month = MatchName(dateString, ref pos, GetMonthCandidates(dtfi));
                             if (month <= 0)
-                                throw new ParseException($"Unparseable date: \"{dateString}\"", pos);
+                                return false;
                         }
                         else
                         {
-                            month = ReadInt(dateString, ref pos, maxDigits, IsLenient, out _, out _);
+                            if (!TryReadInt(dateString, ref pos, maxDigits, IsLenient, out month, out _, out _))
+                                return false;
                         }
                         break;
                     }
@@ -142,12 +154,13 @@ public class SimpleDateFormat : DateFormat
                         {
                             int wd = MatchName(dateString, ref pos, GetWeekdayCandidates(dtfi));
                             if (wd < 0)
-                                throw new ParseException($"Unparseable date: \"{dateString}\"", pos);
+                                return false;
                             parsedWeekday = (DayOfWeek)wd;
                         }
                         else
                         {
-                            day = ReadInt(dateString, ref pos, maxDigits, IsLenient, out _, out _);
+                            if (!TryReadInt(dateString, ref pos, maxDigits, IsLenient, out day, out _, out _))
+                                return false;
                         }
                         break;
                     }
@@ -155,26 +168,31 @@ public class SimpleDateFormat : DateFormat
                     {
                         int wd = MatchName(dateString, ref pos, GetWeekdayCandidates(dtfi));
                         if (wd < 0)
-                            throw new ParseException($"Unparseable date: \"{dateString}\"", pos);
+                            return false;
                         parsedWeekday = (DayOfWeek)wd;
                         break;
                     }
                 case 'H':
-                    hour = ReadInt(dateString, ref pos, maxDigits, IsLenient, out _, out _);
+                    if (!TryReadInt(dateString, ref pos, maxDigits, IsLenient, out hour, out _, out _))
+                        return false;
                     break;
                 case 'h':
-                    hour12 = ReadInt(dateString, ref pos, maxDigits, IsLenient, out _, out _);
+                    if (!TryReadInt(dateString, ref pos, maxDigits, IsLenient, out hour12, out _, out _))
+                        return false;
                     hasHour12 = true;
                     break;
                 case 'm':
-                    minute = ReadInt(dateString, ref pos, maxDigits, IsLenient, out _, out _);
+                    if (!TryReadInt(dateString, ref pos, maxDigits, IsLenient, out minute, out _, out _))
+                        return false;
                     break;
                 case 's':
-                    second = ReadInt(dateString, ref pos, maxDigits, IsLenient, out _, out _);
+                    if (!TryReadInt(dateString, ref pos, maxDigits, IsLenient, out second, out _, out _))
+                        return false;
                     break;
                 case 'f':
                 case 'S':
-                    millisecond = ReadInt(dateString, ref pos, maxDigits, IsLenient, out _, out _);
+                    if (!TryReadInt(dateString, ref pos, maxDigits, IsLenient, out millisecond, out _, out _))
+                        return false;
                     break;
                 case 't':
                     {
@@ -183,7 +201,7 @@ public class SimpleDateFormat : DateFormat
                             (1, dtfi.PMDesignator),
                         ]);
                         if (ap < 0)
-                            throw new ParseException($"Unparseable date: \"{dateString}\"", pos);
+                            return false;
                         amPm = ap;
                         break;
                     }
@@ -195,7 +213,7 @@ public class SimpleDateFormat : DateFormat
         if (hasHour12)
         {
             if (!IsLenient && (hour12 < 1 || hour12 > 12))
-                throw new ParseException($"Unparseable date: \"{dateString}\"", pos);
+                return false;
             hour = (hour12 % 12) + (amPm == 1 ? 12 : 0);
         }
 
@@ -211,25 +229,27 @@ public class SimpleDateFormat : DateFormat
         if (!IsLenient)
         {
             if (year < 1 || year > 9999 || month < 1 || month > 12)
-                throw new ParseException($"Unparseable date: \"{dateString}\"", pos);
+                return false;
             if (day < 1 || day > DateTime.DaysInMonth(year, month))
-                throw new ParseException($"Unparseable date: \"{dateString}\"", pos);
+                return false;
             if (hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59 || millisecond < 0 || millisecond > 999)
-                throw new ParseException($"Unparseable date: \"{dateString}\"", pos);
+                return false;
             DateTime strictDt = new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Unspecified);
             if (parsedWeekday.HasValue && strictDt.DayOfWeek != parsedWeekday.Value)
-                throw new ParseException($"Unparseable date: \"{dateString}\"", pos);
+                return false;
             if (tz.IsInvalidTime(strictDt))
-                throw new ParseException($"Unparseable date: \"{dateString}\"", pos);
-            return TimeZoneInfo.ConvertTimeToUtc(strictDt, tz);
+                return false;
+            date = TimeZoneInfo.ConvertTimeToUtc(strictDt, tz);
+            return true;
         }
 
         if (!TryBuildDate(year, month, day, hour, minute, second, millisecond, lenient: true, out DateTime dt))
-            throw new ParseException($"Unparseable date: \"{dateString}\"", pos);
+            return false;
 
         if (tz.IsInvalidTime(dt))
             dt = dt.AddHours(1);
-        return TimeZoneInfo.ConvertTimeToUtc(dt, tz);
+        date = TimeZoneInfo.ConvertTimeToUtc(dt, tz);
+        return true;
     }
 
     private static bool TryBuildDate(int year, int month, int day, int hour, int minute, int second, int millisecond, bool lenient, out DateTime result)
@@ -278,7 +298,7 @@ public class SimpleDateFormat : DateFormat
         };
     }
 
-    private static int ReadInt(string text, ref int pos, int maxDigits, bool allowNegative, out int digitCount, out bool hadSign)
+    private static bool TryReadInt(string text, ref int pos, int maxDigits, bool allowNegative, out int value, out int digitCount, out bool hadSign)
     {
         int start = pos;
         hadSign = false;
@@ -290,7 +310,7 @@ public class SimpleDateFormat : DateFormat
             pos++;
         }
 
-        int value = 0;
+        value = 0;
         digitCount = 0;
         while (pos < text.Length && text[pos] >= '0' && text[pos] <= '9')
         {
@@ -302,9 +322,14 @@ public class SimpleDateFormat : DateFormat
         }
 
         if (digitCount == 0)
-            throw new ParseException($"Unparseable date: \"{text}\"", start);
+        {
+            pos = start;
+            return false;
+        }
 
-        return negative ? -value : value;
+        if (negative)
+            value = -value;
+        return true;
     }
 
     private static (int Value, string Name)[] GetMonthCandidates(DateTimeFormatInfo dtfi)

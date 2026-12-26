@@ -52,7 +52,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     public static float ParseFloat(Token token)
     {
-        return float.Parse(token.Image, CultureInfo.InvariantCulture);
+        return float.Parse(token.Image, NumberStyles.Float, CultureInfo.InvariantCulture);
     }
 
     public static int ParseInt(Token token)
@@ -1684,13 +1684,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_1());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_1() || jj_done;
         }
         finally
         {
@@ -1702,13 +1699,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_2());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_2() || jj_done;
         }
         finally
         {
@@ -1720,13 +1714,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_3());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_3() || jj_done;
         }
         finally
         {
@@ -1738,13 +1729,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_4());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_4() || jj_done;
         }
         finally
         {
@@ -1756,13 +1744,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_5());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_5() || jj_done;
         }
         finally
         {
@@ -1774,13 +1759,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_6());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_6() || jj_done;
         }
         finally
         {
@@ -1792,13 +1774,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_7());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_7() || jj_done;
         }
         finally
         {
@@ -1810,13 +1789,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_8());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_8() || jj_done;
         }
         finally
         {
@@ -1828,13 +1804,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_9());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_9() || jj_done;
         }
         finally
         {
@@ -1846,13 +1819,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_10());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_10() || jj_done;
         }
         finally
         {
@@ -1864,13 +1834,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_11());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_11() || jj_done;
         }
         finally
         {
@@ -1882,13 +1849,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_12());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_12() || jj_done;
         }
         finally
         {
@@ -1900,13 +1864,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_13());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_13() || jj_done;
         }
         finally
         {
@@ -1918,13 +1879,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_14());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_14() || jj_done;
         }
         finally
         {
@@ -1936,13 +1894,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_15());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_15() || jj_done;
         }
         finally
         {
@@ -1954,13 +1909,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_16());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_16() || jj_done;
         }
         finally
         {
@@ -1972,13 +1924,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_17());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_17() || jj_done;
         }
         finally
         {
@@ -1990,13 +1939,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_18());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_18() || jj_done;
         }
         finally
         {
@@ -2008,13 +1954,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_19());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_19() || jj_done;
         }
         finally
         {
@@ -2026,13 +1969,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_20());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_20() || jj_done;
         }
         finally
         {
@@ -2044,13 +1984,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_21());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_21() || jj_done;
         }
         finally
         {
@@ -2062,13 +1999,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_22());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_22() || jj_done;
         }
         finally
         {
@@ -2080,13 +2014,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_23());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_23() || jj_done;
         }
         finally
         {
@@ -2098,13 +2029,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_24());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_24() || jj_done;
         }
         finally
         {
@@ -2116,13 +2044,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_25());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_25() || jj_done;
         }
         finally
         {
@@ -2134,13 +2059,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_26());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_26() || jj_done;
         }
         finally
         {
@@ -2152,13 +2074,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_27());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_27() || jj_done;
         }
         finally
         {
@@ -2170,13 +2089,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     {
         jj_la = xla;
         jj_lastpos = jj_scanpos = Token;
+        jj_done = false;
         try
         {
-            return (!Jj_3_28());
-        }
-        catch (LookaheadSuccess)
-        {
-            return true;
+            return !Jj_3_28() || jj_done;
         }
         finally
         {
@@ -2990,13 +2906,13 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         throw GenerateParseException();
     }
 
-    private sealed class LookaheadSuccess : Exception
-    {
-    }
-
-    private static readonly LookaheadSuccess jj_ls = new LookaheadSuccess();
+    // Whether the look-ahead has seen as many tokens as it wanted. In Java that is an exception, as JavaCC writes it for Java. For C++ it writes a
+    // flag, and in .NET an exception takes longer than the rest of a small query. Everything after it says "no match", which leads back to who asked.
+    private bool jj_done;
     private bool JjScanToken(int kind)
     {
+        if (jj_done)
+            return true;
         if (jj_scanpos == jj_lastpos)
         {
             jj_la--;
@@ -3031,7 +2947,11 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         if (jj_scanpos.Kind != kind)
             return true;
         if (jj_la == 0 && jj_scanpos == jj_lastpos)
-            throw jj_ls;
+        {
+            jj_done = true;
+            return true;
+        }
+
         return false;
     }
 
@@ -3206,111 +3126,111 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         jj_rescan = true;
         for (int i = 0; i < 28; i++)
         {
-            try
+            JJCalls p = jj_2_rtns[i];
+            do
             {
-                JJCalls p = jj_2_rtns[i];
-                do
+                if (p.gen > jj_gen)
                 {
-                    if (p.gen > jj_gen)
+                    jj_la = p.arg;
+                    jj_lastpos = jj_scanpos = p.first;
+                    jj_done = false;
+                    switch (i)
                     {
-                        jj_la = p.arg;
-                        jj_lastpos = jj_scanpos = p.first;
-                        switch (i)
-                        {
-                            case 0:
-                                Jj_3_1();
-                                break;
-                            case 1:
-                                Jj_3_2();
-                                break;
-                            case 2:
-                                Jj_3_3();
-                                break;
-                            case 3:
-                                Jj_3_4();
-                                break;
-                            case 4:
-                                Jj_3_5();
-                                break;
-                            case 5:
-                                Jj_3_6();
-                                break;
-                            case 6:
-                                Jj_3_7();
-                                break;
-                            case 7:
-                                Jj_3_8();
-                                break;
-                            case 8:
-                                Jj_3_9();
-                                break;
-                            case 9:
-                                Jj_3_10();
-                                break;
-                            case 10:
-                                Jj_3_11();
-                                break;
-                            case 11:
-                                Jj_3_12();
-                                break;
-                            case 12:
-                                Jj_3_13();
-                                break;
-                            case 13:
-                                Jj_3_14();
-                                break;
-                            case 14:
-                                Jj_3_15();
-                                break;
-                            case 15:
-                                Jj_3_16();
-                                break;
-                            case 16:
-                                Jj_3_17();
-                                break;
-                            case 17:
-                                Jj_3_18();
-                                break;
-                            case 18:
-                                Jj_3_19();
-                                break;
-                            case 19:
-                                Jj_3_20();
-                                break;
-                            case 20:
-                                Jj_3_21();
-                                break;
-                            case 21:
-                                Jj_3_22();
-                                break;
-                            case 22:
-                                Jj_3_23();
-                                break;
-                            case 23:
-                                Jj_3_24();
-                                break;
-                            case 24:
-                                Jj_3_25();
-                                break;
-                            case 25:
-                                Jj_3_26();
-                                break;
-                            case 26:
-                                Jj_3_27();
-                                break;
-                            case 27:
-                                Jj_3_28();
-                                break;
-                        }
+                        case 0:
+                            Jj_3_1();
+                            break;
+                        case 1:
+                            Jj_3_2();
+                            break;
+                        case 2:
+                            Jj_3_3();
+                            break;
+                        case 3:
+                            Jj_3_4();
+                            break;
+                        case 4:
+                            Jj_3_5();
+                            break;
+                        case 5:
+                            Jj_3_6();
+                            break;
+                        case 6:
+                            Jj_3_7();
+                            break;
+                        case 7:
+                            Jj_3_8();
+                            break;
+                        case 8:
+                            Jj_3_9();
+                            break;
+                        case 9:
+                            Jj_3_10();
+                            break;
+                        case 10:
+                            Jj_3_11();
+                            break;
+                        case 11:
+                            Jj_3_12();
+                            break;
+                        case 12:
+                            Jj_3_13();
+                            break;
+                        case 13:
+                            Jj_3_14();
+                            break;
+                        case 14:
+                            Jj_3_15();
+                            break;
+                        case 15:
+                            Jj_3_16();
+                            break;
+                        case 16:
+                            Jj_3_17();
+                            break;
+                        case 17:
+                            Jj_3_18();
+                            break;
+                        case 18:
+                            Jj_3_19();
+                            break;
+                        case 19:
+                            Jj_3_20();
+                            break;
+                        case 20:
+                            Jj_3_21();
+                            break;
+                        case 21:
+                            Jj_3_22();
+                            break;
+                        case 22:
+                            Jj_3_23();
+                            break;
+                        case 23:
+                            Jj_3_24();
+                            break;
+                        case 24:
+                            Jj_3_25();
+                            break;
+                        case 25:
+                            Jj_3_26();
+                            break;
+                        case 26:
+                            Jj_3_27();
+                            break;
+                        case 27:
+                            Jj_3_28();
+                            break;
                     }
 
-                    p = p.next;
+                    if (jj_done)
+                    {
+                        break;
+                    }
                 }
-                while (p != null);
+
+                p = p.next;
             }
-            catch (LookaheadSuccess)
-            {
-            }
+            while (p != null);
         }
 
         jj_rescan = false;

@@ -514,11 +514,7 @@ public class QueryParserTokenManager : IQueryParserConstants
             ++curPos;
             if ((i = jjnewStateCnt) == (startsAt = 38 - (jjnewStateCnt = startsAt)))
                 return curPos;
-            try
-            {
-                curChar = input_stream.ReadChar();
-            }
-            catch (IOException)
+            if (ReadChar() == false)
             {
                 return curPos;
             }
@@ -625,11 +621,7 @@ public class QueryParserTokenManager : IQueryParserConstants
             ++curPos;
             if ((i = jjnewStateCnt) == (startsAt = 3 - (jjnewStateCnt = startsAt)))
                 return curPos;
-            try
-            {
-                curChar = input_stream.ReadChar();
-            }
-            catch (IOException)
+            if (ReadChar() == false)
             {
                 return curPos;
             }
@@ -738,11 +730,7 @@ public class QueryParserTokenManager : IQueryParserConstants
         int curPos = 0;
         for (; ; )
         {
-            try
-            {
-                curChar = input_stream.BeginToken();
-            }
-            catch (Exception)
+            if (BeginToken() == false)
             {
                 jjmatchedKind = 0;
                 jjmatchedPos = -1;
@@ -996,6 +984,42 @@ public class QueryParserTokenManager : IQueryParserConstants
     private int jjimageLen;
     private int lengthOfMatch;
     protected int curChar;
+
+    // False at the end of the input, where Java has an exception
+    private bool ReadChar()
+    {
+        try
+        {
+            if (input_stream.TryReadChar(out char next))
+            {
+                curChar = next;
+                return true;
+            }
+        }
+        catch (IOException)
+        {
+        }
+
+        return false;
+    }
+
+    private bool BeginToken()
+    {
+        try
+        {
+            if (input_stream.TryBeginToken(out char next))
+            {
+                curChar = next;
+                return true;
+            }
+        }
+        catch (Exception)
+        {
+        }
+
+        return false;
+    }
+
     public void Init()
     {
         image = jjimage;

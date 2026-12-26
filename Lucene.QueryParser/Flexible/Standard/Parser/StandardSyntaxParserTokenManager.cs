@@ -91,11 +91,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
 
     private int JjMoveStringLiteralDfa1_2(long active0)
     {
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             JjStopStringLiteralDfa_2(0, active0);
             return 1;
@@ -122,11 +118,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     {
         if (((active0 &= old0)) == 0L)
             return JjStartNfa_2(0, old0);
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             JjStopStringLiteralDfa_2(1, active0);
             return 2;
@@ -601,11 +593,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
             ++curPos;
             if ((i = jjnewStateCnt) == (startsAt = 32 - (jjnewStateCnt = startsAt)))
                 return curPos;
-            try
-            {
-                curChar = input_stream.ReadChar();
-            }
-            catch (IOException)
+            if (ReadChar() == false)
             {
                 return curPos;
             }
@@ -707,11 +695,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
 
     private int JjMoveStringLiteralDfa1_0(long active0)
     {
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             JjStopStringLiteralDfa_0(0, active0);
             return 1;
@@ -754,11 +738,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     {
         if (((active0 &= old0)) == 0L)
             return JjStartNfa_0(0, old0);
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             JjStopStringLiteralDfa_0(1, active0);
             return 2;
@@ -793,11 +773,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     {
         if (((active0 &= old0)) == 0L)
             return JjStartNfa_0(1, old0);
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             JjStopStringLiteralDfa_0(2, active0);
             return 3;
@@ -830,11 +806,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     {
         if (((active0 &= old0)) == 0L)
             return JjStartNfa_0(2, old0);
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             JjStopStringLiteralDfa_0(3, active0);
             return 4;
@@ -871,11 +843,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     {
         if (((active0 &= old0)) == 0L)
             return JjStartNfa_0(3, old0);
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             JjStopStringLiteralDfa_0(4, active0);
             return 5;
@@ -912,11 +880,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     {
         if (((active0 &= old0)) == 0L)
             return JjStartNfa_0(4, old0);
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             JjStopStringLiteralDfa_0(5, active0);
             return 6;
@@ -945,11 +909,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     {
         if (((active0 &= old0)) == 0L)
             return JjStartNfa_0(5, old0);
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             JjStopStringLiteralDfa_0(6, active0);
             return 7;
@@ -978,11 +938,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     {
         if (((active0 &= old0)) == 0L)
             return JjStartNfa_0(6, old0);
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             JjStopStringLiteralDfa_0(7, active0);
             return 8;
@@ -1009,11 +965,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     {
         if (((active0 &= old0)) == 0L)
             return JjStartNfa_0(7, old0);
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             JjStopStringLiteralDfa_0(8, active0);
             return 9;
@@ -1038,11 +990,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     {
         if (((active0 &= old0)) == 0L)
             return JjStartNfa_0(8, old0);
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             JjStopStringLiteralDfa_0(9, active0);
             return 10;
@@ -1065,11 +1013,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     {
         jjmatchedKind = kind;
         jjmatchedPos = pos;
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             return pos + 1;
         }
@@ -2036,11 +1980,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
             ++curPos;
             if ((i = jjnewStateCnt) == (startsAt = 199 - (jjnewStateCnt = startsAt)))
                 return curPos;
-            try
-            {
-                curChar = input_stream.ReadChar();
-            }
-            catch (IOException)
+            if (ReadChar() == false)
             {
                 return curPos;
             }
@@ -2086,11 +2026,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
 
     private int JjMoveStringLiteralDfa1_1(long active0)
     {
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             JjStopStringLiteralDfa_1(0, active0);
             return 1;
@@ -2113,11 +2049,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     {
         jjmatchedKind = kind;
         jjmatchedPos = pos;
-        try
-        {
-            curChar = input_stream.ReadChar();
-        }
-        catch (IOException)
+        if (ReadChar() == false)
         {
             return pos + 1;
         }
@@ -2304,11 +2236,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
             ++curPos;
             if ((i = jjnewStateCnt) == (startsAt = 7 - (jjnewStateCnt = startsAt)))
                 return curPos;
-            try
-            {
-                curChar = input_stream.ReadChar();
-            }
-            catch (IOException)
+            if (ReadChar() == false)
             {
                 return curPos;
             }
@@ -2486,11 +2414,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         int curPos = 0;
         for (; ; )
         {
-            try
-            {
-                curChar = input_stream.BeginToken();
-            }
-            catch (Exception)
+            if (BeginToken() == false)
             {
                 jjmatchedKind = 0;
                 jjmatchedPos = -1;
@@ -2783,4 +2707,39 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     private int jjimageLen;
     private int lengthOfMatch;
     protected int curChar;
+
+    // False at the end of the input, where Java has an exception
+    private bool ReadChar()
+    {
+        try
+        {
+            if (input_stream.TryReadChar(out char next))
+            {
+                curChar = next;
+                return true;
+            }
+        }
+        catch (IOException)
+        {
+        }
+
+        return false;
+    }
+
+    private bool BeginToken()
+    {
+        try
+        {
+            if (input_stream.TryBeginToken(out char next))
+            {
+                curChar = next;
+                return true;
+            }
+        }
+        catch (Exception)
+        {
+        }
+
+        return false;
+    }
 }

@@ -383,9 +383,11 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
         DateFormat df = DateFormat.GetDateInstance(DateFormat.Short, locale);
         df.SetLenient(true);
         DateTools.Resolution? resolution = GetDateResolution(field);
+        // Mostly they are no dates
         try
         {
-            part1 = DateTools.DateToString(df.Parse(part1), resolution);
+            if (df.TryParse(part1, out DateTime d1))
+                part1 = DateTools.DateToString(d1, resolution);
         }
         catch (Exception)
         {
@@ -393,7 +395,8 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
 
         try
         {
-            DateTime d2 = df.Parse(part2);
+            if (df.TryParse(part2, out DateTime d2) == false)
+                return NewRangeQuery(field, part1, part2, startInclusive, endInclusive);
             if (endInclusive)
             {
                 // The user can only specify the date, not the time, so make sure
@@ -738,15 +741,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// <returns>The similarity distance</returns>
     protected virtual float GetFuzzyDistance(Token fuzzyToken, string termStr)
     {
-        try
-        {
-            return float.Parse(fuzzyToken.Image.Substring(1), System.Globalization.CultureInfo.InvariantCulture);
-        }
-        catch (Exception)
-        {
-        }
-
-        return fuzzyMinSim;
+        return TryParseFloat(fuzzyToken.Image.AsSpan(1), out float distance) ? distance : fuzzyMinSim;
     }
 
     internal virtual Query HandleBareFuzzy(string qfield, Token fuzzySlop, string termImage)
@@ -771,16 +766,18 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
         int s = phraseSlop;
         if (fuzzySlop != null)
         {
-            try
+            if (TryParseFloat(fuzzySlop.Image.AsSpan(1), out float slop))
             {
-                s = (int)float.Parse(fuzzySlop.Image.Substring(1), System.Globalization.CultureInfo.InvariantCulture);
-            }
-            catch (Exception)
-            {
+                s = (int)slop;
             }
         }
 
         return GetFieldQuery(qfield, DiscardEscapeChar(term.Image.SubstringFromTo(1, term.Image.Length - 1)), s);
+    }
+
+    private static bool TryParseFloat(ReadOnlySpan<char> text, out float value)
+    {
+        return float.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out value);
     }
 
     // extracted from the .jj grammar
@@ -788,14 +785,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     {
         if (boost != null)
         {
-            float f = (float)1.0;
-            try
-            {
-                f = float.Parse(boost.Image, System.Globalization.CultureInfo.InvariantCulture);
-            }
-            catch (Exception)
-            {
-            }
+            float f = TryParseFloat(boost.Image, out float parsed) ? parsed : 1F;
 
             // avoid boosting null queries, such as those caused by stop words
             if (q != null)

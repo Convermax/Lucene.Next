@@ -16,7 +16,8 @@ What a program notices, version by version. Until 11.0.0 names and the format of
 - Hunspell and stemmer APIs replace `ICharSequence` with `ReadOnlyMemory<char>`, `ReadOnlySpan<char>` or `string`: `FlyweightEntry.LowerCaseRoot` returns `ReadOnlyMemory<char>`, `IFragmentChecker.FragmentChecker`, `NGramFragmentChecker.HasImpossibleFragmentAround` and `NGramFragmentChecker.NGramConsumer` / `ProcessNGrams` take `ReadOnlySpan<char>`, `NGramFragmentChecker.FromWords` takes `ICollection<string>`, and `StemmerOverrideFilter.Builder.Add` takes `(ReadOnlySpan<char>, string)`.
 - `CharsRef`, `CharsRefBuilder`, `BytesRef`, `BytesRefBuilder`, `UnicodeUtil` and `Lucene.Util.Fst.Util` replace `ICharSequence` and `IAppendable` with `ReadOnlySpan<char>` and `string`: `CharsRef` adds `AsSpan()`, `AsMemory()` and `StringHashCode(ReadOnlySpan<char>)` and returns `CharsRef` from `SubSequence`; `CharsRefBuilder` adds `AsSpan()` and `Append(ReadOnlySpan<char>)` and returns `CharsRefBuilder` from `Append` (keeping `string?` overloads for `"null"` semantics); `BytesRef` adds `BytesRef(ReadOnlySpan<char>)` (keeping `BytesRef(string)`); `BytesRefBuilder.CopyChars`, `UnicodeUtil.UTF16toUTF8`, `UnicodeUtil.ValidUTF16String` and `Fst.Util.ToUTF32` take `ReadOnlySpan<char>` (`UTF16toUTF8(string, int, int, byte[], int)` stays); `TopNSearcher.FSTPath.Context` and `AddStartPaths` take `string`. `TestUtil.StringToCharSequence` and `BytesToCharSequence` are removed.
 - `ICharSequence`, `IAppendable`, `CharBuffer` and their helpers (`TextUtils.AsCharSequence`, `TextUtils.RegionMatches(..., ICharSequence, ...)`, `Matcher(Regex, ICharSequence)` / `Reset(ICharSequence)`, `RegexUtils.Matcher` / `Matches` for `ICharSequence`, `Character.CodePointAt` / `CodePointCount` for `ICharSequence`, `StringUtils.SubSequence`, `CollectionUtils.CharAt(ICharSequence, int)`, `JavaUtils.CompareTo(ICharSequence, string)`) are removed from `Lucene.Support`.
-- `Lucene.Support.CharacterIterator` has four more abstract members, `Last`, `Previous`, `SetIndex` and `Index`, and `BreakIterator.ComputeBoundaries` is gone. `BreakIterator.GetLineInstance` is new.
+- `Lucene.Support.CharacterIterator` has four more abstract members, `Last`, `Previous`, `SetIndex` and `Index`, and `BreakIterator.ComputeBoundaries` is gone. `BreakIterator.GetLineInstance` is new. `Lucene.Support.DateFormat` has one more, `TryParse`.
+- `ICharStream` of the query parsers has two more methods, `TryReadChar` and `TryBeginToken`, which say that the text is at its end without an exception. A stream of your own works without them, only slower.
 
 New:
 
@@ -46,6 +47,7 @@ Faster:
 - Prefix, wildcard and fuzzy queries: two microseconds less for each segment. An exception had ended the walk through the terms.
 - A search in the order in which the index is sorted: less than half the time, half of what Java takes. What only has to be counted is counted at once, and it takes no exception to end the search.
 - Counting the hits of one word, or of any query that knows their number: less than half the time.
+- Parsing a query, with the classic, the flexible or the surround parser: a seventh to a half of the time. The end of the text, the name of a field and a range whose ends are no dates were an exception each.
 - The first use, in an application of many assemblies: codecs, formats and analyzers are looked for only where they can be. With 195 assemblies a quarter of a second instead of 1.1.
 
 Repaired:

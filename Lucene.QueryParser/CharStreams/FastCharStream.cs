@@ -34,12 +34,23 @@ public sealed class FastCharStream : ICharStream
 
     public char ReadChar()
     {
-        if (bufferPosition >= bufferLength)
-            Refill();
-        return buffer[bufferPosition++];
+        return TryReadChar(out char next) ? next : throw ReadPastEof;
     }
 
-    private void Refill()
+    public bool TryReadChar(out char next)
+    {
+        if (bufferPosition >= bufferLength && Refill() == false)
+        {
+            next = default;
+            return false;
+        }
+
+        next = buffer[bufferPosition++];
+        return true;
+    }
+
+    // False at the end of the input
+    private bool Refill()
     {
         int newPosition = bufferLength - tokenStart;
         if (tokenStart == 0)
@@ -71,16 +82,20 @@ public sealed class FastCharStream : ICharStream
         tokenStart = 0;
         // fill space in buffer
         int charsRead = input.Read(buffer, newPosition, buffer.Length - newPosition);
-        if (charsRead == 0)
-            throw ReadPastEof;
-        else
-            bufferLength += charsRead;
+        bufferLength += charsRead;
+        return charsRead > 0;
     }
 
     public char BeginToken()
     {
         tokenStart = bufferPosition;
         return ReadChar();
+    }
+
+    public bool TryBeginToken(out char next)
+    {
+        tokenStart = bufferPosition;
+        return TryReadChar(out next);
     }
 
     public void Backup(int amount)

@@ -72,14 +72,24 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
                 df.SetLenient(true);
                 if (part1.Length > 0)
                 {
-                    DateTime d1 = df.Parse(part1);
+                    if (df.TryParse(part1, out DateTime d1) == false)
+                    {
+                        SetNormalized();
+                        return node;
+                    }
+
                     part1 = DateTools.DateToString(d1, dateRes);
                     lower.Text = part1;
                 }
 
                 if (part2.Length > 0)
                 {
-                    DateTime d2 = df.Parse(part2);
+                    if (df.TryParse(part2, out DateTime d2) == false)
+                    {
+                        SetNormalized();
+                        return node;
+                    }
+
                     if (inclusive)
                     {
                         // The user can only specify the date, not the time, so make sure
@@ -101,7 +111,12 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
             }
             catch (Exception)
             {
-                // not a date
+                SetNormalized();
+            }
+
+            // not a date
+            void SetNormalized()
+            {
                 Analyzer analyzer = QueryConfigHandler.Get(ConfigurationKeys.Analyzer);
                 if (analyzer != null)
                 {

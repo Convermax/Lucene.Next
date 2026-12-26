@@ -585,22 +585,11 @@ public class SimpleQueryParser : QueryBuilder
                 }
             }
 
-            int fuzziness = 0;
-            try
+            // Use automatic fuzziness, ~2, if it is empty, and 0 if it is not a number
+            int fuzziness = 2;
+            if (slopLength > 0)
             {
-                string fuzzyString = new string(slopText, 0, slopLength);
-                if (fuzzyString.IsEmpty())
-                {
-                    // Use automatic fuzziness, ~2
-                    fuzziness = 2;
-                }
-                else
-                {
-                    fuzziness = int.Parse(fuzzyString, CultureInfo.InvariantCulture);
-                }
-            }
-            catch (Exception e) when (e is FormatException or OverflowException)
-            {
+                _ = int.TryParse(slopText.AsSpan(0, slopLength), CultureInfo.InvariantCulture, out fuzziness);
             }
 
             // negative -> 0
