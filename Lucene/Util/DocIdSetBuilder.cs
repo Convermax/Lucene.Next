@@ -38,12 +38,7 @@ public sealed class DocIdSetBuilder
 
         public virtual void Add(IntsRef docs)
         {
-            // HotSpot reads the fields once, .NET for each document
-            FixedBitSet bitSet = BitSet;
-            foreach (int doc in docs.Ints.AsSpan(docs.Offset, docs.Length))
-            {
-                bitSet.Set(doc);
-            }
+            BitSet.Set(docs.Ints.AsSpan(docs.Offset, docs.Length));
         }
 
         public virtual void Add(DocIdSetIterator iterator)

@@ -749,6 +749,23 @@ public class BKDReader : PointValues
         {
             ReadCommonPrefixes(commonPrefixLengths, scratchDataPackedValue, @in);
             int compressedDim = ReadCompressedDim(@in);
+            if (compressedDim != -1 && config.NumDims == 1 && visitor.IsRange(out byte[] lower, out byte[] upper, out bool outside))
+            {
+                visitor.Grow(count);
+                (int from, int to) = FindRange(scratchDataPackedValue.AsSpan(0, config.BytesPerDim), commonPrefixLengths[0], @in, count, compressedDim == -2, lower, upper);
+                if (outside)
+                {
+                    VisitDocs(visitor, 0, from);
+                    VisitDocs(visitor, to, count);
+                }
+                else
+                {
+                    VisitDocs(visitor, from, to);
+                }
+
+                return;
+            }
+
             if (compressedDim == -1)
             {
                 // all values are the same
@@ -802,6 +819,97 @@ public class BKDReader : PointValues
                     VisitCompressedDocValues(commonPrefixLengths, scratchDataPackedValue, @in, scratchIterator, count, visitor, compressedDim);
                 }
             }
+        }
+
+        private void VisitDocs(PointValues.IntersectVisitor visitor, int from, int to)
+        {
+            if (from < to)
+            {
+                scratchIntsRef.Ints = scratchIterator.docIDs;
+                scratchIntsRef.Offset = from;
+                scratchIntsRef.Length = to - from;
+                visitor.Visit(scratchIntsRef);
+                scratchIntsRef.Offset = 0;
+            }
+        }
+
+        private byte[] scratchRun = [];
+
+        /// <summary>
+        /// Which of the values of a leaf lie in a range, of which both ends belong to it. They are in order, so this looks for the ends. Java reads each
+        /// value and compares it with both bounds.
+        /// </summary>
+        /// <param name="value">what all of them begin with, and room for the rest</param>
+        private (int From, int To) FindRange(Span<byte> value, int prefix, IndexInput @in, int count, bool lowCardinality, ReadOnlySpan<byte> lower, ReadOnlySpan<byte> upper)
+        {
+            int from = 0, to = 0;
+            for (int i = 0, length; i < count; i += length)
+            {
+                // Either one value that many documents have, or a run of values that begin with the same byte
+                int known = prefix, values = 1;
+                if (lowCardinality)
+                {
+                    length = @in.ReadVInt();
+                }
+                else
+                {
+                    value[known++] = @in.ReadByte();
+                    values = length = @in.ReadByte();
+                }
+
+                if (length <= 0 || length > count - i)
+                {
+                    throw new CorruptIndexException("Sub blocks do not add up to the expected count: " + count + " != " + (i + length), @in);
+                }
+
+                int rest = value.Length - known;
+                if (scratchRun.Length < values * rest)
+                {
+                    scratchRun = new byte[ArrayUtil.Oversize(values * rest, 1)];
+                }
+
+                @in.ReadBytes(scratchRun, 0, values * rest);
+                ReadOnlySpan<byte> begin = value.Slice(0, known), run = scratchRun.AsSpan(0, values * rest);
+                int below = CountBelow(begin, run, values, lower, false), upTo = CountBelow(begin, run, values, upper, true);
+                from += values == length ? below : below * length;
+                to += values == length ? upTo : upTo * length;
+                if (upTo < values)
+                {
+                    break;
+                }
+            }
+
+            return (from, Math.Max(from, to));
+        }
+
+        /// <summary>
+        /// How many values of a run are less than the bound, or equal to it if that counts too.
+        /// </summary>
+        private static int CountBelow(ReadOnlySpan<byte> begin, ReadOnlySpan<byte> run, int values, ReadOnlySpan<byte> bound, bool orEqual)
+        {
+            int order = begin.SequenceCompareTo(bound.Slice(0, begin.Length));
+            if (order != 0)
+            {
+                return order < 0 ? values : 0;
+            }
+
+            bound = bound.Slice(begin.Length);
+            int low = 0, high = values;
+            while (low < high)
+            {
+                int mid = (low + high) >>> 1;
+                order = run.Slice(mid * bound.Length, bound.Length).SequenceCompareTo(bound);
+                if (order < 0 || orEqual && order == 0)
+                {
+                    low = mid + 1;
+                }
+                else
+                {
+                    high = mid;
+                }
+            }
+
+            return low;
         }
 
         private void ReadMinMax(int[] commonPrefixLengths, byte[] minPackedValue, byte[] maxPackedValue, IndexInput @in)

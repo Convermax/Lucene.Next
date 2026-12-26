@@ -338,6 +338,19 @@ public sealed class FixedBitSet : BitSet, IBits
     }
 
     /// <summary>
+    /// Sets bits in any order.
+    /// </summary>
+    internal void Set(ReadOnlySpan<int> indexes)
+    {
+        // HotSpot reads the field once, .NET for each bit
+        long[] all = bits;
+        foreach (int index in indexes)
+        {
+            SetBit(all, index);
+        }
+    }
+
+    /// <summary>
     /// How many bits lie together in what <see cref="SetInOrder"/> gets, at least, for it to set them by the vector: a quarter as many words.
     /// </summary>
     private const int PerWord = 4;

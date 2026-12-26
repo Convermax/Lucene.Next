@@ -147,6 +147,12 @@ public abstract class PointRangeQuery : Query
             return this.pclass.Relate(minPackedValue, maxPackedValue);
         }
 
+        internal override bool IsRange(out byte[] lower, out byte[] upper, out bool outside)
+        {
+            (lower, upper, outside) = (pclass.lowerPoint, pclass.upperPoint, false);
+            return pclass.numDims == 1;
+        }
+
         private readonly PointRangeQuery pclass;
         private readonly AnonymousConstantScoreWeight aclass;
         private readonly DocIdSetBuilder result;
@@ -174,12 +180,14 @@ public abstract class PointRangeQuery : Query
 
         public override void Visit(IntsRef @ref)
         {
-            for (int i = @ref.Offset, to = @ref.Offset + @ref.Length; i < to; i++)
-            {
-                result.Set(@ref.Ints[i]);
-            }
-
+            result.Set(@ref.Ints.AsSpan(@ref.Offset, @ref.Length));
             cost[0] += @ref.Length;
+        }
+
+        internal override bool IsRange(out byte[] lower, out byte[] upper, out bool outside)
+        {
+            (lower, upper, outside) = (pclass.lowerPoint, pclass.upperPoint, true);
+            return pclass.numDims == 1;
         }
 
         public override void Visit(int docID, byte[] packedValue)

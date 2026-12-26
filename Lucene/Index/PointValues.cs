@@ -392,6 +392,17 @@ public abstract class PointValues
         /// </summary>
         public abstract PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue);
         /// <summary>
+        /// Whether this only wants the documents whose value of a single dimension lies between two bounds, or is one of them. Then a reader that has the
+        /// values in order looks for the bounds instead of asking for each value.
+        /// </summary>
+        /// <param name="outside">whether it wants the others instead</param>
+        internal virtual bool IsRange(out byte[] lower, out byte[] upper, out bool outside)
+        {
+            lower = upper = null;
+            return outside = false;
+        }
+
+        /// <summary>
         /// Notifies the caller that this many documents are about to be visited
         /// </summary>
         public virtual void Grow(int count)
