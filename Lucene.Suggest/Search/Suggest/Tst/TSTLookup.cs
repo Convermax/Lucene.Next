@@ -1,4 +1,3 @@
-using System.Globalization;
 using Lucene.Store;
 using Lucene.Util;
 
