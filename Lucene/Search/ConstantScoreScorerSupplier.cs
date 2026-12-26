@@ -1,3 +1,5 @@
+using Lucene.Util;
+
 namespace Lucene.Search;
 
 /// <summary>
@@ -73,7 +75,9 @@ public abstract class ConstantScoreScorerSupplier : ScorerSupplier
     {
         DocIdSetIterator iterator = GetEnumerator(long.MaxValue);
         TwoPhaseIterator twoPhase = TwoPhaseIterator.Unwrap(iterator);
-        if (maxDoc >= DenseConjunctionBulkScorer.WindowSize / 2 && iterator.Cost >= maxDoc / DenseConjunctionBulkScorer.DensityThresholdInverse)
+        // Where only the best hits count, few are looked at. A set of bits goes into a window by the word, however few there are
+        bool dense = iterator.Cost >= maxDoc / DenseConjunctionBulkScorer.DensityThresholdInverse || scoreMode == ScoreMode.TopScores && iterator is BitSetIterator;
+        if (maxDoc >= DenseConjunctionBulkScorer.WindowSize / 2 && dense)
         {
             IList<DocIdSetIterator> iterators;
             IList<TwoPhaseIterator> twoPhases;

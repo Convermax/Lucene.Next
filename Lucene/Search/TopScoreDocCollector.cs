@@ -117,6 +117,49 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
             }
         }
 
+        /// <summary>
+        /// Sets of bits and ranges of documents come from queries that give every document the same score. When it is no better than what the best ones
+        /// have, a later document cannot get among them any more, and only counts.
+        /// </summary>
+        public void Collect(DocIdStream stream)
+        {
+            if (stream is not (BitSetDocIdStream or RangeDocIdStream) || this.pclass.after != null)
+            {
+                stream.ForEach(Collect);
+                return;
+            }
+
+            float score = scorer.Score();
+            int[] docs = null;
+            while (score > topScore)
+            {
+                // the threshold is somewhere in the middle, so not many at once
+                docs ??= new int[Math.Min(128, this.pclass.heap.Count)];
+                int size = stream.IntoArray(docs);
+                for (int i = 0; i < size; i++)
+                {
+                    Collect(docs[i]);
+                }
+
+                if (size == 0)
+                {
+                    return;
+                }
+            }
+
+            int count = stream.Count();
+            if (count > 0)
+            {
+                this.pclass.totalHits += count;
+                if (this.pclass.minScoreAcc != null)
+                {
+                    UpdateGlobalMinCompetitiveScore(scorer);
+                }
+
+                UpdateMinCompetitiveScore(scorer);
+            }
+        }
+
         private void CollectCompetitiveHit(int doc, float score)
         {
             long code = DocScoreEncoder.Encode(doc + docBase, score);
