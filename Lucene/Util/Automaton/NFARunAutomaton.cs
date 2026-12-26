@@ -23,6 +23,10 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
     private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(NFARunAutomaton));
     private readonly Automaton automaton;
     private readonly int[] points;
+    // Java takes the locks to read as well, twice for each byte of a term, which costs .NET more than the step itself. Here a state, a
+    // transition and what is determinized are read without one: they are written once, and whoever finds the number of a state in a
+    // transition also finds the state
+    //
     // guarded by stateRegistryLock
     private readonly Dictionary<DState, int> dStateToOrd = new Dictionary<DState, int>();
     private readonly object stateRegistryLock = new object();
@@ -143,12 +147,10 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
 
     private DState GetDState(int state)
     {
-        lock (stateRegistryLock)
-        {
-            if (Asserts.Enabled && !(dStates[state] != null))
-                throw new InvalidOperationException("dStates[state]!=null");
-            return dStates[state];
-        }
+        DState dState = Volatile.Read(ref dStates)[state];
+        if (Asserts.Enabled && !(dState != null))
+            throw new InvalidOperationException("dStates[state]!=null");
+        return dState;
     }
 
     /// <summary>
@@ -176,10 +178,10 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
                 throw new InvalidOperationException("ord>=dStates.length||dStates[ord]==null");
             if (ord >= dStates.Length)
             {
-                dStates = ArrayUtil.Grow(dStates, ord + 1);
+                Volatile.Write(ref dStates, ArrayUtil.Grow(dStates, ord + 1));
             }
 
-            dStates[ord] = dState;
+            Volatile.Write(ref dStates[ord], dState);
             return ord;
         }
     }
@@ -225,19 +227,16 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
     public virtual void GetNextTransition(Transition t)
     {
         DState dState = GetDState(t.Source);
-        lock (dState)
+        dState.Determinize();
+        if (Asserts.Enabled && !(t.transitionUpto < points.Length - 1 && t.transitionUpto >= -1))
+            throw new InvalidOperationException("t.transitionUpto<points.length-1&&t.transitionUpto>=-1");
+        while (dState.transitions[++t.transitionUpto] == Missing)
         {
-            dState.Determinize();
-            if (Asserts.Enabled && !(t.transitionUpto < points.Length - 1 && t.transitionUpto >= -1))
-                throw new InvalidOperationException("t.transitionUpto<points.length-1&&t.transitionUpto>=-1");
-            while (dState.transitions[++t.transitionUpto] == Missing)
-            {
-            }
-
-            if (Asserts.Enabled && !(dState.transitions[t.transitionUpto] != NotComputed))
-                throw new InvalidOperationException("dState.transitions[t.transitionUpto]!=NOT_COMPUTED");
-            SetTransitionAccordingly(t, dState);
         }
+
+        if (Asserts.Enabled && !(dState.transitions[t.transitionUpto] != NotComputed))
+            throw new InvalidOperationException("dState.transitions[t.transitionUpto]!=NOT_COMPUTED");
+        SetTransitionAccordingly(t, dState);
     }
 
     private void SetTransitionAccordingly(Transition t, DState dState)
@@ -264,24 +263,21 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
     public virtual void GetTransition(int state, int index, Transition t)
     {
         DState dState = GetDState(state);
-        lock (dState)
+        dState.Determinize();
+        int outgoingTransitions = -1;
+        t.transitionUpto = -1;
+        t.Source = state;
+        while (outgoingTransitions < index && t.transitionUpto < points.Length - 1)
         {
-            dState.Determinize();
-            int outgoingTransitions = -1;
-            t.transitionUpto = -1;
-            t.Source = state;
-            while (outgoingTransitions < index && t.transitionUpto < points.Length - 1)
+            if (dState.transitions[++t.transitionUpto] != Missing)
             {
-                if (dState.transitions[++t.transitionUpto] != Missing)
-                {
-                    outgoingTransitions++;
-                }
+                outgoingTransitions++;
             }
-
-            if (Asserts.Enabled && !(outgoingTransitions == index))
-                throw new InvalidOperationException("outgoingTransitions==index");
-            SetTransitionAccordingly(t, dState);
         }
+
+        if (Asserts.Enabled && !(outgoingTransitions == index))
+            throw new InvalidOperationException("outgoingTransitions==index");
+        SetTransitionAccordingly(t, dState);
     }
 
     public virtual long RamBytesUsed => BaseRamBytes + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(points) + RamUsageEstimator.SizeOfMap(dStateToOrd) + RamUsageEstimator.SizeOfObject(dStates) + RamUsageEstimator.SizeOfObject(classmap);
@@ -312,6 +308,8 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
         private Transition minimalTransition;
         private int computedTransitions;
         internal int outgoingTransitions;
+        // after this nothing changes any more
+        private bool determinized;
         internal DState(int[] nfaStates, NFARunAutomaton pclass)
         {
             this.pclass = pclass;
@@ -335,6 +333,11 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
 
         internal int NextState(int charClass)
         {
+            if (Volatile.Read(ref transitions) is { } known && Volatile.Read(ref known[charClass]) is var next && next != NotComputed)
+            {
+                return next;
+            }
+
             lock (this)
             {
                 InitTransitions();
@@ -377,7 +380,7 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
             if (transitions[charClass] == NotComputed)
             {
                 computedTransitions++;
-                transitions[charClass] = dest;
+                Volatile.Write(ref transitions[charClass], dest);
                 if (transitions[charClass] != Missing)
                 {
                     outgoingTransitions++;
@@ -436,11 +439,17 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
         // determinize this state only
         internal void Determinize()
         {
+            if (Volatile.Read(ref determinized))
+            {
+                return;
+            }
+
             lock (this)
             {
                 if (transitions != null && computedTransitions == transitions.Length)
                 {
                     // already determinized
+                    Volatile.Write(ref determinized, true);
                     return;
                 }
 
@@ -464,6 +473,7 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
                     // no outgoing transitions
                     Arrays.Fill(transitions, Missing);
                     computedTransitions = transitions.Length;
+                    Volatile.Write(ref determinized, true);
                     return;
                 }
 
@@ -534,6 +544,7 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
                     throw new InvalidOperationException("charClass==transitions.length||transitions[charClass]==MISSING||transitions[charClass]==NOT_COMPUTED");
                 Arrays.Fill(transitions, charClass, transitions.Length, Missing);
                 computedTransitions = transitions.Length;
+                Volatile.Write(ref determinized, true);
             }
         }
 
@@ -541,8 +552,9 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
         {
             if (transitions == null)
             {
-                transitions = new int[this.pclass.points.Length];
-                Arrays.Fill(transitions, NotComputed);
+                int[] none = new int[this.pclass.points.Length];
+                Arrays.Fill(none, NotComputed);
+                Volatile.Write(ref transitions, none);
             }
         }
 

@@ -132,8 +132,8 @@ All three indexed the same 200,000 made-up products and were asked the same, in 
 | A phrase | 393 | **232** | 729 |
 | Two words near each other, as spans | **565** | 711 | 1,348 |
 | Words that start with a text | 507 | **443** | 3,184 |
-| Words with a wildcard in the middle | **1,783** | 2,555 | 2,017 |
-| A regular expression | **2,417** | 3,240 | 4,030 |
+| Words with a wildcard in the middle | 1,598 | **1,014** | 2,017 |
+| A regular expression | 2,283 | **1,629** | 4,030 |
 | A word with a typo | 74 | **52** | 120 |
 | A price range | 16 | **12** | 60 |
 | A frequent word within a price range | 220 | **120** | 619 |
@@ -158,7 +158,7 @@ All three indexed the same 200,000 made-up products and were asked the same, in 
 | Parsing a query | **2.8** | 4.3 | 8.4 |
 | The first answer of a new process, in milliseconds | 242 | 204 | **127** |
 
-**Java is still faster** at merging, unless the index is sorted, at wildcards, regular expressions, spans and hundreds of words at once, at opening an index, at parsing a query, and where a program reads a value for every document. **Lucene.NET 4.8 is the fastest** at finding a document that was just added, at the first answer of a new process, and where a program asks for every match of many words with its score.
+**Java is still faster** at merging, unless the index is sorted, at spans and hundreds of words at once, at opening an index, at parsing a query, and where a program reads a value for every document. **Lucene.NET 4.8 is the fastest** at finding a document that was just added, at the first answer of a new process, and where a program asks for every match of many words with its score.
 
 Java Lucene is the commit that Lucene.Next mirrors, on Java 25. Lucene.NET is 4.8.0-beta00018, with `MMapDirectory` or `NIOFSDirectory`, whichever is faster. Both .NET libraries ran on .NET 11. Measured in December 2026.
 

@@ -59,6 +59,7 @@ Faster:
 - Indexing vectors of floats: a sixth less time.
 - Counting the documents that have a field: at once also where some are deleted, if all of a segment had it.
 - Prefix, wildcard and fuzzy queries: two microseconds less for each segment. An exception had ended the walk through the terms.
+- Regular expressions, and wildcards in front or in the middle: less than half the time, two thirds of what Java takes. Two locks were taken for each byte of each term.
 - A search in the order in which the index is sorted: less than half the time, half of what Java takes. What only has to be counted is counted at once, and it takes no exception to end the search.
 - Counting the hits of one word, or of any query that knows their number: less than half the time.
 - Parsing a query, with the classic, the flexible or the surround parser: a seventh to a half of the time. The end of the text, the name of a field and a range whose ends are no dates were an exception each.

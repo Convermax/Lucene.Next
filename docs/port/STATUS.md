@@ -78,8 +78,8 @@ All with the same 200,000 made-up products, in turn on one core of a Linux serve
 | A phrase | 393 | 232 | 729 | 908 | 604 |
 | Two words near each other, as spans | 565 | 711 | 1,348 | 1,628 | |
 | Words that start with a text | 507 | 443 | 3,184 | 3,338 | 2,287 |
-| Words with a wildcard in the middle | 1,783 | 2,555 | 2,017 | 3,410 | |
-| A regular expression | 2,417 | 3,240 | 4,030 | 8,179 | |
+| Words with a wildcard in the middle | 1,598 | 1,014 | 2,017 | 3,410 | |
+| A regular expression | 2,283 | 1,629 | 4,030 | 8,179 | |
 | A word with a typo | 74 | 52 | 120 | 227 | 106 |
 | A price range | 16 | 12 | 60 | 87 | 49 |
 | A frequent word within a price range | 220 | 120 | 619 | 804 | 558 |
@@ -123,12 +123,12 @@ All with the same 200,000 made-up products, in turn on one core of a Linux serve
 | Taking a query of three words and a phrase apart | 2.8 | 4.3 | 8.4 | 8.4 | |
 | The first answer of a new process, in **milli**seconds | 242 | 204 | 127 | | |
 
-- **In thirteen rows Java is faster.** Two of them walk over every value of a field: a step of such a walk waits until the processor can read back the document it has just written down, and HotSpot keeps that in a register ([../performance.md](../performance.md), "Tried"). Taking a query apart takes a microsecond and a half more, which many small objects share. Merging, opening an index, wildcards in the middle, regular expressions, spans and hundreds of words at once are rows of 2026-12-26: nobody has looked yet why they are behind. A frequent word with a rare one, every position of a word, and counting one word are behind by 3 to 10 percent, or a fifth of a microsecond.
+- **In eleven rows Java is faster.** Two of them walk over every value of a field: a step of such a walk waits until the processor can read back the document it has just written down, and HotSpot keeps that in a register ([../performance.md](../performance.md), "Tried"). Taking a query apart takes a microsecond and a half more, which many small objects share. Merging, opening an index, spans and hundreds of words at once are rows of 2026-12-26: nobody has looked closely yet why they are behind. Opening an index is many small calls of the system. A frequent word with a rare one, every position of a word, and counting one word are behind by 3 to 10 percent, or a fifth of a microsecond.
 - **An index that is sorted itself** answers a search in its own order from its first documents. Java ends such a search with an exception, we ask the collector after each window.
 - **Indexing** counts until the documents are written, in eight segments. Until 2026-12-26 it stopped before that, and what was called merging was the writing: one segment, and nothing to merge.
 - **A sorted index** is written and merged one document after the other, and more than half of the time went into term vectors. Java decodes a block of up to 128 documents anew for each of them, we do it once.
 - **4.8 looks at every match and counts them all.** Since then Lucene skips what cannot get among the best twenty, and stops counting at 1,000. "All documents" takes less than a microsecond here, because hits of equal score are not collected once there are twenty.
-- **4.8 is the fastest in four places:** where a program looks for a document that it has just added; where a process has only begun, and little of the library is compiled yet; where a program walks over all words that start with a text without `ConstantScoreRewrite` ([../performance.md](../performance.md), "What a program can do"); and where it reads every position of a word. At wildcards in the middle it is behind Java and ahead of us. Its sources of December also read a term vector as fast.
+- **4.8 is the fastest in four places:** where a program looks for a document that it has just added; where a process has only begun, and little of the library is compiled yet; where a program walks over all words that start with a text without `ConstantScoreRewrite` ([../performance.md](../performance.md), "What a program can do"); and where it reads every position of a word. Its sources of December also read a term vector as fast.
 - **With `NIOFSDirectory`** reading the file costs more than searching: a frequent word takes 89 µs instead of 32, a rare one 32 instead of 2.6, two frequent words 248 instead of 88, one sorted by a number 151 instead of 49. Java takes 1.4 to 2.1 times as long there.
 - **Alone or after others.** Each search is measured in a process that has done those above it before, as a server has. .NET decides once what it expects behind a call, by what came first, and HotSpot decides anew when it was wrong.
 
