@@ -464,31 +464,23 @@ public sealed class UnicodeUtil
                 throw new ArgumentException();
             }
 
-            while (true)
+            // Java runs into the end of the array and catches the exception, which takes far longer in .NET
+            if (w + (cp < 0x010000 ? 1 : 2) > chars.Length)
             {
-                try
-                {
-                    if (cp < 0x010000)
-                    {
-                        chars[w] = (char)cp;
-                        w++;
-                    }
-                    else
-                    {
-                        chars[w] = (char)(LeadSurrogateOffset + (cp >> LeadSurrogateShift));
-                        chars[w + 1] = (char)(TrailSurrogateMinValue + (cp & TrailSurrogateMask));
-                        w += 2;
-                    }
+                int newlen = (int)Math.Ceiling((double)codePoints.Length * (w + 2) / (r - offset + 1));
+                Array.Resize(ref chars, newlen);
+            }
 
-                    break;
-                }
-                catch (IndexOutOfRangeException)
-                {
-                    int newlen = (int)Math.Ceiling((double)codePoints.Length * (w + 2) / (r - offset + 1));
-                    char[] temp = new char[newlen];
-                    Array.Copy(chars, 0, temp, 0, w);
-                    chars = temp;
-                }
+            if (cp < 0x010000)
+            {
+                chars[w] = (char)cp;
+                w++;
+            }
+            else
+            {
+                chars[w] = (char)(LeadSurrogateOffset + (cp >> LeadSurrogateShift));
+                chars[w + 1] = (char)(TrailSurrogateMinValue + (cp & TrailSurrogateMask));
+                w += 2;
             }
         }
 

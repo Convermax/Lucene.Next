@@ -2027,16 +2027,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         public override int NextDoc()
         {
+            // Java runs into the end of the array and catches the exception, which takes far longer in .NET
             upto++;
-            try
-            {
-                return docID = docIDs[upto];
-            }
-            catch (IndexOutOfRangeException)
-            {
-            }
-
-            return docID = NoMoreDocs;
+            return docID = upto < docIDs.Length ? docIDs[upto] : NoMoreDocs;
         }
 
         public override int DocID => docID;
