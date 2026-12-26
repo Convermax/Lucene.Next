@@ -463,6 +463,11 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
             requiredScoring.Add(ss[leadCost]);
         }
 
+        if (scoreMode == ScoreMode.TopScores && FilteredBlockBulkScorer.Of(requiredScoring, requiredNoScoring, filterLeadCost, maxDoc) is { } filtered)
+        {
+            return filtered;
+        }
+
         if (scoreMode == ScoreMode.TopScores && requiredScoring.Count > 1 && requiredNoScoring.Stream().Map(v => v.GetTwoPhaseIterator()).AllMatch(Objects.IsNull) && requiredScoring.Stream().Map(v => v.GetTwoPhaseIterator()).AllMatch(Objects.IsNull))
         {
             // Turn all filters into scoring clauses with a score of zero, so that

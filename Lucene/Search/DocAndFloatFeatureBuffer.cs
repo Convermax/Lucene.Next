@@ -46,6 +46,12 @@ public sealed class DocAndFloatFeatureBuffer
     /// </summary>
     public void Apply(IBits liveDocs)
     {
+        if (liveDocs is FilteredBlockBulkScorer.WindowBits window)
+        {
+            Apply(window.Bits.Bits, window.Offset);
+            return;
+        }
+
         int newSize = 0;
         for (int i = 0; i < Size; ++i)
         {
@@ -58,5 +64,21 @@ public sealed class DocAndFloatFeatureBuffer
         }
 
         this.Size = newSize;
+    }
+
+    // No branch: which documents a filter lets through is what the processor cannot foresee
+    private void Apply(long[] bits, int offset)
+    {
+        ReadOnlySpan<int> docs = Docs.AsSpan(0, Size);
+        int newSize = 0;
+        for (int i = 0; i < docs.Length; ++i)
+        {
+            int doc = docs[i], bit = doc - offset;
+            Docs[newSize] = doc;
+            Features[newSize] = Features[i];
+            newSize += (int)(bits[bit >> 6] >>> bit) & 1;
+        }
+
+        Size = newSize;
     }
 }

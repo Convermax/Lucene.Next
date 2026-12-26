@@ -33,32 +33,36 @@ internal class BatchScoreBulkScorer : BulkScorer
 
         for (scorer.NextDocsAndScores(max, acceptDocs, buffer); buffer.Size > 0; scorer.NextDocsAndScores(max, acceptDocs, buffer))
         {
-            for (int i = 0, size = buffer.Size; i < size; i++)
-            {
-                // most cannot get among the best any more
-                if (Vector256.IsHardwareAccelerated && i <= size - Vector256<float>.Count)
-                {
-                    uint competitive = Vector256.GreaterThanOrEqual(Vector256.Create(buffer.Features, i), Vector256.Create(scorable.minCompetitiveScore)).ExtractMostSignificantBits();
-                    if (competitive == 0)
-                    {
-                        i += Vector256<float>.Count - 1;
-                        continue;
-                    }
-
-                    i += BitOperations.TrailingZeroCount(competitive);
-                }
-
-                float score = scorable.score = buffer.Features[i];
-                if (score >= scorable.minCompetitiveScore)
-                {
-                    collector.Collect(buffer.Docs[i]);
-                }
-            }
-
+            Collect(collector, scorable, buffer);
             scorer.SetMinCompetitiveScore(scorable.minCompetitiveScore);
         }
 
         return scorer.DocID;
+    }
+
+    internal static void Collect(ILeafCollector collector, SimpleScorable scorable, DocAndFloatFeatureBuffer buffer)
+    {
+        for (int i = 0, size = buffer.Size; i < size; i++)
+        {
+            // most cannot get among the best any more
+            if (Vector256.IsHardwareAccelerated && i <= size - Vector256<float>.Count)
+            {
+                uint competitive = Vector256.GreaterThanOrEqual(Vector256.Create(buffer.Features, i), Vector256.Create(scorable.minCompetitiveScore)).ExtractMostSignificantBits();
+                if (competitive == 0)
+                {
+                    i += Vector256<float>.Count - 1;
+                    continue;
+                }
+
+                i += BitOperations.TrailingZeroCount(competitive);
+            }
+
+            float score = scorable.score = buffer.Features[i];
+            if (score >= scorable.minCompetitiveScore)
+            {
+                collector.Collect(buffer.Docs[i]);
+            }
+        }
     }
 
     public override long Cost => scorer.GetIterator().Cost;
