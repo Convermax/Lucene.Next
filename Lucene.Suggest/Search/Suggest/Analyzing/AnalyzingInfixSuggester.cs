@@ -737,23 +737,31 @@ public class AnalyzingInfixSuggester : Lookup, IDisposable
     {
         IList<LeafReaderContext> leaves = searcher.IndexReader.Leaves;
         IList<LookupResult> results = new List<LookupResult>();
+        BinaryDocValues textDV = null;
+        BinaryDocValues payloadsDV = null;
+        int previousDoc = int.MaxValue;
         for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
             FieldDoc fd = (FieldDoc)hits.ScoreDocs[i];
-            BinaryDocValues textDV = MultiDocValues.GetBinaryValues(searcher.IndexReader, TextFieldName);
-            textDV.Advance(fd.Doc);
+            // Java gets them anew for each hit. That is only necessary to go back: in a segment the hits lie in the order of their weight
+            if (fd.Doc < previousDoc)
+            {
+                textDV = MultiDocValues.GetBinaryValues(searcher.IndexReader, TextFieldName);
+                // This will just be null if app didn't pass payloads to build():
+                // TODO: maybe just stored fields?  they compress...
+                payloadsDV = MultiDocValues.GetBinaryValues(searcher.IndexReader, "payloads");
+            }
+
+            previousDoc = fd.Doc;
+            textDV.AdvanceExact(fd.Doc);
             BytesRef term = textDV.BinaryValue;
             string text = term.Utf8ToString();
             long score = (long)fd.Fields.GetValue(0);
 
-            // This will just be null if app didn't pass payloads to build():
-            // TODO: maybe just stored fields?  they compress...
-            BinaryDocValues payloadsDV = MultiDocValues.GetBinaryValues(searcher.IndexReader, "payloads");
-
             BytesRef payload;
             if (payloadsDV != null)
             {
-                if (payloadsDV.Advance(fd.Doc) == fd.Doc)
+                if (payloadsDV.AdvanceExact(fd.Doc))
                 {
                     payload = BytesRef.DeepCopyOf(payloadsDV.BinaryValue);
                 }
@@ -826,11 +834,13 @@ public class AnalyzingInfixSuggester : Lookup, IDisposable
             ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>();
             IOffsetAttribute offsetAtt = ts.AddAttribute<IOffsetAttribute>();
             ts.Reset();
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new StringBuilder(text.Length + 16);
+            // Java makes a string of each token. Few of them match
+            HashSet<string>.AlternateLookup<ReadOnlySpan<char>> matched = matchedTokens.GetAlternateLookup<ReadOnlySpan<char>>();
             int upto = 0;
             while (ts.IncrementToken())
             {
-                string token = termAtt.ToString();
+                ReadOnlySpan<char> token = termAtt.Span;
                 int startOffset = offsetAtt.StartOffset;
                 int endOffset = offsetAtt.EndOffset;
                 if (upto < startOffset)
@@ -843,15 +853,15 @@ public class AnalyzingInfixSuggester : Lookup, IDisposable
                     continue;
                 }
 
-                if (matchedTokens.Contains(token))
+                if (matched.Contains(token))
                 {
                     // Token matches.
-                    AddWholeMatch(sb, text.SubstringFromTo(startOffset, endOffset), token);
+                    AddWholeMatch(sb, text.SubstringFromTo(startOffset, endOffset), token.ToString());
                     upto = endOffset;
                 }
                 else if (prefixToken != null && token.StartsWith(prefixToken, StringComparison.Ordinal))
                 {
-                    AddPrefixMatch(sb, text.SubstringFromTo(startOffset, endOffset), token, prefixToken);
+                    AddPrefixMatch(sb, text.SubstringFromTo(startOffset, endOffset), token.ToString(), prefixToken);
                     upto = endOffset;
                 }
             }
