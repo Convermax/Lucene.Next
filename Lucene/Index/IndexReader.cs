@@ -230,7 +230,7 @@ public abstract class IndexReader : IDisposable
     }
 
     /// <summary>
-    /// Throws AlreadyClosedException if this IndexReader or any of its child readers is closed,
+    /// Throws <see cref="ObjectDisposedException"/> if this IndexReader or any of its child readers is closed,
     /// otherwise returns.
     /// </summary>
     protected internal void EnsureOpen()

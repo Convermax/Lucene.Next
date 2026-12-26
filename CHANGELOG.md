@@ -2,6 +2,10 @@
 
 What a program notices, version by version. Until 11.0.0 names and the format of the index may still change; when they do, it says so here.
 
+## 11.0.0-beta.3 (not published yet)
+
+- `Lucene.Store.AlreadyClosedException` is gone. Nothing ever threw it: whatever is used after it was closed throws .NET's `ObjectDisposedException`.
+
 ## 11.0.0-beta.2 (2026-12-26)
 
 **Most names are new.** The library now has the names of .NET, so a program that uses beta.1 does not compile without changes. The usual ones:
@@ -44,7 +48,7 @@ Repaired:
 - Sloppy phrases with a repeated word had a wrong score in some documents ([Java #13520](https://github.com/apache/lucene/issues/13520)).
 - Quantized vectors took the corrective terms of another vector ([Java #17076](https://github.com/apache/lucene/issues/17076), [#17167](https://github.com/apache/lucene/issues/17167)), and merging a graph with several threads linked the wrong nodes ([#17106](https://github.com/apache/lucene/issues/17106)).
 - A damaged file ends in an error, not in gigabytes of memory or a wrong answer ([Java #16500](https://github.com/apache/lucene/issues/16500), [#16791](https://github.com/apache/lucene/issues/16791), [#17171](https://github.com/apache/lucene/issues/17171)).
-- Closing an index during a search for vectors ends in `AlreadyClosedException`.
+- Closing an index during a search for vectors ends in an `ObjectDisposedException`, as every other use of something closed does, and not in a `NullReferenceException`.
 
 ## 11.0.0-beta.1 (2026-12-24)
 

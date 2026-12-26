@@ -577,7 +577,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
     }
 
     /// <summary>
-    /// Make sure directory throws AlreadyClosedException if you try to createOutput after closing.
+    /// Make sure directory throws ObjectDisposedException if you try to createOutput after closing.
     /// </summary>
     public virtual void TestDetectClose()
     {

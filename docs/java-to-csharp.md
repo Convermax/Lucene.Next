@@ -29,6 +29,7 @@ How Java became C# here, where the translation goes wrong, and what is different
 | `ClassLoader`, `Optional<T>`, `Duration` or `(long, TimeUnit)`, `CompletableFuture<Void>`, `Stream<T>`, `Enumeration<T>`, where a program sees them | `Assembly`; `T?` for a value, or an object that its comment says may be `null`; `TimeSpan`; `Task`; `IEnumerable<T>`; `IEnumerator<T>`. `Executor`, `ExecutorService` and what belongs to them stay. Modules have no counterpart |
 | `System`, `Arrays`, `Number`, `BitSet`, `PriorityQueue` and `Random` of `java.util`, where another class has the name | `JavaSystem`, `Arrays`, `Number`, `JavaBitSet`, `JavaPriorityQueue`, `JavaRandom`; `Support.Semaphore` |
 | `System.getProperty("tests.locale")` | The environment variable of the same name, dots included |
+| `AlreadyClosedException` | .NET's `ObjectDisposedException`, wherever something is used that is closed. There is no class of the Java name |
 
 ## Where the translation goes wrong
 

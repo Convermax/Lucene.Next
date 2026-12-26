@@ -82,7 +82,7 @@ namespace Lucene.Index;
 /// <b>NOTE</b>: if you hit an Error, or disaster strikes during a checkpoint then IndexWriter
 /// will close itself. This is a defensive measure in case any internal state (buffered documents,
 /// deletions, reference counts) were corrupted. Any subsequent calls will throw an
-/// AlreadyClosedException.
+/// <see cref="ObjectDisposedException"/>.
 /// </para>
 /// <para>
 /// <b>NOTE</b>: <see cref="IndexWriter"/> instances are completely thread safe, meaning multiple

@@ -289,7 +289,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </para>
     /// <para>
     /// <b>NOTE</b>: Once the writer is closed, any outstanding readers may continue to be used.
-    /// However, if you attempt to reopen any of those readers, you'll hit an <c>lucene.store.AlreadyClosedException</c>.
+    /// However, if you attempt to reopen any of those readers, you'll hit an <see cref="ObjectDisposedException"/>.
     /// </para>
     /// </summary>
     /// <returns>DirectoryReader that covers entire index plus all changes made so far by this
@@ -336,7 +336,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </para>
     /// <para>
     /// <b>NOTE</b>: Once the writer is closed, any outstanding readers may continue to be used.
-    /// However, if you attempt to reopen any of those readers, you'll hit an <c>Lucene.store.AlreadyClosedException</c>.
+    /// However, if you attempt to reopen any of those readers, you'll hit an <see cref="ObjectDisposedException"/>.
     /// </para>
     /// </summary>
     /// <returns>DirectoryReader that covers entire index plus all changes made so far by this

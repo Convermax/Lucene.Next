@@ -64,7 +64,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         // when calling commit(), if the writer is asynchronously closed
                         // by a fatal tragedy (e.g. from disk-full-on-merge with CMS),
-                        // then we may receive either AlreadyClosedException OR IllegalStateException,
+                        // then we may receive either ObjectDisposedException OR InvalidOperationException,
                         // depending on when it happens.
                         writer.Commit();
                         indexExists = true;
