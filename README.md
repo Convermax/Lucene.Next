@@ -118,22 +118,22 @@ All three indexed the same 200,000 made-up products and were asked for the same 
 | --- | ---: | ---: | ---: |
 | Indexing a document | 22 | 16 | 22 |
 | Merging, per document | 3.6 | 2.2 | 7.2 |
-| A rare word | 2.8 | 2.6 | 5.4 |
-| A frequent word | 50 | 34 | 345 |
-| Three words, all required | 45 | 33 | 174 |
-| Five words, any of them | 104 | 87 | 1,012 |
-| A phrase | 426 | 233 | 729 |
-| Words that start with a text | 555 | 488 | 3,184 |
-| A word with a typo | 76 | 57 | 120 |
+| A rare word | 2.6 | 2.4 | 5.4 |
+| A frequent word | 49 | 34 | 345 |
+| Three words, all required | 44 | 33 | 174 |
+| Five words, any of them | 99 | 82 | 1,012 |
+| A phrase | 393 | 232 | 729 |
+| Words that start with a text | 507 | 443 | 3,184 |
+| A word with a typo | 74 | 52 | 120 |
 | A price range | 16 | 12 | 60 |
 | A frequent word within a price range | 220 | 120 | 619 |
-| A frequent word, sorted by price | 57 | 49 | 1,448 |
+| A frequent word, sorted by price | 57 | 46 | 1,448 |
 | A frequent word, sorted by brand | 249 | 97 | 1,331 |
-| Counting what two words match | 40 | 35 | 548 |
-| A price range without an index on it | 50 | 4.5 | 2,726 |
+| Counting what two words match | 39 | 34 | 548 |
+| A price range without an index on it | 49 | 4.3 | 2,726 |
 | The hits of a frequent word, counted by brand and category | 791 | 272 | 1,656 |
-| ... counted by five price ranges | 647 | 127 | 2,554 |
-| Loading twenty stored documents | 241 | 141 | 495 |
+| ... counted by five price ranges | 647 | 124 | 2,554 |
+| Loading twenty stored documents | 239 | 132 | 495 |
 | The twenty nearest vectors | 20 | 20 | n/a |
 
 Lucene.Next is what will be 11.0.0-beta.3; beta.2 was still slower than Java at most searches. Java Lucene is the commit that it mirrors, on Java 25. Lucene.NET is 4.8.0-beta00018, with `MMapDirectory` or `NIOFSDirectory`, whichever is faster. Both .NET libraries ran on .NET 11.

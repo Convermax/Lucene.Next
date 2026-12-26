@@ -6,15 +6,14 @@ Updated 2026-12-26.
 | --- | --- |
 | Mirrors Java at | `02ea8d1dd88` of `branch_11x`, 2026-12-22 (before 11.0), with 22 changes ahead of it |
 | Runs on | `net11.0` |
-| Tests | 14,315 of 14,791 pass on Linux, 14,308 on Windows, none fails, the rest are skipped (12 projects). At night 3,609 pass, none fails. 24 of Java's 26 largest tests pass |
+| Tests | 14,568 of 15,052 pass on Linux, 14,566 on Windows, none fails, the rest are skipped (13 projects). At night 3,623 pass, none fails. 24 of Java's 26 largest tests pass |
 | `query-check`, 12 seeds, on Windows and Linux | 10,405 of 10,405 |
-| Against Java's own Lucene | Each reads the index of the other: same terms, values, hits, facet counts, highlighted passages, `MemoryIndex` scores, joins, groups, completion postings and suggestions, 1,505 lines ([../testing.md](../testing.md)) |
+| Against Java's own Lucene | Each reads the index of the other: same terms, values, hits, facet counts, highlighted passages, `MemoryIndex` scores, joins, groups, completion postings and suggestions, 1,505 lines. What the query parsers and all analyzers, tokenizers and filters make of random texts is the same too, 51,000 lines ([../testing.md](../testing.md)) |
 | Published | `Lucene.Next` 11.0.0-beta.2, on 2026-12-26 |
 
 ## What the build leaves out
 
 - `Lucene.QueryParser`: `CorePlusExtensionsParser` and `FuzzyLikeThisQueryBuilder`, which need Java's `sandbox`. The flexible and the XML parser are in since 2026-12-25.
-- `Lucene.Analysis`: `DateRecognizerFilter`, one Hunspell decoder.
 - `Lucene.Misc`: `DirectIODirectory`, `RAFDirectory`.
 - `Lucene`: Java's Panama and native classes, replaced by `Simd*.cs`; of those that compare vectors in a mapped file the ones for bytes; lock stress tools.
 
@@ -22,21 +21,22 @@ Whole modules that are not ported: [README.md](README.md), "Not ported".
 
 ## Tests
 
-On 2026-12-26 at `44b4d4393`, with `run-tests.mjs`, none failed. On Linux:
+On 2026-12-26 at `35a8aace9`, with `run-tests.mjs`, on Linux:
 
 | Project | Tests | Pass | Skipped |
 | --- | --- | --- | --- |
-| `Lucene.Tests` | 9,071 | 8,762 | 309 |
-| `Lucene.Tests.Analysis` | 1,975 | 1,933 | 42 |
-| `Lucene.Tests.Codecs` | 703 | 625 | 78 |
+| `Lucene.Tests` | 9,072 | 8,762 | 310 |
+| `Lucene.Tests.Analysis` | 1,993 | 1,951 | 42 |
 | `Lucene.Tests.Highlighter` | 730 | 730 | 0 |
+| `Lucene.Tests.Codecs` | 703 | 625 | 78 |
 | `Lucene.Tests.TestFramework` | 554 | 529 | 25 |
 | `Lucene.Tests.Queries` | 538 | 533 | 5 |
-| `Lucene.Tests.QueryParser` | 506 | 505 | 1 |
+| `Lucene.Tests.QueryParser` | 510 | 509 | 1 |
 | `Lucene.Tests.Facet` | 316 | 310 | 6 |
+| `Lucene.Tests.Suggest` | 237 | 230 | 7 |
 | `Lucene.Tests.Misc` | 191 | 184 | 7 |
 | `Lucene.Tests.Join` | 109 | 106 | 3 |
-| `Lucene.Tests.Grouping` | 56 | 56 | 0 |
+| `Lucene.Tests.Grouping` | 57 | 57 | 0 |
 | `Lucene.Tests.Memory` | 42 | 42 | 0 |
 
 Two tests fail now and then, and will:
@@ -44,9 +44,9 @@ Two tests fail now and then, and will:
 - `TestIndexWriter.TestThreadInterruptDeadlock`, in every second or third run. .NET interrupts a thread that waits for a `lock`, Java never does. See [../java-to-csharp.md](../java-to-csharp.md), "Different on purpose".
 - `TestShapeDocValues.TestLatLonPolygonCentroid`, once in many runs, with "at least three non-collinear points required". Java's test takes any polygon that it draws, also one whose points lie on a line. The test beside it leaves those out.
 
-Of the skipped tests 310 run only at night and 26 are Java's monsters. 25 need the Thai dictionary of the JDK. The rest Java skips too: [../testing.md](../testing.md), "What is skipped". Tests that start a JVM are left out of the build; `writer-check startup` does what one of them is for. In December 2026 we looked for tests of Java that never ran here: `tools/port/find-lost-tests.cs`.
+Of the skipped tests 311 run only at night and 26 are Java's monsters. 25 need the Thai dictionary of the JDK. The rest Java skips too: [../testing.md](../testing.md), "What is skipped". Tests that start a JVM are left out of the build; `writer-check startup` does what one of them is for. In December 2026 we looked for tests of Java that never ran here: `tools/port/find-lost-tests.cs`.
 
-**The nightly tests** ran on 2026-12-26 at `471cc9c26` on Linux, after postings, scoring and merging had been rewritten: 142 classes, 3,588 tests passed, none failed. The two classes of join came later: 21 passed.
+**The nightly tests** ran on 2026-12-26 at `53f5657ce` on Linux, after postings, scoring and merging had been rewritten: 145 classes, 3,623 tests passed, none failed.
 
 **Java's monsters:** 24 of 26 pass, among them two billion documents, terms, points and values, and stored fields of more than 4 GB. `TestLucene90LiveDocsFormat.TestOverflow` and `Test2BDocs` had failed through two faults of Java's own, which are repaired here ([README.md](README.md), "Faults elsewhere"). Two we could not run: `Test4BBKDPoints.Test2D` needs more than 145 GB of disk, `TestSimpleTextLiveDocsFormat.TestOverflow` more than 12 GB of memory.
 
@@ -58,57 +58,63 @@ The library is made for `MMapDirectory`. [../performance.md](../performance.md) 
 
 ### Side by side with Java and Lucene.NET 4.8
 
-All with the same 200,000 made-up products, in turn on one core of a Linux server. Java 25 with its vector module, the others on .NET 11.0.1. Java and this library share an index, in `MMapDirectory`: 2026-12-26, the best of five runs. Lucene.NET has its own, scores with BM25 too, and leaves out no words: 2026-12-25, the best of three. It is 4.8.0-beta00018 of June 2026, and in the last column its sources of 10 December 2026, `f629f54f4`, which read mapped files in a new way and are not released. Lucene.NET and this library give the same number of hits for each search, and the same first twenty where a field decides the order. Microseconds:
+All with the same 200,000 made-up products, in turn on one core of a Linux server. Java 25 with its vector module, the others on .NET 11.0.1. Java and this library share an index, in `MMapDirectory`: 2026-12-26, the best of five runs or more. Lucene.NET has its own, scores with BM25 too, and leaves out no words: 2026-12-25, the best of three. It is 4.8.0-beta00018 of June 2026, and in the last column its sources of 10 December 2026, `f629f54f4`, which read mapped files in a new way and are not released. Lucene.NET and this library give the same number of hits for each search, and the same first twenty where a field decides the order. Microseconds:
 
 | | Java | Here | 4.8, `MMapDirectory` | 4.8, `NIOFSDirectory` | Its sources of December |
 | --- | --- | --- | --- | --- | --- |
 | Indexing a document | 22 | 16 | 23 | 22 | 21 |
 | Merging, per document | 3.6 | 2.2 | 7.3 | 7.2 | 7.0 |
-| A rare word | 2.8 | 2.6 | 5.4 | 8.5 | 4.1 |
-| A frequent word | 50 | 34 | 345 | 423 | 327 |
-| Three words, all required | 45 | 33 | 174 | 305 | 129 |
-| Five words, any of them | 104 | 87 | 1,012 | 1,045 | 859 |
-| A phrase | 426 | 233 | 729 | 908 | 604 |
-| Words that start with a text | 555 | 488 | 3,184 | 3,338 | 2,287 |
-| A word with a typo | 76 | 57 | 120 | 227 | 106 |
+| A rare word | 2.6 | 2.4 | 5.4 | 8.5 | 4.1 |
+| A frequent word | 49 | 34 | 345 | 423 | 327 |
+| Three words, all required | 44 | 33 | 174 | 305 | 129 |
+| Five words, any of them | 99 | 82 | 1,012 | 1,045 | 859 |
+| A phrase | 393 | 232 | 729 | 908 | 604 |
+| Words that start with a text | 507 | 443 | 3,184 | 3,338 | 2,287 |
+| A word with a typo | 74 | 52 | 120 | 227 | 106 |
 | A price range | 16 | 12 | 60 | 87 | 49 |
 | A frequent word within a price range | 220 | 120 | 619 | 804 | 558 |
-| A frequent word, sorted by price | 57 | 49 | 1,448 | 1,579 | 708 |
+| A frequent word, sorted by price | 57 | 46 | 1,448 | 1,579 | 708 |
+| ... in an index that is sorted by price itself | 6.1 | 3.0 | n/a | n/a | n/a |
 | A frequent word, sorted by brand | 249 | 97 | 1,331 | 1,486 | 699 |
-| Counting what two words match | 40 | 35 | 548 | 665 | 478 |
-| A price range without an index on it | 50 | 4.5 | 5,216 | 2,726 | 2,113 |
-| Loading twenty stored documents | 241 | 141 | 634 | 495 | 324 |
+| Counting what two words match | 39 | 34 | 548 | 665 | 478 |
+| Counting what one word matches | 0.7 | 0.9 | | | |
+| A price range without an index on it | 49 | 4.3 | 5,216 | 2,726 | 2,113 |
+| Loading twenty stored documents | 239 | 132 | 634 | 495 | 324 |
 | The hits of a frequent word, counted by brand and category | 791 | 272 | 1,656 | 2,857 | |
-| ... counted by five price ranges | 647 | 127 | 3,142 | 2,554 | |
+| ... counted by five price ranges | 647 | 124 | 3,142 | 2,554 | |
 | ... by brand and category without a taxonomy | 804 | 271 | 2,805 | 2,648 | |
 | Choosing a category, with the counts of the others beside it | 1,525 | 1,094 | 2,047 | 4,400 | |
 | Two passages each out of twenty texts of 350 words, analyzed again | 1,085 | 583 | | | |
 | ... with the offsets in the postings | 769 | 317 | | | |
-| Joining: the best twenty of 40,000 documents, by a frequent word in their children | 113 | 65 | | | |
-| The hits of a frequent word, the best of each of twenty brands | 1,097 | 1,227 | | | |
+| Completing the first three letters of a frequent word, ten suggestions | 83 | 59 | | | |
+| ... from anywhere in the text (`AnalyzingInfixSuggester`) | 26 | 22 | | | |
+| Joining: the best twenty of 40,000 documents, by a frequent word in their children | 111 | 65 | | | |
+| The hits of a frequent word, the best of each of twenty brands | 1,097 | 751 | | | |
 | The twenty nearest vectors | 20 | 20 | n/a | n/a | n/a |
 | All documents | 436 | 0.6 | 876 | 867 | 876 |
 | Two frequent words, both required | 115 | 88 | 614 | 732 | 545 |
 | A frequent and a rare word, both required | 7.8 | 8.4 | 41 | 112 | 27 |
-| Two frequent words, either of them | 125 | 101 | 930 | 956 | 785 |
-| A phrase with up to three words between | 564 | 436 | 922 | 1,199 | 830 |
-| Each match with its score: a frequent word | 202 | 172 | 366 | 440 | 340 |
-| ... two words, both required | 202 | 146 | 612 | 726 | 537 |
-| ... five words, any of them | 1,316 | 1,229 | 1,776 | 1,911 | 1,718 |
-| ... a phrase | 402 | 273 | 725 | 899 | 596 |
-| ... all documents, with a word as the filter | 213 | 130 | 366 | 440 | 339 |
-| ... words that start with a text | 4,445 | 4,154 | 2,868 | 2,983 | 1,933 |
-| ... the same with `ConstantScoreRewrite` | 1,255 | 952 | 2,876 | 2,976 | 1,924 |
-| Every number of a field | 158 | 211 | 4,416 | 1,994 | 1,504 |
-| Every text of a field, by its number | 119 | 210 | 3,879 | 1,750 | 1,527 |
-| Every position of a frequent word | 311 | 325 | 298 | 439 | 236 |
-| Every fifth document of a frequent word | 67 | 65 | 163 | 219 | 132 |
-| A term vector | 13 | 11 | 14 | 19 | 11 |
-| Taking a page of 150 words apart | 5.2 | 4.8 | 6.0 | 6.1 | 6.3 |
+| Two frequent words, either of them | 120 | 96 | 930 | 956 | 785 |
+| A phrase with up to three words between | 524 | 430 | 922 | 1,199 | 830 |
+| Each match with its score: a frequent word | 198 | 172 | 366 | 440 | 340 |
+| ... two words, both required | 193 | 138 | 612 | 726 | 537 |
+| ... five words, any of them | 1,305 | 1,191 | 1,776 | 1,911 | 1,718 |
+| ... a phrase | 401 | 211 | 725 | 899 | 596 |
+| ... all documents, with a word as the filter | 208 | 130 | 366 | 440 | 339 |
+| ... words that start with a text | 4,445 | 4,126 | 2,868 | 2,983 | 1,933 |
+| ... the same with `ConstantScoreRewrite` | 1,248 | 949 | 2,876 | 2,976 | 1,924 |
+| Every number of a field | 157 | 209 | 4,416 | 1,994 | 1,504 |
+| Every text of a field, by its number | 119 | 208 | 3,879 | 1,750 | 1,527 |
+| Every position of a frequent word | 308 | 317 | 298 | 439 | 236 |
+| Every fifth document of a frequent word | 66 | 65 | 163 | 219 | 132 |
+| A term vector | 12 | 9.9 | 14 | 19 | 11 |
+| Taking a page of 150 words apart | 5.1 | 4.8 | 6.0 | 6.1 | 6.3 |
+| Taking a query of three words and a phrase apart | 2.8 | 4.3 | 8.4 | 8.4 | |
 | Indexing a document, where the index is sorted by price | 19 | 16 | n/a | n/a | n/a |
 | Merging such an index, per document | 29 | 9.8 | n/a | n/a | n/a |
 
-- **Four rows are left where Java is faster:** a frequent word with a rare one, grouping, and the two that walk over every value of a field. A step of such a walk waits until the processor can read back the document it has just written down, and HotSpot keeps that in a register ([../performance.md](../performance.md), "Tried").
+- **Six rows are left where Java is faster.** Two of them walk over every value of a field: a step of such a walk waits until the processor can read back the document it has just written down, and HotSpot keeps that in a register ([../performance.md](../performance.md), "Tried"). Taking a query apart takes a microsecond and a half more, which many small objects share. A frequent word with a rare one, every position of a word, and counting one word are behind by 3 to 10 percent, or a fifth of a microsecond.
+- **An index that is sorted itself** answers a search in its own order from its first documents. Java ends such a search with an exception, we ask the collector after each window.
 - **Indexing is without vectors here,** which 4.8 does not have. With them, one product in eight with 96 floats, a product takes 34 µs, in Java 39.
 - **Merging a sorted index** takes its documents one by one, and more than half of the time went into term vectors. Java decodes a block of up to 128 documents anew for each of them, we do it once.
 - **4.8 looks at every match and counts them all.** Since then Lucene skips what cannot get among the best twenty, and stops counting at 1,000. "All documents" takes less than a microsecond here, because hits of equal score are not collected once there are twenty.

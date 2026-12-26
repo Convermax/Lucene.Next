@@ -1,6 +1,6 @@
 # Releasing the package
 
-`Lucene.Next` is one package with nine assemblies: `Lucene`, `Lucene.Support` (`Dummy` up to beta.1), `Snowball` and `Lucene.Analysis`, `.Codecs`, `.Extensions`, `.Misc`, `.Queries`, `.QueryParser`. Of the documentation only `README.md` goes with it.
+`Lucene.Next` is one package with all libraries: `Lucene`, `Lucene.Support` (`Dummy` up to beta.1), `Snowball` and `Lucene.Analysis`, `.Codecs`, `.Extensions`, `.Facet`, `.Grouping`, `.Highlighter`, `.Join`, `.Memory`, `.Misc`, `.Queries`, `.QueryParser`, `.Suggest`. Of the documentation only `README.md` goes with it.
 
 **Publishing is the maintainers' decision.** Everything before it can be done and checked on your machine.
 
@@ -12,7 +12,7 @@
 
 ## How the package is made
 
-`Lucene.Next/Lucene.Next.csproj` bundles the nine libraries, with their documentation and symbols, into one package. A library that is missing, or a package that one of them uses and the project does not list, is a build error. The version is given when packing and not kept in the tree, so an ordinary build says 1.0.0 and cannot be taken for a release.
+`Lucene.Next/Lucene.Next.csproj` bundles the libraries that it refers to, with their documentation and symbols, into one package. A library that is missing, or a package that one of them uses and the project does not list, is a build error. The version is given when packing and not kept in the tree, so an ordinary build says 1.0.0 and cannot be taken for a release.
 
 The workflow takes the version and refuses one that is no beta of 11.0.0. When Java releases 11.0, that line in `nuget-publish.yml` changes with it.
 
@@ -26,7 +26,7 @@ FEED=C:/temp/lucene-feed
 V=11.0.0-beta.3
 ```
 
-**1. Be ready.** Everything for the release is committed, [CHANGELOG.md](../CHANGELOG.md) has the version with today's date, and the gate and the seven test projects pass on Windows and Linux ([testing.md](testing.md)).
+**1. Be ready.** Everything for the release is committed, [CHANGELOG.md](../CHANGELOG.md) has the version with today's date, and the gate and all test projects pass on Windows and Linux ([testing.md](testing.md)).
 
 **2. Make the package.**
 
