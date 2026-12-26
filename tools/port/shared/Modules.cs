@@ -3,8 +3,9 @@ static class Modules
 {
     public static readonly OrderedDictionary<string, string> Projects = new()
     {
-        ["core"] = "Lucene", ["codecs"] = "Lucene.Codecs", ["misc"] = "Lucene.Misc", ["queries"] = "Lucene.Queries",
-        ["queryparser"] = "Lucene.QueryParser", ["analysis/common"] = "Lucene.Analysis", ["test-framework"] = "Lucene.TestFramework",
+        ["core"] = "Lucene", ["codecs"] = "Lucene.Codecs", ["facet"] = "Lucene.Facet", ["misc"] = "Lucene.Misc",
+        ["queries"] = "Lucene.Queries", ["queryparser"] = "Lucene.QueryParser", ["analysis/common"] = "Lucene.Analysis",
+        ["test-framework"] = "Lucene.TestFramework",
     };
 
     /// <summary>
@@ -15,10 +16,12 @@ static class Modules
     {
         ["bitvectors"] = "BitVectors", ["blockterms"] = "BlockTerms", ["blocktree"] = "BlockTree", ["blocktreeords"] = "BlockTreeOrds",
         ["charfilter"] = "CharFilters", ["charstream"] = "CharStreams", ["cheapbastard"] = "CheapBastard", ["column"] = "Columns", ["commongrams"] = "CommonGrams",
-        ["document"] = "Documents", ["docvalues"] = "DocValues", ["intervalfn"] = "IntervalFn", ["minhash"] = "MinHash", ["mockfile"] = "MockFile", ["mockrandom"] = "MockRandom",
-        ["ngram"] = "NGram", ["perfield"] = "PerField", ["queryparser"] = "QueryParsers", ["ramonly"] = "RamOnly", ["sharedterms"] = "SharedTerms",
-        ["simpletext"] = "SimpleText", ["tokenattributes"] = "TokenAttributes", ["uniformsplit"] = "UniformSplit", ["valuesource"] = "ValueSources",
-        ["word2vec"] = "Word2Vec",
+        ["directory"] = "Directories", ["document"] = "Documents", ["docvalues"] = "DocValues", ["facetset"] = "FacetSets", ["intervalfn"] = "IntervalFn",
+        ["minhash"] = "MinHash", ["mockfile"] = "MockFile", ["mockrandom"] = "MockRandom",
+        ["ngram"] = "NGram", ["perfield"] = "PerField", ["queryparser"] = "QueryParsers", ["ramonly"] = "RamOnly", ["range"] = "Ranges",
+        ["rangeonrange"] = "RangeOnRange", ["sharedterms"] = "SharedTerms", ["simpletext"] = "SimpleText", ["sortedset"] = "SortedSet",
+        ["tokenattributes"] = "TokenAttributes", ["uniformsplit"] = "UniformSplit", ["valuesource"] = "ValueSources",
+        ["word2vec"] = "Word2Vec", ["writercache"] = "WriterCache",
     };
 
     /// <summary>Our namespace and folder for a package of Java, both without what is around them.</summary>

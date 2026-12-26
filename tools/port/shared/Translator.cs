@@ -669,7 +669,7 @@ sealed partial class Translator
         ["IOConsumer"] = "accept", ["IOIntConsumer"] = "accept", ["LongConsumer"] = "accept", ["Predicate"] = "test", ["BiPredicate"] = "test",
         ["IntPredicate"] = "test", ["LongPredicate"] = "test", ["LongSupplier"] = "getAsLong", ["ToIntFunction"] = "applyAsInt",
         ["ToLongFunction"] = "applyAsLong", ["ToDoubleFunction"] = "applyAsDouble", ["IntToLongFunction"] = "applyAsLong",
-        ["DoubleToLongFunction"] = "applyAsLong", ["AttributeReflector"] = "reflect",
+        ["DoubleToLongFunction"] = "applyAsLong", ["LongToDoubleFunction"] = "applyAsDouble", ["AttributeReflector"] = "reflect",
     };
 
     private static Dictionary<string, string> MakeTypeNames()
@@ -698,7 +698,8 @@ sealed partial class Translator
             ["NumberFormatException"] = "FormatException",
             ["Runnable"] = "Action", ["Callable"] = "Func", ["IntPredicate"] = "Func<int, bool>",
             ["LongPredicate"] = "Func<long, bool>", ["LongConsumer"] = "Action<long>", ["LongSupplier"] = "Func<long>",
-            ["DoubleToLongFunction"] = "Func<double, long>", ["ClassLoader"] = "Assembly",
+            ["DoubleToLongFunction"] = "Func<double, long>", ["LongToDoubleFunction"] = "Func<long, double>",
+            ["Comparable"] = "IComparable", ["ClassLoader"] = "Assembly",
             ["Duration"] = "TimeSpan", ["Enumeration"] = "IEnumerator",
             ["Executor"] = "TaskScheduler", ["ExecutorService"] = "TaskScheduler",
             ["Future"] = "Task", ["CompletableFuture"] = "Task",
@@ -989,6 +990,33 @@ sealed partial class Translator
                 t.RemoveAt(i - 1);
                 (i, open, close, value) = (i - 1, open - 1, close - 1, false);
             }
+            else if (value && HasBlock() && t[i - 1].Text == "=" && t[close + 1].Text == ";" && i >= 2 && t[i - 2].Kind == Kind.Name
+                && PrevCode(t, i - 2) is var prev && (prev < 0 || t[prev].Text is ";" or "{" or "}"))
+            {
+                // target = switch (x) { case A -> { ..; yield y; } }: a statement assigning target in each arm
+                Token lhs = t[i - 2];
+                for (int n = 0; n < arms.Count; n++)
+                {
+                    var (label, body) = arms[n];
+                    if (body[0].Text == "{")
+                    {
+                        for (int k = body.Count - 1; k >= 0; k--)
+                        {
+                            if (body[k] is { Text: "yield", Kind: Kind.Name })
+                                body.Splice(k, k + 1, [TokenList.Name(lhs.Text, body[k].First, body[k].Blank), TokenList.Operator("=")]);
+                        }
+                    }
+                    else if (body[0].Text != "throw")
+                    {
+                        arms[n] = (label, [TokenList.Name(lhs.Text, body[0].First, body[0].Blank), TokenList.Operator("="), .. body]);
+                    }
+                }
+
+                t.RemoveAt(close + 1);
+                (t[i].First, t[i].Blank) = (lhs.First, lhs.Blank);
+                t.RemoveRange(i - 2, 2);
+                (i, open, close, value) = (i - 2, open - 2, close - 2, false);
+            }
 
             if (value && HasBlock()) continue;
             List<Token> cases = [.. arms.SelectMany(arm => value ? ExpressionArm(arm.Label, arm.Body) : StatementArm(arm.Label, arm.Body))];
@@ -1012,6 +1040,16 @@ sealed partial class Translator
             t.Splice(i, close + 1, [.. t.Between(i + 1, open), TokenList.Name("switch"), brace, .. cases.Between(0, -1), TokenList.Operator("}")]);
             (t[i].First, t[i].Blank) = (first, blank);
         }
+    }
+
+    private static int PrevCode(List<Token> t, int before)
+    {
+        for (int k = before - 1; k >= 0; k--)
+        {
+            if (!t[k].IsComment()) return k;
+        }
+
+        return -1;
     }
 
     /// <summary>The labels and bodies between the braces of a switch, null where it has no arrows.</summary>
@@ -1185,7 +1223,7 @@ sealed partial class Translator
                 if (t[k - 1].Text == ")")
                 {
                     string written = string.Concat(t.Between(i, k).Select(y => y.Text == "," ? ", " : y.Text));
-                    arguments = written[Math.Min(written.Length, name.Length + 1)..].Replace("{", "").Replace("}", "");
+                    arguments = Regex.Replace(written[Math.Min(written.Length, name.Length + 1)..].Replace("{", "").Replace("}", ""), @"(?<=[(,]\s*)(\w+)\s*=", "$1: ");
                 }
 
                 Emit(Kind.Raw, "[" + name + arguments + "]", x);
@@ -2163,10 +2201,20 @@ sealed partial class Translator
             }
             if (target.Kind == Kind.Name && char.IsUpper(target.Text[0]))
             {
+                void PopQualified()
+                {
+                    output.RemoveAt(output.Count - 1);
+                    while (output.Count >= 2 && output[^1].Text == "." && output[^2].Kind == Kind.Name)
+                    {
+                        output.RemoveAt(output.Count - 1);
+                        output.RemoveAt(output.Count - 1);
+                    }
+                }
+
                 CallMatch? mr = translator.Library?.ResolveCall(target.Text, javaMember, 0, translator.hints);
                 if (mr is { Kind: CallKind.Property })
                 {
-                    output.RemoveAt(output.Count - 1);
+                    PopQualified();
                     Word("x", x);
                     Sign("=>");
                     Word("x");
@@ -2177,7 +2225,7 @@ sealed partial class Translator
 
                 if (InstanceMethod.IsMatch(javaMember) || mr is { Kind: CallKind.Method })
                 {
-                    output.RemoveAt(output.Count - 1);
+                    PopQualified();
                     Word("x", x);
                     Sign("=>");
                     Word("x");

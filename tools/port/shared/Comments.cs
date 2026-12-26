@@ -22,7 +22,7 @@ static partial class Comments
         ["Supplier"] = "Func", ["Function"] = "Func", ["BiFunction"] = "Func", ["Consumer"] = "Action", ["BiConsumer"] = "Action", ["Predicate"] = "Predicate",
         ["Runnable"] = "Action", ["Callable"] = "Func", ["IntFunction"] = "Func", ["UnaryOperator"] = "Func", ["BiPredicate"] = "Func",
         ["IntPredicate"] = "Func", ["LongPredicate"] = "Func", ["LongConsumer"] = "Action", ["LongSupplier"] = "Func",
-        ["ToLongFunction"] = "Func", ["DoubleToLongFunction"] = "Func", ["ClassLoader"] = "Assembly", ["Duration"] = "TimeSpan", ["Enumeration"] = "IEnumerator",
+        ["ToLongFunction"] = "Func", ["DoubleToLongFunction"] = "Func", ["LongToDoubleFunction"] = "Func", ["ClassLoader"] = "Assembly", ["Duration"] = "TimeSpan", ["Enumeration"] = "IEnumerator",
         ["Executor"] = "TaskScheduler", ["ExecutorService"] = "TaskScheduler",
         ["Future"] = "Task", ["CompletableFuture"] = "Task",
         ["RejectedExecutionException"] = "TaskSchedulerException",

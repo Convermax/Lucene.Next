@@ -50,7 +50,7 @@ sealed partial class Twins
         string name = $"{Path.GetFileNameWithoutExtension(path)}.cs";
         if (ofProject.MaxBy(Shared) is { } near && Shared(near) > 0) return ($"{near[..near.LastIndexOf('/')]}/{name}", Space(near)!, near);
         string space = string.Join('.', [Modules.Projects[module].Replace("TestFramework", "Tests").Replace("QueryParser", "QueryParsers"), .. below]);
-        return (string.Join('/', [project, .. below, name]), space, ofProject[0]);
+        return (string.Join('/', [project, .. below, name]), space, ofProject.Length > 0 ? ofProject[0] : "");
     }
 
     /// <summary>The namespace of a file of ours.</summary>
