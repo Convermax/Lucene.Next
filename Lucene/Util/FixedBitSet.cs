@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Runtime.Intrinsics;
 using Lucene.Search;
 
 namespace Lucene.Util;
@@ -224,13 +225,7 @@ public sealed class FixedBitSet : BitSet, IBits
     public override int Cardinality()
     {
         // Depends on the ghost bits being clear!
-        long tot = 0;
-        for (int i = 0; i < numWords; ++i)
-        {
-            tot += LongUtils.BitCount(bits[i]);
-        }
-
-        return checked((int)tot);
+        return checked((int)BitCount(bits.AsSpan(0, numWords)));
     }
 
     /// <summary>
@@ -257,10 +252,7 @@ public sealed class FixedBitSet : BitSet, IBits
                 throw new InvalidOperationException("(from&0x3F)==0");
         }
 
-        for (int i = from >> 6, end = to >> 6; i < end; ++i)
-        {
-            cardinality += LongUtils.BitCount(bits[i]);
-        }
+        cardinality += (int)BitCount(bits.AsSpan(from >> 6, (to >> 6) - (from >> 6)));
 
         // Now handle bits between the last complete word and to
         if ((to & 0x3F) != 0)
@@ -555,6 +547,98 @@ public sealed class FixedBitSet : BitSet, IBits
         return bits & ((1L << numBits) - 1);
     }
 
+    // HotSpot makes vectors of the plain loops that Java has here, .NET does not
+
+    private interface IBitwise
+    {
+        static abstract Vector256<long> Of(Vector256<long> dest, Vector256<long> source);
+        static abstract long Of(long dest, long source);
+    }
+
+    private readonly struct BitwiseOr : IBitwise
+    {
+        public static Vector256<long> Of(Vector256<long> dest, Vector256<long> source) => dest | source;
+        public static long Of(long dest, long source) => dest | source;
+    }
+
+    private readonly struct BitwiseAnd : IBitwise
+    {
+        public static Vector256<long> Of(Vector256<long> dest, Vector256<long> source) => dest & source;
+        public static long Of(long dest, long source) => dest & source;
+    }
+
+    private readonly struct BitwiseAndNot : IBitwise
+    {
+        public static Vector256<long> Of(Vector256<long> dest, Vector256<long> source) => Vector256.AndNot(dest, source);
+        public static long Of(long dest, long source) => dest & ~source;
+    }
+
+    private readonly struct BitwiseXor : IBitwise
+    {
+        public static Vector256<long> Of(Vector256<long> dest, Vector256<long> source) => dest ^ source;
+        public static long Of(long dest, long source) => dest ^ source;
+    }
+
+    private static void Combine<T>(ReadOnlySpan<long> source, Span<long> dest)
+        where T : struct, IBitwise
+    {
+        int i = 0;
+        if (Vector256.IsHardwareAccelerated)
+        {
+            for (; i <= dest.Length - Vector256<long>.Count; i += Vector256<long>.Count)
+            {
+                T.Of(Vector256.Create((ReadOnlySpan<long>)dest.Slice(i)), Vector256.Create(source.Slice(i))).CopyTo(dest.Slice(i));
+            }
+        }
+
+        for (; i < dest.Length; i++)
+        {
+            dest[i] = T.Of(dest[i], source[i]);
+        }
+    }
+
+    /// <summary>
+    /// The words that begin <c>shift</c> bits, 1 to 63, after those of <c>source</c>, which has one more than <c>dest</c>.
+    /// </summary>
+    private static void CombineShifted<T>(ReadOnlySpan<long> source, int shift, Span<long> dest)
+        where T : struct, IBitwise
+    {
+        int i = 0;
+        if (Vector256.IsHardwareAccelerated)
+        {
+            for (; i <= dest.Length - Vector256<long>.Count; i += Vector256<long>.Count)
+            {
+                Vector256<long> words = Vector256.Create(source.Slice(i)) >>> shift | Vector256.Create(source.Slice(i + 1)) << (64 - shift);
+                T.Of(Vector256.Create((ReadOnlySpan<long>)dest.Slice(i)), words).CopyTo(dest.Slice(i));
+            }
+        }
+
+        for (; i < dest.Length; i++)
+        {
+            dest[i] = T.Of(dest[i], source[i] >>> shift | source[i + 1] << -shift);
+        }
+    }
+
+    private static long BitCount(ReadOnlySpan<long> words)
+    {
+        // the processor counts the bits of several words at a time, if the sums do not wait for each other
+        long count = 0, second = 0, third = 0, fourth = 0;
+        for (; words.Length >= 4; words = words.Slice(4))
+        {
+            count += LongUtils.BitCount(words[0]);
+            second += LongUtils.BitCount(words[1]);
+            third += LongUtils.BitCount(words[2]);
+            fourth += LongUtils.BitCount(words[3]);
+        }
+
+        foreach (long word in words)
+        {
+            count += LongUtils.BitCount(word);
+        }
+
+        return count + second + third + fourth;
+    }
+
     /// <summary>
     /// Or <c>length</c> bits starting at <c>sourceFrom</c> from <c>source</c> into <c>dest</c>
     /// starting at <c>destFrom</c>.
@@ -594,21 +678,14 @@ public sealed class FixedBitSet : BitSet, IBits
         int numFullWords = length >> 6;
         int sourceWordFrom = sourceFrom >> 6;
         int destWordFrom = destFrom >> 6;
-        // Note: these two for loops auto-vectorize
         if ((sourceFrom & 0x3F) == 0)
         {
             // sourceFrom and destFrom are both aligned with a long[]
-            for (int i = 0; i < numFullWords; ++i)
-            {
-                destBits[destWordFrom + i] |= sourceBits[sourceWordFrom + i];
-            }
+            Combine<BitwiseOr>(sourceBits.AsSpan(sourceWordFrom, numFullWords), destBits.AsSpan(destWordFrom, numFullWords));
         }
         else
         {
-            for (int i = 0; i < numFullWords; ++i)
-            {
-                destBits[destWordFrom + i] |= (sourceBits[sourceWordFrom + i] >>> sourceFrom) | (sourceBits[sourceWordFrom + i + 1] << -sourceFrom);
-            }
+            CombineShifted<BitwiseOr>(sourceBits.AsSpan(sourceWordFrom, numFullWords + 1), sourceFrom & 0x3F, destBits.AsSpan(destWordFrom, numFullWords));
         }
 
         sourceFrom += numFullWords << 6;
@@ -662,20 +739,13 @@ public sealed class FixedBitSet : BitSet, IBits
         int numFullWords = length >> 6;
         int sourceWordFrom = sourceFrom >> 6;
         int destWordFrom = destFrom >> 6;
-        // Note: these two for loops auto-vectorize
         if ((sourceFrom & 0x3F) == 0)
         {
-            for (int i = 0; i < numFullWords; ++i)
-            {
-                destBits[destWordFrom + i] &= sourceBits[sourceWordFrom + i];
-            }
+            Combine<BitwiseAnd>(sourceBits.AsSpan(sourceWordFrom, numFullWords), destBits.AsSpan(destWordFrom, numFullWords));
         }
         else
         {
-            for (int i = 0; i < numFullWords; ++i)
-            {
-                destBits[destWordFrom + i] &= (sourceBits[sourceWordFrom + i] >>> sourceFrom) | (sourceBits[sourceWordFrom + i + 1] << -sourceFrom);
-            }
+            CombineShifted<BitwiseAnd>(sourceBits.AsSpan(sourceWordFrom, numFullWords + 1), sourceFrom & 0x3F, destBits.AsSpan(destWordFrom, numFullWords));
         }
 
         sourceFrom += numFullWords << 6;
@@ -731,12 +801,8 @@ public sealed class FixedBitSet : BitSet, IBits
     {
         if (Asserts.Enabled && !(otherNumWords <= numWords))
             throw new InvalidOperationException("numWords=" + numWords + ", other.numWords=" + otherNumWords);
-        long[] thisBits = this.bits;
         int pos = Math.Min(numWords, otherNumWords);
-        while (--pos >= 0)
-        {
-            thisBits[pos] ^= otherBits[pos];
-        }
+        Combine<BitwiseXor>(otherBits.AsSpan(0, pos), bits.AsSpan(0, pos));
     }
 
     /// <summary>
@@ -767,10 +833,7 @@ public sealed class FixedBitSet : BitSet, IBits
     {
         long[] thisArr = this.bits;
         int pos = Math.Min(this.numWords, otherNumWords);
-        while (--pos >= 0)
-        {
-            thisArr[pos] &= otherArr[pos];
-        }
+        Combine<BitwiseAnd>(otherArr.AsSpan(0, pos), thisArr.AsSpan(0, pos));
 
         if (this.numWords > otherNumWords)
         {
@@ -819,11 +882,7 @@ public sealed class FixedBitSet : BitSet, IBits
     private void AndNot(int otherOffsetWords, long[] otherArr, int otherNumWords)
     {
         int pos = Math.Min(numWords - otherOffsetWords, otherNumWords);
-        long[] thisArr = this.bits;
-        while (--pos >= 0)
-        {
-            thisArr[pos + otherOffsetWords] &= ~otherArr[pos];
-        }
+        Combine<BitwiseAndNot>(otherArr.AsSpan(0, pos), bits.AsSpan(otherOffsetWords, pos));
     }
 
     /// <summary>
