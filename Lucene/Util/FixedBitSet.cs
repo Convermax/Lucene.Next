@@ -1,6 +1,9 @@
 using System.Globalization;
+using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.X86;
 using Lucene.Search;
 
 namespace Lucene.Util;
@@ -331,6 +334,96 @@ public sealed class FixedBitSet : BitSet, IBits
         {
             bits[wordIndex] |= mask << bitOffset;
             bits[wordIndex + 1] |= mask >>> (64 - bitOffset);
+        }
+    }
+
+    /// <summary>
+    /// How many bits lie together in what <see cref="SetInOrder"/> gets, at least, for it to set them by the vector: a quarter as many words.
+    /// </summary>
+    private const int PerWord = 4;
+
+    /// <summary>
+    /// Sets the bits <c>indexes[i] - offset</c>, which are in order. Java sets one after the other, and many go into the word of the one before: the
+    /// processor can only read a word again when it has been written.
+    /// </summary>
+    /// <param name="marks">room that is made when it is needed, and all zero between the calls</param>
+    internal void SetInOrder(ReadOnlySpan<int> indexes, int offset, ref byte[] marks)
+    {
+        if (indexes.IsEmpty)
+        {
+            return;
+        }
+
+        int firstWord = (indexes[0] - offset) >> 6, words = ((indexes[^1] - offset) >> 6) - firstWord + 1;
+        if (Vector256.IsHardwareAccelerated && words <= indexes.Length / PerWord && indexes.Length <= 256 && AreWithin(indexes, indexes[0], indexes[^1]))
+        {
+            SetMarked(indexes, offset + (firstWord << 6), bits.AsSpan(firstWord, words), marks ??= new byte[256 / PerWord * 64]);
+            return;
+        }
+
+        // Four parts in turn: they are in different words
+        int part = indexes.Length / 4;
+        ReadOnlySpan<int> second = indexes.Slice(part, part), third = indexes.Slice(2 * part, part), fourth = indexes.Slice(3 * part, part);
+        long[] all = bits;
+        for (int i = 0; i < second.Length; i++)
+        {
+            SetBit(all, indexes[i] - offset);
+            SetBit(all, second[i] - offset);
+            SetBit(all, third[i] - offset);
+            SetBit(all, fourth[i] - offset);
+        }
+
+        for (int i = 4 * part; i < indexes.Length; i++)
+        {
+            SetBit(all, indexes[i] - offset);
+        }
+    }
+
+    /// <summary>
+    /// They are, but in a damaged file.
+    /// </summary>
+    private static bool AreWithin(ReadOnlySpan<int> indexes, int first, int last)
+    {
+        Vector256<uint> outside = Vector256<uint>.Zero, range = Vector256.Create((uint)(last - first));
+        int i = 0;
+        for (; i <= indexes.Length - Vector256<int>.Count; i += Vector256<int>.Count)
+        {
+            outside |= Vector256.GreaterThan((Vector256.Create(indexes.Slice(i)) - Vector256.Create(first)).AsUInt32(), range);
+        }
+
+        bool within = outside == Vector256<uint>.Zero;
+        for (; i < indexes.Length; i++)
+        {
+            within &= (uint)(indexes[i] - first) <= (uint)(last - first);
+        }
+
+        return within;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void SetBit(long[] bits, int index)
+    {
+        bits[index >> 6] |= 1L << index;
+    }
+
+    /// <summary>
+    /// Each bit first gets a byte of its own, which nobody has to read before. Then a vector makes the words.
+    /// </summary>
+    private static void SetMarked(ReadOnlySpan<int> indexes, int offset, Span<long> words, byte[] marks)
+    {
+        ref byte mark = ref MemoryMarshal.GetArrayDataReference(marks);
+        foreach (int index in indexes)
+        {
+            Unsafe.Add(ref mark, (nuint)(uint)(index - offset)) = 0xFF;
+        }
+
+        for (int i = 0; i < words.Length; i++)
+        {
+            ref byte ofWord = ref Unsafe.Add(ref mark, i * 64);
+            ulong lower = Vector256.LoadUnsafe(ref ofWord).ExtractMostSignificantBits(), upper = Vector256.LoadUnsafe(ref ofWord, 32).ExtractMostSignificantBits();
+            Vector256<byte>.Zero.StoreUnsafe(ref ofWord);
+            Vector256<byte>.Zero.StoreUnsafe(ref ofWord, 32);
+            words[i] |= (long)(lower | upper << 32);
         }
     }
 
@@ -1230,6 +1323,11 @@ public sealed class FixedBitSet : BitSet, IBits
     private static int Word2Array(long word, int @base, int[] docs, int offset)
     {
         int bitCount = LongUtils.BitCount(word);
+        if (Avx2.IsSupported && bitCount >= FewBits && docs.Length - offset >= sizeof(long) * 8 + Vector256<int>.Count)
+        {
+            return Avx512Vbmi2.IsSupported ? Word2ArrayByVector(word, @base, docs, offset, bitCount) : Word2ArrayByByte((ulong)word, @base, docs, offset);
+        }
+
         if (bitCount >= 32 && docs.Length - offset > bitCount)
         {
             return DenseWord2Array(word, @base, docs, offset);
@@ -1244,6 +1342,69 @@ public sealed class FixedBitSet : BitSet, IBits
         }
 
         return offset + numBitsToCopy;
+    }
+
+    private const int FewBits = 6;
+
+    // for each byte the places of its bits
+    private static readonly byte[] PlacesOfBits = MakePlacesOfBits();
+
+    private static byte[] MakePlacesOfBits()
+    {
+        byte[] places = new byte[256 * 8];
+        for (int b = 0; b < 256; b++)
+        {
+            for (int bits = b, i = b * 8; bits != 0; bits &= bits - 1)
+            {
+                places[i++] = (byte)BitOperations.TrailingZeroCount(bits);
+            }
+        }
+
+        return places;
+    }
+
+    /// <summary>
+    /// Eight numbers are written for each byte, of which as many count as it has bits. How often a loop over the bits goes round is what the processor
+    /// guesses wrong once for every word.
+    /// </summary>
+    private static int Word2ArrayByByte(ulong word, int @base, int[] docs, int offset)
+    {
+        ref byte places = ref MemoryMarshal.GetArrayDataReference(PlacesOfBits);
+        Vector256<int> bases = Vector256.Create(@base), step = Vector256.Create(8);
+        for (int i = 0; i < sizeof(ulong); i++)
+        {
+            byte bits = (byte)word;
+            Vector256<int> eight = Avx2.ConvertToVector256Int32(Vector128.CreateScalarUnsafe(Unsafe.ReadUnaligned<ulong>(ref Unsafe.Add(ref places, bits * 8))).AsByte());
+            (eight + bases).CopyTo(docs, offset);
+            offset += BitOperations.PopCount((uint)bits);
+            bases += step;
+            word >>= 8;
+        }
+
+        return offset;
+    }
+
+    /// <summary>
+    /// The same for the whole word: the places of all 64 bits, of which those that are set move together.
+    /// </summary>
+    private static int Word2ArrayByVector(long word, int @base, int[] docs, int offset, int bitCount)
+    {
+        Vector512<byte> bit = Vector512.Create(0x8040201008040201UL).AsByte();
+        Vector512<byte> byteOfBit = Vector512.Create(
+            Vector256.Create(0x0000000000000000UL, 0x0101010101010101UL, 0x0202020202020202UL, 0x0303030303030303UL),
+            Vector256.Create(0x0404040404040404UL, 0x0505050505050505UL, 0x0606060606060606UL, 0x0707070707070707UL)).AsByte();
+        Vector512<byte> isSet = Vector512.Equals(Avx512BW.Shuffle(Vector512.Create(word).AsByte(), byteOfBit) & bit, bit);
+        Vector512<byte> places = Avx512Vbmi2.Compress(Vector512<byte>.Zero, isSet, Vector512<byte>.Indices);
+        Vector512<int> bases = Vector512.Create(@base);
+        (Avx512F.ConvertToVector512Int32(places.GetLower().GetLower()) + bases).CopyTo(docs, offset);
+        (Avx512F.ConvertToVector512Int32(places.GetLower().GetUpper()) + bases).CopyTo(docs, offset + 16);
+        if (bitCount > 32)
+        {
+            (Avx512F.ConvertToVector512Int32(places.GetUpper().GetLower()) + bases).CopyTo(docs, offset + 32);
+            (Avx512F.ConvertToVector512Int32(places.GetUpper().GetUpper()) + bases).CopyTo(docs, offset + 48);
+        }
+
+        return offset + bitCount;
     }
 
     private static int DenseWord2Array(long word, int @base, int[] docs, int offset)
