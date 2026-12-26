@@ -82,7 +82,7 @@ public class PhraseHelper
             }
         }
 
-        protected override void Extract(Query query, float boost, Dictionary<string, WeightedSpanTerm> terms)
+        protected override void Extract(Query query, float boost, IDictionary<string, WeightedSpanTerm> terms)
         {
             ICollection<Query> newQueriesToExtract = preExtractRewriteFunction(query);
             if (newQueriesToExtract != null)
@@ -109,7 +109,7 @@ public class PhraseHelper
         }
 
         // called on Query types that are NOT position sensitive, e.g. TermQuery
-        protected override void ExtractWeightedTerms(Dictionary<string, WeightedSpanTerm> terms, Query query, float boost)
+        protected override void ExtractWeightedTerms(IDictionary<string, WeightedSpanTerm> terms, Query query, float boost)
         {
             query.Visit(new AnonymousQueryVisitor(pclass));
         }
@@ -132,7 +132,7 @@ public class PhraseHelper
 
         // called on SpanQueries. Some other position-sensitive queries like PhraseQuery are converted
         // beforehand
-        protected override void ExtractWeightedSpanTerms(Dictionary<string, WeightedSpanTerm> terms, SpanQuery spanQuery, float boost)
+        protected override void ExtractWeightedSpanTerms(IDictionary<string, WeightedSpanTerm> terms, SpanQuery spanQuery, float boost)
         {
             // if this span query isn't for this field, skip it.
             HashSet<string> fieldNameSet = new HashSet<string>(); // TODO reuse.  note: almost always size 1

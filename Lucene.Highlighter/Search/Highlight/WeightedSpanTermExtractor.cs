@@ -13,7 +13,7 @@ namespace Lucene.Search.Highlight;
 /// Class used to extract <see cref="WeightedSpanTerm"/>s from a <see cref="Query"/> based on whether <see cref="Term"/>s from the <see cref="Query"/> are contained in a supplied <see cref="TokenStream"/>.
 /// </para>
 /// <para>
-/// In order to support additional, by default unsupported queries, subclasses can override <see cref="Extract(Query, float, Dictionary{string, WeightedSpanTerm})"/> for extracting wrapped or delegate queries and <see cref="ExtractUnknownQuery(Query, Dictionary{string, WeightedSpanTerm})"/> to process custom leaf queries:
+/// In order to support additional, by default unsupported queries, subclasses can override <see cref="Extract(Query, float, IDictionary{string, WeightedSpanTerm})"/> for extracting wrapped or delegate queries and <see cref="ExtractUnknownQuery(Query, IDictionary{string, WeightedSpanTerm})"/> to process custom leaf queries:
 /// </para>
 /// <code>
 ///    WeightedSpanTermExtractor extractor = new WeightedSpanTermExtractor() {
@@ -63,7 +63,7 @@ public class WeightedSpanTermExtractor
     /// <param name="query">Query to extract Terms from</param>
     /// <param name="terms">Map to place created WeightedSpanTerms in</param>
     /// <exception cref="IOException">If there is a low-level I/O error</exception>
-    protected virtual void Extract(Query query, float boost, Dictionary<string, WeightedSpanTerm> terms)
+    protected virtual void Extract(Query query, float boost, IDictionary<string, WeightedSpanTerm> terms)
     {
         if (query is BoostQuery boostQuery)
         {
@@ -269,7 +269,7 @@ public class WeightedSpanTermExtractor
         return false;
     }
 
-    protected virtual void ExtractUnknownQuery(Query query, Dictionary<string, WeightedSpanTerm> terms)
+    protected virtual void ExtractUnknownQuery(Query query, IDictionary<string, WeightedSpanTerm> terms)
     {
         // for sub-classing to extract custom queries
     }
@@ -281,7 +281,7 @@ public class WeightedSpanTermExtractor
     /// <param name="terms">Map to place created WeightedSpanTerms in</param>
     /// <param name="spanQuery">SpanQuery to extract Terms from</param>
     /// <exception cref="IOException">If there is a low-level I/O error</exception>
-    protected virtual void ExtractWeightedSpanTerms(Dictionary<string, WeightedSpanTerm> terms, SpanQuery spanQuery, float boost)
+    protected virtual void ExtractWeightedSpanTerms(IDictionary<string, WeightedSpanTerm> terms, SpanQuery spanQuery, float boost)
     {
         HashSet<string> queryFieldNames = new HashSet<string>();
         CollectSpanQueryFields(spanQuery, queryFieldNames);
@@ -334,14 +334,14 @@ public class WeightedSpanTermExtractor
         {
             if (FieldNameComparator(queryTerm.Field))
             {
-                WeightedSpanTerm weightedSpanTerm = terms.GetValueOrDefault(queryTerm.Text);
+                WeightedSpanTerm weightedSpanTerm = terms.GetOrDefault(queryTerm.Text, null);
 
                 if (weightedSpanTerm == null)
                 {
                     weightedSpanTerm = new WeightedSpanTerm(boost, queryTerm.Text);
                     weightedSpanTerm.AddPositionSpans(spanPositions);
                     weightedSpanTerm.positionSensitive = true;
-                    PutTerm(terms, queryTerm.Text, weightedSpanTerm);
+                    terms.Put(queryTerm.Text, weightedSpanTerm);
                 }
                 else
                 {
@@ -361,7 +361,7 @@ public class WeightedSpanTermExtractor
     /// <param name="terms">Map to place created WeightedSpanTerms in</param>
     /// <param name="query">Query to extract Terms from</param>
     /// <exception cref="IOException">If there is a low-level I/O error</exception>
-    protected virtual void ExtractWeightedTerms(Dictionary<string, WeightedSpanTerm> terms, Query query, float boost)
+    protected virtual void ExtractWeightedTerms(IDictionary<string, WeightedSpanTerm> terms, Query query, float boost)
     {
         HashSet<Term> nonWeightedTerms = new HashSet<Term>();
         IndexSearcher searcher = new IndexSearcher(LeafContext);
@@ -489,7 +489,7 @@ public class WeightedSpanTermExtractor
     /// <param name="tokenStream">of text to be highlighted</param>
     /// <returns>Map containing WeightedSpanTerms</returns>
     /// <exception cref="IOException">If there is a low-level I/O error</exception>
-    public virtual Dictionary<string, WeightedSpanTerm> GetWeightedSpanTerms(Query query, float boost, TokenStream tokenStream)
+    public virtual IDictionary<string, WeightedSpanTerm> GetWeightedSpanTerms(Query query, float boost, TokenStream tokenStream)
     {
         return GetWeightedSpanTerms(query, boost, tokenStream, null);
     }
@@ -502,11 +502,11 @@ public class WeightedSpanTermExtractor
     /// <param name="fieldName">restricts Term's used based on field name</param>
     /// <returns>Map containing WeightedSpanTerms</returns>
     /// <exception cref="IOException">If there is a low-level I/O error</exception>
-    public virtual Dictionary<string, WeightedSpanTerm> GetWeightedSpanTerms(Query query, float boost, TokenStream tokenStream, string fieldName)
+    public virtual IDictionary<string, WeightedSpanTerm> GetWeightedSpanTerms(Query query, float boost, TokenStream tokenStream, string fieldName)
     {
         this.fieldName = fieldName;
 
-        Dictionary<string, WeightedSpanTerm> terms = new PositionCheckingMap<string>();
+        IDictionary<string, WeightedSpanTerm> terms = new PositionCheckingMap<string>();
         this.tokenStream = tokenStream;
         try
         {
@@ -530,12 +530,12 @@ public class WeightedSpanTermExtractor
     /// <param name="reader">to use for scoring</param>
     /// <returns>Map of WeightedSpanTerms with quasi tf/idf scores</returns>
     /// <exception cref="IOException">If there is a low-level I/O error</exception>
-    public virtual Dictionary<string, WeightedSpanTerm> GetWeightedSpanTermsWithScores(Query query, float boost, TokenStream tokenStream, string fieldName, IndexReader reader)
+    public virtual IDictionary<string, WeightedSpanTerm> GetWeightedSpanTermsWithScores(Query query, float boost, TokenStream tokenStream, string fieldName, IndexReader reader)
     {
         this.fieldName = fieldName;
         this.tokenStream = tokenStream;
 
-        Dictionary<string, WeightedSpanTerm> terms = new PositionCheckingMap<string>();
+        IDictionary<string, WeightedSpanTerm> terms = new PositionCheckingMap<string>();
         Extract(query, boost, terms);
 
         int totalNumDocs = reader.MaxDoc;
@@ -546,7 +546,7 @@ public class WeightedSpanTermExtractor
         {
             while (it.MoveNext())
             {
-                WeightedSpanTerm weightedSpanTerm = terms.GetValueOrDefault(it.Current);
+                WeightedSpanTerm weightedSpanTerm = terms.GetOrDefault(it.Current, null);
                 int docFreq = reader.GetDocFreq(new Term(fieldName, weightedSpanTerm.term));
                 // IDF algorithm taken from ClassicSimilarity class
                 float idf = (float)(Math.Log(totalNumDocs / (double)(docFreq + 1)) + 1.0);
@@ -654,32 +654,20 @@ public class WeightedSpanTermExtractor
     /// This class makes sure that if both position sensitive and insensitive versions of the same term
     /// are added, the position insensitive one wins.
     /// </summary>
-    private static void PutTerm(Dictionary<string, WeightedSpanTerm> terms, string key, WeightedSpanTerm newTerm)
+    protected internal class PositionCheckingMap<K> : Dictionary<K, WeightedSpanTerm>, IDictionary<K, WeightedSpanTerm>
     {
-        if (terms is PositionCheckingMap<string> map)
-            map.Put(key, newTerm);
-        else
-            terms[key] = newTerm;
-    }
-
-    protected internal class PositionCheckingMap<K> : Dictionary<K, WeightedSpanTerm>
-    {
-        public void PutAll(Dictionary<K, WeightedSpanTerm> m)
+        WeightedSpanTerm IDictionary<K, WeightedSpanTerm>.this[K key]
         {
-            foreach (KeyValuePair<K, WeightedSpanTerm> entry in m.GetEntrySet())
-                this.Put(entry.Key, entry.Value);
-        }
-
-        public WeightedSpanTerm Put(K key, WeightedSpanTerm newTerm)
-        {
-            this.TryGetValue(key, out WeightedSpanTerm prevTerm);
-            this[key] = newTerm;
-            if (prevTerm != null && prevTerm.positionSensitive == false)
+            get => this[key];
+            set
             {
-                newTerm.positionSensitive = false;
-            }
+                if (TryGetValue(key, out WeightedSpanTerm prevTerm) && prevTerm.positionSensitive == false)
+                {
+                    value.positionSensitive = false;
+                }
 
-            return prevTerm;
+                this[key] = value;
+            }
         }
     }
 

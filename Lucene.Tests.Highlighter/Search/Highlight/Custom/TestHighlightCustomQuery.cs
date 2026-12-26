@@ -45,14 +45,14 @@ public class TestHighlightCustomQuery : LuceneTestCase
     public virtual void TestHighlightKnownQuery()
     {
         WeightedSpanTermExtractor extractor = new AnonymousWeightedSpanTermExtractor();
-        Dictionary<string, WeightedSpanTerm> terms = extractor.GetWeightedSpanTerms(new TermQuery(new Term("bar", "quux")), 3, new CannedTokenStream());
+        IDictionary<string, WeightedSpanTerm> terms = extractor.GetWeightedSpanTerms(new TermQuery(new Term("bar", "quux")), 3, new CannedTokenStream());
         // no foo
         AssertEquals(Collections.Singleton("quux"), terms.KeySet());
     }
 
     private sealed class AnonymousWeightedSpanTermExtractor() : WeightedSpanTermExtractor
     {
-        protected override void ExtractUnknownQuery(Query query, Dictionary<string, WeightedSpanTerm> terms)
+        protected override void ExtractUnknownQuery(Query query, IDictionary<string, WeightedSpanTerm> terms)
         {
             terms.Put("foo", new WeightedSpanTerm(3, "foo"));
         }
@@ -113,7 +113,7 @@ public class TestHighlightCustomQuery : LuceneTestCase
         {
         }
 
-        protected override void ExtractUnknownQuery(Query query, Dictionary<string, WeightedSpanTerm> terms)
+        protected override void ExtractUnknownQuery(Query query, IDictionary<string, WeightedSpanTerm> terms)
         {
             float boost = 1F;
             while (query is BoostQuery)

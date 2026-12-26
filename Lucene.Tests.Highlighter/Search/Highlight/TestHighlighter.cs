@@ -1258,7 +1258,7 @@ public class TestHighlighter : BaseTokenStreamTestCase, IFormatter
 
     private sealed class AnonymousWeightedSpanTermExtractor(MultiTermQuery mtq) : WeightedSpanTermExtractor
     {
-        protected override void Extract(Query query, float boost, Dictionary<string, WeightedSpanTerm> terms)
+        protected override void Extract(Query query, float boost, IDictionary<string, WeightedSpanTerm> terms)
         {
             AssertEquals(mtq, query);
             base.Extract(query, boost, terms);
@@ -2025,7 +2025,7 @@ public class TestHighlighter : BaseTokenStreamTestCase, IFormatter
         Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("text", "compensation")), Occur.Must).Add(SortedNumericDocValuesField.NewSlowRangeQuery("date_of_review", 20190210L, 20260210L), Occur.Filter).Build();
 
         WeightedSpanTermExtractor extractor = new WeightedSpanTermExtractor();
-        Dictionary<string, WeightedSpanTerm> terms = extractor.GetWeightedSpanTerms(query, 1, new CannedTokenStream(new Token("compensation", 0, 12)), "text");
+        IDictionary<string, WeightedSpanTerm> terms = extractor.GetWeightedSpanTerms(query, 1, new CannedTokenStream(new Token("compensation", 0, 12)), "text");
         AssertTrue("Term 'compensation' should be extracted", terms.ContainsKey("compensation"));
     }
 

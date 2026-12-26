@@ -15,7 +15,7 @@ public class QueryScorer : IScorer
 {
     private float totalScore;
     private HashSet<string> foundTerms;
-    private Dictionary<string, WeightedSpanTerm> fieldWeightedSpanTerms;
+    private IDictionary<string, WeightedSpanTerm> fieldWeightedSpanTerms;
     private float maxTermWeight;
     private int position = -1;
     private string defaultField;
@@ -74,7 +74,7 @@ public class QueryScorer : IScorer
 
         foreach (WeightedSpanTerm weightedTerm in weightedTerms)
         {
-            WeightedSpanTerm existingTerm = fieldWeightedSpanTerms.GetValueOrDefault(weightedTerm.term);
+            WeightedSpanTerm existingTerm = fieldWeightedSpanTerms.GetOrDefault(weightedTerm.term, null);
 
             if ((existingTerm == null) || (existingTerm.weight < weightedTerm.weight))
             {
@@ -112,7 +112,7 @@ public class QueryScorer : IScorer
             position += posIncAtt.PositionIncrement;
             string termText = termAtt.ToString();
             WeightedSpanTerm weightedSpanTerm;
-            if ((weightedSpanTerm = fieldWeightedSpanTerms.GetValueOrDefault(termText)) == null)
+            if ((weightedSpanTerm = fieldWeightedSpanTerms.GetOrDefault(termText, null)) == null)
             {
                 return 0;
             }
@@ -161,7 +161,7 @@ public class QueryScorer : IScorer
     /// <returns>WeightedSpanTerm for token</returns>
     public virtual WeightedSpanTerm GetWeightedSpanTerm(string token)
     {
-        return fieldWeightedSpanTerms.GetValueOrDefault(token);
+        return fieldWeightedSpanTerms.GetOrDefault(token, null);
     }
 
     private void Init(Query query, string field, IndexReader reader, bool expandMultiTermQuery)
