@@ -30,7 +30,7 @@ The alphas came from a line before it, which mirrored Java 10.0. Nobody maintain
 
 - **The Java at that commit is the specification.** A deliberate difference goes into [docs/java-to-csharp.md](docs/java-to-csharp.md), a change we have before Java is marked `// Ahead of Java: #<number>`; any other difference is a bug.
 - Port tests with the code. Never weaken, skip or delete a ported test to get a green run.
-- Keep the file, the member order and the names of the Java. No restructuring: the two must stay comparable, file by file.
+- Keep the file, the member order and the names of the Java. No restructuring: the two must stay comparable, file by file. Except where the time of a search or a merge is spent: there .NET leads, and [docs/performance.md](docs/performance.md), "Hot code", lists the places and says how a change of Java gets into them.
 - Run `dotnet tools/port/tidy.cs <file>...` on the C# you changed: it takes out the using lines nobody needs and puts white space in order.
 - An index that the last published package wrote must stay readable. We have no `backward-codecs`, so when Java changes the format, every program has to build its indexes anew: say so before you port it.
 - What a program notices goes into [CHANGELOG.md](CHANGELOG.md), in the same commit.

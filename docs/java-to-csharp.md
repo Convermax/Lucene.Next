@@ -153,6 +153,7 @@ Known to do less, and accepted:
 
 ## Different on purpose
 
+- The code in which searches and merges spend their time has a shape of its own: [performance.md](performance.md), "Hot code", lists the places.
 - Asserts run where the program sets the switch `Lucene.Asserts`, which is to us what `-ea` is to Java: `Directory.Build.props` sets it for the tests and the check programs. The JIT drops the checks when it is off. To look for a fault in a running program, set it in its `runtimeconfig.template.json`, `"configProperties": { "Lucene.Asserts": true }`.
 - A failed assert throws `InvalidOperationException`. Its message is the condition without spaces, such as `lastField==null||lastField.CompareTo(field)<0`: that is how to recognise one in a log.
 - `IsBad()` names the exceptions that stand for Java's `Error`: out of memory, broken type loading and the stand-ins `LinkageError`, `UnknownError` and `ServiceConfigurationError`. Only these close an `IndexWriter` for good.

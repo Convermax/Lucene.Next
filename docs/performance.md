@@ -21,7 +21,27 @@ The Java is written for HotSpot. Translated line by line it is correct and often
 4. **Change one thing, measure again**, and keep it only if the numbers say so. For a program, measure against what runs in production too, not only against your last version.
 5. **Prove that the results are the same**: the gate, the tests of what you touched, on both systems.
 
-Leave the code that mirrors Java where it is, and put the fast path next to it with a line that says what HotSpot does there. The files have to stay comparable.
+## Hot code
+
+HotSpot makes one loop of an iterator, the values behind it and whoever counts or scores them, and keeps in registers what the Java writes into fields. .NET does neither. So code that takes one document after the other stays behind Java, however well each line of it is translated. What helps is another shape: take a block of documents, look at all of it, and only then go on. That shape is ours, and Java's files do not have it.
+
+- **Only where it pays.** A place gets a shape of its own when a row of `speed-check` becomes at least a tenth faster by it. If it does not, the change goes, and a line under "Tried" says so. Everywhere else the likeness to the Java is worth more.
+- **Next to Java's way, if that stays in use**: for other codecs, for fields where not every document has a value, for filters. A comment says what Java does there.
+- **The results are Java's**: the hits, their scores, the files. Only a total of hits that is a lower bound may be another lower bound. Java's tests show it, and a random test of our own that compares with a plain look at every document. Each place below has one.
+- **A change of Java comes over by its meaning.** If it changes a result, a file, a limit or a public member, port it, with its tests. If it only makes Java faster, measure whether we need it: mostly the block is ahead of it already. Then its row in [port/delta.tsv](port/delta.tsv) says so.
+
+| Place | What Java does | Here | Our test |
+| --- | --- | --- | --- |
+| `Lucene104PostingsReader`, `PostingsBytes`, `ForUtil`, `PForUtil` | Reads each number of a block through the input | One protection of the mapped memory for a block. `Intersect` and `IntersectBlock` find many documents at once, `AllPositions` gives the positions of a document as an array | `TestPostingsOfAnyDensity` |
+| `CommonPostings`, `ConjunctionDISI`, `ExactPhraseMatcher` | Asks one word after the other for its next document and its next position | The blocks of all words are intersected, the positions compared as vectors | `TestPhrasesByBlock` |
+| `TermScorer`, `BM25Scorer`, `NormsAhead`, `ScorerUtil`, `MaxScoreBulkScorer`, `BatchScoreBulkScorer`, `FilteredBlockBulkScorer` | A score for each document | Frequencies, norms and scores of a block | `TestBestHitsByBlock` |
+| `TopFieldCollector`, `BlockComparator`, `TopScoreDocCollector` | Compares each document with the last of the best ones | Looks for the next better one in a block of values. What cannot be better is only counted | `TestBestHitsByBlock` |
+| `FixedBitSet`, `DocIdSetBuilder` | A bit after the other; HotSpot vectorizes some loops | Vectors, and bits to documents through a table | `TestFixedBitSet`, which is Java's |
+| `DirectBlock`, `DirectRange`, `DirectMonotonicReader`, `DocValuesRangeIterator`, `Lucene90DocValuesProducer` | Unpacks one number | 64 at once, or compares them without unpacking, or picks many out of the file | `TestDirectBlock`, `TestRangesOfDenseValues`, `TestFacetsByBlock` |
+| `BKDReader` | Goes to both children of a node, compares each value of a leaf | In one dimension looks for the ends of the range | `TestEstimateOfRanges` |
+| `Automaton`, `RunAutomaton` | Sorts transitions in their array, by merges in place | Sorts them as values, groups them by counting | The tests of Java |
+| `TermVectorsBlock`, `DocIDMerger`, `LZ4` | In a sorted merge decodes a block again for each document | Decodes it once | `TestFastLZ4InOneLoop` |
+| `Lucene.Facet`: `DocBlocks`, `FacetsCollector`, `LongRangeCounter` | One document, its values one by one | A thousand documents, all their ordinals | `TestFacetsByBlock` |
 
 ## Against Java's own Lucene, and Lucene.NET 4.8
 
@@ -58,6 +78,9 @@ To compare how fast they index, leave out the vectors, which 4.8 does not have: 
 | A small method with a loop in it, like `nextSetBit` | Never inlined | What mostly happens before the loop: `FixedBitSet.NextSetBit`, `IndexedDISI.AdvanceExact` |
 | A heap of objects, moved and compared for each document | Each move of a reference calls the garbage collector's write barrier and checks the type | Numbers: document and place in one `long`. And leave the heap alone as long as its top stays the top: `DisiPriorityQueueN`, `DisjunctionDISIApproximation` |
 | A call at which every search has another class: a collector, a comparator, the values of a field | Guesses the class once, by what the process did first, and looks for any other at every document. Each further class at the same call makes it slower for all of them | One class outside, and behind it a method with a struct as its type parameter, which is compiled for each one: `TopFieldCollector`. Measure late in a process that has done other searches before, not only alone |
+| A step that writes its state into fields: `nextDoc()`, `nextPosition()` | Really writes it, and the next step waits until it can read it back: five to eight cycles for each field that a step takes from the one before, and no other instruction helps. `perf` shows it as time without a cause | Results in variables, `return this.doc = doc` and not `this.doc = doc; return this.doc`. Fewer fields that change with every step: one that says where the positions end, not one that counts those that are left. Best many at once |
+| A sorter that calls `compare(i, j)` and `swap(i, j)` | Two virtual calls for each step | `Span.Sort()` of a struct with `IComparable<T>`, laid over the array: `Automaton` |
+| `List<DisiWrapper>`, `for (X x : list)` | An `IList` costs two interface calls for each element, and `foreach` over it an object | `List<T>` or an array wherever a loop goes through it |
 | `assert` on every step | Runs always, unless it hangs on a switch the JIT can drop | `if (Asserts.Enabled && ...)`; see [java-to-csharp.md](java-to-csharp.md) |
 | `MemorySegment.get` | `MemoryMappedViewAccessor` counts a reference on the shared handle for each value. With four threads that is seventy times slower | Pointers behind `MemorySegment`, whose arena waits for the readers |
 | A `record` made for each value or vector | Puts it on the heap. HotSpot dissolves it | `readonly record struct`: `QuantizationResult` was 1.6 MB of garbage for one search of 50,000 vectors |
@@ -67,11 +90,12 @@ To compare how fast they index, leave out the vectors, which 4.8 does not have: 
 | `CRC32`, `String.getBytes`, `new String(bytes, UTF_8)`, `Arrays.sort` of numbers, which HotSpot and the JDK do many bytes at a time | What our stand-in does: a table looked up for each byte, an array copied before and cleared afterwards, a comparer called for each pair | .NET's own: `System.IO.Hashing.Crc32` (fifty times faster), `Encoding.UTF8` on spans, `TextUtils.PlainText`, `Array.Sort` |
 | `Integer.bitCount`, `Long.reverseBytes`, `Math.fma` | What our stand-in does. Some were loops and arrays | `BitOperations`, `BinaryPrimitives`: look into the stand-in when a profile shows it |
 
-Tried for the walk over matches, measured and dropped:
+Tried, measured and dropped:
 
-- **Scoring a stretch of the postings at once**, for whoever asks for the scores one by one. Where all are wanted it is no faster than a short way to each, and in a conjunction a quarter slower.
-- **Turning a block of postings that is a bit set into an array** before walking it. The next bit costs less than its share of that.
 - **Finding the first of several clauses with vectors** instead of a heap. The processor cannot load eight numbers at once right after one of them was written, and waits every time.
+- **A quicker `NextDoc()` for values that every document has.** It costs what it costs to read back the document it has just written, about six cycles. Java keeps it in a register and needs four. Whoever has the document in a variable calls `Advance(doc + 1)`, or takes many with `LongValues`.
+
+Not true any more, now that both are done with vectors: that scoring a stretch of postings at once does not pay, and that a block of postings that is a bit set should not be made an array before it is walked.
 
 [BlazingFastDotnet](https://github.com/EgorBo/BlazingFastDotnet/blob/main/SKILL.md), by one of the JIT's authors, explains how to write such code.
 
