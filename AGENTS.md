@@ -55,14 +55,14 @@ The alphas came from a line before it, which mirrored Java 10.0. Nobody maintain
 | Path | Holds |
 | --- | --- |
 | `Lucene/` | Java `lucene/core` |
-| `Lucene.Analysis/`, `Lucene.Codecs/`, `Lucene.Facet/`, `Lucene.Misc/`, `Lucene.Queries/`, `Lucene.QueryParser/` | The Java modules of these names. `Snowball/` holds the generated stemmers |
+| `Lucene.Analysis/`, `Lucene.Codecs/`, `Lucene.Facet/`, `Lucene.Highlighter/`, `Lucene.Memory/`, `Lucene.Misc/`, `Lucene.Queries/`, `Lucene.QueryParser/` | The Java modules of these names. `Snowball/` holds the generated stemmers |
 | `Lucene.TestFramework/`, `Lucene.Tests*/` | The Java test framework and tests |
 | `Lucene.Extensions/` | Our own helpers, no Java counterpart |
 | `Lucene.Support/` | Stand-ins for the JDK classes the library calls, in folders by topic. Ships with the package |
 | `Lucene.TestSupport/` | The same for JUnit, the randomized test runner, and what only tests call |
 | `docs/`, `tools/port/` | These pages, and the programs that test and check the port |
 
-A file in a project folder is not always part of the build: each `.csproj` leaves some out with `<Compile Remove>`. Not ported at all, among others: `backward-codecs`, `join`, `highlighter`, `suggest`, `grouping`, `sandbox`, `expressions`, `memory`, `monitor`, `spatial*`, `replicator`.
+A file in a project folder is not always part of the build: each `.csproj` leaves some out with `<Compile Remove>`. Not ported at all, among others: `backward-codecs`, `join`, `suggest`, `grouping`, `sandbox`, `expressions`, `monitor`, `spatial*`, `replicator`.
 
 ## Commands
 

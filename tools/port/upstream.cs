@@ -124,7 +124,7 @@ void News()
     }
 
     if (item.Kind == "pull") return null;
-    string[] labels = [.. item.Labels.Nodes.Select(label => label.Name)], known = ["core", "analysis", "facet", "quer", "test-framework", "misc", "codecs"];
+    string[] labels = [.. item.Labels.Nodes.Select(label => label.Name)], known = ["core", "analysis", "facet", "highlighter", "memory", "quer", "test-framework", "misc", "codecs"];
     string[] modules = [.. labels.Where(name => name.StartsWith("module:")).Select(name => name["module:".Length..]).Distinct().Order()];
     if (modules.Length > 0) return modules.Any(module => known.Any(module.StartsWith)) ? null : ("other", $"not in our build: {string.Join(", ", modules)}");
     bool tools = labels.Any(name => name == "website" || name.StartsWith("tool:"));

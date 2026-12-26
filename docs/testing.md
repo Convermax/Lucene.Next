@@ -30,7 +30,7 @@ Built with `-p:LucenePackage=<version>` they test that package instead of the ch
 dotnet tools/port/index-check.cs java <jdk 25> <lucene checkout> <empty folder>
 ```
 
-compiles Java's core and facets from the checkout, which has to be at the commit we mirror, and lets both write and read. Each writes 6,000 documents with every kind of field, once plain, once sorted, compressed and merged into one file, with deletions and updated values, plus 2,000 faceted documents (taxonomy, sorted-set, ranges, drill sideways and associations). Then each reads both indexes: every term, position, payload, value, point, vector, stored field and facet result goes into the output, and 33 queries are asked in four orders. All 680 lines have to be the same, whoever wrote and whoever reads. Only the scores of quantized vectors may differ in the last digit between the two indexes, because the order in which floats are added up depends on the processor, in Java too.
+compiles Java's core, facets, queries, memory and highlighter from the checkout, which has to be at the commit we mirror, and lets both write and read. Each writes 6,000 documents with every kind of field, once plain, once sorted, compressed and merged into one file, with deletions and updated values, plus 2,000 faceted documents (taxonomy, sorted-set, ranges, drill sideways and associations) and 30 multi-sentence documents for highlighting and `MemoryIndex` (English, German, French and CJK). Then each reads both indexes: every term, position, payload, value, point, vector, stored field, facet result, highlighted passage (unified, fast vector, match and original highlighters) and `MemoryIndex` score goes into the output, and 33 queries are asked in four orders. All 1,203 lines have to be the same, whoever wrote and whoever reads. Only the scores of quantized vectors may differ in the last digit between the two indexes, because the order in which floats are added up depends on the processor, in Java too.
 
 Run it after a change to a codec, to a stand-in that reads or writes files, and before a release. It takes half a minute. On a server ([workspace.md](workspace.md)), with the JDK in `out/java/jdk` and the sources in `out/java/src`:
 
@@ -38,13 +38,13 @@ Run it after a change to a codec, to a stand-in that reads or writes files, and 
 bash tools/port/server.sh run <name> 'dotnet tools/port/index-check.cs java /out/java/jdk /out/java/src /out/index'
 ```
 
-`git -C <lucene checkout> archive <commit> lucene/core/src lucene/facet/src` gives the sources. When the mirrored commit changes, renew them and delete `out/index`.
+`git -C <lucene checkout> archive <commit> lucene/core/src lucene/facet/src lucene/queries/src lucene/memory/src lucene/highlighter/src` gives the sources. When the mirrored commit changes, renew them and delete `out/index`.
 
 `index-check analyze <file>` gives the checksum of the tokens that `StandardAnalyzer` makes of a file of texts, in both languages (`IndexCheck analyze`).
 
 ## The ported tests
 
-Eight projects, 13,000 tests and more. They run as plain programs, one process per class, so that a class that hangs costs only its own time.
+Ten projects, 14,600 tests and more. They run as plain programs, one process per class, so that a class that hangs costs only its own time.
 
 ```
 dotnet build Lucene.sln -c Release

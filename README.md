@@ -20,11 +20,12 @@ Lucene.Next follows the line of Java Lucene that is going to be version 11, comm
 - **Vectors.** Nearest neighbours by HNSW graphs, over floats, 16-bit floats or bytes, with filters, and quantized to 8, 7, 4, 2 or 1 bits if you like. Distances are computed with SIMD.
 - **Numbers, dates and places.** Ranges, sorting, geo points and shapes, and indexes that are sorted themselves.
 - **Facets.** Taxonomy, sorted-set, numeric range, range-on-range, facet sets, associations and drill sideways.
+- **Highlighting.** Unified, fast vector, match and original highlighters, plus the single-document `MemoryIndex`.
 - **While you write.** Many threads add documents, and new ones can be searched before they are committed. When a commit returns, it is on the disk.
 - **Files that Java reads.** An index from Java Lucene at the same commit opens here, and the other way round.
 - **At home in .NET.** `reader.MaxDoc`, `ICollector` and `Occur.Must`, not `maxDoc()`, `Collector` and `MUST`. One package, with documentation and symbols, and a single dependency, Microsoft's `System.IO.Hashing`.
 
-Not in it, among others: Java's modules for joins, grouping, highlighting, suggestions, expressions and monitoring, the analyzers with large dictionaries (Kuromoji, Nori, Smart Chinese), and `backward-codecs`, which reads the indexes of older versions.
+Not in it, among others: Java's modules for joins, grouping, suggestions, expressions and monitoring, the analyzers with large dictionaries (Kuromoji, Nori, Smart Chinese), and `backward-codecs`, which reads the indexes of older versions.
 
 ## Getting started
 
@@ -98,7 +99,8 @@ The example needs 11.0.0-beta.2 or newer. beta.1 still had the names of Java, su
 | Runs on | .NET 11 | .NET 8 and 6, .NET Standard 2.0 and 2.1, .NET Framework 4.6.2 |
 | Vector search | Yes | No |
 | Facets | Yes | Yes |
-| Joins, highlighting, suggestions | No | Yes |
+| Highlighting | Yes | Yes |
+| Joins, grouping, suggestions | No | Yes |
 | Index files | Those of Java 11 | Those of Java 4.8 |
 
 Take Lucene.NET if you need one of its modules, an older .NET, or a project with a foundation behind it. Take Lucene.Next if you want what Lucene has learned since 2014 and can live with a beta.

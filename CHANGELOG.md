@@ -20,6 +20,8 @@ What a program notices, version by version. Until 11.0.0 names and the format of
 New:
 
 - Facets, Java's module of that name: taxonomies, sorted sets, ranges, ranges on ranges, facet sets, associations and drill sideways. The namespaces are `Lucene.Facet`, `Lucene.Facet.Ranges`, `Lucene.Facet.SortedSet`, `Lucene.Facet.Taxonomy` and `Lucene.Facet.Taxonomy.Directories`. Where every document has a value, hits are counted many at a time: taxonomies and sorted sets in two fifths of the time Java takes, ranges in a fifth.
+- Memory index, Java's `memory` module: single-document in-memory index with postings, doc values, points and vectors in `Lucene.Index.Memory`.
+- Highlighters, Java's `highlighter` module: unified, fast vector, match and original highlighters in `Lucene.Search.UHighlight`, `Lucene.Search.VectorHighlight`, `Lucene.Search.MatchHighlight` and `Lucene.Search.Highlight`.
 
 Faster:
 

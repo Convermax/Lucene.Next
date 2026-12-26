@@ -30,7 +30,7 @@ id	kind	what	verdict	reviewed	version	note	title
 709	pull	cleanup	no	2026-12-24	5d1fbf41	Removes DocIdSetBuilder cost estimation and grow buffers; unmerged since 2022, not a fix or a measured speedup	LUCENE-10311: remove complex cost estimation and abstraction leakage around it
 940	pull	feature	no	2026-12-24	9b64cbb5	MoreLikeThis would use similarity.tf(); changes ranking, committers wanted a quality check first; we do not use MoreLikeThis	Use similarity.tf() in MoreLikeThis
 968	pull	speed	wait	2026-12-24	5d25b005	Binary search in sparse IndexedDISI blocks; concerns on regressions unanswered. Newer attempt is #16349	[LUCENE-10624] Binary Search for Sparse IndexedDISI advanceWithinBloc…
-1069	pull	other	no	2026-12-24	0e459c07	touches nothing we have, only highlighter	[LUCENE-2587] Highlighter fragment bug
+1069	pull	bug	wait	2026-12-26	0e459c07	Stale PR for legacy Highlighter fragment start offset (#3661); wait for Java	[LUCENE-2587] Highlighter fragment bug
 1453	issue	bug	no	2026-12-24	2 comments	a tilde after a prefix or wildcard is ignored without a word (QueryParserBase.cs:741); an error message would help nobody here	fish*~ parses to PrefixQuery - should be a parse exception [LUCENE-375]
 1512	issue	feature	no	2026-12-24	4 comments	HSQLDB/Derby database integration bindings; irrelevant to the C# port	Lucene database bindings [LUCENE-434]
 1544	issue	feature	no	2026-12-24	3 comments	New QueryParser syntax for BooleanQuery.minNrShouldMatch; no patch since 2005 and not needed here	Need QueryParser support for BooleanQuery.minNrShouldMatch [LUCENE-466]
@@ -54,7 +54,7 @@ id	kind	what	verdict	reviewed	version	note	title
 2361	issue	feature	no	2026-12-24	19 comments	New integration with external Apertium morphological tools; not used here	Set of Java classes that allow the Lucene search engine to use morphological information developed for the Apertium open-source machine translation platform (http://www.apertium.org) [LUCENE-1284]
 2438	issue	api	no	2026-12-24	4 comments	New setDateFormat API (QueryParserBase.cs:442 uses locale.DateTimeFormat.ShortDatePattern); subclasses can override GetRangeQuery	QueryParser should have a setDateFormat(DateFormat) method [LUCENE-1361]
 2589	issue	feature	no	2026-12-24	6 comments	Swedish rules belong upstream in Snowball (rmuir); generated at Snowball/Algorithms/swedishStemmer.generated.cs	Improved(?) Swedish snowball stemmer [LUCENE-1515]
-2634	issue	other	no	2026-12-24	4 comments	not in our build: highlighter	maxDocBytesToAnalyze should be required arg up front [LUCENE-1560]
+2634	issue	api	no	2026-12-26	4 comments	2009 JIRA API proposal for legacy Highlighter, no PR	maxDocBytesToAnalyze should be required arg up front [LUCENE-1560]
 2648	issue	memory	no	2026-12-24	18 comments	2009 NRT BitVector/norms byte[] pooling idea; Lucene reader internals changed completely and no benchmark win shown	PooledSegmentReader, pools SegmentReader underlying byte arrays [LUCENE-1574]
 2682	issue	feature	no	2026-12-24	5 comments	CustomScoreQuery was removed from Lucene (absent from Lucene and Lucene.Queries)	CustomScoreQuery should support arbitrary Queries [LUCENE-1608]
 2706	issue	speed	no	2026-12-24	3 comments	2009 ScorerDocQueue tuning (0.6% slower in own test); replaced by DisiPriorityQueue (DisjunctionDISIApproximation.cs:19)	boolean docid set iterator improvement [LUCENE-1632]
@@ -172,7 +172,7 @@ id	kind	what	verdict	reviewed	version	note	title
 3651	issue	bug	no	2026-12-24	0 comments	Design question undecided since 2010 (SpanNearQuery.cs:101 vs ConjunctionSpans.cs:18); we do not use Spans	SpanNearQuery inconsistency: should it accept less than 2 clauses or not? [LUCENE-2577]
 3657	issue	feature	no	2026-12-24	1 comments	New compressed/encrypted Directory wrapper proposal from 2010; not needed	Transparent chunk transformation (compression) of index directory [LUCENE-2583]
 3659	issue	bug	have	2026-12-24	17 comments	SegmentInfos.cs:786-794 double-lists directory with atomic rename (bb0256f2607); 2016 follow-up moved to #8550	DirectoryReader.isCurrent might fail to see the segments file during concurrent index changes [LUCENE-2585]
-3661	issue	other	no	2026-12-24	15 comments	not in our build: highlighter	Highlighter picks wrong offset for fragment boundaries [LUCENE-2587]
+3661	issue	bug	wait	2026-12-26	15 comments	Legacy Highlighter fragment boundary issue (#1069 stale PR); wait for Java	Highlighter picks wrong offset for fragment boundaries [LUCENE-2587]
 3681	issue	bug	have	2026-12-24	0 comments	IndexWriter.isLocked() and unlock() removed from IndexWriter.cs; NativeFSLockFactory only locks on write	IndexWriter.isLocked() fails on a read-only directory [LUCENE-2607]
 3697	issue	test	no	2026-12-24	0 comments	2010 Lucene 3.x flaky test report (pre-DWPT IndexWriter and .cfs files); no fix or repro	Random Test Failure org.apache.lucene.index.TestIndexWriter.testAddIndexesWithThreads (from TestIndexWriter) [LUCENE-2623]
 3706	issue	feature	no	2026-12-24	22 comments	New codec/directory features rejected by rmuir in 2012; not needed	FilteringCodec, TeeCodec, TeeDirectory [LUCENE-2632]
@@ -222,7 +222,7 @@ id	kind	what	verdict	reviewed	version	note	title
 3977	issue	speed	no	2026-12-24	31 comments	2011 bulk-branch codec experiment; modern Lucene uses ForUtil/PForUtil	Improvement of PForDelta Codec [LUCENE-2903]
 3979	issue	speed	no	2026-12-24	13 comments	Sep/Bulk codec prototype from 2011; removed and unused	Sep codec writes insane amounts of skip data [LUCENE-2905]
 3983	issue	bug	have	2026-12-24	5 comments	Lucene.Analysis/Ngram/NGramTokenFilter.cs:98-105 preserves original token offsets	NGramTokenFilter may generate offsets that exceed the length of original text [LUCENE-2909]
-3984	issue	other	no	2026-12-24	1 comments	not in our build: highlighter	Highlighter does not correctly highlight the phrase around 50th term [LUCENE-2910]
+3984	issue	bug	no	2026-12-26	1 comments	2011 JIRA issue for legacy Highlighter large phrase, no PR	Highlighter does not correctly highlight the phrase around 50th term [LUCENE-2910]
 3990	issue	bug	no	2026-12-24	3 comments	classic QueryParser.jj keeps ! as NOT and - as MINUS; changing breaks existing query syntax	QueryParser treatment of unescaped internal operators [LUCENE-2916]
 3991	issue	speed	no	2026-12-24	0 comments	2011 bulk-postings design note; modern codecs handle block skipping	callers should be able to advance()/jump() without fear [LUCENE-2917]
 3995	issue	format	no	2026-12-24	4 comments	index format change proposal from 2011; CodecUtil keeps headers per file	Now that we track the code version at the segment level, we can stop tracking it also in each file level [LUCENE-2921]
@@ -236,7 +236,7 @@ id	kind	what	verdict	reviewed	version	note	title
 4045	issue	build	no	2026-12-24	6 comments	Apache Java build/licensing tooling request from 2011	Auto Generate our LICENSE.txt and NOTICE.txt files [LUCENE-2971]
 4061	issue	bug	have	2026-12-24	3 comments	QueryParser.cs:236,311 and QueryParserBase.cs:349 skip null stopword clauses instead of throwing NPE	QueryParser throwing null pointer exception if input is invalid [LUCENE-2987]
 4071	issue	feature	no	2026-12-24	5 comments	new queryparser subclass from 2011; not needed here	PayloadQueryParser addition [LUCENE-2997]
-4081	issue	other	no	2026-12-24	0 comments	not in our build: highlighter	Fast vector highlighter: Allow access to start/end offsets [LUCENE-3007]
+4081	issue	feature	no	2026-12-26	0 comments	2011 JIRA feature request for FVH offsets, no PR	Fast vector highlighter: Allow access to start/end offsets [LUCENE-3007]
 4082	issue	bug	have	2026-12-24	1 comments	Lucene/Index/SegmentInfos.cs:109 skips segments.gen.*; arbitrary segments* backups still unsupported	NumberFormatException: For input string: "gen.before_restore_2011-03-21_07.15.36.372112" [LUCENE-3008]
 4084	issue	other	no	2026-12-24	0 comments	not in our build: benchmark	Add the ability for the Lucene Benchmark code to read Solr configuration information for testing Analyzer/Filter Chains [LUCENE-3010]
 4087	issue	feature	no	2026-12-24	1 comments	new localized Explanation API proposal from 2011; not needed by us	I wish Lucene query explanations were easier to localise [LUCENE-3013]
@@ -252,7 +252,7 @@ id	kind	what	verdict	reviewed	version	note	title
 4158	issue	bug	have	2026-12-24	0 comments	MultiBulkPostingsEnum removed; Lucene/Index/MultiBulkPostingsEnum.cs absent	MultiBulkPostingsEnum is buggy [LUCENE-3085]
 4161	issue	bug	have	2026-12-24	0 comments	LimitTokenCountFilter.cs:25,57 and LimitTokenOffsetFilter.cs:20,44 offer consumeAllTokens option	inconsistency of tokenstream.end() with OffsetLimitTokenFilter and LimitTokenCountFilter [LUCENE-3088]
 4162	issue	bug	no	2026-12-24	11 comments	Lucene/Analysis/CachingTokenFilter.cs:6 inherits TokenFilter.Dispose (TokenFilter.cs:36); close() is idempotent by contract	CachingTokenFilter can cause close() to be called twice. [LUCENE-3089]
-4164	issue	other	no	2026-12-24	0 comments	not in our build: highlighter	Highlighter's TokenSources should use TermVector positions if indexed [LUCENE-3091]
+4164	issue	feature	have	2026-12-26	0 comments	TokenSources already uses term vector positions and offsets when present	Highlighter's TokenSources should use TermVector positions if indexed [LUCENE-3091]
 4177	issue	build	no	2026-12-24	4 comments	Apache Jenkins/Hudson patch-check CI request from 2011	Hook up Automated Patch Checking for Lucene/Solr [LUCENE-3104]
 4182	issue	api	no	2026-12-24	30 comments	public API rename proposal from 2011	Rename FieldsConsumer to InvertedFieldsConsumer [LUCENE-3109]
 4187	issue	cleanup	no	2026-12-24	0 comments	PrefixAndSuffixAwareTokenFilter is not in Lucene.Analysis; obsolete 2011 rename	PrefixAndSuffixAwareTokenFilter code cleanup [LUCENE-3114]
@@ -283,7 +283,7 @@ id	kind	what	verdict	reviewed	version	note	title
 4308	issue	test	no	2026-12-24	48 comments	Java 1.5 ConcurrentHashMap JVM bug and removed class/test	TestDoubleBarrelLRUCache hangs under Java 1.5, 3.x and trunk, likely JVM bug [LUCENE-3235]
 4309	issue	feature	no	2026-12-24	5 comments	Lucene/Analysis/LowerCaseFilter.cs:17 and StopFilter.cs:77 are not keyword-aware; API change not needed by us	Make LowerCaseFilter and StopFilter keyword aware, similar to PorterStemFilter [LUCENE-3236]
 4315	issue	build	no	2026-12-24	3 comments	only the website, the build or the tools of the Java project	Rename Lucene common-build.xml project name [LUCENE-3242]
-4316	issue	other	no	2026-12-24	2 comments	not in our build: highlighter	FastVectorHighlighter - add position offset to FieldPhraseList.WeightedPhraseInfo.Toffs [LUCENE-3243]
+4316	issue	feature	no	2026-12-26	2 comments	2011 JIRA feature request for FVH Toffs position offset, no PR	FastVectorHighlighter - add position offset to FieldPhraseList.WeightedPhraseInfo.Toffs [LUCENE-3243]
 4318	issue	feature	no	2026-12-24	3 comments	superseded 2011 realtime-branch prototype with no PR	Realtime terms dictionary [LUCENE-3245]
 4321	issue	cleanup	no	2026-12-24	0 comments	old cleanup; Lucene/Store/BufferedIndexInput.cs:403 now selects bufferSize from IOContext	In BufferedIndexInput to cleanup the bufferSize variable passed down to it as the default bufferSize(BUFFER_SIZE) is always used [LUCENE-3248]
 4330	issue	other	no	2026-12-24	0 comments	not in our build: grouping	Nested Field Collapsing [LUCENE-3257]
@@ -294,16 +294,16 @@ id	kind	what	verdict	reviewed	version	note	title
 4350	issue	api	have	2026-12-24	3 comments	grow/append/copy removed from Lucene/Util/CharsRef.cs:6; class now mirrors BytesRef	CharsRef has confusing methods/needs tests/bugs [LUCENE-3277]
 4354	issue	bug	have	2026-12-24	5 comments	OpenBitSet removed and replaced by FixedBitSet; Lucene/Util/OpenBitSet.cs absent	OpenBitSet should report the configured capacity/size [LUCENE-3281]
 4355	issue	feature	no	2026-12-24	8 comments	join module is not ported	BlockJoinQuery: Allow to add a custom child collector, and customize the parent bitset extraction [LUCENE-3282]
-4360	issue	other	no	2026-12-24	0 comments	not in our build: highlighter	Allow ability to set maxDocCharsToAnalyze in WeightedSpanTermExtractor [LUCENE-3287]
+4360	issue	feature	no	2026-12-26	0 comments	2011 JIRA feature request for WeightedSpanTermExtractor, no PR	Allow ability to set maxDocCharsToAnalyze in WeightedSpanTermExtractor [LUCENE-3287]
 4370	issue	memory	no	2026-12-24	6 comments	would change FST format (Lucene/Util/FST/FSTCompiler.cs:962 only uses emptyOutput); no PR	FST doesn't fully share common prefix across all outputs [LUCENE-3297]
 4373	issue	api	no	2026-12-24	0 comments	public API redesign using generics on Field from 2011	Type safety in Field.setValue() methods [LUCENE-3300]
-4377	issue	other	no	2026-12-24	0 comments	not in our build: highlighter	Allow WeightedSpanTermExtractor to collect positions for TermQuerys [LUCENE-3304]
+4377	issue	feature	no	2026-12-26	0 comments	2011 JIRA feature request for WeightedSpanTermExtractor, no PR	Allow WeightedSpanTermExtractor to collect positions for TermQuerys [LUCENE-3304]
 4386	issue	build	no	2026-12-24	0 comments	Apache Jenkins/Hudson build infrastructure issue from 2011	fix nightly build timeouts [LUCENE-3313]
 4387	issue	test	no	2026-12-24	16 comments	NumericRangeQuery removed; rmuir noted fix committed in r1201393	TestNumericRangeQuery test failure [LUCENE-3314]
 4390	issue	bug	no	2026-12-24	1 comments	flexible queryparser excluded from build; classic QueryParserBase.cs no longer has lowercaseExpandedTerms	Flexible Queryparser has some Locale violation with lowercasing [LUCENE-3317]
 4393	issue	feature	no	2026-12-24	5 comments	open research task from 2011 with no patch; not needed by us	Explore Proximity Scoring [LUCENE-3320]
 4395	issue	feature	no	2026-12-24	1 comments	new multi-valued position-gap query feature from 2011; not needed by us	Disable cross-matches on multi-valued fields [LUCENE-3322]
-4405	issue	other	no	2026-12-24	4 comments	not in our build: highlighter	FastVectorHighlighter ignores MultiPhraseQuery (and more) [LUCENE-3332]
+4405	issue	feature	no	2026-12-26	4 comments	2011 JIRA feature request for FVH MultiPhraseQuery, no PR	FastVectorHighlighter ignores MultiPhraseQuery (and more) [LUCENE-3332]
 4406	issue	speed	no	2026-12-24	2 comments	speculative 2011 optimization with no patch or current benchmark	Specialize DisjunctionScorer if all clauses are TermQueries [LUCENE-3333]
 4425	issue	feature	no	2026-12-24	2 comments	flexible queryparser is excluded from Lucene.QueryParser.csproj	ParametricRangeQueryNodeProcessor support for time zones [LUCENE-3352]
 4426	issue	bug	no	2026-12-24	0 comments	flexible queryparser excluded from build; classic QueryParserBase.cs:447 shares this only for sub-day DateTools resolutions	ParametricRangeQueryNodeProcessor uses incorrect logic at the lower bound [LUCENE-3353]
@@ -336,7 +336,7 @@ id	kind	what	verdict	reviewed	version	note	title
 4573	issue	api	no	2026-12-24	0 comments	Proposal to move binary handling from Field to BinaryField; API reorganization Java did not adopt	Move Binary value handling from Field to BinaryField [LUCENE-3499]
 4574	issue	speed	have	2026-12-24	5 comments	Lucene/Index/SegmentReader.cs:18 liveDocs is already non-volatile readonly; EnsureOpen() at line 197 stays per s1monw objection	improve getLiveDocs() performance [LUCENE-3500]
 4585	issue	bug	no	2026-12-24	0 comments	LogMergePolicy.cs:722 sets maxMergeDocs=-1 literally (int.MaxValue disables limit per javadoc line 717); not the default policy	Unexpected behavior in maxMergeDocs from Lucene 2.9.2 to 3.4.0 [LUCENE-3511]
-4586	issue	other	no	2026-12-24	1 comments	not in our build: highlighter	Expose fields in FieldPhraseList and WeightedPhraseInfo with public getters [LUCENE-3512]
+4586	issue	api	no	2026-12-26	1 comments	2011 JIRA API proposal for FVH FieldPhraseList, no PR	Expose fields in FieldPhraseList and WeightedPhraseInfo with public getters [LUCENE-3512]
 4590	issue	feature	no	2026-12-24	0 comments	RAMDirectory serialization feature; RAMDirectory was removed in Lucene 9.0	Add serialization support for RAMDirectory [LUCENE-3516]
 4599	issue	cleanup	have	2026-12-24	8 comments	Lucene/Store/NativeFSLockFactory.cs:116 already nests NativeFSLock inside NativeFSLockFactory	Avoid private nonnested classes [LUCENE-3525]
 4606	issue	api	no	2026-12-24	0 comments	Weight.scorer() outOfOrder parameter was removed in Lucene 5.0; obsolete API issue	Improve Weight.scorer() API to enforce consistent topScorer/outOfOrder parameters across segments [LUCENE-3532]
@@ -377,7 +377,7 @@ id	kind	what	verdict	reviewed	version	note	title
 4829	issue	api	no	2026-12-24	13 comments	Style/API proposal to stop IndexWriterConfig setters from chaining; breaking API change Java did not adopt	Don't allow IndexWriterConfig setters to chain [LUCENE-3756]
 4832	issue	other	no	2026-12-24	20 comments	not in our build: join	Support joining in a distributed environment. [LUCENE-3759]
 4836	issue	docs	no	2026-12-24	1 comments	Apache Lucene/Solr website layout change; not library code	Website change: switch news and features for Lucene and Solr [LUCENE-3763]
-4845	issue	other	no	2026-12-24	2 comments	not in our build: highlighter	Highlighter needs the whole text in memory to work [LUCENE-3772]
+4845	issue	feature	no	2026-12-26	2 comments	2012 JIRA idea for streaming Highlighter, no PR	Highlighter needs the whole text in memory to work [LUCENE-3772]
 4854	issue	bug	have	2026-12-24	0 comments	3.x ParallelReader with termDocs was removed; Lucene/Index/ParallelLeafReader.cs:222-227 has no termDocs field	Another incomplete fix for the NPE bugs in ParallelReader.java [LUCENE-3781]
 4856	issue	bug	no	2026-12-24	0 comments	Spans are not used here; 3.x NearSpansUnordered.min() was rewritten in Lucene.Queries/Spans/NearSpansUnordered.cs	An incomplete fix for the NPE bugs in NearSpansUnordered.java [LUCENE-3783]
 4860	issue	cleanup	have	2026-12-24	0 comments	Lucene/Codecs/NormsConsumer.cs:6 and Lucene/Codecs/DocValuesConsumer.cs:11 are already separate abstract classes	Improve Norms merging APIs [LUCENE-3787]
@@ -524,7 +524,7 @@ id	kind	what	verdict	reviewed	version	note	title
 5499	issue	bug	no	2026-12-24	6 comments	Kuromoji analyzer (ToStringUtil) is not ported in Lucene.Analysis.	kuromoji ToStringUtil.getRomanization [LUCENE-4433]
 5501	issue	test	have	2026-12-24	7 comments	testLuceneConstantVersion is gone from Lucene.Tests/Index/TestCheckIndex.cs (only unported backwards-compat test remains).	rethink TestCheckIndex.testLuceneConstantVersion [LUCENE-4435]
 5504	issue	bug	have	2026-12-24	4 comments	Lucene40StoredFieldsReader is gone; Lucene90CompressingStoredFieldsReader.cs:152 uses IOUtils.CloseWhileSuppressingExceptions.	Lucene40StoredFieldsReader's constructor calls close() instead of IOUtils.closeWhileHandlingException in its finally block [LUCENE-4438]
-5507	issue	other	no	2026-12-24	0 comments	not in our build: highlighter	Prefix and postfix all extracted phrases when phrase is not complete [LUCENE-4441]
+5507	issue	feature	no	2026-12-26	0 comments	2012 JIRA idea for incomplete phrase highlighting, no PR	Prefix and postfix all extracted phrases when phrase is not complete [LUCENE-4441]
 5516	issue	feature	no	2026-12-24	5 comments	suggest module is not ported.	Distance boost added to Suggester [LUCENE-4450]
 5520	issue	bug	no	2026-12-24	0 comments	Intentional classic grammar (QueryParser.jj): ! is NOT operator, not in _TERM_CHAR; escape as \!.	QueryParser throws exception for string queries ending with ! (exclamation) [LUCENE-4454]
 5523	issue	test	no	2026-12-24	3 comments	Test-only cleanup to merge MockRandomPostingsFormat and RandomCodec.	Combine MockRandomPostingsFormat and RandomCodec [LUCENE-4457]
@@ -539,7 +539,7 @@ id	kind	what	verdict	reviewed	version	note	title
 5558	issue	api	no	2026-12-24	2 comments	suggest module is not ported.	Immutable Suggester impls. should be immutable [LUCENE-4492]
 5566	issue	feature	no	2026-12-24	3 comments	suggest module (DirectSpellChecker) is not ported.	Loosen up DirectSpellChecker's minPrefix requirements [LUCENE-4500]
 5567	issue	format	no	2026-12-24	1 comments	Index format change for obsolete Lucene 4.1 postings codec; never take format changes.	optimize 4.1 codec's encoding of frequencies [LUCENE-4501]
-5568	issue	other	no	2026-12-24	2 comments	not in our build: highlighter	Highlighter does not highlight when using large exact phrase query [LUCENE-4502]
+5568	issue	bug	no	2026-12-26	2 comments	2012 JIRA issue for legacy Highlighter maxDocCharsToAnalyze default, no PR	Highlighter does not highlight when using large exact phrase query [LUCENE-4502]
 5569	issue	feature	no	2026-12-24	4 comments	MoreLikeThis enhancement; neither app uses it and MultiReader already covers multiple readers.	MoreLikeThis supports multiple index readers. [LUCENE-4503]
 5571	issue	build	no	2026-12-24	1 comments	Java Ant/jtidy javadoc check task; not applicable to .NET port.	improve jtidy javadocs check [LUCENE-4505]
 5582	issue	feature	no	2026-12-24	2 comments	suggest module is not ported; rmuir and s1monw objected.	Suggesters: allow to associate a user-specified key (int) with a string [LUCENE-4516]
@@ -587,8 +587,8 @@ id	kind	what	verdict	reviewed	version	note	title
 5790	issue	build	no	2026-12-24	0 comments	only the website, the build or the tools of the Java project	Use Animal-Sniffer ANT task to enforce JDK compatibility [LUCENE-4725]
 5794	issue	other	no	2026-12-24	0 comments	not in our build: benchmark	Add the ability to benchmark to create per-field analyzers, like Lucene's PerFieldAnalyzerWrapper [LUCENE-4729]
 5796	issue	feature	no	2026-12-24	10 comments	Replicator module (HDFS mirroring) is not ported	New ReplicatingDirectory mirrors index files to HDFS [LUCENE-4731]
-5799	issue	other	no	2026-12-24	23 comments	not in our build: highlighter	FastVectorHighlighter Overlapping Proximity Queries Do Not Highlight [LUCENE-4734]
-5808	issue	bug	no	2026-12-24	12 comments	Highlighter issue with ComplexPhraseQuery; highlighter module is not ported	ComplexPhraseQuery highlight problem after rewriting using ComplexPhraseQuery.rewrite(IndexReader) [LUCENE-4743]
+5799	issue	bug	wait	2026-12-26	23 comments	FVH overlapping proximity queries issue; old JIRA, wait for Java	FastVectorHighlighter Overlapping Proximity Queries Do Not Highlight [LUCENE-4734]
+5808	issue	bug	wait	2026-12-26	12 comments	ComplexPhraseQuery rewrite with legacy Highlighter; wait for Java	ComplexPhraseQuery highlight problem after rewriting using ComplexPhraseQuery.rewrite(IndexReader) [LUCENE-4743]
 5825	issue	api	no	2026-12-24	3 comments	Design discussion on IndexWriter.close() interrupt and lock handling	Weird IndexWriter.close() usage [LUCENE-4760]
 5832	issue	other	no	2026-12-26	0 comments	2013 JIRA idea for removed FacetRequest	Add FacetRequest.ResultMode.AUTO_EXPAND [LUCENE-4767]
 5836	issue	other	no	2026-12-24	12 comments	not in our build: join	Query-time join collectors could maybe be more efficient [LUCENE-4771]
@@ -608,7 +608,7 @@ id	kind	what	verdict	reviewed	version	note	title
 5938	issue	bug	have	2026-12-24	2 comments	Committed in branch_11x as a6a1c199c71 (MinShouldMatchSumScorer minHeapRemove fix)	corner case in MinShouldMatchSumScorer when there are many terms [LUCENE-4873]
 5949	issue	bug	have	2026-12-26	4 comments	TaxonomyWriter has no deleteAll() in Lucene 11; old 4.2 issue	deleteAll() does not remove all TaxonomyWriter files [LUCENE-4884]
 5965	issue	other	no	2026-12-24	0 comments	not in our build: spatial	Add spatial edge approximations: include/exclude/center [LUCENE-4900]
-5974	issue	other	no	2026-12-24	3 comments	not in our build: highlighter	add proximity scoring to postingshighlighter [LUCENE-4909]
+5974	issue	other	no	2026-12-26	3 comments	PostingsHighlighter was removed from Lucene	add proximity scoring to postingshighlighter [LUCENE-4909]
 5987	issue	other	no	2026-12-24	18 comments	not in our build: spatial	A SpatialPrefixTree based on the Hilbert Curve and variable grid sizes [LUCENE-4922]
 5996	issue	speed	no	2026-12-24	0 comments	DirectPostingsFormat.cs:771 still has seekExact skip TODO; unused codec with no measured gain for us	DirectPostingsFormat can minimize binary searching in seek's [LUCENE-4932]
 5998	issue	test	have	2026-12-24	10 comments	Committed in branch_11x as e8279926a2d (AssertingIndexSearcher QueryUtils checks)	AssertingIndexSearcher should do basic QueryUtils/etc checks on every query [LUCENE-4934]
@@ -628,10 +628,10 @@ id	kind	what	verdict	reviewed	version	note	title
 6068	issue	test	no	2026-12-24	0 comments	MockDirectoryWrapper is test-framework only	Improve MockDirectoryWrapper byte size tracking [LUCENE-5004]
 6070	issue	bug	have	2026-12-24	8 comments	Committed in branch_11x as 75ab79f0aa3 (simplified DW/DWPT synchronization)	Simplify / understand IndexWriter/DocumentsWriter synchronization [LUCENE-5006]
 6073	issue	feature	no	2026-12-24	0 comments	Major BTree index format proposal; index format change	BTree index [LUCENE-5009]
-6075	issue	bug	no	2026-12-24	3 comments	MemoryIndex and highlighter (FVH) modules are not ported	MemoryIndex and FVH don't play along with multi-value fields [LUCENE-5011]
+6075	issue	bug	wait	2026-12-26	3 comments	MemoryIndex and FVH multi-value field issue; wait for Java	MemoryIndex and FVH don't play along with multi-value fields [LUCENE-5011]
 6076	issue	feature	no	2026-12-24	25 comments	Large exploratory redesign for graph-based TokenFilters	Make graph-based TokenFilters easier [LUCENE-5012]
 6078	issue	feature	no	2026-12-24	13 comments	ANTLR/flexible query parser proposal; not needed here	ANTLR Lucene query parser [LUCENE-5014]
-6083	issue	other	no	2026-12-24	1 comments	not in our build: highlighter	SimpleSpanFragmenter can create very long fragments [LUCENE-5019]
+6083	issue	bug	no	2026-12-26	1 comments	2013 JIRA issue for legacy SimpleSpanFragmenter, no PR	SimpleSpanFragmenter can create very long fragments [LUCENE-5019]
 6088	issue	bug	have	2026-12-24	5 comments	SegmentInfos.cs:529,953-955 writes pending_segments_N and renames to segments_N; missing throws IndexNotFoundException (:804)	Can we reliably detect an incomplete first commit vs index corruption? [LUCENE-5024]
 6091	issue	cleanup	have	2026-12-24	3 comments	DocConsumer is no longer present in Lucene/Index	remove DocConsumer.doAfterFlush [LUCENE-5027]
 6095	issue	other	no	2026-12-24	0 comments	not in our build: benchmark	TrecTopicsReader fails to parse fields title and descriptions when content spans over multiple lines [LUCENE-5031]
@@ -665,7 +665,7 @@ id	kind	what	verdict	reviewed	version	note	title
 6238	issue	memory	no	2026-12-24	0 comments	On-disk FST proposal for Android suggesters; suggest module is not ported	On disk FST objects [LUCENE-5174]
 6239	issue	feature	no	2026-12-24	8 comments	BM25Similarity lower-bound TF enhancement; TODO is gone and author saw benchmark regressions	Add parameter to lower-bound TF normalization for BM25 (for long documents) [LUCENE-5175]
 6241	issue	test	have	2026-12-24	24 comments	FieldCache was removed from core Lucene/ and replaced by DocValues	remove fieldcache weakmap or at least see what relies on GC for purging today [LUCENE-5177]
-6245	issue	feature	no	2026-12-24	6 comments	Highlighter (PostingsHighlight) module is not ported	Passage knows its own docID [LUCENE-5181]
+6245	issue	other	no	2026-12-26	6 comments	PostingsHighlighter was removed from Lucene	Passage knows its own docID [LUCENE-5181]
 6263	issue	test	have	2026-12-24	16 comments	Committed in branch_11x as fdee65fd724 and 386bbd06751 (LuceneTestCase codec docs-with-field check)	Improve LuceneTestCase.defaultCodecSupportsDocsWithField to check the actual DocValuesFormat used per-field [LUCENE-5199]
 6267	issue	bug	wait	2026-12-24	0 comments	WordDelimiterIterator.cs:289 checks IsAlpha only (mirrored in WDGF test model :665); changing digit+'s diverges from Java	WordDelimiterFilter stemEnglishPossessive option does not work for Tokens ending with a digit [LUCENE-5203]
 6272	issue	feature	no	2026-12-24	3 comments	SnowballFilter enhancement; rmuir suggested a separate LengthKeywordMarkerFilter instead	SnowballFilter to support minTokenLength [LUCENE-5208]
@@ -701,7 +701,7 @@ id	kind	what	verdict	reviewed	version	note	title
 6430	issue	feature	no	2026-12-24	1 comments	flexible queryparser (StandardQueryParser) is excluded from build	Add autoGeneratePhraseQueries into StandardQueryParser [LUCENE-5366]
 6434	issue	other	no	2026-12-26	6 comments	2013 JIRA idea for removed FacetRequest	Sorting Facets on CategoryPath (Label) [LUCENE-5370]
 6443	issue	feature	no	2026-12-24	1 comments	new PagingFieldCollector tracking feature for Solr; PagingFieldCollector not used here	PagingFieldCollector should track previous page hits [LUCENE-5380]
-6444	issue	other	no	2026-12-24	1 comments	not in our build: highlighter	Lucene highlighter doesn't honor hl.fragsize; it appends all text for last fragment [LUCENE-5381]
+6444	issue	bug	no	2026-12-26	1 comments	2013 JIRA issue for legacy Highlighter fragsize, no PR	Lucene highlighter doesn't honor hl.fragsize; it appends all text for last fragment [LUCENE-5381]
 6449	issue	api	no	2026-12-24	8 comments	breaking public API proposal adding abstract Tokenizer.finalOffset(); no PR	Make Tokenizers deliver their final offsets [LUCENE-5386]
 6459	issue	bug	no	2026-12-24	3 comments	spans (SpanNearQuery) are not used here; disputed semantics in comments	SpanNearQuery returns single term spans [LUCENE-5396]
 6460	issue	other	no	2026-12-24	0 comments	not in our build: spatial	Course cacheable spatial filters [LUCENE-5397]
@@ -717,7 +717,7 @@ id	kind	what	verdict	reviewed	version	note	title
 6493	issue	bug	no	2026-12-24	1 comments	suggest module is not ported	Suggesters should verify its index before loading it from disk [LUCENE-5430]
 6498	issue	feature	no	2026-12-24	0 comments	feature enhancement for CommonTermsQuery; CommonTermsQuery not used here	CommonTermsQuery should be able to query fields other than the one used as a source of commonness [LUCENE-5435]
 6509	issue	other	no	2026-12-24	1 comments	not in our build: benchmark	ExtractWikipedia produces "null" strings [LUCENE-5446]
-6515	issue	feature	no	2026-12-24	4 comments	highlighter module is not ported	Combine matches from multiple fields into one with the postings highlighter [LUCENE-5452]
+6515	issue	other	no	2026-12-26	4 comments	PostingsHighlighter was removed from Lucene	Combine matches from multiple fields into one with the postings highlighter [LUCENE-5452]
 6521	issue	other	no	2026-12-24	0 comments	not in our build: spatial	Add Spatial4j DistanceCalculator impl based on SloppyMath [LUCENE-5458]
 6522	issue	feature	no	2026-12-24	0 comments	new PathHierarchyFilter feature; not needed here	Create a PathHierarchyFilter [LUCENE-5459]
 6527	issue	cleanup	no	2026-12-24	0 comments	JFlex grammar source refactoring only; does not affect runtime C# behavior	Put shared rules (and, separately, macros) into files to be included into StandardTokenizerImpl.jflex and UAX29URLEmailTokenizerImpl.jflex [LUCENE-5464]
@@ -769,7 +769,7 @@ id	kind	what	verdict	reviewed	version	note	title
 6736	issue	feature	no	2026-12-24	18 comments	new SubSequence token filter feature; not needed here	A new token filter: SubSequence [LUCENE-5674]
 6738	issue	api	no	2026-12-24	0 comments	flexible queryparser (QueryNodeImpl) is excluded from build	QueryNodeImpl is too mutable [LUCENE-5676]
 6758	issue	cleanup	no	2026-12-24	6 comments	CachingWrapperFilter is removed in Lucene 11 (replaced by LRUQueryCache)	Remove Weakhashmap from CachingWrapperFilter [LUCENE-5696]
-6759	issue	other	no	2026-12-24	1 comments	not in our build: highlighter	Preview issue [LUCENE-5697]
+6759	issue	feature	no	2026-12-26	1 comments	2014 JIRA preview idea for legacy Highlighter, no PR	Preview issue [LUCENE-5697]
 6767	issue	bug	have	2026-12-24	21 comments	ConcurrentMergeScheduler.cs:143 sets maxMergeCount=6 for spinning disks and line 163 sets maxThreadCount+5 for SSDs	ConcurrentMergeScheduler/maxMergeCount default is too low [LUCENE-5705]
 6769	issue	other	no	2026-12-24	1 comments	not in our build: suggest	Spell checker puts a hard 3-letter limit on indexed words which affects suggestions [LUCENE-5707]
 6771	issue	feature	no	2026-12-24	2 comments	new phonetic filter feature; phonetic analysis module is not ported and not used here	NorwegianPhoneticFilter [LUCENE-5709]
@@ -851,7 +851,7 @@ id	kind	what	verdict	reviewed	version	note	title
 7091	issue	api	no	2026-12-24	2 comments	DocIdSetIterator.cs:129 NextDoc remains abstract; minor API change with no concrete win	Add a default implementation for DISI.nextDoc() [LUCENE-6029]
 7098	issue	test	no	2026-12-24	10 comments	TestIndexWriterOnJRECrash.cs is excluded in Lucene.Tests.csproj:16 (JVM-forking test)	TestIndexWriterOnJRECrash suffers from JDK-8047340 - needs workarround [LUCENE-6036]
 7109	issue	speed	no	2026-12-24	0 comments	ReqExclBulkScorer.cs:104-148 already uses windowed negated bitsets; no patch/benchmark for nextClearBit leap-frog	Speed up prohibited clauses when they produce an oal.util.BitSet [LUCENE-6047]
-7123	issue	feature	no	2026-12-24	11 comments	highlighter module (FastVectorHighlighter) is not ported	Add Support for something different than Strings in Highlighting (FastVectorHighlighter) [LUCENE-6061]
+7123	issue	feature	no	2026-12-26	11 comments	2014 JIRA feature request for FVH non-String fields, no PR	Add Support for something different than Strings in Highlighting (FastVectorHighlighter) [LUCENE-6061]
 7127	issue	api	no	2026-12-24	9 comments	large LeafReader/FilterReader merge refactor proposal; uschindler objected to final-public/protected-impl API	remove "foreign readers" from merge, fix LeafReader instead. [LUCENE-6065]
 7134	issue	test	have	2026-12-24	18 comments	mock filesystem test infrastructure committed on branch_11x in 7dbc2ac63a8, f12d1e0983a, 414c894ad28	Use mock filesystem in tests [LUCENE-6072]
 7135	issue	other	no	2026-12-24	4 comments	not in our build: benchmark	Fix directory deletion in ExtractReuters, recover from errors [LUCENE-6073]
@@ -924,11 +924,11 @@ id	kind	what	verdict	reviewed	version	note	title
 7423	issue	other	no	2026-12-24	1 comments	not in our build: spatial	Differentiate within/approx SpatialPrefixTree leaf cells [LUCENE-6362]
 7426	issue	api	no	2026-12-24	7 comments	uschindler objected to renaming org.apache.lucene.analysis.cz package to cs	"cz" (vs ISO langauge code "cs") for Czech analysis package? [LUCENE-6366]
 7430	issue	bug	no	2026-12-24	6 comments	UninvertingReader was removed; SearcherManager.cs:207 intentionally rejects wrapped readers for refcount safety	UninvertingReader cannot be used with ControlledRealTimeReopenThread [LUCENE-6370]
-7435	issue	cleanup	no	2026-12-24	1 comments	highlighter module is not ported	Inconsistent interpretation of maxDocCharsToAnalyze in Highlighter & WeightedSpanTermExtractor [LUCENE-6375]
+7435	issue	cleanup	no	2026-12-26	1 comments	2015 JIRA cleanup for legacy Highlighter maxDocCharsToAnalyze, no PR	Inconsistent interpretation of maxDocCharsToAnalyze in Highlighter & WeightedSpanTermExtractor [LUCENE-6375]
 7436	issue	other	no	2026-12-24	5 comments	not in our build: spatial	Spatial PointVectorStrategy should use DocValues [LUCENE-6376]
 7443	issue	memory	no	2026-12-24	3 comments	MemoryPostingsFormat was removed from Lucene	MemoryPostings fst encoding can be surprisingly inefficient (especially in tests, with payloads) [LUCENE-6383]
 7444	issue	api	no	2026-12-24	2 comments	removing IndexWriter.TryDeleteDocument (line 1605) breaks API; random-false belongs in test-framework	remove or fix IndexWriter.tryDeleteDocument [LUCENE-6384]
-7450	issue	bug	no	2026-12-24	6 comments	highlighter module (WeightedSpanTermExtractor) is not ported	WeightedSpansTermExtractor has a broken IndexReader [LUCENE-6390]
+7450	issue	bug	wait	2026-12-26	6 comments	WeightedSpanTermExtractor DelegatingLeafReader issue; wait for Java	WeightedSpansTermExtractor has a broken IndexReader [LUCENE-6390]
 7456	issue	speed	no	2026-12-24	1 comments	sandbox module (TermAutomatonQuery) is not ported	TermAutomatonQuery should act more like a conjunction [LUCENE-6396]
 7457	issue	api	wait	2026-12-24	0 comments	SparseFixedBitSet.cs still lacks Equals/GetHashCode unlike FixedBitSet; minor convenience, Java never decided	SparseFixedBitSet.equals [LUCENE-6397]
 7458	issue	build	no	2026-12-24	2 comments	only the website, the build or the tools of the Java project	Usability and documentation issues found trying to build an RC using dev-tools/scripts/buildAndPushRelease.py [LUCENE-6398]
@@ -939,7 +939,7 @@ id	kind	what	verdict	reviewed	version	note	title
 7521	issue	feature	no	2026-12-24	5 comments	Latin stemmer contribution wish with upstream attribution issue	Latin Stemmer for lucene [LUCENE-6462]
 7524	issue	api	no	2026-12-24	2 comments	expressions module is not ported	Add protectiondomain to expressions compiler [LUCENE-6465]
 7528	issue	speed	no	2026-12-24	0 comments	SortingLeafReader was removed (replaced by SortingCodecReader)	Make SortingLeafReader sort postings lists more efficiently [LUCENE-6469]
-7530	issue	other	no	2026-12-24	3 comments	not in our build: highlighter	Highlighter mergeContiguousFragments shouldn't merge 0-score fragments [LUCENE-6471]
+7530	issue	bug	wait	2026-12-26	3 comments	Legacy Highlighter mergeContiguousFragments with 0-score fragments (#15333/#15346); wait for Java	Highlighter mergeContiguousFragments shouldn't merge 0-score fragments [LUCENE-6471]
 7539	issue	other	no	2026-12-24	19 comments	not in our build: spatial	Extend Simple GeoPointField Type to 3d [LUCENE-6480]
 7551	issue	other	no	2026-12-24	1 comments	not in our build: spatial	New SpatialStrategy abstraction that doesn't require Spatial4j [LUCENE-6492]
 7552	issue	feature	no	2026-12-24	0 comments	MoreLikeThis minimumShouldMatch feature wish; unused here	MoreLikeThis minimum should match query [LUCENE-6493]
@@ -966,7 +966,7 @@ id	kind	what	verdict	reviewed	version	note	title
 7658	issue	bug	no	2026-12-24	7 comments	backward-codecs Lucene45DocValuesProducer and suggest BlendedInfixSuggester; neither is ported	Lucene issue concurrency error [LUCENE-6600]
 7660	issue	bug	no	2026-12-24	1 comments	flexible QueryParser (BoostQueryNode) is excluded from the build	Null value dereference [LUCENE-6602]
 7662	issue	test	no	2026-12-24	1 comments	test-framework-only MockDirectoryWrapper check cleanup	Cleanup some mockdirectorywrapper checks [LUCENE-6604]
-7663	issue	feature	no	2026-12-24	0 comments	highlighter module is not ported	Set payloads in token within TokenGroup in Highlighter [LUCENE-6605]
+7663	issue	feature	no	2026-12-26	0 comments	2015 JIRA feature request for TokenGroup payloads, no PR	Set payloads in token within TokenGroup in Highlighter [LUCENE-6605]
 7673	issue	api	no	2026-12-24	1 comments	rmuir objected to moving IOUtils.spins to Directory.hasFastRandomAccess	IOUtils.spins should be moved to Directory.hasFastRandomAccess [LUCENE-6615]
 7678	issue	bug	no	2026-12-24	1 comments	stempel module (Compile.java) is not ported	Ignored statement [LUCENE-6620]
 7681	issue	bug	no	2026-12-24	1 comments	stempel module (Trie.java) is not ported	Potential null pointer exceptions [LUCENE-6623]
@@ -1013,7 +1013,7 @@ id	kind	what	verdict	reviewed	version	note	title
 7866	issue	bug	wait	2026-12-24	9 comments	TermOrdValComparator.cs:146,366-372 still reuses tempBRs[slot]; mikemccand objected to side effects in getter	Term(Ord)ValComparator.value return BytesRefs that are re-used internally [LUCENE-6808]
 7867	issue	feature	no	2026-12-24	1 comments	DictionaryCompoundWordTokenFilter behavior change wish; not used here	DictionaryCompoundWordTokenFilter should respect minSubwordSize also for fragments [LUCENE-6809]
 7874	issue	speed	have	2026-12-24	0 comments	MinShouldMatchSumScorer replaced by WANDScorer (BooleanScorerSupplier.cs:657-659) with TwoPhaseIterator (WANDScorer.cs:268-272)	MinShouldMatchSumScorer should support approximations [LUCENE-6816]
-7878	issue	feature	no	2026-12-24	0 comments	memory module (MemoryIndex) is not ported	Add doc values support to MemoryIndex [LUCENE-6820]
+7878	issue	feature	have	2026-12-26	0 comments	MemoryIndex already supports doc values (Lucene.Memory/Index/Memory/MemoryIndex.cs)	Add doc values support to MemoryIndex [LUCENE-6820]
 7886	issue	speed	no	2026-12-24	10 comments	packed-long HitQueue rewrite for top-1M queries; large core change not needed here	Speed up requests for many rows [LUCENE-6828]
 7889	issue	cleanup	no	2026-12-24	2 comments	cleanup task; partial fix 7362c4ce603 is in branch_11x and MultiPhraseQueryNodeBuilder is unported flexible QP	Review LinkedList usage [LUCENE-6831]
 7890	issue	bug	no	2026-12-24	1 comments	by contract: SynonymFilter.cs:159-161 requires lowercase map entries; line 294 only lowercases lookup, not output	SynonymFilter behaves not as expected with "ignoreCase=true" [LUCENE-6832]
@@ -1045,7 +1045,7 @@ id	kind	what	verdict	reviewed	version	note	title
 8053	issue	other	no	2026-12-24	2 comments	not in our build: spatial	Deconflict GeoPointField and BKD LatLonField Encoding, Decoding, and Tolerance [LUCENE-6996]
 8058	issue	build	no	2026-12-24	3 comments	only the website, the build or the tools of the Java project	Update Lucene + Solr website's "develop-resources" pages to show Git/Github URLs instead of the outdated SVN ones [LUCENE-7001]
 8071	issue	cleanup	no	2026-12-24	5 comments	Java TimeUnit.convert style cleanup; mikemccand flagged precision bugs in patch	Use TimeUnit.TARGETUNIT.convert() to convert between time units [LUCENE-7014]
-8073	issue	other	no	2026-12-24	9 comments	not in our build: highlighter	Solr/Lucene 5.4.1: FastVectorHighlighter still fails with StringIndexOutOfBoundsException [LUCENE-7016]
+8073	issue	bug	wait	2026-12-26	9 comments	FVH StringIndexOutOfBoundsException (#16246); wait for Java	Solr/Lucene 5.4.1: FastVectorHighlighter still fails with StringIndexOutOfBoundsException [LUCENE-7016]
 8074	issue	test	no	2026-12-24	0 comments	TestGeoPointQuery failure; spatial/sandbox module is not ported	TestGeoPointQuery failure [LUCENE-7017]
 8078	issue	build	no	2026-12-24	3 comments	Java buildAndPushRelease.py script; not ported	buildAndPushRelease.py should ensure you have no unpushed git changes [LUCENE-7021]
 8079	issue	build	no	2026-12-24	0 comments	Java smokeTestRelease.py script; not ported	smokeTestRelease.py should confirm the git revision is "recognized" [LUCENE-7022]
@@ -1056,7 +1056,7 @@ id	kind	what	verdict	reviewed	version	note	title
 8090	issue	build	no	2026-12-24	2 comments	Legacy Java Ant prepare-release-no-sign script issue	ant prepare-release-no-sign fails intermittently [LUCENE-7033]
 8091	issue	docs	no	2026-12-24	0 comments	QueryParser/Xml javadocs; QueryParser/Xml is excluded in Lucene.QueryParser.csproj	org.apache.lucene.queryparser.xml javadocs/examples [LUCENE-7034]
 8093	issue	cleanup	no	2026-12-24	4 comments	Java nio.Paths/Files restriction in StringHelper.cs:371; uschindler noted nio is required	nio.Paths and nio.Files package are used in StringHelper, but they are restricted in many infrastructure and platforms [LUCENE-7036]
-8095	issue	other	no	2026-12-24	0 comments	not in our build: highlighter	QueryScorer.init returns empty TokenStream if setMaxDocCharsToAnalyze is not previously called [LUCENE-7038]
+8095	issue	bug	no	2026-12-26	0 comments	2016 JIRA legacy QueryScorer init order, no PR	QueryScorer.init returns empty TokenStream if setMaxDocCharsToAnalyze is not previously called [LUCENE-7038]
 8105	issue	speed	no	2026-12-24	2 comments	deleteByQuery CPU spike during merge; no patch	merge eats CPU much when there are many deleteByQuery [LUCENE-7049]
 8130	issue	feature	no	2026-12-24	1 comments	Custom grouping logic; grouping module is not ported	Grouping using custom logic [LUCENE-7074]
 8132	issue	docs	no	2026-12-24	8 comments	Java MIGRATE.txt and CHANGES.txt wording task	MIGRATE/CHANGES.txt need improved Points verbage [LUCENE-7076]
@@ -1092,7 +1092,7 @@ id	kind	what	verdict	reviewed	version	note	title
 8267	issue	feature	no	2026-12-24	49 comments	Geo3DPoint distance sort/comparator; spatial/geo module is not ported	Add Geo3DPoint equivalents of LatLonPointDistanceComparator and LatLonPointSortField [LUCENE-7212]
 8272	issue	feature	no	2026-12-24	1 comments	User question about weighted keywords; redirected to mailing list	I want to have a system of adding predefined Keywords and weights for documents, when new index are being made. [LUCENE-7217]
 8275	issue	feature	no	2026-12-24	0 comments	Geo3DPoint.nearest feature; spatial/geo module is not ported	Add Geo3DPoint.nearest [LUCENE-7220]
-8282	issue	bug	no	2026-12-24	0 comments	Highlighter TokenStream snippet bug; highlighter module is not ported	TokenStream contract violation: reset()/close() call missing, [LUCENE-7227]
+8282	issue	bug	no	2026-12-26	0 comments	2016 JIRA legacy Highlighter TokenStream snippet bug, no PR	TokenStream contract violation: reset()/close() call missing, [LUCENE-7227]
 8300	issue	feature	no	2026-12-24	4 comments	Auto query-cache warmup; rmuir noted reopen latency	Automatic warm-up of the query cache on new segments [LUCENE-7245]
 8301	issue	speed	wait	2026-12-24	7 comments	LRUQueryCache.cs still converts query-created DocIdSets; Weight API design unsettled in Java	Can LRUQueryCache reuse DocIdSets that are created by some queries anyway? [LUCENE-7246]
 8310	issue	bug	no	2026-12-24	7 comments	EarlyTerminatingSortingCollector is not in our build	Paging with SortingMergePolicy and EarlyTerminatingSortingCollector [LUCENE-7255]
@@ -1122,8 +1122,8 @@ id	kind	what	verdict	reviewed	version	note	title
 8430	issue	api	no	2026-12-24	2 comments	Removing ClassicSimilarity breaks public API; ClassicSimilarity.cs remains and both apps use BM25	Remove ClassicSimilarity? [LUCENE-7377]
 8431	issue	bug	no	2026-12-24	4 comments	Hungarian Hunspell dictionary mismatch; rmuir advises Snowball or HungarianLightStemmer instead	HunspellStemFilter returns another values than Hunspell in console / command line with same dictionaries. [LUCENE-7378]
 8432	issue	bug	no	2026-12-24	1 comments	ClassicAnalyzer Chinese tokenization report; tokenizer behaves as designed per comment	Search word request on Chinese is not working properly [LUCENE-7379]
-8447	issue	api	no	2026-12-24	4 comments	MemoryIndex module is not ported	Make MemoryIndex immutable [LUCENE-7394]
-8450	issue	other	no	2026-12-24	4 comments	not in our build: highlighter	Inefficient FVhighlighting when set many HighlightedField. [LUCENE-7397]
+8447	issue	api	no	2026-12-26	4 comments	2016 JIRA API proposal to make MemoryIndex immutable, no PR	Make MemoryIndex immutable [LUCENE-7394]
+8450	issue	speed	no	2026-12-26	4 comments	2016 JIRA FVH optimization idea, no PR	Inefficient FVhighlighting when set many HighlightedField. [LUCENE-7397]
 8451	issue	bug	no	2026-12-24	37 comments	Nested SpanQuery bug; span queries not used here	Nested Span Queries are buggy [LUCENE-7398]
 8457	issue	feature	no	2026-12-24	1 comments	Unimplemented expression/join prepared query wish; expressions or joins not used here	prepared query for introducing evaluation expression in query (not fixed second comparation member) [LUCENE-7404]
 8458	issue	feature	no	2026-12-24	0 comments	Speculative suffix tree index structure; would change index format	suffix tree + index [LUCENE-7405]
@@ -1155,17 +1155,17 @@ id	kind	what	verdict	reviewed	version	note	title
 8576	issue	speed	wait	2026-12-24	20 comments	HotSpot 8KB bytecode JIT cliff in ASCIIFoldingFilter.foldToASCII; unmeasured on .NET RyuJIT, wait unless profiling flags it	ASCIIFoldingFilter.foldToASCII performance issue due to large compiled method size [LUCENE-7525]
 8578	issue	bug	no	2026-12-24	3 comments	User double-release or NFS mmap misuse per mikemccand, not a Lucene core bug	Facing unsafe memory access operation error while calling searcherManager.maybeReopen() [LUCENE-7527]
 8586	issue	docs	no	2026-12-24	1 comments	Javadoc wording note for PointValues exact-match performance; no code impact	Improve Javadoc of PointValues [LUCENE-7535]
-8592	issue	other	no	2026-12-24	1 comments	not in our build: highlighter	FVH does not work well with phrases and multiple tags [LUCENE-7541]
+8592	issue	bug	wait	2026-12-26	1 comments	FVH phrases with multiple tags; wait for Java	FVH does not work well with phrases and multiple tags [LUCENE-7541]
 8599	issue	bug	no	2026-12-24	2 comments	By design: IntComparator.cs:11 defaults missingValue to 0 unless caller sets it (jpountz confirmed)	Docvalues sorting treats empty values as the default [LUCENE-7548]
-8602	issue	other	no	2026-12-24	1 comments	not in our build: highlighter	FastVectorHighlighter ignores position in PhraseQuery [LUCENE-7551]
-8604	issue	other	no	2026-12-24	0 comments	not in our build: highlighter	Enable FastVectorHighlighter to Work on MultiPhraseQuery [LUCENE-7553]
-8616	issue	other	no	2026-12-24	1 comments	not in our build: highlighter	UnifiedHighlighter: add ability to delineate passes by max char size [LUCENE-7565]
+8602	issue	bug	wait	2026-12-26	1 comments	FVH PhraseQuery position handling; wait for Java	FastVectorHighlighter ignores position in PhraseQuery [LUCENE-7551]
+8604	issue	feature	no	2026-12-26	0 comments	2016 JIRA feature request for FVH MultiPhraseQuery, no PR	Enable FastVectorHighlighter to Work on MultiPhraseQuery [LUCENE-7553]
+8616	issue	feature	have	2026-12-26	1 comments	LengthGoalBreakIterator already exists in Lucene.Highlighter/Search/UHighlight/LengthGoalBreakIterator.cs	UnifiedHighlighter: add ability to delineate passes by max char size [LUCENE-7565]
 8622	issue	other	no	2026-12-24	6 comments	not in our build: join	TestJoinUtil.testSingleValueRandomJoin() failure [LUCENE-7571]
 8628	issue	speed	have	2026-12-24	4 comments	PrefixCodedTerms.cs:11,176-190 already caches its hash code in lazyHash	PrefixCodedTerms should cache its hash code [LUCENE-7577]
-8629	issue	other	no	2026-12-24	3 comments	not in our build: highlighter	UnifiedHighlighter: Convert PhraseHelper to use SpanCollector API [LUCENE-7578]
+8629	issue	cleanup	have	2026-12-26	3 comments	PhraseHelper already uses SpanCollector API (Lucene.Highlighter/Search/UHighlight/PhraseHelper.cs)	UnifiedHighlighter: Convert PhraseHelper to use SpanCollector API [LUCENE-7578]
 8633	issue	bug	no	2026-12-24	7 comments	External Windows file-locking/AV issue; uschindler confirmed unrelated to NIOFSDirectory	"Cannot commit index writer" in some cases on windows [LUCENE-7582]
 8636	issue	api	no	2026-12-24	15 comments	CommonAnalysisFactoryParams interface refactor; churn with no runtime benefit	Interface for common parameters used across analysis factories [LUCENE-7585]
-8644	issue	other	no	2026-12-24	1 comments	not in our build: highlighter	FastVectorHighlighter Overlapping Queries Do Not Highlight [LUCENE-7593]
+8644	issue	bug	wait	2026-12-26	1 comments	FVH overlapping queries; wait for Java	FastVectorHighlighter Overlapping Queries Do Not Highlight [LUCENE-7593]
 8655	issue	test	no	2026-12-24	2 comments	Java 9 b150 TestLRUQueryCache test disablement committed in 2016 (1d3fb3e9a)	TestLRUQueryCache.testDetectMutatedQueries does not work on Java 9 b150 [LUCENE-7604]
 8659	issue	cleanup	no	2026-12-24	9 comments	Git .mailmap file for Java repo authors; irrelevant to our port	Add a git .mailmap file to dedupe authors. [LUCENE-7608]
 8667	issue	api	no	2026-12-24	1 comments	Flexible query parser (Flexible/**) is excluded from Lucene.QueryParser.csproj	QueryNode#toQueryString says it produces a string in the syntax understood by "the query parser", but cannot possibly know how [LUCENE-7616]
@@ -1183,9 +1183,9 @@ id	kind	what	verdict	reviewed	version	note	title
 8725	issue	bug	no	2026-12-24	13 comments	join module (ToParentBlockJoinQuery) is not ported	java.lang.IllegalStateException: Child query must not match same docs with parent filter. Combine them as must clauses (+) to find a problem doc. docId=2147483647, class org.apache.lucene.search.ConjunctionScorer [LUCENE-7674]
 8726	issue	docs	no	2026-12-24	1 comments	User question for grouping module (TermGroupFacetCollector), which is not ported	Usage of TermGroupFacetCollector and sorting by field [LUCENE-7675]
 8729	issue	feature	no	2026-12-24	0 comments	ValueSource views for multi-valued SortedNumericDocValues; not needed by either app	Get DoubleValueSource and LongValueSource views of fields with SortedNumericDocValues [LUCENE-7678]
-8733	issue	other	no	2026-12-24	5 comments	not in our build: highlighter	UnifiedHighlighter not highlighting all terms relevant in SpanNearQuery [LUCENE-7682]
+8733	issue	bug	wait	2026-12-26	5 comments	UnifiedHighlighter SpanNearQuery term highlighting; wait for Java	UnifiedHighlighter not highlighting all terms relevant in SpanNearQuery [LUCENE-7682]
 8734	issue	bug	no	2026-12-24	1 comments	Scorer.GetWeight is gone; Scorable.GetChildren (Scorable.cs:40) is still not delegated by FilterScorer.cs; low-impact upstream API cleanup	FilterScorer to override more super-class methods [LUCENE-7683]
-8735	issue	feature	no	2026-12-24	3 comments	memory module (MemoryIndex) is not ported	MemoryIndex should store payloads per-field [LUCENE-7684]
+8735	issue	feature	no	2026-12-26	3 comments	2017 JIRA feature request for per-field MemoryIndex payloads, no PR	MemoryIndex should store payloads per-field [LUCENE-7684]
 8738	issue	bug	have	2026-12-24	2 comments	Fixed in 7.x; QueryParserBase.cs:650 calls Normalize (ASCIIFoldingFilterFactory.cs:38); neither app uses ComplexPhrase	ComplexPhraseQueryParser with AsciiFoldingFilterFactory (SOLR) [LUCENE-7687]
 8742	issue	cleanup	no	2026-12-24	4 comments	2017 ArrayList initial-capacity style sweep (PR #157) with no measured gain here	ArrayLists should be created with explicit size if known [LUCENE-7691]
 8747	issue	build	no	2026-12-24	6 comments	only the website, the build or the tools of the Java project	Remove ancient projects from the dist area [LUCENE-7696]
@@ -1194,7 +1194,7 @@ id	kind	what	verdict	reviewed	version	note	title
 8773	issue	cleanup	have	2026-12-24	9 comments	BoostedQuery is already removed from Lucene.Queries (duplicate of #9147)	Remove BoostedQuery [LUCENE-7722]
 8775	issue	test	no	2026-12-24	1 comments	Non-reproducing 2017 branch_6x Jenkins failure (2% flake) with no diagnosed bug	TestIndexWriterExceptions.testNoLostDeletesOrUpdates() failure [LUCENE-7724]
 8776	issue	build	no	2026-12-24	11 comments	Java 9 Ant precommit / ECJ javadoc linter support; not applicable to .NET	it should be possible to run "ant precommit" with java9 [LUCENE-7725]
-8780	issue	other	no	2026-12-24	10 comments	not in our build: highlighter	Support for string type separator for CustomSeparatorBreakIterator [LUCENE-7729]
+8780	issue	feature	no	2026-12-26	10 comments	2017 JIRA feature request for string separator in CustomSeparatorBreakIterator, no PR	Support for string type separator for CustomSeparatorBreakIterator [LUCENE-7729]
 8783	issue	docs	no	2026-12-24	0 comments	Outdated doc in Java queryparser/classic package-info.java; not ported	Outdated javadoc for queryparser/classic [LUCENE-7732]
 8784	issue	docs	no	2026-12-24	0 comments	Typos in Java queryparser/classic package-info.java (not ported; open PR #16688)	Minor typos in javadoc for queryparser/classic [LUCENE-7733]
 8786	issue	format	no	2026-12-24	0 comments	Points suffix compression would change index format; neither app uses multidimensional points	Suffix compression for points [LUCENE-7735]
@@ -1206,7 +1206,7 @@ id	kind	what	verdict	reviewed	version	note	title
 8810	issue	test	no	2026-12-24	1 comments	backward-codecs module and its compatibility tests are not ported	TestBackwardsCompatibility only test sorted indexes created by 6.2.1, 6.2.1 and 6.3.0 [LUCENE-7759]
 8816	issue	api	no	2026-12-24	1 comments	Breaking API proposal to remove Scorer.iterator(); never adopted in Java	Remove Scorer.iterator [LUCENE-7765]
 8817	issue	bug	no	2026-12-24	0 comments	Intentional per LUCENE-8509: WordDelimiterGraphFilter.cs:138,152 defaults adjustInternalOffsets=false since char filters shift offsets	WordDelimiter(Graph)Filter does not handle split offsets after HTMLStripCharFilter correctly [LUCENE-7766]
-8819	issue	other	no	2026-12-24	1 comments	not in our build: highlighter	UnifiedHighlighter: Use a different stored field, possibly shared [LUCENE-7768]
+8819	issue	feature	no	2026-12-26	1 comments	2017 JIRA feature request for UnifiedHighlighter shared stored field, no PR	UnifiedHighlighter: Use a different stored field, possibly shared [LUCENE-7768]
 8822	issue	cleanup	no	2026-12-24	1 comments	2017 Findbugs unused-field cleanup sweep; obsolete and high churn	Findbugs: unused field [LUCENE-7771]
 8823	issue	cleanup	no	2026-12-24	1 comments	2017 IntelliJ IDEA field-can-be-local cleanup sweep; obsolete and high churn	IDEA: field can be local [LUCENE-7772]
 8829	issue	speed	no	2026-12-24	7 comments	RAMDirectory/RAMFile were removed from Lucene core before Lucene 11 (PR #183 closed)	Remove synchronized from high-contention methods on RAMFile [LUCENE-7778]
@@ -1231,7 +1231,7 @@ id	kind	what	verdict	reviewed	version	note	title
 8886	issue	feature	no	2026-12-24	2 comments	join module (ToChildBlockJoinQuery) is not ported	ToChildBlockJoinSortField to sort children by a parent field [LUCENE-7835]
 8890	issue	format	no	2026-12-24	5 comments	Changes NormsFormat to 4-bit encoding; index format changes are not taken early	Optimize the default NormsFormat for the case that all norms are in 0..16 [LUCENE-7839]
 8894	issue	bug	wait	2026-12-24	0 comments	DirectoryReader.cs:407 catches only FileNotFoundException; SegmentInfos.cs:241,344 wraps missing .si/read errors in CorruptIndexException	DirectoryReader.listCommits graceful handling of corrupt commits is broken [LUCENE-7843]
-8895	issue	other	no	2026-12-24	7 comments	not in our build: highlighter	UnifiedHighlighter: simplify "maxPassages" input API [LUCENE-7844]
+8895	issue	api	no	2026-12-26	7 comments	2017 JIRA API cleanup idea for UnifiedHighlighter maxPassages, no PR	UnifiedHighlighter: simplify "maxPassages" input API [LUCENE-7844]
 8897	issue	cleanup	no	2026-12-24	2 comments	demo module (SearchFiles.java) is not ported	Nested if-then-else in demo/SearchFiles.java [LUCENE-7846]
 8911	issue	other	no	2026-12-24	1 comments	not in our build: spatial-extras	PackedQuadCell need not eagerly pre-compute the term bytes [LUCENE-7860]
 8912	issue	bug	have	2026-12-24	0 comments	TopDocs.cs:27,328-336 compares ScoreDoc.shardIndex (-1 on one searcher) then doc, so interleaved slices break ties by doc ID	Hidden assumption that return value of IndexSearcher.slices is an array of continous sequential slices of the index [LUCENE-7861]
@@ -1293,9 +1293,9 @@ id	kind	what	verdict	reviewed	version	note	title
 9189	issue	build	no	2026-12-24	4 comments	Java JAR META-INF/services Jar Hell check; not applicable to .NET	Inconsistent org.apache.lucene.codecs.PostingsFormat service definition? [LUCENE-8141]
 9194	issue	build	no	2026-12-24	15 comments	Java Maven Surefire 2.18 empty tests.seed property issue; not applicable to .NET	Unit tests using StringHelper fail with ExceptionInInitializerError for maven surefire >= 2.18 [LUCENE-8146]
 9195	issue	other	no	2026-12-24	0 comments	not in our build: suggest	DirectSpellChecker needs better parameter checks [LUCENE-8147]
-9206	issue	other	no	2026-12-24	3 comments	not in our build: highlighter	Expose OffsetsEnum directly from UnifiedHighlighter [LUCENE-8158]
+9206	issue	api	no	2026-12-26	3 comments	2018 JIRA API proposal to expose OffsetsEnum, no PR	Expose OffsetsEnum directly from UnifiedHighlighter [LUCENE-8158]
 9207	issue	api	no	2026-12-24	10 comments	rmuir objected to exposing internal CompiledAutomaton in public AutomatonQuery API	Add a copy constructor in AutomatonQuery to copy directly the compiled automaton [LUCENE-8159]
-9208	issue	other	no	2026-12-24	0 comments	not in our build: highlighter	Highlighting QueryVisitor & SpanQueryConverter [LUCENE-8160]
+9208	issue	cleanup	no	2026-12-26	0 comments	2018 JIRA refactoring idea for QueryVisitor in Highlighter, no PR	Highlighting QueryVisitor & SpanQueryConverter [LUCENE-8160]
 9210	issue	feature	no	2026-12-24	4 comments	feature wish to throttle TieredMergePolicy on high commit rate	Make it possible to throttle (Tiered)MergePolicy when commit rate is high [LUCENE-8162]
 9220	issue	build	no	2026-12-24	0 comments	Java Ant precommit check for synchronized blocks; not applicable	Precommit should fail on synchronization over non-final member variable [LUCENE-8172]
 9225	issue	bug	have	2026-12-24	0 comments	minScores[] and Math.nextDown code removed; BlockMaxConjunctionScorer.cs:11,130 tracks single minScore float	BlockMaxConjunctionScorer should compute better lower bounds of the required scores [LUCENE-8177]
@@ -1329,7 +1329,7 @@ id	kind	what	verdict	reviewed	version	note	title
 9389	issue	api	no	2026-12-24	2 comments	discussion about stricter field-property validation in IndexWriter	Can we enforce more properties on fields like uniquness [LUCENE-8342]
 9394	issue	feature	no	2026-12-24	13 comments	suggest module (BlendedInfixSuggester) is not ported	BlendedInfixSuggester to handle multi term matches better [LUCENE-8347]
 9395	issue	api	no	2026-12-24	0 comments	breaking removal of [Edge]NgramTokenizer default min/max args	Remove [Edge]NgramTokenizer min/max defaults consistent with Filter [LUCENE-8348]
-9396	issue	feature	no	2026-12-24	4 comments	highlighter module is not ported	Highlighter based on Matches API [LUCENE-8349]
+9396	issue	feature	have	2026-12-26	4 comments	MatchHighlighter and MatchRegionRetriever already exist in Lucene.Highlighter/Search/MatchHighlight	Highlighter based on Matches API [LUCENE-8349]
 9400	issue	feature	no	2026-12-24	2 comments	FrenchLightStemmer diacritic change (ë/ö/ï); jpountz/hossman flagged index backcompat risk	FrenchLightStemmer dont work with ë, ö and ï [LUCENE-8353]
 9401	issue	test	no	2026-12-24	0 comments	test cleanup wish for TestTieredMergePolicy	remove IndexWriter from TestTieredMergePolicy [LUCENE-8354]
 9406	issue	feature	no	2026-12-24	1 comments	join module (ToParentBlockJoinQuery) is not ported	Extend ToParentBlockJoinQuery with 'minimum matched children' functionality [LUCENE-8359]
@@ -1339,7 +1339,7 @@ id	kind	what	verdict	reviewed	version	note	title
 9419	issue	bug	wait	2026-12-24	1 comments	StemmerOverrideFilter.cs:184,188 maps unpaired surrogates to U+FFFD causing hash collisions; Test:113 ignores Add return; wait for Java	TestStemmerOverrideFilter.testRandomRealisticWhiteSpace() failure [LUCENE-8372]
 9422	issue	build	no	2026-12-24	1 comments	Apache JIRA checkbox cleanup; not applicable	Remove "Lucene Fields" checkboxes "New" and "Patch Available" from JIRA issues [LUCENE-8375]
 9433	issue	api	no	2026-12-24	4 comments	API idea for DocIdSetIterator implementing Bits; unresolved discussion	Maybe a DocIdSetIterator may implement Bits? [LUCENE-8386]
-9448	issue	other	no	2026-12-24	7 comments	not in our build: highlighter	Add PassageBuilder to help construct highlights using MatchesIterator [LUCENE-8401]
+9448	issue	feature	have	2026-12-26	7 comments	PassageSelector and PassageFormatter already exist in Lucene.Highlighter/Search/MatchHighlight	Add PassageBuilder to help construct highlights using MatchesIterator [LUCENE-8401]
 9456	issue	feature	no	2026-12-24	3 comments	feature wish to delete individual fields from an existing index; filed as bug	Cannot delete individual fields from index [LUCENE-8409]
 9462	issue	feature	no	2026-12-24	1 comments	Stempel Polish analyzer module is not ported	Add tokenized version of o.o. to Stempel stopwords [LUCENE-8416]
 9463	issue	feature	no	2026-12-24	0 comments	Stempel Polish analyzer module is not ported	Expose Stempel stopword filter [LUCENE-8417]
@@ -1385,7 +1385,7 @@ id	kind	what	verdict	reviewed	version	note	title
 9664	issue	speed	have	2026-12-24	4 comments	MMapDirectory.cs:81-99,207-210 adds ADVISE_BY_CONTEXT; CompressingStoredFieldsReader.cs:82 and TermVectorsReader.cs:76 pass RANDOM	MMapDirectory's read ahead on random-access files might trash the OS cache [LUCENE-8618]
 9667	issue	api	have	2026-12-24	7 comments	LatLonShape.cs and XYShape.cs already live in Lucene/Document/ (aad849bf87a on branch_11x)	Move LatLonShape and XYShape out of sandbox [LUCENE-8621]
 9680	issue	other	no	2026-12-24	11 comments	not in our build: sandbox	LatLonShape: Query with the same polygon that is indexed might not match [LUCENE-8634]
-9683	issue	other	no	2026-12-24	3 comments	not in our build: highlighter	WeightedSpanTermExtractor unnexessarily enforces rewrite for some SpanQueiries [LUCENE-8637]
+9683	issue	speed	no	2026-12-26	3 comments	2019 JIRA optimization idea for WeightedSpanTermExtractor, no PR	WeightedSpanTermExtractor unnexessarily enforces rewrite for some SpanQueiries [LUCENE-8637]
 9690	issue	api	no	2026-12-24	4 comments	Pass token types to QueryBuilder.newSynonymQuery(); larger AttributeSource refactor discussed, stalled	Pass token types to QueryBuilder.newSynonymQuery() [LUCENE-8644]
 9693	issue	api	no	2026-12-24	1 comments	Wish for Explanation.toMap() for Solr NamedList conversion	Create a generic method in the Explanation class to get explanation attributes [LUCENE-8647]
 9694	issue	test	no	2026-12-24	4 comments	2019 TestIndexWriterDelete.testUpdatesOnDiskFull hang; no diagnosis or patch, unreproduced by second reviewer	TestIndexWriterDelete.testUpdatesOnDiskFull hangs indefinitely (?) [LUCENE-8648]
@@ -1552,9 +1552,9 @@ id	kind	what	verdict	reviewed	version	note	title
 10295	issue	api	no	2026-12-24	3 comments	Generic typing cleanup for ValueSource; API cleanup not taken early	ValueSource Has Generic Typing Issues [LUCENE-9255]
 10302	issue	speed	no	2026-12-24	1 comments	Better cost models for FunctionValues subclasses; open enhancement idea with no patch	Better Cost Models for Common FunctionValues Implementations [LUCENE-9262]
 10310	issue	docs	no	2026-12-24	2 comments	Kuromoji DictionaryBuilder Javadoc (committed f0a4973); module not ported and docs-only	Update Javadoc about normalizeEntry in Kuromoji DictionaryBuilder [LUCENE-9270]
-10314	issue	bug	no	2026-12-24	2 comments	UnifiedHighlighter is in the highlighter module, which is not ported	UnifiedHighlighter cannot handle SpanMultiTermQueryWrapper with an Automaton of type SINGLE [LUCENE-9274]
+10314	issue	bug	wait	2026-12-26	2 comments	UnifiedHighlighter SpanMultiTermQueryWrapper SINGLE automaton; wait for Java	UnifiedHighlighter cannot handle SpanMultiTermQueryWrapper with an Automaton of type SINGLE [LUCENE-9274]
 10316	issue	cleanup	have	2026-12-24	1 comments	DocumentsWriter.cs:385 and DocumentsWriterPerThread.cs:191 already consolidated UpdateDocument into UpdateDocuments (c0cf7bb4b0e)	Consolidate DW(PT)#updateDocument and #updateDocuments [LUCENE-9276]
-10317	issue	other	no	2026-12-24	0 comments	not in our build: highlighter	UnifiedHighlighter: internally visit the query tree once [LUCENE-9277]
+10317	issue	speed	no	2026-12-26	0 comments	2020 JIRA optimization idea for UnifiedHighlighter query visit, no PR	UnifiedHighlighter: internally visit the query tree once [LUCENE-9277]
 10322	issue	bug	wait	2026-12-24	0 comments	Lucene.QueryParser/Surround/Query/BasicQueryFactory.cs:37-78 mutates queriesMade on rewrite, changing Equals/GetHashCode; fix alters factory contract	Surround query parser's Query instances accumulate clause count on rewrite() causing TooManyBasicQueries and hashCode/equals changes [LUCENE-9282]
 10324	issue	cleanup	no	2026-12-24	0 comments	BKDWriter refactor (extract tree serialization class); internal refactor	BKDWriter refactor: Extract methods that serialise the tree into its own class [LUCENE-9284]
 10329	issue	other	no	2026-12-24	3 comments	not in our build: suggest	Speed up Levenshtein distance calculation when we don't need the exact distance [LUCENE-9289]
@@ -1591,7 +1591,7 @@ id	kind	what	verdict	reviewed	version	note	title
 10455	issue	api	no	2026-12-24	0 comments	Renames protected MergePolicy.Size (MergePolicy.cs:989) to sizeInBytes; we do not take API renames ahead of Java	Rename MergePolicy.size to sizeInBytes [LUCENE-9415]
 10459	issue	test	no	2026-12-24	0 comments	Nightly OOM flake in TestLongBitSet.testHugeCapacity; test-only	TestLongBitSet.testHugeCapacity sometimes fails on nightly [LUCENE-9419]
 10461	issue	test	no	2026-12-26	0 comments	2020 test-only seed failure in TestDrillSideways, no PR	TestDrillSideways.testRandom reproducing failure [LUCENE-9421]
-10466	issue	other	no	2026-12-24	2 comments	not in our build: highlighter	UnifiedHighlighter ANALYSIS mode does not accurately highlight SpanNotQuery or MUST_NOT [LUCENE-9426]
+10466	issue	bug	wait	2026-12-26	2 comments	UnifiedHighlighter ANALYSIS mode with SpanNotQuery/MUST_NOT; wait for Java	UnifiedHighlighter ANALYSIS mode does not accurately highlight SpanNotQuery or MUST_NOT [LUCENE-9426]
 10470	issue	api	no	2026-12-24	2 comments	Adds explainable bool ctor to ConstantScoreQuery; uschindler objected to the extra boolean flag	Explainable ConstantScoreQuery [LUCENE-9430]
 10472	issue	speed	wait	2026-12-24	14 comments	SegmentTermsEnum.cs:12 still uses growable frame array; LinkedList allocates per node, needs ArrayDeque benchmark before deciding	Use LinkedList instead of manual array re-sizing for better throughput. [LUCENE-9432]
 10485	issue	feature	no	2026-12-24	5 comments	Classic QueryParser /regex/i syntax wish; RegexpQuery.cs has no case-insensitive flag and dweiss asked for stricter syntax	Expose new case insensitive RegExpQuery support in QueryParser [LUCENE-9445]
@@ -1608,19 +1608,19 @@ id	kind	what	verdict	reviewed	version	note	title
 10579	issue	memory	wait	2026-12-24	5 comments	c82b99464da and 17c285d6174 already removed caches on branch_11x (SortingCodecReader.cs:941-946); reader-splitting idea still open	Improve memory footprint of SortingCodecReader [LUCENE-9539]
 10582	issue	test	no	2026-12-24	0 comments	Java SecurityManager test policy issue, not applicable to .NET	Symlinked repository locations fail on tests with security manager [LUCENE-9543]
 10594	issue	bug	have	2026-12-24	2 comments	Fixed on branch_11x by 6ac94a6f9fb (#1943)	Advance conjunction Iterator for two phase iteration [LUCENE-9555]
-10595	issue	other	no	2026-12-24	0 comments	not in our build: highlighter	UnifiedHighlighter: distinguish no field from no passages in field [LUCENE-9556]
+10595	issue	api	no	2026-12-26	0 comments	2020 JIRA API proposal for UnifiedHighlighter empty passages, no PR	UnifiedHighlighter: distinguish no field from no passages in field [LUCENE-9556]
 10605	issue	bug	have	2026-12-24	2 comments	Fixed on branch_11x by 874c446ab94 (#1952)	Fix iteration over competitive iterators [LUCENE-9565]
 10606	issue	test	have	2026-12-24	2 comments	Fixed on branch_11x by 0b089431122 (#1955)	TestApproximationSearchEquivalence.testExclusion fails [LUCENE-9566]
 10607	issue	api	have	2026-12-24	4 comments	Fixed on branch_11x by 4e0aa0d23bb (#1961); Japanese (kuromoji) analyzer is not ported	JapanesePartOfSpeechStopFilterFactory should load built-in stop tags by default [LUCENE-9567]
-10608	issue	other	no	2026-12-24	9 comments	not in our build: highlighter	FuzzyTermEnums sets negative boost for fuzzy search & highlight [LUCENE-9568]
+10608	issue	bug	no	2026-12-26	9 comments	2020 JIRA FuzzyTermEnums negative boost discussion, no PR	FuzzyTermEnums sets negative boost for fuzzy search & highlight [LUCENE-9568]
 10624	issue	speed	no	2026-12-24	1 comments	Lucene/Search/PointInSetQuery.cs:124-125,173 still wraps empty iterator; minor unmeasured opt (multi-dim points unused)	PointInSetQuery does not terminate early if result iterator has no docs [LUCENE-9584]
 10625	issue	feature	no	2026-12-24	1 comments	Config option wish for CompoundWordTokenFilterBase; nobody has asked for it	Make preserving original token in CompoundWordTokenFilterBase configurable [LUCENE-9585]
 10628	issue	api	no	2026-12-24	4 comments	API wish to add IOException throws; rmuir objected, and C# has no checked exceptions	Exceptions handling in methods of SegmentingTokenizerBase [LUCENE-9588]
-10631	issue	bug	no	2026-12-24	0 comments	FastVectorHighlighter (highlighter module) is not ported	StringIndexOutOfBoundsException in FastVectorHighlighter [LUCENE-9591]
+10631	issue	bug	wait	2026-12-26	0 comments	FVH StringIndexOutOfBoundsException (#16246); wait for Java	StringIndexOutOfBoundsException in FastVectorHighlighter [LUCENE-9591]
 10638	issue	build	no	2026-12-24	5 comments	Apache Jenkins CI email regex config, not library code	Improve the summary of Jenkins emails on failure [LUCENE-9598]
 10642	issue	test	no	2026-12-24	0 comments	backward-codecs module is not ported	TestBackwardsCompatibility should test BEST_COMPRESSION [LUCENE-9602]
 10647	issue	test	no	2026-12-24	4 comments	2020 CI failure on old reference_impl branch only; UniformSplit not used here	TestUniformSplitPostingFormat.testCheckIntegrityReadsAllBytes test failure [LUCENE-9607]
-10649	issue	bug	no	2026-12-24	0 comments	Highlighter/TermInSetQuery rewrite limit complaint; Highlighter is not ported and rewrite is by design	When the term of more than 16, highlight the query does not return [LUCENE-9609]
+10649	issue	bug	no	2026-12-26	0 comments	TermInSetQuery rewrite limit is by design	When the term of more than 16, highlight the query does not return [LUCENE-9609]
 10651	issue	cleanup	no	2026-12-24	3 comments	Lucene/Util/Packed/PackedInts.cs:64 still retains it; API/legacy removal waiting on Java	Remove deprecated PACKED_SINGLE_BLOCK from PackedInts [LUCENE-9611]
 10661	issue	bug	wait	2026-12-24	3 comments	IndexWriter.cs:2623-2624 still asserts pendingNumDocs==totalMaxDoc after rollback on tragedy; fix direction unsettled upstream	pendingNumDocs doesn't match totalMaxDoc if tragedy on flush() [LUCENE-9621]
 10668	issue	bug	wait	2026-12-24	4 comments	ConstantScoreQuery.cs:152 handles TOP_DOCS; DisjunctionScorer.cs:20 still checks != COMPLETE_NO_SCORES (minor, unverified gain)	Make sure to account for ScoreMode.TOP_DOCS in queries [LUCENE-9628]
@@ -1633,7 +1633,7 @@ id	kind	what	verdict	reviewed	version	note	title
 10728	issue	other	no	2026-12-24	0 comments	not in our build: spatial-extras	Remove PrefixTreeStrategy.makeDistanceValueSource support [LUCENE-9689]
 10735	issue	feature	no	2026-12-24	1 comments	Major new RegExp/Automaton capture-group feature wish; not needed here	RegExp with group references [LUCENE-9696]
 10750	issue	build	no	2026-12-24	6 comments	Java Gradle javadoc precommit check, not applicable to C# port	"gradle precommit" no longer catches accidental package-private APIs? [LUCENE-9711]
-10751	issue	other	no	2026-12-24	1 comments	not in our build: highlighter	UnifiedHighlighter, optimize WEIGHT_MATCHES when many fields [LUCENE-9712]
+10751	issue	speed	no	2026-12-26	1 comments	2021 JIRA UnifiedHighlighter WEIGHT_MATCHES optimization idea, no PR	UnifiedHighlighter, optimize WEIGHT_MATCHES when many fields [LUCENE-9712]
 10753	issue	docs	no	2026-12-24	1 comments	Lucene 8.7 website docs download link, not library code	8.7 document link is broken [LUCENE-9714]
 10757	issue	bug	have	2026-12-24	4 comments	Fixed by 1efce5444dd (#1489); Lucene/Util/Automaton/RegExp.cs:1041,1272-1284,1361-1365 parses predefined classes before quantifiers	REGEX Pattern Search, character classes with quantifiers do not work [LUCENE-9718]
 10776	issue	api	no	2026-12-24	0 comments	Codec config knob wish separating binary DV and terms dict compression; no PR or need	Flexible configuration for DocValue compressions [LUCENE-9737]
@@ -1682,7 +1682,7 @@ id	kind	what	verdict	reviewed	version	note	title
 11045	issue	build	no	2026-12-24	1 comments	Apache Java release script poll_mirrors.py, not ported	poll_mirrors.py release script doesn't fork processes properly on Mac machine [LUCENE-10006]
 11046	issue	docs	no	2026-12-24	2 comments	Lucene.Analysis/Commongrams/CommonGramsQueryFilter.cs:35-43 doc still omits spain; unused filter, behavior harmless	CommonGramsQueryFilter: javadoc example does not produce output indicated [LUCENE-10007]
 11049	issue	feature	have	2026-12-24	18 comments	Implemented on branch_11x (c972c6a7754, b2e866b7036, 84e4b85b094) via NFARunAutomaton	Should we have a NFA Query? [LUCENE-10010]
-11050	issue	feature	no	2026-12-24	1 comments	UnifiedHighlighter (PassageScorer) is not ported	PassageScorer could take proximity of terms into account [LUCENE-10011]
+11050	issue	feature	no	2026-12-26	1 comments	2021 JIRA PassageScorer proximity idea, no PR	PassageScorer could take proximity of terms into account [LUCENE-10011]
 11057	issue	api	no	2026-12-24	4 comments	Public API removal/refactoring wish that rmuir previously vetoed	Remove Fields from TermVector reader related usage [LUCENE-10018]
 11062	issue	feature	no	2026-12-24	16 comments	Feature wish; consensus was not core-enough for IndexingChain	Multi-token post-analysis DocValues [LUCENE-10023]
 11068	issue	speed	no	2026-12-24	0 comments	Speculative design wish for frequent NRT refreshes; not used here	Can we make refreshes cheaper via two-phase refresh? [LUCENE-10029]
@@ -1697,7 +1697,7 @@ id	kind	what	verdict	reviewed	version	note	title
 11106	issue	speed	no	2026-12-26	8 comments	exploratory HPPC double-barrel taxonomy cache idea, no PR	Switch to a "double barrel" HPPC cache for the taxonomy LRU cache [LUCENE-10068]
 11109	issue	test	no	2026-12-24	1 comments	Test-framework MockDirectoryWrapper locking refactor discussion only	Review and refactor synchronization handling between MockDirectoryWrapper and CheckIndex [LUCENE-10071]
 11112	issue	cleanup	no	2026-12-24	6 comments	Java ECJ linter style question, no runtime issue or concrete change	Remove unneeded default value assignment [LUCENE-10074]
-11113	issue	bug	no	2026-12-24	3 comments	UnifiedHighlighter is not ported and intervals queries not used here	NPE on wildcard-based overlapping intervals highlighting [LUCENE-10075]
+11113	issue	bug	wait	2026-12-26	3 comments	UnifiedHighlighter NPE on wildcard overlapping intervals; wait for Java	NPE on wildcard-based overlapping intervals highlighting [LUCENE-10075]
 11115	issue	bug	wait	2026-12-26	2 comments	DirectoryTaxonomyReader.cs:112-113 still nulls ordinalCache/categoryCache in DoClose (NPE race on concurrent close); no PR	Closing the DirTaxonomyReader while another thread access the cache can throw NPE [LUCENE-10077]
 11117	issue	docs	no	2026-12-24	2 comments	Lucene 7.0 migration guide docs only; mikemccand noted no more 7.x releases	DocValues new iterator API is missing in migration guide [LUCENE-10079]
 11118	issue	speed	no	2026-12-26	12 comments	exploratory bitset idea for singleton FacetLabels, no PR	Use a bit set to count long-tail of singleton FacetLabels? [LUCENE-10080]
@@ -1809,7 +1809,7 @@ id	kind	what	verdict	reviewed	version	note	title
 11625	issue	test	have	2026-12-24	6 comments	Fixed in branch_11x by 2620b5669f9 (TestKnnVectorQuery range upper bound #920); test-only	Fix corner case in TestKnnVectorQuery.testRandomWithFilter [LUCENE-10589]
 11637	issue	bug	no	2026-12-24	1 comments	Lucene 7.4 report without repro; SortingTermVectorsConsumer.cs:58-71 and TermVectorsConsumer.cs:116-127 no longer match stack trace	NullPointerException in Lucene Merge (v7.4) [LUCENE-10601]
 11638	issue	feature	no	2026-12-24	9 comments	rmuir pushed back on dynamic LRUQueryCache sizing; default limit is 32 MB	Dynamic Index Cache Sizing [LUCENE-10602]
-11645	issue	other	no	2026-12-24	0 comments	not in our build: highlighter	Phrase queries using SpanNearQuery highlight suspected bugs. [LUCENE-10609]
+11645	issue	bug	wait	2026-12-26	0 comments	UnifiedHighlighter SpanNearQuery suspected bug; no repro or PR in Java	Phrase queries using SpanNearQuery highlight suspected bugs. [LUCENE-10609]
 11646	issue	bug	wait	2026-12-24	23 comments	RunAutomaton.cs:184-192 hashes only sizes (via CompiledAutomaton.cs:555); harmless collisions, no consensus on fix vs caching	RunAutomaton#hashCode() can easily cause hash collision for different Automatons [LUCENE-10610]
 11657	issue	build	no	2026-12-24	2 comments	OpenNLP dependency upgrade; OpenNLP analysis module is not ported	Upgrade to OpenNLP 2.x and add [LUCENE-10621]
 11660	issue	speed	no	2026-12-24	8 comments	IndexedDISI.cs:689-703,764-793 still scans linearly, but author invalidated the benchmark on a fresh host	Binary Search for Sparse IndexedDISI advanceWithinBlock & advanceExactWithinBlock [LUCENE-10624]
@@ -1886,8 +1886,8 @@ id	kind	what	verdict	reviewed	version	note	title
 12203	issue	speed	wait	2026-12-24	8 comments	Would speed up a merge to one segment if fields' doc values merged in parallel; only a private prototype, no PR.	Scalable merge/compaction of big doc values segments.
 12207	pull	speed	no	2026-12-24	1f8c0755	PrefixQuery without automaton; rmuir doubts the gain, about 5% on broad prefixes only at 10M docs; stale since 2023	simplify PrefixQuery to avoid requiring Automaton
 12209	issue	speed	no	2026-12-24	1 comments	User's CPU trouble with Lucene 3.6 in Apache James; nothing to act on.	CPU usage continuously increasing when IMAP SEARCH command coming from user agent
-12221	issue	bug	no	2026-12-24	2 comments	FastVectorHighlighter; highlighter module is not ported.	BaseFragmentsBuilder doesn't calculate the endOffset properly in FastVectorHighlighter(FVH)
-12222	pull	other	no	2026-12-24	144cbbd9	touches nothing we have, only highlighter	fix FragEnd bug in BaseFragmentsBuilder
+12221	issue	bug	wait	2026-12-26	2 comments	FVH BaseFragmentsBuilder endOffset (#12222 stale PR); wait for Java	BaseFragmentsBuilder doesn't calculate the endOffset properly in FastVectorHighlighter(FVH)
+12222	pull	bug	wait	2026-12-26	144cbbd9	Stale PR for FVH BaseFragmentsBuilder fragEnd (#12221); wait for Java	fix FragEnd bug in BaseFragmentsBuilder
 12225	issue	bug	no	2026-12-24	3 comments	Not a bug: the byte[] overload of decode rightly loops over byte blocks, as explained in the thread.	BulkOperationPacked decode() bug
 12230	issue	feature	no	2026-12-24	4 comments	Early-stopping hit counter, #16967, a new misc class; we have no use for it.	TotalHitCountCollector to stop counting when threshold is reached
 12237	pull	cleanup	no	2026-12-24	d14f5d4a	Removes a duplicate merge check and changes when it throws; no gain for us	Deduplicate ensureValidMerge check
@@ -2028,7 +2028,7 @@ id	kind	what	verdict	reviewed	version	note	title
 13072	pull	speed	wait	2026-12-24	d5e15327	Prefix/automaton intersect stops matching once any suffix is accepted; would help prefix queries. Wait for committer review (long unmerged)	Terminate automaton when it can match all suffixes, and match suffixes directly.
 13099	issue	feature	no	2026-12-24	2 comments	Configurable stored fields block size; committers say write a codec, it changes the files	Configurable Block Size for Stored Fields
 13101	issue	bug	no	2026-12-24	4 comments	SPI cache keeps the first class after reload from a new ClassLoader; a Solr plugin-unloading concern, by design	Problem with SPI components (e.g., AnalysisSPILoader) when refreshing from different classloader and closing previous classloader
-13103	issue	bug	no	2026-12-24	2 comments	UnifiedHighlighter with intervals reports no offsets; highlighter module not ported	UnifiedHighlighter incorrectly returns field 'X' was indexed without offsets
+13103	issue	bug	wait	2026-12-26	2 comments	UnifiedHighlighter with intervals and no offsets; wait for Java	UnifiedHighlighter incorrectly returns field 'X' was indexed without offsets
 13107	issue	build	no	2026-12-24	21 comments	Release smoke tester JDK versions	Improve smoketester JDK versions support
 13112	issue	api	no	2026-12-24	0 comments	Make TokenStream settings final (#13390); API churn only	Make token stream settings as final and only set on construction
 13113	pull	cleanup	no	2026-12-24	11a4b511	One object per HNSW neighbour instead of two arrays: more memory, no measured gain; draft	[draft] Simplify NeighborArray by keeping nodeId and score in a single object
@@ -2041,7 +2041,7 @@ id	kind	what	verdict	reviewed	version	note	title
 13153	pull	format	no	2026-12-24	ded8496b	Dense bit encoding of postings changes the index format; proof of concept, abandoned	gh-13147: use dense bit-encoding for frequent terms
 13157	pull	test	have	2026-12-24	4efc0eb2	the failing test testForIssue10520Regression is enabled on branch_11x and is in our TestHTMLStripCharFilter.cs	Test case that exposes bug in PR #11724
 13158	issue	format	no	2026-12-24	13 comments	Read-only copy without raw vectors (#15630 writes empty vector files); changes index files	Create a read-only index that drops index files not needed for searching
-13165	pull	other	no	2026-12-24	908ac35c	touches nothing we have, only highlighter	Made the UnifiedHighlighter's hasUnrecognizedQuery function processes FunctionQuery the same way as MatchAllDocsQuery and MatchNoDocsQuery queries for performance reasons.
+13165	pull	speed	wait	2026-12-26	908ac35c	UnifiedHighlighter isIgnorableQuery for FunctionQuery; changes requested in Java	Made the UnifiedHighlighter's hasUnrecognizedQuery function processes FunctionQuery the same way as MatchAllDocsQuery and MatchNoDocsQuery queries for performance reasons.
 13166	issue	docs	no	2026-12-26	1 comments	demo module is not ported	Demo indexing custom ordinal data in the taxonomy
 13174	issue	test	have	2026-12-24	4 comments	NPE in FSTTester on an empty FST; FSTTester.cs:300 now checks the metadata for null	TestFSTs.testRandomWords reproducible NPE
 13178	pull	api	have	2026-12-24	429bad65	maxClauseCount -1 is only a convenience; EMPTY_VISITOR already rejects all fields (QueryVisitor.cs:97)	Support disabling IndexSearcher.maxClauseCount with a value of -1
@@ -2075,7 +2075,7 @@ id	kind	what	verdict	reviewed	version	note	title
 13375	issue	speed	wait	2026-12-26	7 comments	Full-range LongRange optimization; no merged fix yet, wait for Java	Improve LongRange execution for ranges that have min value as Long.MIN_VALUE and max value as Long.MAX_VALUE or min as 0, and max as 2^64-1
 13387	issue	feature	no	2026-12-24	30 comments	Route documents to DWPTs by criteria (#13409); jpountz: belongs on top of IndexWriter, not inside it	Support for criteria based DWPT selection inside DocumentWriter
 13390	pull	api	no	2026-12-24	8aa13ade	replaces ShingleFilter constructors with a builder; breaks a public class, no review	Refactoring ShingleFilter: Final Fields, Builder Pattern, and Constructor Update
-13391	issue	speed	no	2026-12-24	2 comments	Slow Matches() for big TermInSetQuery; only highlighting via the Matches API reaches it, highlighter not ported. No fix	qweight.matches(LeafReaderContext ctx, int doc) can be prohibitively slow for large TermInSet queries
+13391	issue	speed	no	2026-12-26	2 comments	Matches() performance for large TermInSetQuery; no fix or PR in Java	qweight.matches(LeafReaderContext ctx, int doc) can be prohibitively slow for large TermInSet queries
 13398	pull	speed	no	2026-12-24	32efb6a0	Stops applying deletes once a segment is fully deleted; rare for us, nothing to gain	Break the loop when segment is fully deleted by prior delTerms or delQueries
 13399	pull	cleanup	no	2026-12-24	21e577ef	Moves the vector format classes into other packages; renames public classes	Vectors Format Refactor to improve readability
 13403	issue	feature	no	2026-12-24	12 comments	Discussion of PCA for vectors, no code	What does the Lucene community think about dimensionality reduction for vectors, and should it be something the library does internally (at merge time perhaps)?
@@ -2162,7 +2162,7 @@ id	kind	what	verdict	reviewed	version	note	title
 13914	pull	speed	wait	2026-12-26	b5fcb04e	Multi-select for DynamicRangeUtil (#13760); changes overflow behavior and adds WeightedSelector, wait for Java	Use multi-select instead of a full sort for DynamicRange creation
 13918	issue	speed	no	2026-12-24	0 comments	Old ScalarQuantizer quantile selection; Java closed PR #13919, current formats do not use it	Speed up ScalarQuantization by selecting quantiles together
 13920	issue	speed	have	2026-12-24	13 comments	Merges read vectors and stored fields with SEQUENTIAL hints, as branch_11x: Lucene99FlatVectorsReader.cs:253	Performance difference between files getting opened with IOContext.RANDOM vs IOContext.READ during merges
-13933	issue	bug	no	2026-12-24	0 comments	FastVectorHighlighter, highlighter is not ported	FVH BaseFragmentsBuilder does not properly support colored pre/post tags
+13933	issue	bug	wait	2026-12-26	0 comments	FVH BaseFragmentsBuilder colored pre/post tags; wait for Java	FVH BaseFragmentsBuilder does not properly support colored pre/post tags
 13936	pull	speed	no	2026-12-24	aacd539f	PriorityQueue field reads into locals, about 1% on HotSpot; rmuir: added complexity not worth it	Speedup PriorityQueue a little
 13938	issue	cleanup	no	2026-12-24	7 comments	Vector reads through RandomAccessInput; refactoring, rmuir doubts it (PR #13981)	Move vector search from IndexInput to RandomAccessInput
 13948	pull	api	no	2026-12-24	fb5a8b27	BinaryDocValues returns RandomAccessInput: breaks public API across 30 files; Java may redo it with MemorySegment	Allow reading binary doc values as a RandomAccessInput
@@ -2367,10 +2367,10 @@ id	kind	what	verdict	reviewed	version	note	title
 15308	issue	test	no	2026-12-24	0 comments	Make Java's nightly-only tests fast enough to run always	Speed up and re-enable (un-`@Nightly`) tests
 15321	issue	speed	no	2026-12-24	1 comments	Fewer virtual calls in BKD point queries; we do not use points of several dimensions, idea only	Batch together virtual calls in BKDReader for CELL_CROSSES_QUERY case?
 15330	pull	bug	no	2026-12-24	141c0226	rmuir: a writer thread is limited to 2 GB by design, so the overflow needs unsupported input	Fix ByteBlockPool integer overflow by implementing buffer limit detection
-15333	issue	bug	no	2026-12-24	0 comments	Highlighter merges zero-score fragments (#15346); the highlighter module is not ported	Highlighter.getBestFragments() merges zero-scored fragments with scored fragments, polluting highlight results
+15333	issue	bug	wait	2026-12-26	0 comments	Legacy Highlighter merges zero-score fragments (#15346); wait for Java	Highlighter.getBestFragments() merges zero-scored fragments with scored fragments, polluting highlight results
 15338	pull	api	no	2026-12-24	c9aa320f	Draft question: lets updateBinaryDocValue add a new field; relaxes a check, not a fix	add Binary DV Field via IW.updateBDV()
 15344	issue	feature	no	2026-12-24	1 comments	Profiling of DoubleValuesSource for the sandbox profiler, which is not ported	Add profiling support for DoubleValuesSource
-15346	pull	bug	have	2026-12-24	f1ca1001	NextCandidate already stops at maxDoc (MaxScoreBulkScorer.cs:601); only a test is left, the highlighter is not ported	Fix MaxScoreBulkScorer leaf-bound overshoot and prevent merging zero-score fragments
+15346	pull	bug	wait	2026-12-26	f1ca1001	MaxScoreBulkScorer already stops at maxDoc; legacy Highlighter zero-score merge fix is unreviewed in Java	Fix MaxScoreBulkScorer leaf-bound overshoot and prevent merging zero-score fragments
 15352	issue	speed	no	2026-12-24	0 comments	Live doc count with both soft and hard deletes; we do not use soft deletes	Efficient way to calculate hardLiveDocs count of a SegmentReader when both hard and soft deletes are present
 15365	issue	build	no	2026-12-24	7 comments	Kuromoji dictionaries; module is not ported	Clarify the status of Kuromoji dictionaries
 15376	pull	speed	no	2026-12-24	49294113	Prefetching BKD traversal; iverase: points API is the wrong place, no proven gain	Proposal for alternate way to traverse BKD tree with prefetching matching leaves for IO concurrency
@@ -2384,7 +2384,7 @@ id	kind	what	verdict	reviewed	version	note	title
 15427	issue	speed	no	2026-12-24	8 comments	Second pass over HNSW graphs; brainstorm	Should we rewrite/optimize the HNSW graph in 2nd pass?
 15430	pull	format	no	2026-12-24	06eed753	BP reordering inside the vector codec changes the index format; unfinished, author reports small gains	BP Reordering Codec
 15441	pull	bug	wait	2026-12-24	54d5657e	Per-segment TermInSetQuery rewrites flood the caching policy history; unreviewed. Matters only with a query cache, which we do not set	Fix segment-specific TermInSetQuery rewrites thrashing caching policy
-15442	issue	bug	no	2026-12-24	6 comments	FastVectorHighlighter boosts; highlighter is not ported	FastVectorHighlighter loses boost values in phrase expansion and nested queries
+15442	issue	bug	wait	2026-12-26	6 comments	FVH loses boosts in phrase expansion and nested queries; wait for Java	FastVectorHighlighter loses boost values in phrase expansion and nested queries
 15471	issue	feature	no	2026-12-24	4 comments	Extra HNSW links for sorted indexes; research idea	Investigate dynamic biased connections for HNSW when using index sorting
 15472	pull	other	no	2026-12-24	8f3c693b	touches nothing we have, only gradle, licenses, sandbox, versions.lock	[WIP] Revisiting JVector codec
 15473	issue	speed	no	2026-12-24	1 comments	Collector for a sort opposite to the index sort; idea only	Optimization for querying against an index sorted in the opposite order
@@ -2490,7 +2490,7 @@ id	kind	what	verdict	reviewed	version	note	title
 16239	pull	feature	no	2026-12-24	72c7ae19	Removes the 1000 recursion limit for graph token streams; only queries over 1000 positions reach it. Unreviewed	GraphTokenStreamFiniteStrings#articulationPoints replacing recursion with iterative approach, removing the 1000-depth limit
 16241	issue	feature	no	2026-12-24	0 comments	nori analyzer is not ported	analysis-nori cannot analyze NFD-form Hangul as Korean morphemes
 16245	pull	format	no	2026-12-24	07d0deb4	Simple64 for term suffix lengths: changes the terms dictionary format; slower in author's runs	Simple64
-16246	pull	other	no	2026-12-24	531a9d99	touches nothing we have, only highlighter	Fix FVH StringIndexOutOfBoundsException with overlapping token offsets
+16246	pull	bug	wait	2026-12-26	531a9d99	FVH overlapping token offsets fix; unreviewed in Java	Fix FVH StringIndexOutOfBoundsException with overlapping token offsets
 16248	pull	memory	taken	2026-12-24	beea9543	payload buffers only for queries that ask for payloads; together with #17024	Allocate postings payload buffers only when the query requests them
 16261	pull	bug	taken	2026-12-24	b3257df0	here they were compared by reference, in Java by content but with hash codes that differ. Without its change of ToString	Fix CharArraySet equals/hashCode contract
 16263	issue	feature	no	2026-12-24	10 comments	Length-aware vector score normalization; benwtrent advises changing the vectors instead	Bias Towards Short Text Segments in Vector Search Results

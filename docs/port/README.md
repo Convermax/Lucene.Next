@@ -42,7 +42,7 @@ It helps to have the Java at both ends as folders: `c98e08ec1ea`, which the code
 
 ## Not ported
 
-`backward-codecs` (reading indexes written by older versions), `join`, `highlighter`, `suggest`, `grouping`, `sandbox`, `expressions`, `memory`, `monitor`, `spatial*`, `replicator`. Nobody here has needed them. Without `backward-codecs` a codec change means reindexing. Parts of the ported modules are left out of the build too: [STATUS.md](STATUS.md) lists them.
+`backward-codecs` (reading indexes written by older versions), `join`, `suggest`, `grouping`, `sandbox`, `expressions`, `monitor`, `spatial*`, `replicator`. Nobody here has needed them. Without `backward-codecs` a codec change means reindexing. Parts of the ported modules are left out of the build too: [STATUS.md](STATUS.md) lists them.
 
 ## Faults elsewhere
 
