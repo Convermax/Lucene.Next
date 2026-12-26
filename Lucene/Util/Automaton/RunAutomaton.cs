@@ -53,7 +53,7 @@ public abstract class RunAutomaton : IAccountable
         transitions = new int[size * points.Length];
         Arrays.Fill(transitions, -1);
         Transition transition = new Transition();
-        for (int n = 0; n < size; n++)
+        for (int n = 0, states = a.NumStates; n < states; n++)
         {
             if (a.IsAccept(n))
             {
@@ -64,14 +64,18 @@ public abstract class RunAutomaton : IAccountable
                 }
             }
 
-            transition.Source = n;
-            transition.transitionUpto = -1;
-            for (int c = 0; c < points.Length; c++)
+            // Java looks up each point. But the transitions are in order, and each begins at a point
+            Span<int> row = transitions.AsSpan(n * points.Length, points.Length);
+            int count = a.InitTransition(n, transition), c = 0;
+            for (int t = 0; t < count; t++)
             {
-                int dest = a.Next(transition, points[c]);
-                if (Asserts.Enabled && !(dest == -1 || dest < size))
-                    throw new InvalidOperationException("dest==-1||dest<size");
-                transitions[n * points.Length + c] = dest;
+                a.GetNextTransition(transition);
+                if (Asserts.Enabled && !(transition.Dest < size))
+                    throw new InvalidOperationException("transition.Dest<size");
+                while (points[c] < transition.Min)
+                    c++;
+                for (; c < points.Length && points[c] <= transition.Max; c++)
+                    row[c] = transition.Dest;
             }
         }
 

@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text;
 using Lucene.Internal.Hppc;
 
@@ -63,8 +64,6 @@ public class Automaton : IAccountable, ITransitionAccessor
         states = new int[numStates * 2];
         isAccept = new JavaBitSet(numStates);
         transitions = new int[numTransitions * 3];
-        destMinMaxSorter = new AnonymousInPlaceMergeSorter(this);
-        minMaxDestSorter = new AnonymousInPlaceMergeSorter1(this);
     }
 
     /// <summary>
@@ -247,8 +246,7 @@ public class Automaton : IAccountable, ITransitionAccessor
         if (Asserts.Enabled && !(numTransitions > 0))
             throw new InvalidOperationException("numTransitions>0");
         int offset = states[2 * curState];
-        int start = offset / 3;
-        destMinMaxSorter.Sort(start, (int)(start + numTransitions));
+        MemoryMarshal.Cast<int, DestMinMax>(transitions.AsSpan(offset, 3 * numTransitions)).Sort();
         // Reduce any "adjacent" transitions:
         int upto = 0;
         int min = -1;
@@ -310,7 +308,7 @@ public class Automaton : IAccountable, ITransitionAccessor
         nextTransition -= (numTransitions - upto) * 3;
         states[2 * curState + 1] = upto;
         // Sort transitions by min/max/dest:
-        minMaxDestSorter.Sort(start, start + upto);
+        MemoryMarshal.Cast<int, MinMaxDest>(transitions.AsSpan(offset, 3 * upto)).Sort();
         if (deterministic && upto > 1)
         {
             int lastMax = transitions[offset + 2];
@@ -392,176 +390,38 @@ public class Automaton : IAccountable, ITransitionAccessor
         }
     }
 
+    // The two orders of transitions. Java sorts the numbers in their array by merges in place, which call for every comparison and every swap. No two
+    // different transitions are equal in any of these orders, so another way to sort gives the same.
+
     /// <summary>
     /// Sorts transitions by dest, ascending, then min label ascending, then max label ascending
     /// </summary>
-    private readonly Sorter destMinMaxSorter;
-    private sealed class AnonymousInPlaceMergeSorter : InPlaceMergeSorter
+    private readonly struct DestMinMax(int dest, int min, int max) : IComparable<DestMinMax>
     {
-        int[] transitions;
-        public override void Sort(int from, int to)
+        private readonly int dest = dest, min = min, max = max;
+
+        public int CompareTo(DestMinMax other)
         {
-            transitions = this.pclass.transitions;
-            base.Sort(from, to);
-        }
-
-        private void SwapOne(int i, int j)
-        {
-            int x = this.pclass.transitions[i];
-            this.pclass.transitions[i] = this.pclass.transitions[j];
-            this.pclass.transitions[j] = x;
-        }
-
-        protected override void Swap(int i, int j)
-        {
-            int iStart = 3 * i;
-            int jStart = 3 * j;
-
-            (
-                transitions[iStart], transitions[jStart],
-                transitions[iStart + 1], transitions[jStart + 1],
-                transitions[iStart + 2], transitions[jStart + 2]
-             )
-                = (
-                transitions[jStart], transitions[iStart],
-                transitions[jStart + 1], transitions[iStart + 1],
-                transitions[jStart + 2], transitions[iStart + 2]
-            );
-        }
-
-        protected override int Compare(int i, int j)
-        {
-            int iStart = 3 * i;
-            int jStart = 3 * j;
-            // First dest:
-            int iDest = transitions[iStart];
-            int jDest = transitions[jStart];
-            if (iDest < jDest)
-            {
-                return -1;
-            }
-            else if (iDest > jDest)
-            {
-                return 1;
-            }
-
-            // Then min:
-            int iMin = transitions[iStart + 1];
-            int jMin = transitions[jStart + 1];
-            if (iMin < jMin)
-            {
-                return -1;
-            }
-            else if (iMin > jMin)
-            {
-                return 1;
-            }
-
-            // Then max:
-            int iMax = transitions[iStart + 2];
-            int jMax = transitions[jStart + 2];
-            if (iMax < jMax)
-            {
-                return -1;
-            }
-            else if (iMax > jMax)
-            {
-                return 1;
-            }
-
-            return 0;
-        }
-
-        private readonly Automaton pclass;
-        public AnonymousInPlaceMergeSorter(Automaton pclass)
-        {
-            this.pclass = pclass;
+            int order = dest.CompareTo(other.dest);
+            if (order == 0)
+                order = min.CompareTo(other.min);
+            return order != 0 ? order : max.CompareTo(other.max);
         }
     }
 
     /// <summary>
     /// Sorts transitions by min label, ascending, then max label ascending, then dest ascending
     /// </summary>
-    private readonly Sorter minMaxDestSorter;
-    private sealed class AnonymousInPlaceMergeSorter1 : InPlaceMergeSorter
+    private readonly struct MinMaxDest(int dest, int min, int max) : IComparable<MinMaxDest>
     {
-        int[] transitions;
-        public override void Sort(int from, int to)
+        private readonly int dest = dest, min = min, max = max;
+
+        public int CompareTo(MinMaxDest other)
         {
-            transitions = this.pclass.transitions;
-            base.Sort(from, to);
-        }
-
-        private void SwapOne(int i, int j)
-        {
-            int x = this.pclass.transitions[i];
-            this.pclass.transitions[i] = this.pclass.transitions[j];
-            this.pclass.transitions[j] = x;
-        }
-
-        protected override void Swap(int i, int j)
-        {
-            int iStart = 3 * i;
-            int jStart = 3 * j;
-            (
-                transitions[iStart], transitions[jStart],
-                transitions[iStart + 1], transitions[jStart + 1],
-                transitions[iStart + 2], transitions[jStart + 2]
-             )
-                = (
-                transitions[jStart], transitions[iStart],
-                transitions[jStart + 1], transitions[iStart + 1],
-                transitions[jStart + 2], transitions[iStart + 2]
-            );
-        }
-
-        protected override int Compare(int i, int j)
-        {
-            int iStart = 3 * i;
-            int jStart = 3 * j;
-            // First min:
-            int iMin = transitions[iStart + 1];
-            int jMin = transitions[jStart + 1];
-            if (iMin < jMin)
-            {
-                return -1;
-            }
-            else if (iMin > jMin)
-            {
-                return 1;
-            }
-
-            // Then max:
-            int iMax = transitions[iStart + 2];
-            int jMax = transitions[jStart + 2];
-            if (iMax < jMax)
-            {
-                return -1;
-            }
-            else if (iMax > jMax)
-            {
-                return 1;
-            }
-
-            // Then dest:
-            int iDest = transitions[iStart];
-            int jDest = transitions[jStart];
-            if (iDest < jDest)
-            {
-                return -1;
-            }
-            else if (iDest > jDest)
-            {
-                return 1;
-            }
-
-            return 0;
-        }
-
-        private readonly Automaton pclass;
-        public AnonymousInPlaceMergeSorter1(Automaton pclass)
-        {
-            this.pclass = pclass;
+            int order = min.CompareTo(other.min);
+            if (order == 0)
+                order = max.CompareTo(other.max);
+            return order != 0 ? order : dest.CompareTo(other.dest);
         }
     }
 
@@ -929,7 +789,6 @@ public class Automaton : IAccountable, ITransitionAccessor
         {
             isAccept = new JavaBitSet(numStates);
             transitions = new int[numTransitions * 4];
-            sorter = new AnonymousInPlaceMergeSorter2(this);
         }
 
         /// <summary>
@@ -977,107 +836,6 @@ public class Automaton : IAccountable, ITransitionAccessor
         }
 
         /// <summary>
-        /// Sorts transitions first then min label ascending, then max label ascending, then dest
-        /// ascending
-        /// </summary>
-        private readonly Sorter sorter;
-        private sealed class AnonymousInPlaceMergeSorter2 : InPlaceMergeSorter
-        {
-            int[] transitions;
-            public override void Sort(int from, int to)
-            {
-                transitions = this.pclass.transitions;
-                base.Sort(from, to);
-            }
-
-            private void SwapOne(int i, int j)
-            {
-                int x = transitions[i];
-                transitions[i] = transitions[j];
-                transitions[j] = x;
-            }
-
-            protected override void Swap(int i, int j)
-            {
-                int iStart = i << 2;
-                int jStart = j << 2;
-                (
-                    transitions[iStart], transitions[jStart],
-                    transitions[iStart + 1], transitions[jStart + 1],
-                    transitions[iStart + 2], transitions[jStart + 2],
-                    transitions[iStart + 3], transitions[jStart + 3]
-                 )
-                    = (
-                    transitions[jStart], transitions[iStart],
-                    transitions[jStart + 1], transitions[iStart + 1],
-                    transitions[jStart + 2], transitions[iStart + 2],
-                    transitions[jStart + 3], transitions[iStart + 3]
-                );
-            }
-
-            protected override int Compare(int i, int j)
-            {
-                int iStart = i << 2;
-                int jStart = j << 2;
-                // First src:
-                int iSrc = transitions[iStart];
-                int jSrc = transitions[jStart];
-                if (iSrc < jSrc)
-                {
-                    return -1;
-                }
-                else if (iSrc > jSrc)
-                {
-                    return 1;
-                }
-
-                // Then min:
-                int iMin = transitions[iStart + 2];
-                int jMin = transitions[jStart + 2];
-                if (iMin < jMin)
-                {
-                    return -1;
-                }
-                else if (iMin > jMin)
-                {
-                    return 1;
-                }
-
-                // Then max:
-                int iMax = transitions[iStart + 3];
-                int jMax = transitions[jStart + 3];
-                if (iMax < jMax)
-                {
-                    return -1;
-                }
-                else if (iMax > jMax)
-                {
-                    return 1;
-                }
-
-                // First dest:
-                int iDest = transitions[iStart + 1];
-                int jDest = transitions[jStart + 1];
-                if (iDest < jDest)
-                {
-                    return -1;
-                }
-                else if (iDest > jDest)
-                {
-                    return 1;
-                }
-
-                return 0;
-            }
-
-            private readonly Builder pclass;
-            public AnonymousInPlaceMergeSorter2(Builder pclass)
-            {
-                this.pclass = pclass;
-            }
-        }
-
-        /// <summary>
         /// Compiles all added states and transitions into a new <c>Automaton</c> and returns it.
         /// </summary>
         public virtual Automaton Finish()
@@ -1093,9 +851,26 @@ public class Automaton : IAccountable, ITransitionAccessor
                 a.SetAccept(state, IsAccept(state));
             }
 
-            // Create all transitions
-            sorter.Sort(0, numTransitions);
+            // Create all transitions. Java sorts them by source, min, max and dest. But the automaton sorts what leaves a state anyway, so it is enough to
+            // bring together what has the same source: here for each one where the first of its transitions goes to
+            int[] starts = new int[numStates + 1];
             for (int upto = 0; upto < nextTransition; upto += 4)
+            {
+                starts[transitions[upto] + 1]++;
+            }
+
+            for (int state = 0; state < numStates; state++)
+            {
+                starts[state + 1] += starts[state];
+            }
+
+            int[] bySource = new int[numTransitions];
+            for (int upto = 0; upto < nextTransition; upto += 4)
+            {
+                bySource[starts[transitions[upto]]++] = upto;
+            }
+
+            foreach (int upto in bySource)
             {
                 a.AddTransition(transitions[upto], transitions[upto + 1], transitions[upto + 2], transitions[upto + 3]);
             }
