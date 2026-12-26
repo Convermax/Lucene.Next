@@ -13,7 +13,7 @@ static partial class Comments
         ["boolean"] = "bool", ["Boolean"] = "bool", ["String"] = "string", ["Object"] = "object", ["byte"] = "byte", ["Byte"] = "byte",
         ["short"] = "short", ["Short"] = "short", ["int"] = "int", ["Integer"] = "int", ["long"] = "long", ["Long"] = "long",
         ["float"] = "float", ["Float"] = "float", ["double"] = "double", ["Double"] = "double", ["char"] = "char", ["Character"] = "char",
-        ["Void"] = "JavaVoid", ["CharSequence"] = "ICharSequence", ["StringBuilder"] = "StringBuilder", ["StringBuffer"] = "StringBuilder",
+        ["Void"] = "JavaVoid", ["CharSequence"] = "string", ["Appendable"] = "TextWriter", ["StringBuilder"] = "StringBuilder", ["StringBuffer"] = "StringBuilder",
         ["List"] = "IList", ["ArrayList"] = "List", ["LinkedList"] = "LinkedList",
         ["Map"] = "Dictionary", ["HashMap"] = "Dictionary", ["LinkedHashMap"] = "Dictionary", ["SortedMap"] = "SortedDictionary", ["NavigableMap"] = "SortedDictionary",
         ["ConcurrentHashMap"] = "ConcurrentDictionary", ["ConcurrentMap"] = "ConcurrentDictionary",

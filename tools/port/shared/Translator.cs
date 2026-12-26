@@ -685,7 +685,7 @@ sealed partial class Translator
             ["ConcurrentMap"] = "ConcurrentDictionary", ["Map"] = "Dictionary", ["HashMap"] = "Dictionary", ["Set"] = "HashSet",
             ["Collection"] = "ICollection", ["Deque"] = "ArrayDeque", ["Iterator"] = "IEnumerator", ["Iterable"] = "IEnumerable", ["Comparator"] = "IComparer",
             ["Supplier"] = "Func", ["Function"] = "Func", ["BiFunction"] = "Func", ["Consumer"] = "Action", ["BiConsumer"] = "Action",
-            ["Predicate"] = "Predicate", ["CharSequence"] = "ICharSequence", ["AtomicInteger"] = "AtomicInt32", ["Void"] = "JavaVoid",
+            ["Predicate"] = "Predicate", ["CharSequence"] = "string", ["Appendable"] = "TextWriter", ["AtomicInteger"] = "AtomicInt32", ["Void"] = "JavaVoid",
             ["ClassCastException"] = "InvalidCastException", ["ArrayStoreException"] = "ArrayTypeMismatchException",
             ["ByteArrayOutputStream"] = "MemoryStream", ["AtomicLong"] = "AtomicInt64", ["Thread"] = "ThreadWrapper", ["InputStream"] = "Stream",
             ["OutputStream"] = "Stream", ["Reader"] = "TextReader", ["Closeable"] = "IDisposable", ["Throwable"] = "Exception", ["InterruptedException"] = "System.Threading.ThreadInterruptedException",
