@@ -1061,6 +1061,51 @@ internal static class Group4TextsTime
         @out.DigestLine("random.2500");
         @out.Count(6);
 
+        CheckEveryWay(modes, modeNames);
         @out.EndSection("BreakIterator");
+    }
+
+    // Backwards and from anywhere the same boundaries come out as with Next(), in texts of everything that the rules tell apart
+    private static void CheckEveryWay(BreakIterator[] modes, string[] names)
+    {
+        string[] parts =
+        [
+            "a", "B", "é", "я", "7", "42", ",", ".", "!", "?", "-", "'", "\"", "$", "€", "%", "/", "(", ")", "«", "»", " ", "  ", "\t", "\n", "\r", "\u000B", "\u0085", "\u00A0", "\u202F",
+            "\u0301", "\u200B", "\u00AD", "\u0964", "\u2028", "\u2029", "\u3099", "カ", "ぁ", "漢", "한", "。", "\uD83D\uDE00", "\uD835\uDFCE", "\uD804\uDC01", "\uD800",
+        ];
+        var random = new Random(4);
+        for (int t = 0; t < 20000; t++)
+        {
+            string text = string.Concat(Enumerable.Range(0, random.Next(1, 14)).Select(_ => parts[random.Next(parts.Length)]));
+            for (int m = 0; m < modes.Length; m++)
+            {
+                BreakIterator bi = modes[m];
+                bi.SetText(text);
+                List<int> all = [bi.First()];
+                while (bi.Next() != BreakIterator.Done) all.Add(bi.Current);
+                List<int> back = [bi.Last()];
+                while (bi.Previous() != BreakIterator.Done) back.Add(bi.Current);
+                back.Reverse();
+                Same("Previous", 0, string.Join(",", all), string.Join(",", back));
+                for (int q = 0; q < 12; q++)
+                {
+                    int at = random.Next(text.Length + 1);
+                    switch (random.Next(5))
+                    {
+                        case 0: Same("Following", at, all.Find(b => b > at) is > 0 and var next ? next : BreakIterator.Done, bi.Following(at)); break;
+                        case 1: Same("Preceding", at, at == 0 ? BreakIterator.Done : all.FindLast(b => b < at), bi.Preceding(at)); break;
+                        case 2: Same("IsBoundary", at, all.Contains(at), bi.IsBoundary(at)); break;
+                        case 3: at = bi.Current; Same("Next", at, at == text.Length ? BreakIterator.Done : all.Find(b => b > at), bi.Next()); break;
+                        default: at = bi.Current; Same("Previous", at, at == 0 ? BreakIterator.Done : all.FindLast(b => b < at), bi.Previous()); break;
+                    }
+                }
+
+                void Same<T>(string call, int at, T expected, T found)
+                {
+                    if (!Equals(expected, found))
+                        throw new InvalidOperationException($"{names[m]}.{call}({at}) in \"{string.Concat(text.Select(c => c is > ' ' and < '\u007F' ? $"{c}" : $"\\u{(int)c:X4}"))}\": {found} instead of {expected}, all are {string.Join(",", all)}");
+                }
+            }
+        }
     }
 }

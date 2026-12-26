@@ -16,6 +16,7 @@ What a program notices, version by version. Until 11.0.0 names and the format of
 - Hunspell and stemmer APIs replace `ICharSequence` with `ReadOnlyMemory<char>`, `ReadOnlySpan<char>` or `string`: `FlyweightEntry.LowerCaseRoot` returns `ReadOnlyMemory<char>`, `IFragmentChecker.FragmentChecker`, `NGramFragmentChecker.HasImpossibleFragmentAround` and `NGramFragmentChecker.NGramConsumer` / `ProcessNGrams` take `ReadOnlySpan<char>`, `NGramFragmentChecker.FromWords` takes `ICollection<string>`, and `StemmerOverrideFilter.Builder.Add` takes `(ReadOnlySpan<char>, string)`.
 - `CharsRef`, `CharsRefBuilder`, `BytesRef`, `BytesRefBuilder`, `UnicodeUtil` and `Lucene.Util.Fst.Util` replace `ICharSequence` and `IAppendable` with `ReadOnlySpan<char>` and `string`: `CharsRef` adds `AsSpan()`, `AsMemory()` and `StringHashCode(ReadOnlySpan<char>)` and returns `CharsRef` from `SubSequence`; `CharsRefBuilder` adds `AsSpan()` and `Append(ReadOnlySpan<char>)` and returns `CharsRefBuilder` from `Append` (keeping `string?` overloads for `"null"` semantics); `BytesRef` adds `BytesRef(ReadOnlySpan<char>)` (keeping `BytesRef(string)`); `BytesRefBuilder.CopyChars`, `UnicodeUtil.UTF16toUTF8`, `UnicodeUtil.ValidUTF16String` and `Fst.Util.ToUTF32` take `ReadOnlySpan<char>` (`UTF16toUTF8(string, int, int, byte[], int)` stays); `TopNSearcher.FSTPath.Context` and `AddStartPaths` take `string`. `TestUtil.StringToCharSequence` and `BytesToCharSequence` are removed.
 - `ICharSequence`, `IAppendable`, `CharBuffer` and their helpers (`TextUtils.AsCharSequence`, `TextUtils.RegionMatches(..., ICharSequence, ...)`, `Matcher(Regex, ICharSequence)` / `Reset(ICharSequence)`, `RegexUtils.Matcher` / `Matches` for `ICharSequence`, `Character.CodePointAt` / `CodePointCount` for `ICharSequence`, `StringUtils.SubSequence`, `CollectionUtils.CharAt(ICharSequence, int)`, `JavaUtils.CompareTo(ICharSequence, string)`) are removed from `Lucene.Support`.
+- `Lucene.Support.CharacterIterator` has four more abstract members, `Last`, `Previous`, `SetIndex` and `Index`, and `BreakIterator.ComputeBoundaries` is gone. `BreakIterator.GetLineInstance` is new.
 
 New:
 
@@ -41,7 +42,7 @@ Faster:
 
 Repaired:
 
-- `BreakIterator` (word, sentence, and line) is now a full managed implementation matching JDK 25 rules across scripts, affecting analyzers that rely on `BreakIterator`.
+- `Lucene.Support.BreakIterator` finds words, sentences and lines as the JDK 25 does, but for rare chains of punctuation. Analyzers that split texts into sentences first are affected.
 - Documents that are added while another thread commits could get into that commit although it had begun before them. A race, which Java has too.
 - Segments with more than 2,147,482,624 documents: their deletions can be written, and `CheckIndex` does not call them broken any more. Java fails there.
 

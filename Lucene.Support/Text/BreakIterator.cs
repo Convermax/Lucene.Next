@@ -72,15 +72,17 @@ public abstract class BreakIterator : ICloneable
 
     private abstract class RuleBreakIterator : BreakIterator
     {
-        protected CharacterIterator? textIter;
-        protected string? rawString = string.Empty;
-        protected char[]? rawChars;
-        protected int begin;
-        protected int end;
-        protected int pos;
+        private CharacterIterator? textIter;
+        private string? rawString = string.Empty;
+        private char[]? rawChars;
+        private int begin;
+        private int end;
+        // always a boundary, and the one before it where that is known, else -1
+        private int pos;
+        private int before = -1;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        protected ReadOnlySpan<char> GetSlice() =>
+        private ReadOnlySpan<char> GetSlice() =>
             rawString is not null
                 ? rawString.AsSpan(begin, end - begin)
                 : rawChars.AsSpan(0, end - begin);
@@ -103,7 +105,7 @@ public abstract class BreakIterator : ICloneable
             rawChars = null;
             begin = 0;
             end = newText.Length;
-            pos = 0;
+            MoveTo(0);
             textIter = null;
         }
 
@@ -128,7 +130,7 @@ public abstract class BreakIterator : ICloneable
             {
                 char[] buf = new char[len];
                 char c = newText.First();
-                for (int i = 0; i < len && c != CharacterIterator.Done; i++)
+                for (int i = 0; i < len; i++)
                 {
                     buf[i] = c;
                     c = newText.Next();
@@ -136,7 +138,7 @@ public abstract class BreakIterator : ICloneable
                 rawString = null;
                 rawChars = buf;
             }
-            pos = begin;
+            MoveTo(begin);
             textIter.SetIndex(begin);
         }
 
@@ -148,15 +150,23 @@ public abstract class BreakIterator : ICloneable
             return copy;
         }
 
-        public override int First()
+        private int MoveTo(int position)
         {
-            pos = begin;
-            return pos;
+            pos = position;
+            before = -1;
+            return position;
         }
 
-        public override int Last()
+        public override int First() => MoveTo(begin);
+
+        public override int Last() => MoveTo(end);
+
+        public override int Next()
         {
-            pos = end;
+            if (pos >= end)
+                return Done;
+            before = pos;
+            pos = begin + NextBreak(GetSlice(), pos - begin);
             return pos;
         }
 
@@ -176,13 +186,7 @@ public abstract class BreakIterator : ICloneable
             return result;
         }
 
-        public override int Previous()
-        {
-            if (pos <= begin)
-                return Done;
-            pos = begin + PrevBreak(GetSlice(), pos - begin);
-            return pos;
-        }
+        public override int Previous() => pos <= begin ? Done : MoveBefore(pos);
 
         public override int Following(int offset)
         {
@@ -190,16 +194,22 @@ public abstract class BreakIterator : ICloneable
                 throw new ArgumentException($"offset out of bounds: {offset}");
             if (offset == end)
             {
-                pos = end;
+                MoveTo(end);
                 return Done;
             }
-            int rel = offset - begin;
-            int curRel = pos - begin;
+
             ReadOnlySpan<char> s = GetSlice();
-            // pos is always a valid boundary, so left-to-right Following can resume from pos.
-            int p = rel >= curRel ? curRel : SafeSyncBefore(s, rel);
-            while (p <= rel)
+            int target = offset - begin;
+            // whoever goes from left to right goes on from where they are
+            int p = offset >= pos ? pos - begin : FindStart(s, target, 0);
+            int last = p;
+            while (p <= target)
+            {
+                last = p;
                 p = NextBreak(s, p);
+            }
+
+            before = begin + last;
             pos = begin + p;
             return pos;
         }
@@ -210,12 +220,43 @@ public abstract class BreakIterator : ICloneable
                 throw new ArgumentException($"offset out of bounds: {offset}");
             if (offset == begin)
             {
-                pos = begin;
+                MoveTo(begin);
                 return Done;
             }
-            pos = begin + PrevBreak(GetSlice(), offset - begin);
-            return pos;
+
+            return MoveBefore(offset);
         }
+
+        // Goes to the last boundary before an offset
+        private int MoveBefore(int offset)
+        {
+            // a highlighter asks for what precedes right after what follows, and nothing lies between the two
+            if (before >= 0 && before < offset && offset <= pos)
+                return MoveTo(before);
+
+            ReadOnlySpan<char> s = GetSlice();
+            int target = offset - begin;
+            int p = FindStart(s, target - 1, pos < offset ? pos - begin : 0);
+            for (int next = NextBreak(s, p); next < target; next = NextBreak(s, p))
+                p = next;
+            return MoveTo(begin + p);
+        }
+
+        // The nearest boundary at or before i that can be told without looking at the text before it, or else one that is known
+        private int FindStart(ReadOnlySpan<char> s, int i, int known)
+        {
+            for (; i > known; i--)
+            {
+                if (char.IsLowSurrogate(s[i]) && char.IsHighSurrogate(s[i - 1]))
+                    continue;
+                if (IsSafeStart(s, i))
+                    return i;
+            }
+
+            return known;
+        }
+
+        protected static int StartOfPrevious(ReadOnlySpan<char> s, int i) => i >= 2 && char.IsLowSurrogate(s[i - 1]) && char.IsHighSurrogate(s[i - 2]) ? i - 2 : i - 1;
 
         public override bool IsBoundary(int offset)
         {
@@ -223,26 +264,17 @@ public abstract class BreakIterator : ICloneable
                 throw new ArgumentException($"offset out of bounds: {offset}");
             if (offset == begin)
             {
-                pos = begin;
+                MoveTo(begin);
                 return true;
             }
             return Following(offset - 1) == offset;
         }
 
+        /// <summary>The boundary after start, which is one itself</summary>
         protected abstract int NextBreak(ReadOnlySpan<char> s, int start);
-        protected abstract int SafeSyncBefore(ReadOnlySpan<char> s, int relPos);
 
-        private int PrevBreak(ReadOnlySpan<char> s, int relPos)
-        {
-            int p = SafeSyncBefore(s, relPos - 1);
-            while (true)
-            {
-                int next = NextBreak(s, p);
-                if (next >= relPos)
-                    return p;
-                p = next;
-            }
-        }
+        /// <summary>Whether there is a boundary at i, whatever stands before the character in front of it</summary>
+        protected abstract bool IsSafeStart(ReadOnlySpan<char> s, int i);
     }
 
     // ---- Word BreakIterator ----
@@ -410,42 +442,17 @@ public abstract class BreakIterator : ICloneable
             return i;
         }
 
-        public override int Next()
-        {
-            int p = pos;
-            int e = end;
-            if (p >= e)
-                return Done;
-            int b = begin;
-            ReadOnlySpan<char> s = rawString is not null ? rawString.AsSpan(b, e - b) : rawChars.AsSpan(0, e - b);
-            int nextRel = NextWord(s, p - b);
-            pos = b + nextRel;
-            return pos;
-        }
-
         protected override int NextBreak(ReadOnlySpan<char> s, int start) => NextWord(s, start);
 
-        protected override int SafeSyncBefore(ReadOnlySpan<char> s, int i)
+        protected override bool IsSafeStart(ReadOnlySpan<char> s, int i)
         {
-            if (i <= 0) return 0;
-            if (i >= s.Length) i = s.Length - 1;
-            while (i > 0)
+            byte cur = ClassAt(s, i, out _);
+            return ClassAt(s, StartOfPrevious(s, i), out _) switch
             {
-                if (char.IsLowSurrogate(s[i]) && char.IsHighSurrogate(s[i - 1]))
-                {
-                    i--;
-                    if (i == 0) return 0;
-                }
-                int prevIdx = i >= 2 && char.IsLowSurrogate(s[i - 1]) && char.IsHighSurrogate(s[i - 2]) ? i - 2 : i - 1;
-                byte prev = ClassAt(s, prevIdx, out _);
-                byte cur = ClassAt(s, i, out _);
-                if (prev is WOther or WLF && cur is not (WExtend or WKanaMark or WFormat))
-                    return i;
-                if (prev is WSpace && cur is WLet or WDig or WKanji or WKata or WHira or WPreNum or WDot)
-                    return i;
-                i--;
-            }
-            return 0;
+                WOther or WLF => cur is not (WExtend or WKanaMark or WFormat),
+                WSpace => cur is WLet or WDig or WKanji or WKata or WHira or WPreNum or WDot,
+                _ => false,
+            };
         }
 
         private static int NextWord(ReadOnlySpan<char> s, int start)
@@ -858,38 +865,10 @@ public abstract class BreakIterator : ICloneable
             return SOther;
         }
 
-        public override int Next()
-        {
-            int p = pos;
-            int e = end;
-            if (p >= e)
-                return Done;
-            int b = begin;
-            ReadOnlySpan<char> s = rawString is not null ? rawString.AsSpan(b, e - b) : rawChars.AsSpan(0, e - b);
-            pos = b + NextSentence(s, p - b);
-            return pos;
-        }
-
         protected override int NextBreak(ReadOnlySpan<char> s, int start) => NextSentence(s, start);
 
-        protected override int SafeSyncBefore(ReadOnlySpan<char> s, int i)
-        {
-            if (i <= 0) return 0;
-            if (i >= s.Length) i = s.Length - 1;
-            while (i > 0)
-            {
-                if (char.IsLowSurrogate(s[i]) && char.IsHighSurrogate(s[i - 1]))
-                {
-                    i--;
-                    if (i == 0) return 0;
-                }
-                int prevIdx = i >= 2 && char.IsLowSurrogate(s[i - 1]) && char.IsHighSurrogate(s[i - 2]) ? i - 2 : i - 1;
-                if (ClassAt(s, prevIdx, out _) == SParaSep && ClassAt(s, i, out _) != SExtend)
-                    return i;
-                i--;
-            }
-            return 0;
-        }
+        protected override bool IsSafeStart(ReadOnlySpan<char> s, int i) =>
+            ClassAt(s, StartOfPrevious(s, i), out _) == SParaSep && ClassAt(s, i, out _) != SExtend;
 
         private static int NextSentence(ReadOnlySpan<char> s, int start)
         {
@@ -1092,8 +1071,7 @@ public abstract class BreakIterator : ICloneable
 
                 firstDotStart = -1;
                 firstAfterDot = -1;
-                if (i == pDot || i < pDot)
-                    i = pDot;
+                i = pDot;
             }
             return len;
         }
@@ -1168,7 +1146,7 @@ public abstract class BreakIterator : ICloneable
         private const byte LDanda = 16;      // U+0964 U+0965
         private const byte LSlash = 17;      // /
         private const byte LDigit = 18;      // 0..9
-        private const int ClassCount = 20;
+        private const int ClassCount = LDigit + 1;
 
         private static readonly byte[] Table = BuildTable();
         // Flat pair table for the common non-special transition check: index = prev * ClassCount + cur.
@@ -1327,41 +1305,26 @@ public abstract class BreakIterator : ICloneable
             return i;
         }
 
-        public override int Next()
-        {
-            int p = pos;
-            int e = end;
-            if (p >= e)
-                return Done;
-            int b = begin;
-            ReadOnlySpan<char> s = rawString is not null ? rawString.AsSpan(b, e - b) : rawChars.AsSpan(0, e - b);
-            pos = b + NextLine(s, p - b);
-            return pos;
-        }
-
         protected override int NextBreak(ReadOnlySpan<char> s, int start) => NextLine(s, start);
 
-        protected override int SafeSyncBefore(ReadOnlySpan<char> s, int i)
+        protected override bool IsSafeStart(ReadOnlySpan<char> s, int i)
         {
-            if (i <= 0) return 0;
-            if (i >= s.Length) i = s.Length - 1;
-            while (i > 0)
+            byte cur = ClassAt(s, i, out _);
+            i = StartOfPrevious(s, i);
+            byte prev = ClassAt(s, i, out _);
+            if (prev == LBreak)
+                return cur is not (LExtend or LFormat or LKanaMark);
+            if (prev != LSpace || cur is LSpace or LBreak or LCR or LExtend or LFormat or LKanaMark or LGlue)
+                return false;
+
+            // spaces behind a no-break space belong to it
+            while (i > 0 && prev is LSpace or LExtend or LFormat)
             {
-                if (char.IsLowSurrogate(s[i]) && char.IsHighSurrogate(s[i - 1]))
-                {
-                    i--;
-                    if (i == 0) return 0;
-                }
-                int prevIdx = i >= 2 && char.IsLowSurrogate(s[i - 1]) && char.IsHighSurrogate(s[i - 2]) ? i - 2 : i - 1;
-                byte prev = ClassAt(s, prevIdx, out _);
-                byte cur = ClassAt(s, i, out _);
-                if (prev == LBreak && cur is not (LExtend or LFormat or LKanaMark))
-                    return i;
-                if (prev == LSpace && cur is not (LSpace or LBreak or LCR or LExtend or LFormat or LKanaMark or LGlue))
-                    return i;
-                i--;
+                i = StartOfPrevious(s, i);
+                prev = ClassAt(s, i, out _);
             }
-            return 0;
+
+            return prev != LGlue;
         }
 
         private static int NextLine(ReadOnlySpan<char> s, int start)
