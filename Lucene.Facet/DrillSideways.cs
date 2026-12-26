@@ -503,6 +503,10 @@ public class DrillSideways
                 drillSidewaysFutures.Add(Task.Factory.StartNew(callable.Call, CancellationToken.None, TaskCreationOptions.DenyChildAttach, executor));
             }
 
+            // Java's invokeAll comes back when all of them have ended. If one fails, no other may go on with the reader and the collectors of the caller.
+            // WaitAny, because it does not throw
+            Task.WaitAny(Task.WhenAll(drillSidewaysFutures));
+
             T collectorResult = drillDownFuture.GetAwaiter().GetResult();
             IList<R> drillSidewaysResults = new List<R>(drillDownDims.Count);
 

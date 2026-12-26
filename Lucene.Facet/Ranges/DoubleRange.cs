@@ -74,7 +74,7 @@ public sealed class DoubleRange : Range
 
     public override string ToString()
     {
-        return "DoubleRange(" + Label + ": " + Min + " to " + Max + ")";
+        return "DoubleRange(" + Label + ": " + JavaText.Format(Min) + " to " + JavaText.Format(Max) + ")";
     }
 
     public override bool Equals(object _that)
