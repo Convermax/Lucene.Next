@@ -5,7 +5,7 @@ static class Modules
     {
         ["core"] = "Lucene", ["codecs"] = "Lucene.Codecs", ["facet"] = "Lucene.Facet", ["grouping"] = "Lucene.Grouping", ["highlighter"] = "Lucene.Highlighter", ["join"] = "Lucene.Join", ["memory"] = "Lucene.Memory", ["misc"] = "Lucene.Misc",
         ["queries"] = "Lucene.Queries", ["queryparser"] = "Lucene.QueryParser", ["analysis/common"] = "Lucene.Analysis",
-        ["test-framework"] = "Lucene.TestFramework",
+        ["suggest"] = "Lucene.Suggest", ["test-framework"] = "Lucene.TestFramework",
     };
 
     /// <summary>
