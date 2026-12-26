@@ -30,6 +30,14 @@ public abstract class SortedSetDocValues : DocValuesIterator
     ///     the next value in sorted order.</returns>
     public abstract long NextOrd();
     /// <summary>
+    /// The ordinals of many documents, as <see cref="SortedNumericDocValues.AllOrdinals"/> gives them.
+    /// </summary>
+    internal virtual int AllOrdinals(ReadOnlySpan<int> docs, ref int[] ordinals)
+    {
+        return -1;
+    }
+
+    /// <summary>
     /// Retrieves the number of unique ords for the current document. This must always be greater than
     /// zero. It is illegal to call this method after <c>AdvanceExact(int)</c> returned <c>false</c>.
     /// </summary>

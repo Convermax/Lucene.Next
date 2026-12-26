@@ -155,13 +155,18 @@ internal class OverlappingLongRangeCounter : LongRangeCounter
 
     protected override void ProcessSingleValuedHit(int elementaryIntervalNum)
     {
+        ProcessSingleValuedHits(elementaryIntervalNum, 1);
+    }
+
+    protected override void ProcessSingleValuedHits(int elementaryIntervalNum, int count)
+    {
         // Lazy init:
         if (singleValuedElementaryIntervalCounts == null)
         {
             singleValuedElementaryIntervalCounts = new int[boundaries.Length];
         }
 
-        singleValuedElementaryIntervalCounts[elementaryIntervalNum]++;
+        singleValuedElementaryIntervalCounts[elementaryIntervalNum] += count;
         hasUnflushedCounts = true;
     }
 

@@ -126,6 +126,7 @@ public sealed class DocIdSetBuilder
     private FixedBitSet bitSet;
     private long counter = -1;
     private IBulkAdder adder;
+    private int[] docsOfStream;
     /// <summary>
     /// Create a builder that can contain doc IDs between <c>0</c> and <c>maxDoc</c>.
     /// </summary>
@@ -204,6 +205,39 @@ public sealed class DocIdSetBuilder
         {
             Grow(1).Add(doc);
         }
+    }
+
+    /// <summary>
+    /// Adds the documents that a stream has left. In Java a collector adds them one by one.
+    /// </summary>
+    /// <returns>how many there were</returns>
+    internal int Add(DocIdStream stream)
+    {
+        int count = 0;
+        while (stream.MayHaveRemaining())
+        {
+            if (bitSet != null && stream.Fork() is { } fork)
+            {
+                int left = fork.Count();
+                if (left > 0)
+                {
+                    stream.IntoBitSet(DocIdSetIterator.NoMoreDocs, bitSet, 0);
+                }
+
+                counter += left;
+                return count + left;
+            }
+
+            docsOfStream ??= new int[512];
+            int size = stream.IntoArray(docsOfStream);
+            if (size > 0)
+            {
+                Grow(size).Add(new IntsRef(docsOfStream, 0, size));
+                count += size;
+            }
+        }
+
+        return count;
     }
 
     /// <summary>

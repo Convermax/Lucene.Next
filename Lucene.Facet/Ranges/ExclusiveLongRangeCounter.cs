@@ -85,6 +85,17 @@ internal class ExclusiveLongRangeCounter : LongRangeCounter
         base.AddSingleValued(v);
     }
 
+    internal override void AddSingleValued(ReadOnlySpan<long> values)
+    {
+        if (RangeCount() == 0)
+        {
+            missingCount += values.Length;
+            return;
+        }
+
+        base.AddSingleValued(values);
+    }
+
     internal override int Finish()
     {
         // Nothing much to do in this case since we're able to count directly into the requested
@@ -99,18 +110,23 @@ internal class ExclusiveLongRangeCounter : LongRangeCounter
 
     protected override void ProcessSingleValuedHit(int elementaryIntervalNum)
     {
+        ProcessSingleValuedHits(elementaryIntervalNum, 1);
+    }
+
+    protected override void ProcessSingleValuedHits(int elementaryIntervalNum, int count)
+    {
         int rangeNum = rangeNums[elementaryIntervalNum];
         if (rangeNum != -1)
         {
             // The elementary interval we matched against corresponds to a requested
             // range, so increment it:
-            Increment(rangeNum);
+            Increment(rangeNum, count);
         }
         else
         {
             // The matched elementary interval is a "gap" range, so the doc isn't
             // present in any requested ranges:
-            missingCount++;
+            missingCount += count;
         }
     }
 

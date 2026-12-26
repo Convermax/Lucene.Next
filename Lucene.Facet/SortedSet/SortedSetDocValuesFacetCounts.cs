@@ -102,7 +102,11 @@ public class SortedSetDocValuesFacetCounts : AbstractSortedSetDocValueFacetCount
 
             // First count in seg-ord space:
             int[] segCounts = new int[numSegOrds];
-            if (singleValues != null)
+            if (new DocBlocks(DocIdSetIterator.All(reader.MaxDoc), reader.MaxDoc).TryCount(singleValues, multiValues, segCounts))
+            {
+                // all of them at once
+            }
+            else if (singleValues != null)
             {
                 for (int doc = singleValues.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = singleValues.NextDoc())
                 {
@@ -136,7 +140,11 @@ public class SortedSetDocValuesFacetCounts : AbstractSortedSetDocValueFacetCount
         {
             // No ord mapping (e.g., single segment index):
             // just aggregate directly into counts:
-            if (singleValues != null)
+            if (new DocBlocks(DocIdSetIterator.All(reader.MaxDoc), reader.MaxDoc).TryCount(singleValues, multiValues, counts))
+            {
+                // all of them at once
+            }
+            else if (singleValues != null)
             {
                 for (int doc = singleValues.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = singleValues.NextDoc())
                 {
@@ -232,7 +240,11 @@ public class SortedSetDocValuesFacetCounts : AbstractSortedSetDocValueFacetCount
             {
                 // First count in seg-ord space:
                 int[] segCounts = new int[numSegOrds];
-                if (singleValues != null)
+                if (hits != null && new DocBlocks(hits.Bits.GetIterator(), reader.MaxDoc).TryCount(singleValues, multiValues, segCounts))
+                {
+                    // all of them at once
+                }
+                else if (singleValues != null)
                 {
                     for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
                     {
@@ -267,7 +279,11 @@ public class SortedSetDocValuesFacetCounts : AbstractSortedSetDocValueFacetCount
         {
             // No ord mapping (e.g., single segment index):
             // just aggregate directly into counts:
-            if (singleValues != null)
+            if (hits != null && new DocBlocks(hits.Bits.GetIterator(), reader.MaxDoc).TryCount(singleValues, multiValues, counts))
+            {
+                // all of them at once
+            }
+            else if (singleValues != null)
             {
                 for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
                 {

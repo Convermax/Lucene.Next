@@ -14,15 +14,15 @@ public class TestTaxonomyFacetCounts2 : FacetTestCase
     private static readonly string CpC = "C", CpD = "D"; // indexed w/ NO_PARENTS
     private static readonly int NumChildrenCpA = 5, NumChildrenCpB = 3;
     private static readonly int NumChildrenCpC = 5, NumChildrenCpD = 5;
-    private static readonly FacetField[] CATEGORIES_A, CategoriesB;
-    private static readonly FacetField[] CATEGORIES_C, CategoriesD;
+    private static readonly FacetField[] CategoriesA, CategoriesB;
+    private static readonly FacetField[] CategoriesC, CategoriesD;
 
     static TestTaxonomyFacetCounts2()
     {
-        CATEGORIES_A = new FacetField[NumChildrenCpA];
+        CategoriesA = new FacetField[NumChildrenCpA];
         for (int i = 0; i < NumChildrenCpA; i++)
         {
-            CATEGORIES_A[i] = new FacetField(CpA, JavaText.Format(i));
+            CategoriesA[i] = new FacetField(CpA, JavaText.Format(i));
         }
 
         CategoriesB = new FacetField[NumChildrenCpB];
@@ -32,10 +32,10 @@ public class TestTaxonomyFacetCounts2 : FacetTestCase
         }
 
         // NO_PARENTS categories
-        CATEGORIES_C = new FacetField[NumChildrenCpC];
+        CategoriesC = new FacetField[NumChildrenCpC];
         for (int i = 0; i < NumChildrenCpC; i++)
         {
-            CATEGORIES_C[i] = new FacetField(CpC, JavaText.Format(i));
+            CategoriesC[i] = new FacetField(CpC, JavaText.Format(i));
         }
 
         // Multi-level categories
@@ -64,7 +64,7 @@ public class TestTaxonomyFacetCounts2 : FacetTestCase
         int numFacetsA = random.NextInt(3) + 1; // 1-3
         int numFacetsB = random.NextInt(2) + 1; // 1-2
         List<FacetField> categories_a = new List<FacetField>();
-        categories_a.AddAll(Arrays.AsList(CATEGORIES_A));
+        categories_a.AddAll(Arrays.AsList(CategoriesA));
         List<FacetField> categories_b = new List<FacetField>();
         categories_b.AddAll(Arrays.AsList(CategoriesB));
         Collections.Shuffle(categories_a, random);
@@ -75,7 +75,7 @@ public class TestTaxonomyFacetCounts2 : FacetTestCase
         categories.AddAll(categories_b.SubList(0, numFacetsB));
 
         // add the NO_PARENT categories
-        categories.Add(CATEGORIES_C[Random().NextInt(NumChildrenCpC)]);
+        categories.Add(CategoriesC[Random().NextInt(NumChildrenCpC)]);
         categories.Add(CategoriesD[Random().NextInt(NumChildrenCpD)]);
 
         return categories;
@@ -197,7 +197,7 @@ public class TestTaxonomyFacetCounts2 : FacetTestCase
         counts.Put(CpB, 0);
         counts.Put(CpC, 0);
         counts.Put(CpD, 0);
-        foreach (FacetField ff in CATEGORIES_A)
+        foreach (FacetField ff in CategoriesA)
         {
             counts.Put(ff.Dim + "/" + ff.Path[0], 0);
         }
@@ -207,7 +207,7 @@ public class TestTaxonomyFacetCounts2 : FacetTestCase
             counts.Put(ff.Dim + "/" + ff.Path[0], 0);
         }
 
-        foreach (FacetField ff in CATEGORIES_C)
+        foreach (FacetField ff in CategoriesC)
         {
             counts.Put(ff.Dim + "/" + ff.Path[0], 0);
         }

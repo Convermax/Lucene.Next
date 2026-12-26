@@ -19,6 +19,17 @@ public abstract class SortedNumericDocValues : DocValuesIterator
     /// </summary>
     public abstract long NextValue();
     /// <summary>
+    /// The values of many documents as ordinals, those of one document after those of the other. For whoever only counts them: Java has no such method, there
+    /// each value is asked for. Nothing moves.
+    /// </summary>
+    /// <param name="docs">documents in order</param>
+    /// <returns>how many ordinals there are, or -1 where this way does not exist, because not every document has a value</returns>
+    internal virtual int AllOrdinals(ReadOnlySpan<int> docs, ref int[] ordinals)
+    {
+        return -1;
+    }
+
+    /// <summary>
     /// Retrieves the number of values for the current document. This must always be greater than zero.
     /// It is illegal to call this method after <c>AdvanceExact(int)</c> returned <c>false</c>.
     /// </summary>

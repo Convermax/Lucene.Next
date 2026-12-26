@@ -16,6 +16,8 @@ public class FacetsCollector : SimpleCollector, ILeafCollector
     private int totalHits;
     private float[] scores;
     private readonly bool keepScores;
+    // no scores, and no subclass that wants to see each document
+    private readonly bool onlyDocs;
     private readonly IList<MatchingDocs> matchingDocs = new List<MatchingDocs>();
     private DocIdSetBuilder docsBuilder;
 
@@ -45,6 +47,8 @@ public class FacetsCollector : SimpleCollector, ILeafCollector
     public FacetsCollector(bool keepScores)
     {
         this.keepScores = keepScores;
+        Action<int> collect = Collect;
+        onlyDocs = !keepScores && collect.Method.DeclaringType == typeof(FacetsCollector);
     }
 
     /// <summary>
@@ -73,6 +77,21 @@ public class FacetsCollector : SimpleCollector, ILeafCollector
         }
 
         totalHits++;
+    }
+
+    /// <summary>
+    /// Keeps the documents of a whole window at once, where Java takes them one by one.
+    /// </summary>
+    public virtual void Collect(DocIdStream stream)
+    {
+        if (onlyDocs)
+        {
+            totalHits += docsBuilder.Add(stream);
+        }
+        else
+        {
+            ((ILeafCollector)this).DefaultCollect(stream);
+        }
     }
 
     public override ScoreMode ScoreMode => keepScores ? ScoreMode.Complete : ScoreMode.CompleteNoScores;

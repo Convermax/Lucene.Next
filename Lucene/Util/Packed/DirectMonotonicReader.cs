@@ -1,3 +1,4 @@
+using System.Runtime.Intrinsics;
 using Lucene.Store;
 
 namespace Lucene.Util.Packed;
@@ -76,6 +77,14 @@ public sealed class DirectMonotonicReader : LongValues
     /// </summary>
     public static DirectMonotonicReader GetInstance(Meta meta, IRandomAccessInput data, bool merging)
     {
+        return GetInstance(meta, data, merging, false);
+    }
+
+    /// <summary>
+    /// With <c>inOrder</c> for one reader alone who asks for values that lie close together: they come from the file by the block, see <see cref="DirectBlock.Reader"/>.
+    /// </summary>
+    internal static DirectMonotonicReader GetInstance(Meta meta, IRandomAccessInput data, bool merging, bool inOrder)
+    {
         LongValues[] readers = new LongValues[meta.numBlocks];
         for (int i = 0; i < meta.numBlocks; ++i)
         {
@@ -86,6 +95,10 @@ public sealed class DirectMonotonicReader : LongValues
             else if (merging && i < meta.numBlocks - 1 && meta.blockShift >= DirectReader.MergeBufferShift)
             {
                 readers[i] = DirectReader.GetMergeInstance(data, meta.bpvs[i], meta.offsets[i], 1L << meta.blockShift);
+            }
+            else if (inOrder)
+            {
+                readers[i] = new DirectBlock.Reader(data, meta.bpvs[i], meta.offsets[i]);
             }
             else
             {
@@ -122,6 +135,70 @@ public sealed class DirectMonotonicReader : LongValues
         long blockIndex = index & blockMask;
         long delta = readers[block][blockIndex];
         return mins[block] + (long)(avgs[block] * blockIndex) + delta;
+    }
+
+    /// <summary>
+    /// Values that follow each other, as many as there is room for.
+    /// </summary>
+    internal void Get(long from, Span<long> values)
+    {
+        while (!values.IsEmpty)
+        {
+            int block = (int)(from >>> blockShift);
+            long at = from & blockMask, min = mins[block];
+            float avg = avgs[block];
+            Span<long> some = values.Slice(0, (int)Math.Min(values.Length - 1, blockMask - at) + 1);
+            int i = 0;
+            // Eight products at once. As floats and integers of 32 bits they are the same as one by one, as long as they fit
+            if (Vector256.IsHardwareAccelerated && at + some.Length <= 1 << 24 && avg * (at + some.Length) < 1 << 30)
+            {
+                Vector256<int> indexes = Vector256.Create((int)at) + Vector256<int>.Indices;
+                Vector256<long> mins = Vector256.Create(min);
+                for (; i <= some.Length - Vector256<int>.Count; i += Vector256<int>.Count)
+                {
+                    Vector256<int> products = Vector256.ConvertToInt32Native(Vector256.ConvertToSingle(indexes) * avg);
+                    (Vector256.WidenLower(products) + mins).CopyTo(some.Slice(i));
+                    (Vector256.WidenUpper(products) + mins).CopyTo(some.Slice(i + Vector256<long>.Count));
+                    indexes += Vector256.Create(Vector256<int>.Count);
+                }
+            }
+
+            for (; i < some.Length; i++)
+            {
+                some[i] = min + (long)(avg * (at + i));
+            }
+
+            if (bpvs[block] != 0)
+            {
+                Add(readers[block], at, some);
+            }
+
+            values = values.Slice(some.Length);
+            from += some.Length;
+        }
+    }
+
+    private static void Add(LongValues deltas, long from, Span<long> values)
+    {
+        for (int i = 0; i < values.Length;)
+        {
+            int first = (int)(from + i) & DirectBlock.Size - 1;
+            ReadOnlySpan<long> block = deltas is DirectBlock.Reader reader ? reader.Block(from + i) : default;
+            if (block.IsEmpty)
+            {
+                values[i] += deltas[from + i];
+                i++;
+                continue;
+            }
+
+            block = block.Slice(first, Math.Min(DirectBlock.Size - first, values.Length - i));
+            for (int k = 0; k < block.Length; k++)
+            {
+                values[i + k] += block[k];
+            }
+
+            i += block.Length;
+        }
     }
 
     /// <summary>

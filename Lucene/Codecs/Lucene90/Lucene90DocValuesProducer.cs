@@ -1,3 +1,4 @@
+using System.Runtime.Intrinsics;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Internal.Vectorization;
@@ -1433,8 +1434,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return values[index] + minValue;
         }
 
-        private readonly Lucene.Util.LongValues values;
-        private readonly long minValue;
+        internal readonly Lucene.Util.LongValues values;
+        internal readonly long minValue;
         public AnonymousLongValues4(Lucene.Util.LongValues values, long minValue)
         {
             this.values = values;
@@ -2273,7 +2274,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             addressesInput.Prefetch(0, 1);
         }
 
-        Lucene.Util.LongValues addresses = DirectMonotonicReader.GetInstance(entry.addressesMeta, addressesInput, merging);
+        DirectMonotonicReader addresses = DirectMonotonicReader.GetInstance(entry.addressesMeta, addressesInput, merging, inOrder: true);
         Lucene.Util.LongValues values = GetNumericValues(entry);
         int denseFixedCardinality = FixedCardinality(entry, skipperEntry);
         bool hasGcdEncoding = entry.bitsPerValue > 0 && entry.blockShift < 0 && entry.table == null && (entry.gcd != 1 || entry.minValue != 0);
@@ -2291,8 +2292,83 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
     }
 
+    /// <summary>
+    /// The ordinals of many documents at once, where each document has some: first where they are, then all of them. One thread's own.
+    /// </summary>
+    private sealed class AllOrdinalsReader(DirectMonotonicReader addresses, Lucene.Util.LongValues values)
+    {
+        private long[] starts = [];
+        private int[] indexes = new int[256];
+
+        internal int Read(ReadOnlySpan<int> docs, ref int[] ordinals)
+        {
+            int first = docs[0], range = docs[^1] - first + 2;
+            bool together = range <= 16L * docs.Length;
+            if (together)
+            {
+                if (starts.Length < range)
+                {
+                    starts = new long[ArrayUtil.Oversize(range, sizeof(long))];
+                }
+
+                addresses.Get(first, starts.AsSpan(0, range));
+            }
+
+            int count = 0;
+            foreach (int doc in docs)
+            {
+                long start = together ? starts[doc - first] : addresses.Get(doc), end = together ? starts[doc - first + 1] : addresses.Get(doc + 1L);
+                int size = (int)(end - start);
+                if (indexes.Length - count < size + Vector128<int>.Count)
+                {
+                    indexes = ArrayUtil.Grow(indexes, count + size + Vector128<int>.Count);
+                }
+
+                // mostly there are no more than four, and no branch for how many
+                int from = checked((int)start);
+                (Vector128.Create(from) + Vector128<int>.Indices).CopyTo(indexes, count);
+                for (int i = Vector128<int>.Count; i < size; i++)
+                {
+                    indexes[count + i] = from + i;
+                }
+
+                count += size;
+            }
+
+            if (ordinals.Length < count)
+            {
+                ordinals = new int[ArrayUtil.Oversize(count, sizeof(int))];
+            }
+
+            (Lucene.Util.LongValues stored, long minValue) = values is AnonymousLongValues4 shifted ? (shifted.values, shifted.minValue) : (values, 0L);
+            if (stored is DirectBlock.Reader reader)
+            {
+                reader.Get<int>(indexes.AsSpan(0, count), ordinals);
+                foreach (ref int ordinal in ordinals.AsSpan(0, minValue == 0 ? 0 : count))
+                {
+                    ordinal += (int)minValue;
+                }
+            }
+            else
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    ordinals[i] = (int)values[indexes[i]];
+                }
+            }
+
+            return count;
+        }
+    }
+
     private sealed class AnonymousSortedNumericDocValues : SortedNumericDocValues
     {
+        private AllOrdinalsReader allOrdinals;
+        internal override int AllOrdinals(ReadOnlySpan<int> docs, ref int[] ordinals)
+        {
+            return entry.numValues > int.MaxValue ? -1 : (allOrdinals ??= new AllOrdinalsReader(addresses, values)).Read(docs, ref ordinals);
+        }
+
         internal int doc = -1;
         internal long start, end;
         internal int count;
@@ -2417,12 +2493,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         private readonly Lucene90DocValuesProducer pclass;
-        private readonly Lucene.Util.LongValues addresses;
+        private readonly DirectMonotonicReader addresses;
         private readonly Lucene.Util.LongValues values;
         private readonly SortedNumericEntry entry;
         private readonly int denseFixedCardinality;
         private readonly bool hasGcdEncoding;
-        public AnonymousSortedNumericDocValues(Lucene90DocValuesProducer pclass, Lucene.Util.LongValues addresses, Lucene.Util.LongValues values, SortedNumericEntry entry, bool hasGcdEncoding, int denseFixedCardinality)
+        public AnonymousSortedNumericDocValues(Lucene90DocValuesProducer pclass, DirectMonotonicReader addresses, Lucene.Util.LongValues values, SortedNumericEntry entry, bool hasGcdEncoding, int denseFixedCardinality)
         {
             this.pclass = pclass;
             this.addresses = addresses;
@@ -2613,7 +2689,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 addressesInput.Prefetch(0, 1);
             }
 
-            Lucene.Util.LongValues addresses = DirectMonotonicReader.GetInstance(ordsEntry.addressesMeta, addressesInput);
+            DirectMonotonicReader addresses = DirectMonotonicReader.GetInstance(ordsEntry.addressesMeta, addressesInput, merging, inOrder: true);
             IRandomAccessInput slice = data.GetRandomAccessSlice(ordsEntry.valuesOffset, ordsEntry.valuesLength);
             // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
@@ -2622,7 +2698,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 slice.Prefetch(0, 1);
             }
 
-            Lucene.Util.LongValues values = DirectReader.GetInstance(slice, ordsEntry.bitsPerValue);
+            Lucene.Util.LongValues values = GetDirectReaderInstance(slice, ordsEntry.bitsPerValue, 0L, ordsEntry.numValues);
             if (ordsEntry.docsWithFieldOffset == -1)
             {
                 // dense
@@ -2642,6 +2718,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousBaseSortedSetDocValues : BaseSortedSetDocValues
     {
+        private AllOrdinalsReader allOrdinals;
+        internal override int AllOrdinals(ReadOnlySpan<int> docs, ref int[] ordinals)
+        {
+            return entry.ordsEntry.numValues > int.MaxValue ? -1 : (allOrdinals ??= new AllOrdinalsReader(addresses, values)).Read(docs, ref ordinals);
+        }
+
         private readonly int maxDoc;
         private int doc = -1;
         private long curr;
@@ -2699,8 +2781,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         private readonly Util.LongValues values;
-        private readonly Util.LongValues addresses;
-        public AnonymousBaseSortedSetDocValues(Lucene90DocValuesProducer pclass, Lucene90DocValuesProducer.SortedSetEntry entry, IndexInput data, Util.LongValues values, Util.LongValues addresses) : base(entry, data, pclass)
+        private readonly DirectMonotonicReader addresses;
+        public AnonymousBaseSortedSetDocValues(Lucene90DocValuesProducer pclass, Lucene90DocValuesProducer.SortedSetEntry entry, IndexInput data, Util.LongValues values, DirectMonotonicReader addresses) : base(entry, data, pclass)
         {
             maxDoc = pclass.maxDoc;
             this.values = values;
@@ -2785,6 +2867,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousBaseSortedSetDocValues2 : BaseSortedSetDocValues
     {
+        internal override int AllOrdinals(ReadOnlySpan<int> docs, ref int[] ordinals)
+        {
+            return ords.AllOrdinals(docs, ref ordinals);
+        }
+
         public override long NextOrd()
         {
             return ords.NextValue();

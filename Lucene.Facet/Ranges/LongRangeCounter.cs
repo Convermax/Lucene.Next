@@ -1,3 +1,5 @@
+using System.Runtime.Intrinsics;
+
 namespace Lucene.Facet.Ranges;
 
 /// <summary>
@@ -118,6 +120,65 @@ internal abstract class LongRangeCounter
     }
 
     /// <summary>
+    /// Counts many single values at once. The boundaries are few, so each value is compared with all of them, and no branch depends on it.
+    /// </summary>
+    internal virtual void AddSingleValued(ReadOnlySpan<long> values)
+    {
+        long[] boundaries = Boundaries();
+        if (boundaries.Length > MostToCompare)
+        {
+            foreach (long value in values)
+            {
+                AddSingleValued(value);
+            }
+
+            return;
+        }
+
+        // the last boundary is Long.MAX_VALUE, nothing is beyond it
+        ReadOnlySpan<long> compared = boundaries.AsSpan(0, boundaries.Length - 1);
+        Span<int> counts = stackalloc int[MostToCompare];
+        int i = 0;
+        for (; i <= values.Length - Vector256<long>.Count; i += Vector256<long>.Count)
+        {
+            Vector256<long> some = Vector256.Create(values.Slice(i));
+            Vector256<long> interval = Vector256<long>.Zero;
+            foreach (long boundary in compared)
+            {
+                // a lane is -1 where the value is beyond the boundary
+                interval -= Vector256.GreaterThan(some, Vector256.Create(boundary));
+            }
+
+            counts[(int)interval[0]]++;
+            counts[(int)interval[1]]++;
+            counts[(int)interval[2]]++;
+            counts[(int)interval[3]]++;
+        }
+
+        for (; i < values.Length; i++)
+        {
+            int interval = 0;
+            foreach (long boundary in compared)
+            {
+                interval += values[i] > boundary ? 1 : 0;
+            }
+
+            counts[interval]++;
+        }
+
+        for (int interval = 0; interval < boundaries.Length; interval++)
+        {
+            if (counts[interval] != 0)
+            {
+                ProcessSingleValuedHits(interval, counts[interval]);
+            }
+        }
+    }
+
+    // beyond that a search is quicker
+    private const int MostToCompare = 32;
+
+    /// <summary>
     /// Count a multi-valued doc value
     /// </summary>
     internal virtual void AddMultiValued(long v)
@@ -192,6 +253,11 @@ internal abstract class LongRangeCounter
     /// Process a single-value "hit" against an elementary interval.
     /// </summary>
     protected abstract void ProcessSingleValuedHit(int elementaryIntervalNum);
+
+    /// <summary>
+    /// The same for several documents
+    /// </summary>
+    protected abstract void ProcessSingleValuedHits(int elementaryIntervalNum, int count);
 
     /// <summary>
     /// Process a multi-value "hit" against an elementary interval.

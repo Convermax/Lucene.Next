@@ -56,6 +56,10 @@ public class FastTaxonomyFacetCounts : TaxonomyFacets
             InitializeValueCounters();
 
             NumericDocValues singleValued = DocValues.UnwrapSingleton(multiValued);
+            if (counts != null && new DocBlocks(hits.Bits.GetIterator(), hits.Context.Reader.MaxDoc).TryCount(singleValued, multiValued, counts))
+            {
+                continue;
+            }
 
             DocIdSetIterator valuesIt = singleValued != null ? singleValued : multiValued;
             DocIdSetIterator it = ConjunctionUtils.IntersectIterators(Arrays.AsList(hits.Bits.GetIterator(), valuesIt));
@@ -122,6 +126,11 @@ public class FastTaxonomyFacetCounts : TaxonomyFacets
             IBits liveDocs = context.Reader.LiveDocs;
 
             NumericDocValues singleValued = DocValues.UnwrapSingleton(multiValued);
+            if (liveDocs == null && new DocBlocks(DocIdSetIterator.All(context.Reader.MaxDoc), context.Reader.MaxDoc).TryCount(singleValued, multiValued, counts))
+            {
+                continue;
+            }
+
             if (singleValued != null)
             {
                 if (liveDocs == null)

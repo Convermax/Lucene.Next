@@ -120,6 +120,7 @@ public abstract class RangeFacetCounts : FacetCountsWithFilterQuery
         }
 
         LongRangeCounter counter = SetupCounter();
+        long[] blockValues = null;
 
         int missingCount = 0;
 
@@ -140,6 +141,26 @@ public abstract class RangeFacetCounts : FacetCountsWithFilterQuery
                 NumericDocValues singleValues = singleValuedDocVals[i];
 
                 totCount += hits.TotalHits;
+                if (singleValues is { HasBulkRange: true })
+                {
+                    // every document has a value
+                    DocBlocks blocks = new DocBlocks(it, hits.Context.Reader.MaxDoc);
+                    for (int size = blocks.Next(); size > 0; size = blocks.Next())
+                    {
+                        blockValues ??= new long[blocks.Docs.Length];
+                        singleValues.LongValues(size, blocks.Docs, blockValues, 0);
+                        Span<long> values = blockValues.AsSpan(0, size);
+                        foreach (ref long value in values)
+                        {
+                            value = MapDocValue(value);
+                        }
+
+                        counter.AddSingleValued(values);
+                    }
+
+                    continue;
+                }
+
                 for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs;)
                 {
                     if (singleValues.AdvanceExact(doc))
