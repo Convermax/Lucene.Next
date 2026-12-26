@@ -487,6 +487,25 @@ internal static class Group1Collections
             o.Mix(pq.Count);
         }
         o.DigestLine("rand30k");
+
+        // elements that are equal for the comparer and can be told apart: the order they come out in, and that of the array
+        var ties = new JavaPriorityQueue<(int Key, int Id)>(Comparer<(int Key, int Id)>.Create((a, b) => a.Key.CompareTo(b.Key)));
+        for (int i = 0; i < 30000; i++)
+        {
+            o.Count();
+            if (rng.NextInt(5) <= 2)
+                ties.Offer((rng.NextInt(6), i));
+            else if (!ties.IsEmpty)
+                o.Mix(ties.Poll().Id);
+            if (i % 1000 == 0)
+            {
+                foreach (var (_, id) in ties.ToArray())
+                    o.Mix(id);
+            }
+        }
+        while (!ties.IsEmpty)
+            o.Mix(ties.Poll().Id);
+        o.DigestLine("ties30k");
         o.EndSection("JavaPriorityQueue");
     }
 

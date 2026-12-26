@@ -424,6 +424,22 @@ final class Group1Collections {
             out.mix(pq.size());
         }
         out.digestLine("rand30k");
+
+        // elements that are equal for the comparer and can be told apart: the order they come out in, and that of the array
+        PriorityQueue<int[]> ties = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        for (int i = 0; i < 30000; i++) {
+            out.count();
+            if (rng.nextInt(5) <= 2) {
+                ties.offer(new int[]{rng.nextInt(6), i});
+            } else if (!ties.isEmpty()) {
+                out.mix(ties.poll()[1]);
+            }
+            if (i % 1000 == 0) {
+                for (int[] tie : ties.toArray(new int[0][])) out.mix(tie[1]);
+            }
+        }
+        while (!ties.isEmpty()) out.mix(ties.poll()[1]);
+        out.digestLine("ties30k");
         out.endSection("JavaPriorityQueue");
     }
 
