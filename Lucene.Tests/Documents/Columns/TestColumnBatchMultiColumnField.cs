@@ -35,9 +35,10 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
     private IndexWriterConfig StableIwc()
     {
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new TieredMergePolicy());
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = new TieredMergePolicy();
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         return iwc;
     }
 

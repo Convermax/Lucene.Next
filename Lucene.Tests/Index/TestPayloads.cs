@@ -59,7 +59,9 @@ public class TestPayloads : LuceneTestCase
         // enabled payloads for that field
         // Clear payload state for each field
         analyzer = new PayloadAnalyzer();
-        writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.Create));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.OpenMode = OpenMode.Create;
+        writer = new IndexWriter(ram, iwc);
         d = new Document();
         d.Add(NewTextField("f1", "This field has no payloads", Field.Store.No));
         d.Add(NewTextField("f2", "This field has payloads in all docs", Field.Store.No));
@@ -95,7 +97,10 @@ public class TestPayloads : LuceneTestCase
     private void PerformTest(Directory dir)
     {
         PayloadAnalyzer analyzer = new PayloadAnalyzer();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.Create).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.OpenMode = OpenMode.Create;
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter writer = new IndexWriter(dir, iwc);
         // should be in sync with value in TermInfosWriter
         int skipInterval = 16;
         int numTerms = 5;
@@ -216,7 +221,9 @@ public class TestPayloads : LuceneTestCase
         reader.Dispose();
         // test long payload
         analyzer = new PayloadAnalyzer();
-        writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.Create));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(analyzer);
+        iwc1.OpenMode = OpenMode.Create;
+        writer = new IndexWriter(dir, iwc1);
         string singleTerm = "lucene";
         d = new Document();
         d.Add(NewTextField(fieldName, singleTerm, Field.Store.No));
@@ -578,7 +585,7 @@ public class TestPayloads : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         TokenStream ts = new MockTokenizer(MockTokenizer.Whitespace, true);

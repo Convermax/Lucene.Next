@@ -19,7 +19,7 @@ public class IndexMergeTool
     {
         internal string mergedIndexPath;
         internal string[] indexPaths;
-        internal IndexWriterConfig config = new IndexWriterConfig(null).SetOpenMode(OpenMode.Create);
+        internal IndexWriterConfig config = new IndexWriterConfig(null) { OpenMode = OpenMode.Create };
         internal int maxSegments = 0;
         internal static Options Parse(string[] args)
         {
@@ -42,13 +42,13 @@ public class IndexMergeTool
                     case "-merge-policy":
                         string clazzName = args[++index];
                         Type clazz = Class.ForName(clazzName).AsSubclass(typeof(MergePolicy));
-                        options.config.SetMergePolicy(clazz.GetConstructor().NewInstance<MergePolicy>());
+                        options.config.MergePolicy = clazz.GetConstructor().NewInstance<MergePolicy>();
                         break;
                     case "-max-segments":
                         options.maxSegments = int.Parse(args[++index], CultureInfo.InvariantCulture);
                         break;
                     case "-verbose":
-                        options.config.SetInfoStream(JavaSystem.Err);
+                        options.config.InfoStream = new PrintStreamInfoStream(JavaSystem.Err);
                         break;
                     default:
                         throw new ArgumentException("unrecognized option: '" + args[index] + "'\n" + Usage);

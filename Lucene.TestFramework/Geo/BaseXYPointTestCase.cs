@@ -509,9 +509,9 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
         // We rely on docID order:
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         // and on seeds being able to reproduce:
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
+        iwc.MergeScheduler = new SerialMergeScheduler();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         for (int id = 0; id < numPoints; id++)
         {
@@ -732,19 +732,19 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
+        iwc.MergeScheduler = new SerialMergeScheduler();
         // Else we can get O(N^2) merging:
         int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < xs.Length / 100)
         {
-            iwc.SetMaxBufferedDocs(xs.Length / 100);
+            iwc.MaxBufferedDocs = xs.Length / 100;
         }
 
         Directory dir;
         if (xs.Length > 100000)
         {
             // Avoid slow codecs like SimpleText
-            iwc.SetCodec(TestUtil.GetDefaultCodec());
+            iwc.Codec = TestUtil.GetDefaultCodec();
             dir = NewFSDirectory(CreateTempDir(GetType().GetSimpleName()));
         }
         else
@@ -818,19 +818,19 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
+        iwc.MergeScheduler = new SerialMergeScheduler();
         // Else we can get O(N^2) merging:
         int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < xs.Length / 100)
         {
-            iwc.SetMaxBufferedDocs(xs.Length / 100);
+            iwc.MaxBufferedDocs = xs.Length / 100;
         }
 
         Directory dir;
         if (xs.Length > 100000)
         {
             // Avoid slow codecs like SimpleText
-            iwc.SetCodec(TestUtil.GetDefaultCodec());
+            iwc.Codec = TestUtil.GetDefaultCodec();
             dir = NewFSDirectory(CreateTempDir(GetType().GetSimpleName()));
         }
         else
@@ -928,19 +928,19 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
+        iwc.MergeScheduler = new SerialMergeScheduler();
         // Else we can get O(N^2) merging:
         int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < xs.Length / 100)
         {
-            iwc.SetMaxBufferedDocs(xs.Length / 100);
+            iwc.MaxBufferedDocs = xs.Length / 100;
         }
 
         Directory dir;
         if (xs.Length > 100000)
         {
             // Avoid slow codecs like SimpleText
-            iwc.SetCodec(TestUtil.GetDefaultCodec());
+            iwc.Codec = TestUtil.GetDefaultCodec();
             dir = NewFSDirectory(CreateTempDir(GetType().GetSimpleName()));
         }
         else
@@ -1016,19 +1016,19 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
+        iwc.MergeScheduler = new SerialMergeScheduler();
         // Else we can get O(N^2) merging:
         int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < xs.Length / 100)
         {
-            iwc.SetMaxBufferedDocs(xs.Length / 100);
+            iwc.MaxBufferedDocs = xs.Length / 100;
         }
 
         Directory dir;
         if (xs.Length > 100000)
         {
             // Avoid slow codecs like SimpleText
-            iwc.SetCodec(TestUtil.GetDefaultCodec());
+            iwc.Codec = TestUtil.GetDefaultCodec();
             dir = NewFSDirectory(CreateTempDir(GetType().GetSimpleName()));
         }
         else
@@ -1169,7 +1169,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
+        iwc.MergeScheduler = new SerialMergeScheduler();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         for (int i = 0; i < 3; i++)
         {
@@ -1273,10 +1273,10 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
+        iwc.MergeScheduler = new SerialMergeScheduler();
         int pointsInLeaf = 2 + Random().NextInt(4);
         Codec @in = TestUtil.GetDefaultCodec();
-        iwc.SetCodec(new AnonymousFilterCodec(@in.Name, @in, pointsInLeaf));
+        iwc.Codec = new AnonymousFilterCodec(@in.Name, @in, pointsInLeaf);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         for (int i = 0; i < numDocs; i++)
         {
@@ -1496,10 +1496,10 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         Directory directory = NewDirectory();
         // TODO: must these simple tests really rely on docid order?
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000));
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 100, 1000);
+        iwc.MergePolicy = NewLogMergePolicy();
         // Else seeds may not reproduce:
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
+        iwc.MergeScheduler = new SerialMergeScheduler();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         foreach (double[] p in pts)
         {

@@ -38,7 +38,7 @@ public class TestNorms : LuceneTestCase
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 3, IndexWriter.MaxTermLength));
         IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         Similarity provider = new MySimProvider();
-        config.SetSimilarity(provider);
+        config.Similarity = provider;
         RandomIndexWriter writer = new RandomIndexWriter(random, dir, config);
         int num = AtLeast(100);
         for (int i = 0; i < num; i++)
@@ -88,7 +88,8 @@ public class TestNorms : LuceneTestCase
     public virtual void TestEmptyValueVsNoValue()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig cfg = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig cfg = NewIndexWriterConfig();
+        cfg.MergePolicy = NewLogMergePolicy();
         IndexWriter w = new IndexWriter(dir, cfg);
         Document doc = new Document();
         w.AddDocument(doc);

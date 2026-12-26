@@ -166,10 +166,10 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         Directory dir = NewFSDirectory(CreateTempDir());
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         // Never trigger flushes (so we only flush on getReader):
-        iwc.SetMaxBufferedDocs(100000000);
-        iwc.SetRAMBufferSizeMB(-1);
+        iwc.MaxBufferedDocs = 100000000;
+        iwc.RAMBufferSizeMB = -1;
         // Never trigger merges (so we can simplistically count flushed segments):
-        iwc.SetMergePolicy(NoMergePolicy.Instance);
+        iwc.MergePolicy = NoMergePolicy.Instance;
         IndexWriter w = new IndexWriter(dir, iwc);
         // How many threads are indexing in the current cycle:
         AtomicInt32 indexingCount = new AtomicInt32();
@@ -274,7 +274,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         Directory dir = NewDirectory();
         Random r = Random();
         IndexWriterConfig iwc = NewIndexWriterConfig(r, new MockAnalyzer(r));
-        iwc.SetCommitOnClose(false);
+        iwc.CommitOnClose = false;
         RandomIndexWriter w = new RandomIndexWriter(r, dir, iwc);
         TestUtil.ReduceOpenFiles(w.w);
         w.SetDoRandomForceMerge(false);
@@ -343,10 +343,10 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetRAMBufferSizeMB(.2);
+        iwc.RAMBufferSizeMB = .2;
         Codec codec = TestUtil.GetDefaultCodec();
-        iwc.SetCodec(codec);
-        iwc.SetMergePolicy(NoMergePolicy.Instance);
+        iwc.Codec = codec;
+        iwc.MergePolicy = NoMergePolicy.Instance;
         IndexWriter w = new IndexWriter(dir, iwc);
         CountDownLatch startingGun = new CountDownLatch(1);
         ThreadWrapper[] threads = new ThreadWrapper[2];

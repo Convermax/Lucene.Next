@@ -178,8 +178,8 @@ End();
 
 IndexWriterConfig Config()
 {
-    var config = new IndexWriterConfig(new StandardAnalyzer()); config.SetOpenMode(OpenMode.Create); config.SetRAMBufferSizeMB(64); config.SetMergeScheduler(new SerialMergeScheduler());
-    if (Has("--sorted")) config.SetIndexSort(new Sort(new SortField("price", SortFieldType.Int)));
+    var config = new IndexWriterConfig(new StandardAnalyzer()); config.OpenMode = OpenMode.Create; config.RAMBufferSizeMB = 64; config.MergeScheduler = new SerialMergeScheduler();
+    if (Has("--sorted")) config.IndexSort = new Sort(new SortField("price", SortFieldType.Int));
     return config;
 }
 

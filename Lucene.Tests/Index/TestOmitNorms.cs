@@ -12,7 +12,10 @@ public class TestOmitNorms : LuceneTestCase
     {
         Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy(2)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = 3;
+        iwc.MergePolicy = NewLogMergePolicy(2);
+        IndexWriter writer = new IndexWriter(ram, iwc);
         Document d = new Document();
         // this field will have norms
         FieldType fieldType1 = new FieldType(TextField.TypeNotStored);
@@ -55,7 +58,10 @@ public class TestOmitNorms : LuceneTestCase
     {
         Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = 10;
+        iwc.MergePolicy = NewLogMergePolicy(2);
+        IndexWriter writer = new IndexWriter(ram, iwc);
         Document d = new Document();
         // this field will have norms
         Field f1 = NewTextField("f1", "This field has norms", Field.Store.No);
@@ -101,7 +107,10 @@ public class TestOmitNorms : LuceneTestCase
     {
         Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = 3;
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter writer = new IndexWriter(ram, iwc);
         LogMergePolicy lmp = (LogMergePolicy)writer.Config.MergePolicy;
         lmp.MergeFactor = 2;
         writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;

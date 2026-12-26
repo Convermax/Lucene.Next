@@ -209,7 +209,12 @@ public class TestParallelMergeQuantization : LuceneTestCase
         // three segments of whole flushes and no merge until forceMerge
         LogDocMergePolicy mergePolicy = new LogDocMergePolicy();
         mergePolicy.MergeFactor = 1000;
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(format)).SetMergePolicy(mergePolicy).SetMaxBufferedDocs(vectors.Count / 3 + 1);
+        IndexWriterConfig config = new IndexWriterConfig()
+        {
+            Codec = TestUtil.AlwaysKnnVectorsFormat(format),
+            MergePolicy = mergePolicy,
+            MaxBufferedDocs = vectors.Count / 3 + 1
+        };
         using (IndexWriter w = new IndexWriter(dir, config))
         {
             for (int i = 0; i < vectors.Count; i++)
@@ -241,7 +246,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
     private static Directory EmptyVectorSegment(int dim, VectorSimilarityFunction sim, bool float16)
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat()));
+        IndexWriterConfig config = new IndexWriterConfig() { Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat()) };
         using (IndexWriter w = new IndexWriter(dir, config))
         {
             float[] vector = new float[dim];

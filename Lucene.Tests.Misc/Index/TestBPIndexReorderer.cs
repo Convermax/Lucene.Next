@@ -34,7 +34,9 @@ public class TestBPIndexReorderer : LuceneTestCase
     public virtual void DoTestSingleTerm(ForkJoinPool pool)
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter w = new IndexWriter(dir, iwc);
         w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         StoredField idField = new StoredField("id", "");
@@ -111,7 +113,10 @@ public class TestBPIndexReorderer : LuceneTestCase
     private void DoTestSingleTermWithBlocks(ForkJoinPool pool)
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetParentField("parent").SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.ParentField = "parent";
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter w = new IndexWriter(dir, iwc);
         w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         // 0-2
         w.AddDocuments(CreateBlock("1", "lucene", "search", "lucene"));
@@ -202,7 +207,9 @@ public class TestBPIndexReorderer : LuceneTestCase
     public virtual void TestMultiTerm()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter w = new IndexWriter(dir, iwc);
         w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         StoredField idField = new StoredField("id", "");

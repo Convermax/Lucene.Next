@@ -65,7 +65,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
             idField.SetStringValue("2");
             iw.AddDocument(doc);
             iw.Dispose();
-            IndexWriterConfig dontMergeConfig = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.Instance);
+            IndexWriterConfig dontMergeConfig = new IndexWriterConfig(new MockAnalyzer(Random())) { MergePolicy = NoMergePolicy.Instance };
             if (Verbose)
             {
                 JavaSystem.Out.Println("\nTEST: make 2nd writer");
@@ -78,7 +78,9 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
             AssertEquals(2, ir.MaxDoc);
             AssertEquals(1, ir.NumDocs);
             ir.Dispose();
-            iw = new IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.OpenMode = OpenMode.Append;
+            iw = new IndexWriter(rd1, iwc);
             iw.ForceMerge(1);
             iw.Dispose();
         }

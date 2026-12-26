@@ -822,7 +822,7 @@ public class TestTermsEnum : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetMergePolicy(new LogDocMergePolicy());
+        iwc.MergePolicy = new LogDocMergePolicy();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(NewTextField("field", "aaa", Field.Store.No));
@@ -868,7 +868,7 @@ public class TestTermsEnum : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetMergePolicy(new LogDocMergePolicy());
+        iwc.MergePolicy = new LogDocMergePolicy();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(NewStringField("field", "abc", Field.Store.No));
@@ -918,7 +918,7 @@ public class TestTermsEnum : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetMergePolicy(new LogDocMergePolicy());
+        iwc.MergePolicy = new LogDocMergePolicy();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(NewStringField("field", "", Field.Store.No));
@@ -1085,7 +1085,7 @@ public class TestTermsEnum : LuceneTestCase
             sb.Append(' ');
             sb.Append(termsList[termCount].Utf8ToString());
             IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-            iwc.SetOpenMode(OpenMode.Create);
+            iwc.OpenMode = OpenMode.Create;
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
             Document doc = new Document();
             doc.Add(NewTextField("field", sb.ToString(), Field.Store.No));

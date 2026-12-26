@@ -10,7 +10,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 {
     private void WriteDocuments(Directory dir)
     {
-        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
             {
@@ -427,7 +429,8 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
     public virtual void TestDeletes()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc1 = new Document();
         doc1.Add(new StringField("field", "foo", Field.Store.No));
@@ -525,7 +528,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             // Create InnerWindowSize + 1 docs. Add the filter term "F" to all of them,
             // and scoring terms "A" and "C" to specific docs.
             int numDocs = MaxScoreBulkScorer.InnerWindowSize + 1;
-            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.MergePolicy = NewLogMergePolicy();
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
@@ -611,7 +616,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             int numDocs = MaxScoreBulkScorer.InnerWindowSize + 1;
-            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.MergePolicy = NewLogMergePolicy();
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
@@ -861,7 +868,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             // Need 2 * InnerWindowSize docs so there's room for a second inner window.
             // Filter only matches first InnerWindowSize docs, creating a gap.
             int numDocs = 2 * MaxScoreBulkScorer.InnerWindowSize;
-            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.MergePolicy = NewLogMergePolicy();
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {

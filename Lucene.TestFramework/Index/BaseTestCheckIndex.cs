@@ -11,7 +11,9 @@ public class BaseTestCheckIndex : LuceneTestCase
 {
     protected virtual void TestDeletedDocs(Directory dir)
     {
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < 19; i++)
         {
             Document doc = new Document();

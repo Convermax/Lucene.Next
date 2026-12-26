@@ -131,7 +131,7 @@ public sealed class IndexUpgrader
     {
         if (null != infoStream)
         {
-            this.iwc.SetInfoStream(infoStream);
+            this.iwc.InfoStream = infoStream;
         }
     }
 
@@ -166,8 +166,8 @@ public sealed class IndexUpgrader
             }
         }
 
-        iwc.SetMergePolicy(new UpgradeIndexMergePolicy(iwc.MergePolicy));
-        iwc.SetIndexDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
+        iwc.MergePolicy = new UpgradeIndexMergePolicy(iwc.MergePolicy);
+        iwc.IndexDeletionPolicy = new KeepOnlyLastCommitDeletionPolicy();
         using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             InfoStream infoStream = iwc.InfoStream;

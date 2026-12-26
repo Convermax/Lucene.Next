@@ -83,7 +83,11 @@ public class TestTermVectorsReader : LuceneTestCase
 
         Arrays.Sort(tokens);
         dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MyAnalyzer(this)).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)).SetUseCompoundFile(false));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MyAnalyzer(this));
+        iwc.MaxBufferedDocs = -1;
+        iwc.MergePolicy = NewLogMergePolicy(10);
+        iwc.UseCompoundFile = false;
+        IndexWriter writer = new IndexWriter(dir, iwc);
         writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         Document doc = new Document();
         for (int i = 0; i < testFields.Length; i++)

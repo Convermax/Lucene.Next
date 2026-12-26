@@ -60,7 +60,9 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
             int id = 0;
 
             // index some 4 bit quantized vectors
-            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(GetKnnFormat(4)))))
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.Codec = TestUtil.AlwaysKnnVectorsFormat(GetKnnFormat(4));
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int j = 0; j < numSegments; j++)
                 {
@@ -97,7 +99,9 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
             }
 
             // index some 8 bit quantized vectors
-            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(GetKnnFormat(8)))))
+            IndexWriterConfig iwc1 = NewIndexWriterConfig();
+            iwc1.Codec = TestUtil.AlwaysKnnVectorsFormat(GetKnnFormat(8));
+            using (IndexWriter w = new IndexWriter(dir, iwc1))
             {
                 for (int j = 0; j < numSegments; j++)
                 {

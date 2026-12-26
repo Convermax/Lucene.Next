@@ -16,7 +16,9 @@ public class TestRegexpRandom : LuceneTestCase
     {
         base.SetUp();
         dir = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 50, 1000);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeStored);
         customType.OmitNorms = true;

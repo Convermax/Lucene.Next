@@ -16,7 +16,9 @@ public class TestCommonTermsQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, LuceneTestCase.NewIndexWriterConfig(analyzer).SetMergePolicy(LuceneTestCase.NewMergePolicy(Random(), false)));
+        IndexWriterConfig iwc = LuceneTestCase.NewIndexWriterConfig(analyzer);
+        iwc.MergePolicy = LuceneTestCase.NewMergePolicy(Random(), false);
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         string[] docs = new string[]
         {
             "this is the end of the world right",
@@ -143,7 +145,9 @@ public class TestCommonTermsQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, LuceneTestCase.NewIndexWriterConfig(analyzer).SetMergePolicy(LuceneTestCase.NewMergePolicy(Random(), false)));
+        IndexWriterConfig iwc = LuceneTestCase.NewIndexWriterConfig(analyzer);
+        iwc.MergePolicy = LuceneTestCase.NewMergePolicy(Random(), false);
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         string[] docs = new string[]
         {
             "this is the end of the world right",

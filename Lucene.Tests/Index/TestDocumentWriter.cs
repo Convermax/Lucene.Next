@@ -293,8 +293,11 @@ public class TestDocumentWriter : LuceneTestCase
     /// </summary>
     private void DoTestRAMUsage(Func<string, IIndexableField> fieldSupplier)
     {
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MaxBufferedDocs = 10;
+        iwc.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMaxBufferedDocs(10).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush)))
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             Document doc = new Document();
             int numFields = 100;
@@ -421,7 +424,9 @@ public class TestDocumentWriter : LuceneTestCase
 
         foreach (FieldType ft in illegalFieldTypes)
         {
-            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetOpenMode(OpenMode.Create)))
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.OpenMode = OpenMode.Create;
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 MockIndexableField field = new MockIndexableField("field", new BytesRef("a"), ft);
                 Document doc = new Document();
@@ -430,7 +435,9 @@ public class TestDocumentWriter : LuceneTestCase
             }
         }
 
-        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetOpenMode(OpenMode.Create)))
+        IndexWriterConfig iwc1 = NewIndexWriterConfig();
+        iwc1.OpenMode = OpenMode.Create;
+        using (IndexWriter w = new IndexWriter(dir, iwc1))
         {
             // Field that has both a null token stream and a null binary value
             MockIndexableField field = new MockIndexableField("field", null, StringField.TypeNotStored);
@@ -496,7 +503,9 @@ public class TestDocumentWriter : LuceneTestCase
 
         foreach (FieldType ft in legalFieldTypes)
         {
-            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetOpenMode(OpenMode.Create)))
+            IndexWriterConfig iwc2 = NewIndexWriterConfig();
+            iwc2.OpenMode = OpenMode.Create;
+            using (IndexWriter w = new IndexWriter(dir, iwc2))
             {
                 MockIndexableField field = new MockIndexableField("field", new BytesRef("a"), ft);
                 Document doc = new Document();

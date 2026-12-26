@@ -31,10 +31,10 @@ public class TestRescoreTopNQueryFloat16Prefetch : LuceneTestCase
         try
         {
             IndexWriterConfig config = new IndexWriterConfig();
-            config.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat()));
+            config.Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat());
             // Keep files uncompounded so prefetches can be attributed to the raw vector file itself
             // rather than to the enclosing .cfs.
-            config.SetUseCompoundFile(false);
+            config.UseCompoundFile = false;
             int perSegment = 60;
             int segments = 3;
             using (IndexWriter writer = new IndexWriter(dir, config))

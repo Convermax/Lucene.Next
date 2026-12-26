@@ -28,7 +28,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         // we will use docids to validate
-        config.SetMergePolicy(NewLogMergePolicy());
+        config.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         writer.AddDocument(Doc("lucene", "lucene is a very popular search engine library"));
         writer.AddDocument(Doc("solr", "solr is a very popular search server and is using lucene"));

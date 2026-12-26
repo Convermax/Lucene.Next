@@ -16,7 +16,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
         Directory dir = NewDirectory();
         int numMaxDoc = 25;
         IndexWriterConfig config = new IndexWriterConfig();
-        config.SetRAMBufferSizeMB(0.000001); // force lots of small segments and logs of concurrent deletes
+        config.RAMBufferSizeMB = 0.000001; // force lots of small segments and logs of concurrent deletes
         IndexWriter writer = new IndexWriter(dir, config);
         try
         {

@@ -13,7 +13,9 @@ public class TestHighFreqTerms : LuceneTestCase
     public TestHighFreqTerms()
     {
         dir = NewDirectory();
-        writer = new IndexWriter(dir, NewIndexWriterConfig(Random(), new MockAnalyzer(Random(), MockTokenizer.Whitespace, false)).SetMaxBufferedDocs(2));
+        IndexWriterConfig iwc = NewIndexWriterConfig(Random(), new MockAnalyzer(Random(), MockTokenizer.Whitespace, false));
+        iwc.MaxBufferedDocs = 2;
+        writer = new IndexWriter(dir, iwc);
         IndexDocs(writer);
         reader = DirectoryReader.Open(dir);
         TestUtil.CheckIndex(dir);

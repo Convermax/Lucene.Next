@@ -13,7 +13,9 @@ public class TestSweetSpotSimilarity : LuceneTestCase
     {
         string value = IntStream.Range(0, length).MapToObj((_) => "a").Collect(Collectors.Joining(" "));
         Directory dir = new ByteBuffersDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetSimilarity(sim));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Similarity = sim;
+        IndexWriter w = new IndexWriter(dir, iwc);
         w.AddDocument(Collections.Singleton(NewTextField(field, value, Field.Store.No)));
         DirectoryReader reader = DirectoryReader.Open(w);
         w.Dispose();

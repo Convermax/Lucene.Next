@@ -17,7 +17,11 @@ public class TestElevationComparator : LuceneTestCase
     {
         base.SetUp();
         directory = NewDirectory();
-        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(1000)).SetSimilarity(new ClassicSimilarity()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        iwc.MergePolicy = NewLogMergePolicy(1000);
+        iwc.Similarity = new ClassicSimilarity();
+        IndexWriter writer = new IndexWriter(directory, iwc);
         writer.AddDocument(Adoc(new string[] { "id", "a", "title", "ipod", "str_s", "a" }));
         writer.AddDocument(Adoc(new string[] { "id", "b", "title", "ipod ipod", "str_s", "b" }));
         writer.AddDocument(Adoc(new string[] { "id", "c", "title", "ipod ipod ipod", "str_s", "c" }));

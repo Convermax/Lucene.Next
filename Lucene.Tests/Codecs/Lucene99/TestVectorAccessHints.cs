@@ -264,9 +264,9 @@ public class TestVectorAccessHints : LuceneTestCase
     private static IndexWriterConfig WriterConfig(KnnVectorsFormat format)
     {
         IndexWriterConfig iwc = new IndexWriterConfig();
-        iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format));
+        iwc.Codec = TestUtil.AlwaysKnnVectorsFormat(format);
         // keep the vector files out of a compound file so the directory sees them by name
-        iwc.SetUseCompoundFile(false);
+        iwc.UseCompoundFile = false;
         return iwc;
     }
 

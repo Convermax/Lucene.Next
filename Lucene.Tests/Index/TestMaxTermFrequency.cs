@@ -17,8 +17,9 @@ public class TestMaxTermFrequency : LuceneTestCase
     {
         base.SetUp();
         dir = NewDirectory();
-        IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Simple, true)).SetMergePolicy(NewLogMergePolicy());
-        config.SetSimilarity(new TestSimilarity());
+        IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Simple, true));
+        config.MergePolicy = NewLogMergePolicy();
+        config.Similarity = new TestSimilarity();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
         Field foo = NewTextField("foo", "", Field.Store.No);

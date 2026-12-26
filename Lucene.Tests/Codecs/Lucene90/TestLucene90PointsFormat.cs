@@ -92,7 +92,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         // number of points per leaf hard to predict
         while (iwc.MergePolicy is MockRandomMergePolicy)
         {
-            iwc.SetMergePolicy(NewMergePolicy());
+            iwc.MergePolicy = NewMergePolicy();
         }
 
         IndexWriter w = new IndexWriter(dir, iwc);

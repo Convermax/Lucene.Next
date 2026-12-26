@@ -13,7 +13,7 @@ public class TestMultiPhraseEnum : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         IndexWriter writer = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new TextField("field", "foo bar", Field.Store.No));
@@ -40,7 +40,7 @@ public class TestMultiPhraseEnum : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         IndexWriter writer = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new TextField("field", "foo", Field.Store.No));

@@ -10,7 +10,8 @@ public class TestFeatureDoubleValues : LuceneTestCase
     public virtual void TestFeature()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig config = NewIndexWriterConfig();
+        config.MergePolicy = NewLogMergePolicy();
         config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
@@ -43,7 +44,8 @@ public class TestFeatureDoubleValues : LuceneTestCase
     public virtual void TestFeatureMissing()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig config = NewIndexWriterConfig();
+        config.MergePolicy = NewLogMergePolicy();
         config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
@@ -74,7 +76,8 @@ public class TestFeatureDoubleValues : LuceneTestCase
     public virtual void TestFeatureMissingFieldInSegment()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig config = NewIndexWriterConfig();
+        config.MergePolicy = NewLogMergePolicy();
         config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
@@ -95,7 +98,8 @@ public class TestFeatureDoubleValues : LuceneTestCase
     public virtual void TestFeatureMissingFeatureNameInSegment()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig config = NewIndexWriterConfig();
+        config.MergePolicy = NewLogMergePolicy();
         config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
@@ -117,7 +121,8 @@ public class TestFeatureDoubleValues : LuceneTestCase
     public virtual void TestFeatureMultipleMissing()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig config = NewIndexWriterConfig();
+        config.MergePolicy = NewLogMergePolicy();
         config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();

@@ -58,7 +58,7 @@ public class TestFunctionQuerySort : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
         // depends on docid order
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         Field field = new StoredField("value", 0);

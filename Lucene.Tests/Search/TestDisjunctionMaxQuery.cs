@@ -63,7 +63,10 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     {
         base.SetUp();
         index = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), index, NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(sim).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.Similarity = sim;
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), index, iwc);
         // hed is the most important field, dek is secondary
         // d1 is an "ok" match for: albino elephant
         {

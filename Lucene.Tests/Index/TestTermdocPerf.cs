@@ -58,7 +58,11 @@ public class TestTermdocPerf : LuceneTestCase
         Analyzer analyzer = new AnonymousAnalyzer(val, random, percentDocs, maxTF);
         Document doc = new Document();
         doc.Add(NewStringField(field, val, Field.Store.No));
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(100).SetMergePolicy(NewLogMergePolicy(100)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.OpenMode = OpenMode.Create;
+        iwc.MaxBufferedDocs = 100;
+        iwc.MergePolicy = NewLogMergePolicy(100);
+        IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < ndocs; i++)
         {
             writer.AddDocument(doc);

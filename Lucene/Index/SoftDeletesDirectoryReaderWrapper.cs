@@ -8,7 +8,7 @@ namespace Lucene.Index;
 /// these documents as soft-deleted. Hard deleted documents will also be filtered out in the live
 /// docs of this reader.
 /// </summary>
-/// <seealso cref="IndexWriterConfig.SetSoftDeletesField(string)"/>
+/// <seealso cref="IndexWriterConfig.SoftDeletesField"/>
 /// <remarks>See <c>IndexWriter.SoftUpdateDocument(Term, IEnumerable{IndexableField}, Field[])</c></remarks>
 /// <seealso cref="SoftDeletesRetentionMergePolicy"/>
 public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader

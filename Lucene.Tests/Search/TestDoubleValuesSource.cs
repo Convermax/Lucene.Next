@@ -376,8 +376,8 @@ public class TestDoubleValuesSource : LuceneTestCase
     {
         Directory directory = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig();
-        conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
-        conf.SetMergePolicy(NewLogMergePolicy()); // we rely on docids following indexing order
+        conf.Codec = TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16));
+        conf.MergePolicy = NewLogMergePolicy(); // we rely on docids following indexing order
         using (IndexWriter writer = new IndexWriter(directory, conf))
         {
             for (int i = 0; i < 200; i++)
@@ -425,7 +425,7 @@ public class TestDoubleValuesSource : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig conf = NewIndexWriterConfig();
-            conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
+            conf.Codec = TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16));
             using (IndexWriter writer = new IndexWriter(dir, conf))
             {
                 Document doc = new Document();
@@ -451,8 +451,8 @@ public class TestDoubleValuesSource : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig conf = NewIndexWriterConfig();
-            conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
-            conf.SetMergePolicy(NewLogMergePolicy());
+            conf.Codec = TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16));
+            conf.MergePolicy = NewLogMergePolicy();
             using (IndexWriter writer = new IndexWriter(dir, conf))
             {
                 for (int i = 0; i < 3; i++)

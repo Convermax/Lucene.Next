@@ -161,8 +161,8 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
     private void BuildIndex(Directory dir, int[] docs, int[] deletes)
     {
         IndexWriterConfig cfg = new IndexWriterConfig();
-        cfg.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, BeamWidth, 0)));
-        cfg.SetMergePolicy(NoMergePolicy.Instance);
+        cfg.Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, BeamWidth, 0));
+        cfg.MergePolicy = NoMergePolicy.Instance;
         using (IndexWriter w = new IndexWriter(dir, cfg))
         {
             for (int s = 0; s < docs.Length; s++)

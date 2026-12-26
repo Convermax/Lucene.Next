@@ -17,7 +17,10 @@ public class TestBasics : LuceneTestCase
     public TestBasics()
     {
         directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Simple, true)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Simple, true));
+        iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 100, 1000);
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         // writer.infoStream = System.out;
         for (int i = 0; i < 2000; i++)
         {

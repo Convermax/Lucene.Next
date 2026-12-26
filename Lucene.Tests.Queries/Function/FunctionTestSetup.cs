@@ -89,10 +89,11 @@ public abstract class FunctionTestSetup : LuceneTestCase
         // prepare a small index with just a few documents.
         dir = NewDirectory();
         anlzr = new MockAnalyzer(Random());
-        IndexWriterConfig iwc = NewIndexWriterConfig(anlzr).SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig iwc = NewIndexWriterConfig(anlzr);
+        iwc.MergePolicy = NewLogMergePolicy();
         if (doMultiSegment)
         {
-            iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 2, 7));
+            iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 2, 7);
         }
 
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);

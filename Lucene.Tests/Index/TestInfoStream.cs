@@ -13,7 +13,7 @@ public class TestInfoStream : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(null);
-        iwc.SetInfoStream(new AnonymousInfoStream());
+        iwc.InfoStream = new AnonymousInfoStream();
         IndexWriter iw = new IndexWriter(dir, iwc);
         iw.AddDocument(new Document());
         iw.Dispose();
@@ -46,7 +46,7 @@ public class TestInfoStream : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(null);
         AtomicBoolean seenTestPoint = new AtomicBoolean();
-        iwc.SetInfoStream(new AnonymousInfoStream1(seenTestPoint));
+        iwc.InfoStream = new AnonymousInfoStream1(seenTestPoint);
         IndexWriter iw = new AnonymousIndexWriter(dir, iwc);
         iw.AddDocument(new Document());
         iw.Dispose();
@@ -96,7 +96,7 @@ public class TestInfoStream : LuceneTestCase
         IndexWriterConfig iwc = new IndexWriterConfig(null);
         HashSet<string> components = Set.Of("IW", "MP", "MS", "BD", "BU");
         IList<string> infoStream = Collections.SynchronizedList(new List<string>());
-        iwc.SetInfoStream(new AnonymousInfoStream2(components, infoStream));
+        iwc.InfoStream = new AnonymousInfoStream2(components, infoStream);
         using (Directory dir = NewDirectory())
         using (IndexWriter iw = new IndexWriter(dir, iwc))
         {

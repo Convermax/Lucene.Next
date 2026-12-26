@@ -755,7 +755,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         CannedNormSimilarity sim = new CannedNormSimilarity(norms);
-        conf.SetSimilarity(sim);
+        conf.Similarity = sim;
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
         Field idField = new StringField("id", "", Field.Store.No);
@@ -1006,7 +1006,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Directory dir = ApplyCreatedVersionMajor(NewDirectory());
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         IndexWriterConfig conf = NewIndexWriterConfig(analyzer, NoMergePolicy.Instance);
-        conf.SetSimilarity(new CannedNormSimilarity(norms));
+        conf.Similarity = new CannedNormSimilarity(norms);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
         Field idField = new StringField("id", "", Field.Store.No);
@@ -1093,9 +1093,10 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestIndependentIterators()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig conf = NewIndexWriterConfig();
+        conf.MergePolicy = NewLogMergePolicy();
         CannedNormSimilarity sim = new CannedNormSimilarity(new long[] { 42, 10, 20 });
-        conf.SetSimilarity(sim);
+        conf.Similarity = sim;
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
         Field indexedField = new TextField("indexed", "a", Field.Store.No);
@@ -1129,9 +1130,10 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestIndependentSparseIterators()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig conf = NewIndexWriterConfig();
+        conf.MergePolicy = NewLogMergePolicy();
         CannedNormSimilarity sim = new CannedNormSimilarity(new long[] { 42, 10, 20 });
-        conf.SetSimilarity(sim);
+        conf.Similarity = sim;
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
         Field indexedField = new TextField("indexed", "a", Field.Store.No);

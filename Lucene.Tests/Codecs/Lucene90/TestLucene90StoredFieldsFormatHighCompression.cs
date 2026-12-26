@@ -21,7 +21,7 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
         for (int i = 0; i < 10; i++)
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetCodec(new Lucene104Codec(RandomPicks.RandomFrom(Random(), Enum.GetValues<Lucene104Codec.Mode>())));
+            iwc.Codec = new Lucene104Codec(RandomPicks.RandomFrom(Random(), Enum.GetValues<Lucene104Codec.Mode>()));
             IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig());
             Document doc = new Document();
             doc.Add(new StoredField("field1", "value1"));

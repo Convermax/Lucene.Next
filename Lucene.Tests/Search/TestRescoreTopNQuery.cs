@@ -21,7 +21,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
         directory = new ByteBuffersDirectory();
         // Set up the IndexWriterConfig to use quantized vector storage
         config = new IndexWriterConfig();
-        config.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat()));
+        config.Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat());
     }
 
     public virtual void TestInvalidN()

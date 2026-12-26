@@ -193,7 +193,7 @@ void Vectors()
     DirectoryInfo folder = new(Path.Combine(root, "vectors"));
     float[][] vectors = [.. Enumerable.Range(0, count).Select(seed => new Random(seed)).Select(random => Enumerable.Range(0, dimensions).Select(_ => random.NextSingle() - 0.5f).ToArray())];
     using (MMapDirectory directory = new(folder))
-    using (IndexWriter writer = new(directory, new IndexWriterConfig(new StandardAnalyzer()).SetRAMBufferSizeMB(64)))
+    using (IndexWriter writer = new(directory, new IndexWriterConfig(new StandardAnalyzer()) { RAMBufferSizeMB = 64 }))
     {
         foreach (float[] vector in vectors)
         {
@@ -251,7 +251,7 @@ void Documents()
     {
         using ByteBuffersDirectory directory = new();
         IndexWriterConfig config = Config();
-        config.SetRAMBufferSizeMB(0.2);
+        config.RAMBufferSizeMB = 0.2;
         IndexWriter writer = new(directory, config);
         int added = 0;
         bool stop = false;
@@ -344,7 +344,7 @@ void Commits()
     Errors errors = new();
     using ByteBuffersDirectory directory = new();
     IndexWriterConfig config = Config();
-    config.SetMaxFullFlushMergeWaitMillis(1);
+    config.MaxFullFlushMergeWaitMillis = 1;
     IndexWriter writer = new(directory, config);
     for (int i = 0; i < 400; i++)
     {

@@ -488,7 +488,9 @@ public class TestSortedSetSelector : LuceneTestCase
         Directory dir = NewDirectory();
         // The assertions below rely on doc IDs matching the insertion order, so use a merge policy
         // that never reorders documents (MockRandomMergePolicy may reverse them).
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         foreach (string value in new string[] { "a", "b", "c", "d" })
         {

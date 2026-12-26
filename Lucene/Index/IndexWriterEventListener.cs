@@ -23,7 +23,7 @@ public interface IIndexWriterEventListener
     void BeginMergeOnFullFlush(MergePolicy.MergeSpecification merge);
     /// <summary>
     /// Invoked at the end of merge on commit, due to either merge completed, or merge timed out
-    /// according to <see cref="IndexWriterConfig.SetMaxFullFlushMergeWaitMillis(long)"/>
+    /// according to <see cref="IndexWriterConfig.MaxFullFlushMergeWaitMillis"/>
     /// </summary>
     /// <param name="merge">specification to be tracked</param>
     void EndMergeOnFullFlush(MergePolicy.MergeSpecification merge);

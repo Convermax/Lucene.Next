@@ -18,7 +18,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         base.SetUp();
         dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig();
-        iwc.SetCodec(new Lucene104Codec());
+        iwc.Codec = new Lucene104Codec();
         IndexWriter w = new IndexWriter(dir, iwc);
         values = new long[DocCount];
         for (int i = 0; i < DocCount; i++)
@@ -314,7 +314,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     {
         using (Directory sparseDir = NewDirectory())
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            IndexWriterConfig iwc = new IndexWriterConfig() { Codec = new Lucene104Codec() };
             IndexWriter w = new IndexWriter(sparseDir, iwc);
             IList<int> expectedDocs = new List<int>();
             for (int i = 0; i < numDocs; i++)
@@ -454,7 +454,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     /// </summary>
     private void BuildIndex(Directory dir, int numDocs)
     {
-        IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+        IndexWriterConfig iwc = new IndexWriterConfig() { Codec = new Lucene104Codec() };
         using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             for (int i = 0; i < numDocs; i++)
@@ -563,7 +563,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
             long rangeMax = rangeMin + rng.NextLong(1, maxValue / 2);
             using (Directory dir = NewDirectory())
             {
-                IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+                IndexWriterConfig iwc = new IndexWriterConfig() { Codec = new Lucene104Codec() };
                 using (IndexWriter w = new IndexWriter(dir, iwc))
                 {
                     for (int i = 0; i < numDocs; i++)
@@ -731,7 +731,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         int numDocs = 4096 * 2;
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            IndexWriterConfig iwc = new IndexWriterConfig() { Codec = new Lucene104Codec() };
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int docID = 0; docID < numDocs; docID++)
@@ -877,7 +877,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         long offset = 500_000L;
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            IndexWriterConfig iwc = new IndexWriterConfig() { Codec = new Lucene104Codec() };
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int docID = 0; docID < numDocs; docID++)
@@ -942,7 +942,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         long offset = 500_000L;
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            IndexWriterConfig iwc = new IndexWriterConfig() { Codec = new Lucene104Codec() };
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int docID = 0; docID < numDocs; docID++)
@@ -978,7 +978,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         int numDocs = 4096 * 2;
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            IndexWriterConfig iwc = new IndexWriterConfig() { Codec = new Lucene104Codec() };
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int docID = 0; docID < numDocs; docID++)
@@ -1048,7 +1048,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
 
             using (Directory dir = NewDirectory())
             {
-                IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+                IndexWriterConfig iwc = new IndexWriterConfig() { Codec = new Lucene104Codec() };
                 using (IndexWriter w = new IndexWriter(dir, iwc))
                 {
                     for (int docID = 0; docID < numDocs; docID++)
@@ -1126,7 +1126,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     {
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            IndexWriterConfig iwc = new IndexWriterConfig() { Codec = new Lucene104Codec() };
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 foreach (long value in values)
@@ -1509,7 +1509,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
 
             using (Directory dir = NewDirectory())
             {
-                IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+                IndexWriterConfig iwc = new IndexWriterConfig() { Codec = new Lucene104Codec() };
                 long[] values = new long[numDocs];
                 using (IndexWriter w = new IndexWriter(dir, iwc))
                 {

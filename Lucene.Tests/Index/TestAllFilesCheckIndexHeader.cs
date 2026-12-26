@@ -13,12 +13,12 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetCodec(TestUtil.GetDefaultCodec());
+        conf.Codec = TestUtil.GetDefaultCodec();
         // Disable CFS 80% of the time so we can truncate individual files, but the other 20% of the
         // time we test truncation of .cfs/.cfe too:
         if (Random().NextInt(5) != 1)
         {
-            conf.SetUseCompoundFile(false);
+            conf.UseCompoundFile = false;
             conf.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         }
 

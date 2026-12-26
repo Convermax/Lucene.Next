@@ -11,7 +11,9 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestSkipsMergeWhenCompactionRatioNotMet()
     {
         TemporalMergePolicy policy = BuildPolicy();
-        policy.SetMinThreshold(2).SetMaxThreshold(4).SetCompactionRatio(2.0D);
+        policy.MinThreshold = 2;
+        policy.MaxThreshold = 4;
+        policy.CompactionRatio = 2.0D;
         SegmentCommitInfo large = NewSegment("large", 1000);
         SegmentCommitInfo smallOne = NewSegment("small1", 100);
         SegmentCommitInfo smallTwo = NewSegment("small2", 100);
@@ -28,7 +30,9 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestMergesSubsetWhenRatioSatisfied()
     {
         TemporalMergePolicy policy = BuildPolicy();
-        policy.SetMinThreshold(2).SetMaxThreshold(3).SetCompactionRatio(1.6D);
+        policy.MinThreshold = 2;
+        policy.MaxThreshold = 3;
+        policy.CompactionRatio = 1.6D;
         SegmentCommitInfo segA = NewSegment("segA", 400);
         SegmentCommitInfo segB = NewSegment("segB", 200);
         SegmentCommitInfo segC = NewSegment("segC", 200);
@@ -54,7 +58,8 @@ public class TestTemporalMergePolicy : LuceneTestCase
 
     public virtual void TestForcedMergeReducesSegments()
     {
-        TemporalMergePolicy policy = BuildPolicy().DisableExponentialBuckets().SetBaseTimeInSeconds(10);
+        TemporalMergePolicy policy = BuildPolicy().DisableExponentialBuckets();
+        policy.BaseTimeInSeconds = 10;
         SegmentInfos infos = new SegmentInfos(Version.Latest.Major);
         SegmentCommitInfo segA = NewSegment("forceA", 400);
         SegmentCommitInfo segB = NewSegment("forceB", 300);
@@ -80,7 +85,10 @@ public class TestTemporalMergePolicy : LuceneTestCase
 
     public virtual void TestForcedDeletesMergesRespectThreshold()
     {
-        TemporalMergePolicy policy = BuildPolicy().SetForceMergeDeletesPctAllowed(5.0D).DisableExponentialBuckets().SetBaseTimeInSeconds(10);
+        TemporalMergePolicy policy = BuildPolicy();
+        policy.ForceMergeDeletesPctAllowed = 5.0D;
+        policy.DisableExponentialBuckets();
+        policy.BaseTimeInSeconds = 10;
         SegmentInfos infos = new SegmentInfos(Version.Latest.Major);
         SegmentCommitInfo segA = NewSegment("delA", 100);
         SegmentCommitInfo segB = NewSegment("delB", 100);
@@ -105,7 +113,8 @@ public class TestTemporalMergePolicy : LuceneTestCase
 
     public virtual void TestForcedMergeKeepsWindowsDisjoint()
     {
-        TemporalMergePolicy policy = BuildPolicy().DisableExponentialBuckets().SetBaseTimeInSeconds(10);
+        TemporalMergePolicy policy = BuildPolicy().DisableExponentialBuckets();
+        policy.BaseTimeInSeconds = 10;
         SegmentInfos infos = new SegmentInfos(Version.Latest.Major);
         SegmentCommitInfo segA1 = NewSegment("bucketA1", 100);
         SegmentCommitInfo segA2 = NewSegment("bucketA2", 100);
@@ -143,7 +152,10 @@ public class TestTemporalMergePolicy : LuceneTestCase
 
     public virtual void TestForcedDeletesKeepWindowsDisjoint()
     {
-        TemporalMergePolicy policy = BuildPolicy().SetForceMergeDeletesPctAllowed(5.0D).DisableExponentialBuckets().SetBaseTimeInSeconds(10);
+        TemporalMergePolicy policy = BuildPolicy();
+        policy.ForceMergeDeletesPctAllowed = 5.0D;
+        policy.DisableExponentialBuckets();
+        policy.BaseTimeInSeconds = 10;
         SegmentInfos infos = new SegmentInfos(Version.Latest.Major);
         SegmentCommitInfo segA1 = NewSegment("delA1", 100);
         SegmentCommitInfo segA2 = NewSegment("delA2", 100);
@@ -171,7 +183,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
 
     private TemporalMergePolicy BuildPolicy()
     {
-        return new TemporalMergePolicy().SetTemporalField("ts");
+        return new TemporalMergePolicy() { TemporalField = "ts" };
     }
 
     private SegmentCommitInfo NewSegment(string name, int maxDoc)
@@ -185,10 +197,17 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestMergesWorkWithUncommittedSegments()
     {
         Directory dir = new ByteBuffersDirectory();
-        TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(3600).SetMinThreshold(3).SetMaxThreshold(4).SetCompactionRatio(1.0);
+        TemporalMergePolicy policy = new TemporalMergePolicy()
+        {
+            TemporalField = "timestamp_tl",
+            BaseTimeInSeconds = 3600,
+            MinThreshold = 3,
+            MaxThreshold = 4,
+            CompactionRatio = 1.0
+        };
         IndexWriterConfig config = new IndexWriterConfig();
-        config.SetMergePolicy(policy);
-        config.SetMaxBufferedDocs(10);
+        config.MergePolicy = policy;
+        config.MaxBufferedDocs = 10;
         IndexWriter writer = new IndexWriter(dir, config);
         long nowMillis = 1769540949799L;
         long nowMicros = nowMillis * 1000;

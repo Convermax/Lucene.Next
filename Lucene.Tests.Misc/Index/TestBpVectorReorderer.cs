@@ -22,7 +22,7 @@ public class TestBpVectorReorderer : LuceneTestCase
     private void CreateQuantizedIndex(Directory dir, IList<float[]> vectors)
     {
         IndexWriterConfig cfg = new IndexWriterConfig();
-        cfg.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat(8, 32)));
+        cfg.Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat(8, 32));
         using (IndexWriter writer = new IndexWriter(dir, cfg))
         {
             int i = 0;

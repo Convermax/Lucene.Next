@@ -10,7 +10,9 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
     public virtual void TestUseIndexForSelectiveQueries()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Codec = TestUtil.GetDefaultCodec();
+        IndexWriter w = new IndexWriter(dir, iwc);
         for (int i = 0; i < 2000; ++i)
         {
             Document doc = new Document();
@@ -64,7 +66,9 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
     public virtual void TestUseIndexForSelectiveMultiValueQueries()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Codec = TestUtil.GetDefaultCodec();
+        IndexWriter w = new IndexWriter(dir, iwc);
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
@@ -128,7 +132,9 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
     public virtual void TestQueryMatchesCount()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Codec = TestUtil.GetDefaultCodec();
+        IndexWriter w = new IndexWriter(dir, iwc);
         int numDocs = Random().NextInt(5000);
         for (int i = 0; i < numDocs; ++i)
         {
@@ -159,7 +165,8 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
 
     public virtual void TestQueryMatchesAllOrNone()
     {
-        var config = NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        var config = NewIndexWriterConfig();
+        config.Codec = TestUtil.GetDefaultCodec();
         using (Directory dir = NewDirectory())
         using (IndexWriter w = new IndexWriter(dir, config))
         {
@@ -190,7 +197,8 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
 
     public virtual void TestRewriteToFieldExistsWhenBothSidesCoverAllValues()
     {
-        var config = NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        var config = NewIndexWriterConfig();
+        config.Codec = TestUtil.GetDefaultCodec();
         using (Directory dir = NewDirectory())
         using (IndexWriter w = new IndexWriter(dir, config))
         {

@@ -221,9 +221,10 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         // Disable auto-flush so the addBatch and addDocument share one segment; otherwise a
         // randomized tiny maxBufferedDocs can split them and TMP's size-sorted forceMerge
         // may interleave them.
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = new TieredMergePolicy();
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         IndexWriter w = new IndexWriter(dir, iwc);
         // Batch adds doc 0 (blue) and doc 1 (red)
         w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", SortedDocValuesField.Type, Colors, new int[] { 0, 1 }, new int[] { 0, 2 })));

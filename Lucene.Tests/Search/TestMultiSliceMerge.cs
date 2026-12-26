@@ -19,7 +19,9 @@ public class TestMultiSliceMerge : LuceneTestCase
         dir1 = NewDirectory();
         dir2 = NewDirectory();
         Random random = Random();
-        RandomIndexWriter iw1 = new RandomIndexWriter(Random(), dir1, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter iw1 = new RandomIndexWriter(Random(), dir1, iwc);
         for (int i = 0; i < 100; i++)
         {
             Document doc = new Document();
@@ -35,7 +37,9 @@ public class TestMultiSliceMerge : LuceneTestCase
 
         reader1 = iw1.GetReader();
         iw1.Dispose();
-        RandomIndexWriter iw2 = new RandomIndexWriter(Random(), dir2, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig();
+        iwc1.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter iw2 = new RandomIndexWriter(Random(), dir2, iwc1);
         for (int i = 0; i < 100; i++)
         {
             Document doc = new Document();

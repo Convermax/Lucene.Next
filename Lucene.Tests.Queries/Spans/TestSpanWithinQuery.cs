@@ -17,7 +17,9 @@ public class TestSpanWithinQuery : LuceneTestCase
     public static void BeforeClass()
     {
         directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         AddDoc(writer, "one two three four five");
         AddDoc(writer, "one two three four five six");
         AddDoc(writer, "one three five seven nine");

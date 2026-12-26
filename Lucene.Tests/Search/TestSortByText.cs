@@ -22,10 +22,11 @@ public class TestSortByText : LuceneTestCase
     private static void CompareWithSortingByHand()
     {
         using Directory dir = NewDirectory();
-        IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
+        IndexWriterConfig config = NewIndexWriterConfig();
+        config.MergePolicy = NoMergePolicy.Instance;
         if (Random().NextInt(4) != 0)
         {
-            config.SetCodec(TestUtil.GetDefaultCodec());
+            config.Codec = TestUtil.GetDefaultCodec();
         }
 
         var texts = new List<string>();

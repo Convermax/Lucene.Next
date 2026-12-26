@@ -93,7 +93,9 @@ public class TestDocsAndPositions : LuceneTestCase
     public virtual void TestRandomPositions()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = AtLeast(47);
         int max = 1051;
         int term = Random().NextInt(max);
@@ -189,7 +191,9 @@ public class TestDocsAndPositions : LuceneTestCase
     public virtual void TestRandomDocs()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = AtLeast(49);
         int max = 15678;
         int term = Random().NextInt(max);

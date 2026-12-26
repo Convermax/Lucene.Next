@@ -9,7 +9,7 @@ public class TestMockRandomMergePolicy : LuceneTestCase
     public virtual void TestReverseWithParents()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetParentField("_parent"));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig() { ParentField = "_parent" });
         IList<Document> docs = new List<Document>();
         for (int i = 0; i < 5; ++i)
         {

@@ -29,7 +29,7 @@ public class TestBinaryDocValueSelector : LuceneTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null).SetMergePolicy(NoMergePolicy.Instance)))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null) { MergePolicy = NoMergePolicy.Instance }))
             {
                 Document withKey = new Document();
                 withKey.Add(new BinaryDocValuesField("textOrd", new BytesRef("1")));
@@ -73,7 +73,12 @@ public class TestBinaryDocValueSelector : LuceneTestCase
 
     private static IndexWriterConfig GetIndexWriterConfig()
     {
-        return new IndexWriterConfig(null).SetOpenMode(OpenMode.Create).SetMergePolicy(NoMergePolicy.Instance).SetIndexSort(new Sort(new SortField("ord", SortFieldType.Int)));
+        return new IndexWriterConfig(null)
+        {
+            OpenMode = OpenMode.Create,
+            MergePolicy = NoMergePolicy.Instance,
+            IndexSort = new Sort(new SortField("ord", SortFieldType.Int))
+        };
     }
 
     private static void CreateIndex(int docNum, int segNum, Directory dir)

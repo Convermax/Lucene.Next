@@ -5,7 +5,7 @@ namespace Lucene.Index;
 /// Expert: policy for deletion of stale <see cref="IndexCommit">index commits</see>.
 /// </para>
 /// <para>
-/// Implement this interface, and set it on <see cref="IndexWriterConfig.SetIndexDeletionPolicy(IndexDeletionPolicy)"/> to customize when older <see cref="IndexCommit">point-in-time commits</see> are deleted from the index directory.
+/// Implement this interface, and set it on <see cref="IndexWriterConfig.IndexDeletionPolicy"/> to customize when older <see cref="IndexCommit">point-in-time commits</see> are deleted from the index directory.
 /// </para>
 /// <para>
 /// The default deletion policy is <see cref="KeepOnlyLastCommitDeletionPolicy"/>, always removes old

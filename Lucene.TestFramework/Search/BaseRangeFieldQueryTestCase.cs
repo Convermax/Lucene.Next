@@ -200,19 +200,19 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
+        iwc.MergeScheduler = new SerialMergeScheduler();
         // Else we can get O(N^2) merging
         int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < ranges.Length / 100)
         {
-            iwc.SetMaxBufferedDocs(ranges.Length / 100);
+            iwc.MaxBufferedDocs = ranges.Length / 100;
         }
 
         Directory dir;
         if (ranges.Length > 50000)
         {
             // Avoid slow codecs like SimpleText
-            iwc.SetCodec(TestUtil.GetDefaultCodec());
+            iwc.Codec = TestUtil.GetDefaultCodec();
             dir = NewFSDirectory(CreateTempDir(GetType().GetSimpleName()));
         }
         else

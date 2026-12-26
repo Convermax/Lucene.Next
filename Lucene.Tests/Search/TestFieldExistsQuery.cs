@@ -341,7 +341,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         AssertSameCount(reader, searcher, "string", numMatchingDocs);
         AssertSameCount(reader, searcher, "doesNotExist", 0);
         // Test that we can't count in O(1) when there are deleted documents
-        w.w.Config.SetMergePolicy(NoMergePolicy.Instance);
+        w.w.Config.MergePolicy = NoMergePolicy.Instance;
         w.DeleteDocuments(LongPoint.NewRangeQuery("long", 0L, 9L));
         DirectoryReader reader2 = w.GetReader();
         IndexSearcher searcher2 = new IndexSearcher(reader2);
@@ -554,7 +554,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         // these fields
         AssertNormsCountWithoutShortcut(searcher, "text_s", randomNumDocs);
         // We can still shortcut with deleted docs
-        w.w.Config.SetMergePolicy(NoMergePolicy.Instance);
+        w.w.Config.MergePolicy = NoMergePolicy.Instance;
         // deletes all but the first doc
         w.DeleteDocuments(new Term("text", "text"));
         DirectoryReader reader2 = w.GetReader();

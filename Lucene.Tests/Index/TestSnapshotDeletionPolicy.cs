@@ -14,7 +14,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
         if (dp != null)
         {
-            conf.SetIndexDeletionPolicy(dp);
+            conf.IndexDeletionPolicy = dp;
         }
 
         return conf;
@@ -86,7 +86,10 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     {
         int maxIterations = TestNightly ? 100 : 10;
         SnapshotDeletionPolicy dp = GetDeletionPolicy();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetIndexDeletionPolicy(dp).SetMaxBufferedDocs(2));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(random));
+        iwc.IndexDeletionPolicy = dp;
+        iwc.MaxBufferedDocs = 2;
+        IndexWriter writer = new IndexWriter(dir, iwc);
         // Verify we catch misuse:
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
@@ -357,7 +360,9 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         PrepareIndexAndSnapshots(sdp, writer, numSnapshots);
         writer.Dispose();
         // now open the writer on "snapshot0" - make sure it succeeds
-        writer = new IndexWriter(dir, GetConfig(Random(), sdp).SetIndexCommit(snapshots[0]));
+        IndexWriterConfig iwc = GetConfig(Random(), sdp);
+        iwc.IndexCommit = snapshots[0];
+        writer = new IndexWriter(dir, iwc);
         // this does the actual rollback
         writer.Commit();
         writer.DeleteUnusedFiles();

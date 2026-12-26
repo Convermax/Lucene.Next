@@ -16,11 +16,20 @@ public class TestMergeDocValuesCarryOverRace : LuceneTestCase
         CountDownLatch releasePacket = new CountDownLatch(1);
         AtomicReference<ThreadWrapper> pauseThread = new AtomicReference<ThreadWrapper>();
         MergeScheduler.IMergeSource[] source = new MergeScheduler.IMergeSource[1];
-        IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()) /* With overlays enabled, updates resolved during a merge are carried over from the */  /* on-disk columns, the path this test exercises. */ .SetMaxDocValuesOverlays(16).SetMergeScheduler(new AnonymousMergeScheduler(source)).SetMergedSegmentWarmer(_ =>
+        IndexWriterConfig iwc = new IndexWriterConfig()
+        {
+            Codec = TestUtil.GetDefaultCodec(),
+            /* With overlays enabled, updates resolved during a merge are carried over from the */
+            /* on-disk columns, the path this test exercises. */
+            MaxDocValuesOverlays = 16,
+            MergeScheduler = new AnonymousMergeScheduler(source),
+            MergedSegmentWarmer = _ =>
         {
             mergeWarming.CountDown();
             Await(releaseMerge);
-        }).SetInfoStream(new AnonymousInfoStream(pauseThread, packetApplied, releasePacket));
+        },
+            InfoStream = new AnonymousInfoStream(pauseThread, packetApplied, releasePacket)
+        };
         using (Directory dir = new ByteBuffersDirectory())
         using (IndexWriter w = new IndexWriter(dir, iwc))
         {
@@ -35,7 +44,7 @@ public class TestMergeDocValuesCarryOverRace : LuceneTestCase
             merger.Start();
             Await(mergeWarming);
 
-            w.Config.SetRAMBufferSizeMB(0.00001);
+            w.Config.RAMBufferSizeMB = 0.00001;
             w.UpdateNumericDocValue(new Term("key", "k0"), "n", 1);
             DirectoryReader.Open(w).Dispose();
             ThreadWrapper updater = new ThreadWrapper(() => Run(() => w.UpdateNumericDocValue(new Term("key", "k0"), "n", 2)));

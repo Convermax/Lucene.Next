@@ -145,7 +145,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
         Directory dir = NewDirectory();
         IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMergeScheduler(new SerialMergeScheduler());
+        conf.MergeScheduler = new SerialMergeScheduler();
         IndexWriter writer = new IndexWriter(dir, conf);
         for (int i = 0; i < numDocs; i++)
         {
@@ -223,7 +223,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         long denseDvpBytes;
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false); // keep .dvp visible in the listing
+            IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())) { MergeScheduler = new SerialMergeScheduler(), UseCompoundFile = false }; // keep .dvp visible in the listing
             using (IndexWriter writer = new IndexWriter(dir, conf))
             {
                 for (int i = 0; i < numDocs; i++)
@@ -243,7 +243,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         // Sparse field: only some docs have a value, so we expect an IndexedDISI in .dvp.
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false);
+            IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())) { MergeScheduler = new SerialMergeScheduler(), UseCompoundFile = false };
             using (IndexWriter writer = new IndexWriter(dir, conf))
             {
                 for (int i = 0; i < numDocs; i++)
@@ -290,7 +290,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
         Directory dir = NewFSDirectory(CreateTempDir());
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMergeScheduler(new SerialMergeScheduler());
+        conf.MergeScheduler = new SerialMergeScheduler();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         // sparse compression is only enabled if less than 1% of docs have a value
         int avgGap = 100;
@@ -406,11 +406,11 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     {
         Directory dir = NewFSDirectory(CreateTempDir());
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMergeScheduler(new SerialMergeScheduler());
+        conf.MergeScheduler = new SerialMergeScheduler();
         // set to duel against a codec which has ordinals:
         PostingsFormat pf = TestUtil.GetPostingsFormatWithOrds(Random());
         DocValuesFormat dv = ((PerFieldDocValuesFormat)GetCodec().DocValuesFormat).GetDocValuesFormatForField("random_field_name");
-        conf.SetCodec(new AnonymousAssertingCodec(pf, dv));
+        conf.Codec = new AnonymousAssertingCodec(pf, dv);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         // index some docs
         for (int i = 0; i < numDocs; i++)
@@ -595,7 +595,9 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         for (int maxDoc = frontier - 1; maxDoc <= frontier + 1; ++maxDoc)
         {
             Directory dir = NewDirectory();
-            IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.MergePolicy = NewLogMergePolicy();
+            IndexWriter w = new IndexWriter(dir, iwc);
             ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
             Document doc = new Document();
             SortedSetDocValuesField field1 = new SortedSetDocValuesField("sset", new BytesRef());
@@ -653,7 +655,9 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         for (int maxDoc = frontier - 1; maxDoc <= frontier + 1; ++maxDoc)
         {
             Directory dir = NewDirectory();
-            IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.MergePolicy = NewLogMergePolicy();
+            IndexWriter w = new IndexWriter(dir, iwc);
             ByteBuffersDataOutput buffer = new ByteBuffersDataOutput();
             Document doc = new Document();
             SortedNumericDocValuesField field1 = new SortedNumericDocValuesField("snum", 0L);
@@ -761,9 +765,9 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     private IndexWriter CreateFastIndexWriter(Directory dir, int maxBufferedDocs)
     {
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMaxBufferedDocs(maxBufferedDocs);
-        conf.SetRAMBufferSizeMB(-1);
-        conf.SetMergePolicy(NewLogMergePolicy());
+        conf.MaxBufferedDocs = maxBufferedDocs;
+        conf.RAMBufferSizeMB = -1;
+        conf.MergePolicy = NewLogMergePolicy();
         conf.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         return new IndexWriter(dir, conf);
     }
@@ -809,9 +813,9 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMaxBufferedDocs(AtLeast(Lucene90DocValuesFormat.NumericBlockSize));
-        conf.SetRAMBufferSizeMB(-1);
-        conf.SetMergePolicy(NewLogMergePolicy());
+        conf.MaxBufferedDocs = AtLeast(Lucene90DocValuesFormat.NumericBlockSize);
+        conf.RAMBufferSizeMB = -1;
+        conf.MergePolicy = NewLogMergePolicy();
         conf.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = AtLeast(Lucene90DocValuesFormat.NumericBlockSize * 3);
@@ -893,9 +897,9 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMaxBufferedDocs(AtLeast(Lucene90DocValuesFormat.NumericBlockSize));
-        conf.SetRAMBufferSizeMB(-1);
-        conf.SetMergePolicy(NewLogMergePolicy());
+        conf.MaxBufferedDocs = AtLeast(Lucene90DocValuesFormat.NumericBlockSize);
+        conf.RAMBufferSizeMB = -1;
+        conf.MergePolicy = NewLogMergePolicy();
         conf.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
@@ -978,8 +982,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         {
             Analyzer analyzer = new StandardAnalyzer();
             IndexWriterConfig config = new IndexWriterConfig(analyzer);
-            config.SetCodec(GetCodec());
-            config.SetUseCompoundFile(false);
+            config.Codec = GetCodec();
+            config.UseCompoundFile = false;
             IndexWriter writer = new IndexWriter(directory, config);
             for (int i = 0; i < 280; i++)
             {
@@ -1025,8 +1029,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         {
             Analyzer analyzer = new StandardAnalyzer();
             IndexWriterConfig config = new IndexWriterConfig(analyzer);
-            config.SetCodec(GetCodec());
-            config.SetUseCompoundFile(false);
+            config.Codec = GetCodec();
+            config.UseCompoundFile = false;
             IndexWriter writer = new IndexWriter(directory, config);
             for (int i = 0; i < 256; i++)
             {
@@ -1218,8 +1222,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig conf = NewIndexWriterConfig();
-            conf.SetCodec(GetCodec());
-            conf.SetUseCompoundFile(false);
+            conf.Codec = GetCodec();
+            conf.UseCompoundFile = false;
             using (IndexWriter writer = new IndexWriter(dir, conf))
             {
                 for (int i = 0; i < 100; i++)

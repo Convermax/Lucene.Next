@@ -38,7 +38,9 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
     {
         directory = NewDirectory();
         analyzer = new MockAnalyzer(Random());
-        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy())))
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MergePolicy = NewLogMergePolicy();
+        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc))
         {
             for (int i = 0; i < docFields.Length; i++)
             {

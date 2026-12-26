@@ -530,15 +530,16 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
-        IndexWriterConfig conf = NewIndexWriterConfig(analyzer).SetCommitOnClose(false);
-        conf.SetInfoStream(new FailOnNonBulkMergesInfoStream());
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        conf.CommitOnClose = false;
+        conf.InfoStream = new FailOnNonBulkMergesInfoStream();
         if (conf.MergePolicy is MockRandomMergePolicy)
         {
             ((MockRandomMergePolicy)conf.MergePolicy).SetDoNonBulkMerges(false);
         }
 
         EnsureSaneIWCOnNightly(conf);
-        conf.SetMergedSegmentWarmer((LeafReader reader) =>
+        conf.MergedSegmentWarmer = (LeafReader reader) =>
         {
             if (Verbose)
             {
@@ -567,10 +568,10 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             {
                 JavaSystem.Out.Println("TEST: warm visited " + sum + " fields");
             }
-        });
+        };
         if (Verbose)
         {
-            conf.SetInfoStream(new AnonymousPrintStreamInfoStream(JavaSystem.Out));
+            conf.InfoStream = new AnonymousPrintStreamInfoStream(JavaSystem.Out);
         }
 
         writer = new IndexWriter(dir, conf);

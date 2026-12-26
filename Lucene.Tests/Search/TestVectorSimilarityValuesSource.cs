@@ -22,8 +22,8 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         dir = NewDirectory();
         analyzer = new MockAnalyzer(Random());
         IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
-        iwConfig.SetCodec(new AnonymousAssertingCodec());
-        iwConfig.SetMergePolicy(NewLogMergePolicy());
+        iwConfig.Codec = new AnonymousAssertingCodec();
+        iwConfig.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
         Document document = new Document();
         document.Add(new StringField("id", "1", Field.Store.No));

@@ -35,7 +35,10 @@ public class TestSimilarity : LuceneTestCase
     public virtual void DoTestSimilarity()
     {
         Directory store = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.Similarity = new SimpleSimilarity();
+        iwc.MergePolicy = NewMergePolicy(Random(), false);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), store, iwc);
         Document d1 = new Document();
         d1.Add(NewTextField("field", "a c", Field.Store.Yes));
         Document d2 = new Document();
@@ -96,7 +99,10 @@ public class TestSimilarity : LuceneTestCase
     public virtual void TestSimilarityTermDocNoTf()
     {
         Directory store = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.Similarity = new SimpleSimilarity();
+        iwc.MergePolicy = NewMergePolicy(Random(), false);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), store, iwc);
         FieldType fieldType = new FieldType(TextField.TypeStored);
         fieldType.IndexOptions = IndexOptions.DocsAndCustomFreqs;
         Document d1 = new Document();
@@ -178,7 +184,10 @@ public class TestSimilarity : LuceneTestCase
                 "d" => int.MaxValue,
                 _ => 1
             };
-            RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random(), termFreq)).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random(), termFreq));
+            iwc.Similarity = new SimpleSimilarity();
+            iwc.MergePolicy = NewMergePolicy(Random(), false);
+            RandomIndexWriter writer = new RandomIndexWriter(Random(), store, iwc);
             FieldType type = new FieldType(TextField.TypeStored);
             type.IndexOptions = IndexOptions.DocsAndCustomFreqs;
             Document d1 = new Document();

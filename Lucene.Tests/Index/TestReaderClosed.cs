@@ -14,7 +14,9 @@ public class TestReaderClosed : LuceneTestCase
     {
         base.SetUp();
         dir = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Keyword, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Keyword, false));
+        iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 50, 1000);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         Field field = NewStringField("field", "", Field.Store.No);
         doc.Add(field);

@@ -38,7 +38,7 @@ public class TestLockFactory : LuceneTestCase
         IndexWriter writer2 = null;
         try
         {
-            writer2 = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
+            writer2 = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { OpenMode = OpenMode.Append });
         }
         catch (Exception e)
         {

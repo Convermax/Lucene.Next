@@ -75,7 +75,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         HnswGraphBuilder.RandSeed = seed;
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, beamWidth))).SetMergePolicy(NewMergePolicy(Random()));
+            IndexWriterConfig iwc = new IndexWriterConfig() { Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, beamWidth)), MergePolicy = NewMergePolicy(Random()) };
             using (IndexWriter iw = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < segmentSizes.Length; i++)
@@ -163,7 +163,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         int deleteCount = 0;
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, beamWidth, 0))).SetMergePolicy(NewMergePolicy(Random()));
+            IndexWriterConfig iwc = new IndexWriterConfig() { Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, beamWidth, 0)), MergePolicy = NewMergePolicy(Random()) };
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numVectors; i++)
@@ -263,7 +263,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             int nVec = 0, indexedDoc = 0;
             // Don't merge randomly, create a single segment because we rely on the docid ordering for
             // this test
-            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, beamWidth, 0)));
+            IndexWriterConfig iwc = new IndexWriterConfig() { Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, beamWidth, 0)) };
             using (IndexWriter iw = new IndexWriter(dir, iwc))
             {
                 KnnVectorValues.DocIndexIterator it2 = v2.GetIterator();
@@ -313,8 +313,8 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         VectorSimilarityFunction similarityFunction = RandomizedTest.RandomFrom(Enum.GetValues<VectorSimilarityFunction>());
         long seed = Random().NextLong();
         HnswGraphBuilder.RandSeed = seed;
-        IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, beamWidth)));
-        IndexWriterConfig iwc2 = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, beamWidth))).SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Long)));
+        IndexWriterConfig iwc = new IndexWriterConfig() { Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, beamWidth)) };
+        IndexWriterConfig iwc2 = new IndexWriterConfig() { Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, beamWidth)), IndexSort = new Sort(new SortField("sortkey", SortFieldType.Long)) };
         using (Directory dir = NewDirectory())
         using (Directory dir2 = NewDirectory())
         {
@@ -1475,8 +1475,8 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
     private void BuildMergeIndex(Directory dir, IList<T> vectors, int[] segmentSizes, HashSet<int> deleted)
     {
         IndexWriterConfig cfg = new IndexWriterConfig();
-        cfg.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(MergeM, MergeBeamWidth, 0)));
-        cfg.SetMergePolicy(NoMergePolicy.Instance);
+        cfg.Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(MergeM, MergeBeamWidth, 0));
+        cfg.MergePolicy = NoMergePolicy.Instance;
         using (IndexWriter w = new IndexWriter(dir, cfg))
         {
             int ord = 0;

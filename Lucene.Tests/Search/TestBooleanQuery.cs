@@ -836,7 +836,9 @@ public class TestBooleanQuery : LuceneTestCase
 
         using (Directory dir = NewDirectory())
         {
-            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.MergePolicy = NewLogMergePolicy();
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 foreach (string[] values in docContent)
                 {
@@ -973,7 +975,9 @@ public class TestBooleanQuery : LuceneTestCase
         };
         using (Directory dir = NewDirectory())
         {
-            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.MergePolicy = NewLogMergePolicy();
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 foreach (string[] values in docContent)
                 {
@@ -1018,7 +1022,9 @@ public class TestBooleanQuery : LuceneTestCase
 
         using (Directory dir = NewDirectory())
         {
-            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.MergePolicy = NewLogMergePolicy();
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numFieldValue; i++)
                 {

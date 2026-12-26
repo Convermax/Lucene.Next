@@ -17,7 +17,7 @@ namespace Lucene.Index;
 /// those reclaiming more deletes, are favored.
 /// </para>
 /// <para>
-/// If a merge will produce a segment that's larger than <c>SetMaxMergedSegmentMB</c>, then the
+/// If a merge will produce a segment that's larger than <see cref="MaxMergedSegmentMB"/>, then the
 /// policy will merge fewer segments (down to 1 at once, if that one has deletions) to keep the
 /// segment size under budget.
 /// </para>
@@ -30,9 +30,9 @@ namespace Lucene.Index;
 /// </para>
 /// <para>
 /// <b>NOTE</b> Starting with Lucene 7.5, if you call <see cref="IndexWriter.ForceMerge(int)"/> with
-/// this (default) merge policy, if <c>SetMaxMergedSegmentMB</c> is in conflict with <c>maxNumSegments</c> passed to <see cref="IndexWriter.ForceMerge(int)"/> then <c>maxNumSegments</c> wins. For
-/// example, if your index has 50 1 GB segments, and you have <c>SetMaxMergedSegmentMB</c> at 1024
-/// (1 GB), and you call <c>forceMerge(10)</c>, the two settings are clearly in conflict. <c>TieredMergePolicy</c> will choose to break the <c>SetMaxMergedSegmentMB</c> constraint and try to
+/// this (default) merge policy, if <see cref="MaxMergedSegmentMB"/> is in conflict with <c>maxNumSegments</c> passed to <see cref="IndexWriter.ForceMerge(int)"/> then <c>maxNumSegments</c> wins. For
+/// example, if your index has 50 1 GB segments, and you have <see cref="MaxMergedSegmentMB"/> at 1024
+/// (1 GB), and you call <c>forceMerge(10)</c>, the two settings are clearly in conflict. <c>TieredMergePolicy</c> will choose to break the <see cref="MaxMergedSegmentMB"/> constraint and try to
 /// merge down to at most ten segments, each up to 5 * 1.25 GB in size (since an extra 25% buffer
 /// increase in the expected segment size is targeted).
 /// </para>
@@ -73,27 +73,24 @@ public class TieredMergePolicy : MergePolicy
     /// estimate of the merged segment size is made by summing sizes of to-be-merged segments
     /// (compensating for percent deleted docs). Default is 5 GB.
     /// </summary>
-    public virtual TieredMergePolicy SetMaxMergedSegmentMB(double v)
+    public virtual double MaxMergedSegmentMB
     {
-        if (v < 0.0)
+        get => maxMergedSegmentBytes / 1024.0 / 1024.0;
+        set
         {
-            throw new ArgumentException("maxMergedSegmentMB must be >=0 (got " + v + ")");
-        }
+            if (value < 0.0)
+            {
+                throw new ArgumentException("maxMergedSegmentMB must be >=0 (got " + value + ")");
+            }
 
-        v *= 1024 * 1024;
-        maxMergedSegmentBytes = v > long.MaxValue ? long.MaxValue : (long)v;
-        return this;
+            value *= 1024 * 1024;
+            maxMergedSegmentBytes = value > long.MaxValue ? long.MaxValue : (long)value;
+        }
     }
 
     /// <summary>
-    /// Returns the current maxMergedSegmentMB setting.
-    /// </summary>
-    /// <seealso cref="SetMaxMergedSegmentMB"/>
-    public virtual double MaxMergedSegmentMB => maxMergedSegmentBytes / 1024.0 / 1024.0;
-
-    /// <summary>
     /// <para>
-    /// Sets the maximum percentage of doc id space taken by deleted docs. The denominator includes
+    /// Gets or sets the maximum percentage of doc id space taken by deleted docs. The denominator includes
     /// both active and deleted documents. Lower values make the index more space efficient at the
     /// expense of increased CPU and I/O activity. Values must be between 0 and 50. Default value is
     /// 20.
@@ -112,22 +109,19 @@ public class TieredMergePolicy : MergePolicy
     /// pathological indexing behavior.
     /// </para>
     /// </summary>
-    public virtual TieredMergePolicy SetDeletesPctAllowed(double v)
+    public virtual double DeletesPctAllowed
     {
-        if (v <= 0 || v > 50)
+        get => deletesPctAllowed;
+        set
         {
-            throw new ArgumentException("indexPctDeletedTarget must be > 0 and <= 50 (got " + v + ")");
+            if (value <= 0 || value > 50)
+            {
+                throw new ArgumentException("indexPctDeletedTarget must be > 0 and <= 50 (got " + value + ")");
+            }
+
+            deletesPctAllowed = value;
         }
-
-        deletesPctAllowed = v;
-        return this;
     }
-
-    /// <summary>
-    /// Returns the current deletesPctAllowed setting.
-    /// </summary>
-    /// <seealso cref="SetDeletesPctAllowed"/>
-    public virtual double DeletesPctAllowed => deletesPctAllowed;
 
     /// <summary>
     /// Segments smaller than this size are merged more aggressively:
@@ -141,23 +135,20 @@ public class TieredMergePolicy : MergePolicy
     /// In both cases, this helps prevent frequent flushing of tiny segments to create a long tail of
     /// small segments in the index. Default is 16MB.
     /// </summary>
-    public virtual TieredMergePolicy SetFloorSegmentMB(double v)
+    public virtual double FloorSegmentMB
     {
-        if (v <= 0.0)
+        get => floorSegmentBytes / (1024 * 1024.0);
+        set
         {
-            throw new ArgumentException("floorSegmentMB must be > 0.0 (got " + v + ")");
+            if (value <= 0.0)
+            {
+                throw new ArgumentException("floorSegmentMB must be > 0.0 (got " + value + ")");
+            }
+
+            value *= 1024 * 1024;
+            floorSegmentBytes = value > long.MaxValue ? long.MaxValue : (long)value;
         }
-
-        v *= 1024 * 1024;
-        floorSegmentBytes = v > long.MaxValue ? long.MaxValue : (long)v;
-        return this;
     }
-
-    /// <summary>
-    /// Returns the current floorSegmentMB.
-    /// </summary>
-    /// <seealso cref="SetFloorSegmentMB"/>
-    public virtual double FloorSegmentMB => floorSegmentBytes / (1024 * 1024.0);
 
     internal override long MaxFullFlushMergeSize()
     {
@@ -168,70 +159,62 @@ public class TieredMergePolicy : MergePolicy
     /// When forceMergeDeletes is called, we only merge away a segment if its delete percentage is over
     /// this threshold. Default is 10%.
     /// </summary>
-    public virtual TieredMergePolicy SetForceMergeDeletesPctAllowed(double v)
+    public virtual double ForceMergeDeletesPctAllowed
     {
-        if (v < 0.0 || v > 100.0)
+        get => forceMergeDeletesPctAllowed;
+        set
         {
-            throw new ArgumentException("forceMergeDeletesPctAllowed must be between 0.0 and 100.0 inclusive (got " + v + ")");
-        }
+            if (value < 0.0 || value > 100.0)
+            {
+                throw new ArgumentException("forceMergeDeletesPctAllowed must be between 0.0 and 100.0 inclusive (got " + value + ")");
+            }
 
-        forceMergeDeletesPctAllowed = v;
-        return this;
+            forceMergeDeletesPctAllowed = value;
+        }
     }
 
     /// <summary>
-    /// Returns the current forceMergeDeletesPctAllowed setting.
-    /// </summary>
-    /// <seealso cref="SetForceMergeDeletesPctAllowed"/>
-    public virtual double ForceMergeDeletesPctAllowed => forceMergeDeletesPctAllowed;
-
-    /// <summary>
     /// <para>
-    /// Sets the allowed number of segments per tier. Smaller values mean more merging but fewer
+    /// Gets or sets the allowed number of segments per tier. Smaller values mean more merging but fewer
     /// segments.
     /// </para>
     /// <para>
     /// Default is 8.0.
     /// </para>
     /// </summary>
-    public virtual TieredMergePolicy SetSegmentsPerTier(double v)
+    public virtual double SegmentsPerTier
     {
-        if (v < 2.0)
+        get => segsPerTier;
+        set
         {
-            throw new ArgumentException("segmentsPerTier must be >= 2.0 (got " + v + ")");
-        }
+            if (value < 2.0)
+            {
+                throw new ArgumentException("segmentsPerTier must be >= 2.0 (got " + value + ")");
+            }
 
-        segsPerTier = v;
-        return this;
+            segsPerTier = value;
+        }
     }
 
     /// <summary>
-    /// Returns the current segmentsPerTier setting.
-    /// </summary>
-    /// <seealso cref="SetSegmentsPerTier"/>
-    public virtual double SegmentsPerTier => segsPerTier;
-
-    /// <summary>
-    /// Sets the target search concurrency. This prevents creating segments that are bigger than
+    /// Gets or sets the target search concurrency. This prevents creating segments that are bigger than
     /// maxDoc/targetSearchConcurrency, which in turn makes the work parallelizable into
     /// targetSearchConcurrency slices of similar doc counts. It also makes merging less aggressive, as
     /// higher values result in indices that do less merging and have more segments
     /// </summary>
-    public virtual TieredMergePolicy SetTargetSearchConcurrency(int targetSearchConcurrency)
+    public virtual int TargetSearchConcurrency
     {
-        if (targetSearchConcurrency < 1)
+        get => targetSearchConcurrency;
+        set
         {
-            throw new ArgumentException("targetSearchConcurrency must be >= 1 (got " + targetSearchConcurrency + ")");
+            if (value < 1)
+            {
+                throw new ArgumentException("targetSearchConcurrency must be >= 1 (got " + value + ")");
+            }
+
+            this.targetSearchConcurrency = value;
         }
-
-        this.targetSearchConcurrency = targetSearchConcurrency;
-        return this;
     }
-
-    /// <summary>
-    /// Returns the target search concurrency.
-    /// </summary>
-    public virtual int TargetSearchConcurrency => targetSearchConcurrency;
 
     /// <summary>
     /// Segment summary -- size and doc count -- for use when selecting merges.

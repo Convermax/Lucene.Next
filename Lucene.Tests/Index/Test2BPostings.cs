@@ -20,7 +20,14 @@ public class Test2BPostings : LuceneTestCase
             ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
-        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create);
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()))
+        {
+            MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush,
+            RAMBufferSizeMB = 256.0,
+            MergeScheduler = new ConcurrentMergeScheduler(),
+            MergePolicy = NewLogMergePolicy(10),
+            OpenMode = OpenMode.Create
+        };
         iwc.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         IndexWriter w = new IndexWriter(dir, iwc);
         MergePolicy mp = w.Config.MergePolicy;

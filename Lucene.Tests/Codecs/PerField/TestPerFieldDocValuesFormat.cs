@@ -40,7 +40,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         DocValuesFormat fast = TestUtil.GetDefaultDocValuesFormat();
         DocValuesFormat slow = DocValuesFormat.ForName("Asserting");
-        iwc.SetCodec(new AnonymousAssertingCodec(slow, fast));
+        iwc.Codec = new AnonymousAssertingCodec(slow, fast);
         IndexWriter iwriter = new IndexWriter(directory, iwc);
         Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm" + "longtermlongtermlongtermlongtermlongtermlongtermlong" + "termlongtermlongtermlongterm";
@@ -109,7 +109,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
         MergeRecordingDocValueFormatWrapper dvf1 = new MergeRecordingDocValueFormatWrapper(TestUtil.GetDefaultDocValuesFormat());
         MergeRecordingDocValueFormatWrapper dvf2 = new MergeRecordingDocValueFormatWrapper(TestUtil.GetDefaultDocValuesFormat());
         IndexWriterConfig iwc = new IndexWriterConfig();
-        iwc.SetCodec(new AnonymousAssertingCodec1(dvf1, dvf2));
+        iwc.Codec = new AnonymousAssertingCodec1(dvf1, dvf2);
         Directory directory = NewDirectory();
         IndexWriter iwriter = new IndexWriter(directory, iwc);
         Document doc = new Document();
@@ -163,7 +163,7 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
     {
         MergeRecordingDocValueFormatWrapper docValuesFormat = new MergeRecordingDocValueFormatWrapper(TestUtil.GetDefaultDocValuesFormat());
         IndexWriterConfig iwc = new IndexWriterConfig();
-        iwc.SetCodec(new AnonymousAssertingCodec2(docValuesFormat));
+        iwc.Codec = new AnonymousAssertingCodec2(docValuesFormat);
         Directory directory = NewDirectory();
         IndexWriter iwriter = new IndexWriter(directory, iwc);
         Document doc = new Document();

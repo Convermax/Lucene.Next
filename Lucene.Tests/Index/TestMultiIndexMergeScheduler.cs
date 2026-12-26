@@ -14,8 +14,8 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
         MultiIndexMergeScheduler scheduler = new MultiIndexMergeScheduler(directory, new AnonymousCombinedMergeScheduler(directoriesToBeClosed));
         scheduler.GetCombinedMergeScheduler().SetDefaultMaxMergesAndThreads(false);
         IndexWriterConfig iwc = new IndexWriterConfig();
-        iwc.SetMergeScheduler(scheduler);
-        iwc.SetMaxBufferedDocs(2);
+        iwc.MergeScheduler = scheduler;
+        iwc.MaxBufferedDocs = 2;
         IndexWriter writer = new IndexWriter(directory, iwc);
         for (int i = 0; i < 5; i++)
         {
@@ -77,8 +77,8 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
             var scheduler = new MultiIndexMergeScheduler(directory, combinedScheduler);
             schedulers.Add(scheduler);
             IndexWriterConfig iwc = new IndexWriterConfig();
-            iwc.SetMergeScheduler(scheduler);
-            iwc.SetMaxBufferedDocs(2);
+            iwc.MergeScheduler = scheduler;
+            iwc.MaxBufferedDocs = 2;
             IndexWriter writer = new IndexWriter(scheduler.Directory, iwc);
             writers.Add(writer);
             documentCounts[directoryIndex] = 0;

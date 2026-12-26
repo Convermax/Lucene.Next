@@ -39,7 +39,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                 dir.SetUseSlowOpenClosers(false);
                 IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
                 // just for now, try to keep this test reproducible
-                conf.SetMergeScheduler(new SerialMergeScheduler());
+                conf.MergeScheduler = new SerialMergeScheduler();
                 // test never makes it this far...
                 int numDocs = AtLeast(2000);
                 IndexWriter iw = new IndexWriter(dir, conf);

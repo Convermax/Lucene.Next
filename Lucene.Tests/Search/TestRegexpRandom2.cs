@@ -23,7 +23,9 @@ public class TestRegexpRandom2 : LuceneTestCase
         base.SetUp();
         dir = NewDirectory();
         fieldName = Random().NextBoolean() ? "field" : ""; // sometimes use an empty string as field name
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Keyword, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Keyword, false));
+        iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 50, 1000);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         Field field = NewStringField(fieldName, "", Field.Store.No);
         doc.Add(field);

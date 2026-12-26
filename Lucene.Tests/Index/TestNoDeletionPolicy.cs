@@ -47,7 +47,9 @@ public class TestNoDeletionPolicy : LuceneTestCase
     public virtual void TestAllCommitsRemain()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.Instance));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.IndexDeletionPolicy = NoDeletionPolicy.Instance;
+        IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < 10; i++)
         {
             Document doc = new Document();

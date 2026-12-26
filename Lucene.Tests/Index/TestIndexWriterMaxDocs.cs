@@ -207,7 +207,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         {
             Directory dir = NewDirectory();
             IndexWriterConfig iwc = new IndexWriterConfig(null);
-            iwc.SetMergePolicy(NoMergePolicy.Instance);
+            iwc.MergePolicy = NoMergePolicy.Instance;
             IndexWriter w = new IndexWriter(dir, iwc);
             for (int i = 0; i < 10; i++)
             {

@@ -145,8 +145,8 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     private static IndexWriter Writer(Directory dir)
     {
         IndexWriterConfig iwc = new IndexWriterConfig();
-        iwc.SetCodec(TestUtil.GetDefaultCodec());
-        iwc.SetUseCompoundFile(false);
+        iwc.Codec = TestUtil.GetDefaultCodec();
+        iwc.UseCompoundFile = false;
         return new IndexWriter(dir, iwc);
     }
 

@@ -93,11 +93,11 @@ public class TestFilterReadersForwardVectorPrefetch : LuceneTestCase
     {
         PrefetchCountingDirectory dir = new PrefetchCountingDirectory(new ByteBuffersDirectory());
         IndexWriterConfig config = new IndexWriterConfig();
-        config.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat()));
+        config.Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat());
         // Attribute prefetches to the vector file itself rather than to an enclosing .cfs, and keep
         // everything in one segment so getOnlyLeafReader() applies.
-        config.SetUseCompoundFile(false);
-        config.SetMaxBufferedDocs(64);
+        config.UseCompoundFile = false;
+        config.MaxBufferedDocs = 64;
         using (IndexWriter writer = new IndexWriter(dir, config))
         {
             for (int i = 0; i < 16; i++)

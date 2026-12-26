@@ -11,7 +11,7 @@ public class TestNumericComparator : LuceneTestCase
         int numDocs = AtLeast(1000);
         using (var dir = NewDirectory())
         {
-            using (var writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (var writer = new IndexWriter(dir, new IndexWriterConfig() { MergePolicy = NewLogMergePolicy() }))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
@@ -78,7 +78,7 @@ public class TestNumericComparator : LuceneTestCase
         int numDocs = AtLeast(1000);
         using (var dir = NewDirectory())
         {
-            using (var writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (var writer = new IndexWriter(dir, new IndexWriterConfig() { MergePolicy = NewLogMergePolicy() }))
             {
                 // index docs without missing values:
                 for (int i = 0; i < numDocs; i++)
@@ -134,7 +134,7 @@ public class TestNumericComparator : LuceneTestCase
         int numDocs = TestUtil.NextInt(Random(), 128, 512); // Below IndexSearcher.DEFAULT_HITS_THRESHOLD
         using (var dir = NewDirectory())
         {
-            using (var writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (var writer = new IndexWriter(dir, new IndexWriterConfig() { MergePolicy = NewLogMergePolicy() }))
             {
                 for (int i = 0; i < numDocs; i++)
                 {

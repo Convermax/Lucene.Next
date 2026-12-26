@@ -458,10 +458,10 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             MockAnalyzer analyzer = new MockAnalyzer(Random());
             analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
             IndexWriterConfig iwc = new IndexWriterConfig(analyzer);
-            iwc.SetOpenMode(OpenMode.Create);
+            iwc.OpenMode = OpenMode.Create;
             if (Verbose)
             {
-                iwc.SetInfoStream(new PrintStreamInfoStream(JavaSystem.Out));
+                iwc.InfoStream = new PrintStreamInfoStream(JavaSystem.Out);
             }
 
             writer = new IndexWriter(dir, iwc);

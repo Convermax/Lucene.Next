@@ -50,7 +50,9 @@ public class TestIntervals : LuceneTestCase
     public TestIntervals()
     {
         directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         for (int i = 0; i < field1_docs.Length; i++)
         {
             Document doc = new Document();

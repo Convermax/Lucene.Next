@@ -19,7 +19,9 @@ public class TestIntervalQuery : LuceneTestCase
     {
         base.SetUp();
         directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         foreach (string docField in docFields)
         {
             Document doc = new Document();

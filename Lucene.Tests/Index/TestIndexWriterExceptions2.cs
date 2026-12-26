@@ -40,8 +40,8 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
         Codec codec = new CrankyCodec(inner, new Random(Random().NextInt()));
         IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         // just for now, try to keep this test reproducible
-        conf.SetMergeScheduler(new SerialMergeScheduler());
-        conf.SetCodec(codec);
+        conf.MergeScheduler = new SerialMergeScheduler();
+        conf.Codec = codec;
         int numDocs = AtLeast(20);
         IndexWriter iw = new IndexWriter(dir, conf);
         try
@@ -100,8 +100,8 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         allowAlreadyClosed = false;
                         conf = NewIndexWriterConfig(analyzer);
                         // just for now, try to keep this test reproducible
-                        conf.SetMergeScheduler(new SerialMergeScheduler());
-                        conf.SetCodec(codec);
+                        conf.MergeScheduler = new SerialMergeScheduler();
+                        conf.Codec = codec;
                         iw = new IndexWriter(dir, conf);
                     }
                     catch (Exception e)
@@ -144,8 +144,8 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         allowAlreadyClosed = false;
                         conf = NewIndexWriterConfig(analyzer);
                         // just for now, try to keep this test reproducible
-                        conf.SetMergeScheduler(new SerialMergeScheduler());
-                        conf.SetCodec(codec);
+                        conf.MergeScheduler = new SerialMergeScheduler();
+                        conf.Codec = codec;
                         iw = new IndexWriter(dir, conf);
                     }
                     catch (Exception e)
@@ -199,8 +199,8 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         allowAlreadyClosed = false;
                         conf = NewIndexWriterConfig(analyzer);
                         // just for now, try to keep this test reproducible
-                        conf.SetMergeScheduler(new SerialMergeScheduler());
-                        conf.SetCodec(codec);
+                        conf.MergeScheduler = new SerialMergeScheduler();
+                        conf.Codec = codec;
                         iw = new IndexWriter(dir, conf);
                     }
                     catch (Exception e)

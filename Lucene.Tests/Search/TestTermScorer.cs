@@ -31,7 +31,10 @@ public class TestTermScorer : LuceneTestCase
     {
         base.SetUp();
         directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetSimilarity(new ClassicSimilarity()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewLogMergePolicy();
+        iwc.Similarity = new ClassicSimilarity();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         for (int i = 0; i < values.Length; i++)
         {
             Document doc = new Document();

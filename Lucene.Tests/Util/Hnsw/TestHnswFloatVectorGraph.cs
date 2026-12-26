@@ -350,7 +350,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
                 MemoryStream infoBytes = new MemoryStream();
                 Codec codec = TestUtil.AlwaysKnnVectorsFormat( /* 2 merge workers + always build a graph (tinySegmentsThreshold = 0) */ new Lucene99HnswVectorsFormat(M, beamWidth, 2, mergeExec, 0));
                 // ingest with merging off, so the force-merge below sees exactly these two segments
-                using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(codec).SetMergePolicy(NoMergePolicy.Instance)))
+                using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig() { Codec = codec, MergePolicy = NoMergePolicy.Instance }))
                 {
                     for (int i = 0; i < baseSize; i++)
                     {
@@ -382,7 +382,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
                     w.Commit();
                 }
 
-                using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(codec).SetInfoStream(new PrintStreamInfoStream(new StreamWriter(infoBytes, Encoding.UTF8).WithFlush()))))
+                using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig() { Codec = codec, InfoStream = new PrintStreamInfoStream(new StreamWriter(infoBytes, Encoding.UTF8).WithFlush()) }))
                 {
                     w.ForceMerge(1);
                 }

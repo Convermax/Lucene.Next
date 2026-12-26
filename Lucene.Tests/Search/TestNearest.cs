@@ -134,8 +134,8 @@ public class TestNearest : LuceneTestCase
         double[] lats = new double[numPoints];
         double[] lons = new double[numPoints];
         IndexWriterConfig iwc = GetIndexWriterConfig();
-        iwc.SetMergePolicy(NewLogMergePolicy());
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
+        iwc.MergePolicy = NewLogMergePolicy();
+        iwc.MergeScheduler = new SerialMergeScheduler();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         for (int id = 0; id < numPoints; id++)
         {
@@ -235,7 +235,7 @@ public class TestNearest : LuceneTestCase
     private IndexWriterConfig GetIndexWriterConfig()
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(TestUtil.GetDefaultCodec());
+        iwc.Codec = TestUtil.GetDefaultCodec();
         return iwc;
     }
 }

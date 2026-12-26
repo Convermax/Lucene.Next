@@ -233,7 +233,7 @@ public class DocHelper
     /// </summary>
     public static SegmentCommitInfo WriteDoc(Directory dir, Analyzer analyzer, Similarity similarity, Document doc)
     {
-        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(analyzer).SetSimilarity(similarity == null ? IndexSearcher.DefaultSimilarity : similarity));
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(analyzer) { Similarity = similarity == null ? IndexSearcher.DefaultSimilarity : similarity });
         // writer.setNoCFSRatio(0.0);
         writer.AddDocument(doc);
         writer.Commit();

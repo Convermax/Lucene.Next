@@ -23,7 +23,7 @@ namespace Lucene.Index;
 /// An <c>IndexWriter</c> creates and maintains an index.
 /// </para>
 /// <para>
-/// The <see cref="OpenMode"/> option on <see cref="IndexWriterConfig.SetOpenMode(OpenMode)"/> determines
+/// The <see cref="OpenMode"/> option on <see cref="IndexWriterConfig.OpenMode"/> determines
 /// whether a new index is created, or whether an existing index is opened. Note that you can open an
 /// index with <c>OpenMode.CREATE</c> even while readers are using the index. The old readers will
 /// continue to search the "point in time" snapshot they had opened, and won't see the newly created
@@ -46,8 +46,8 @@ namespace Lucene.Index;
 /// <para>
 /// These changes are buffered in memory and periodically flushed to the <see cref="Directory"/> (during
 /// the above method calls). A flush is triggered when there are enough added documents since the
-/// last flush. Flushing is triggered either by RAM usage of the documents (see <see cref="IndexWriterConfig.SetRAMBufferSizeMB"/>) or the number of added documents (see <see cref="IndexWriterConfig.SetMaxBufferedDocs(int)"/>). The default is to flush when RAM usage hits <see cref="IndexWriterConfig.DefaultRamBufferSizeMb"/> MB. For best indexing speed you should flush by RAM
-/// usage with a large RAM buffer. In contrast to the other flush options <see cref="IndexWriterConfig.SetRAMBufferSizeMB"/> and <see cref="IndexWriterConfig.SetMaxBufferedDocs(int)"/>,
+/// last flush. Flushing is triggered either by RAM usage of the documents (see <see cref="IndexWriterConfig.RAMBufferSizeMB"/>) or the number of added documents (see <see cref="IndexWriterConfig.MaxBufferedDocs"/>). The default is to flush when RAM usage hits <see cref="IndexWriterConfig.DefaultRamBufferSizeMb"/> MB. For best indexing speed you should flush by RAM
+/// usage with a large RAM buffer. In contrast to the other flush options <see cref="IndexWriterConfig.RAMBufferSizeMB"/> and <see cref="IndexWriterConfig.MaxBufferedDocs"/>,
 /// deleted terms won't trigger a segment flush. Note that flushing just moves the internal buffered
 /// state in IndexWriter into the index, but these changes are not visible to IndexReader until
 /// either <c>Commit()</c> or <c>Dispose</c> is called. A flush may also trigger one or more
@@ -158,7 +158,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     /// <summary>
     /// Absolute hard maximum length for a term, in bytes once encoded as UTF8. If a term arrives from
     /// the analyzer longer than this length, an <c>IllegalArgumentException</c> is thrown and a
-    /// message is printed to infoStream, if set (see <see cref="IndexWriterConfig.SetInfoStream(InfoStream)"/>).
+    /// message is printed to infoStream, if set (see <see cref="IndexWriterConfig.InfoStream"/>).
     /// </summary>
     public static readonly int MaxTermLength = ByteBlockSize - 2;
     /// <summary>
@@ -433,7 +433,7 @@ public class IndexWriter : IDisposable, ITwoPhaseCommit, IAccountable, MergePoli
     /// resources (RAM, file descriptors, CPU time) will be consumed.
     /// </para>
     /// <para>
-    /// For lower latency on reopening a reader, you should call <see cref="IndexWriterConfig.SetMergedSegmentWarmer"/> to pre-warm a newly merged segment before it's
+    /// For lower latency on reopening a reader, you should call <see cref="IndexWriterConfig.MergedSegmentWarmer"/> to pre-warm a newly merged segment before it's
     /// committed to the index. This is important for minimizing index-to-search delay after a large
     /// merge.
     /// </para>

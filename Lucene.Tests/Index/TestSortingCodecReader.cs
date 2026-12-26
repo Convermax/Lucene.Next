@@ -66,7 +66,7 @@ public class TestSortingCodecReader : LuceneTestCase
         w.Commit();
         w.Dispose();
         Sort indexSort = new Sort(new SortField("foo", SortFieldType.Int));
-        iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetIndexSort(indexSort);
+        iwc = new IndexWriterConfig(new MockAnalyzer(Random())) { IndexSort = indexSort };
         w = new IndexWriter(dir, iwc);
         using (DirectoryReader reader = DirectoryReader.Open(tmpDir))
         {
@@ -102,7 +102,7 @@ public class TestSortingCodecReader : LuceneTestCase
         int numDocs = AtLeast(1000);
         using (Directory dir = NewDirectory())
         {
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec())))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig() { Codec = TestUtil.GetDefaultCodec() }))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
@@ -244,7 +244,9 @@ public class TestSortingCodecReader : LuceneTestCase
             Sort indexSort = RandomPicks.RandomFrom(Random(), Arrays.AsList(new Sort(new SortField("id", SortFieldType.Int), new SortField("alt_id", SortFieldType.Int)), new Sort(new SortedSetSortField("sorted_set_sort_field", false), new SortField("alt_id", SortFieldType.Int)), new Sort(new SortedNumericSortField("sorted_numeric_sort_field", SortFieldType.Int), new SortField("alt_id", SortFieldType.Int)), new Sort(new SortField("sorted_binary_sort_field", SortFieldType.String, false), new SortField("alt_id", SortFieldType.Int))));
             using (Directory sortDir = NewDirectory())
             {
-                using (IndexWriter writer = new IndexWriter(sortDir, NewIndexWriterConfig().SetIndexSort(indexSort)))
+                IndexWriterConfig iwc = NewIndexWriterConfig();
+                iwc.IndexSort = indexSort;
+                using (IndexWriter writer = new IndexWriter(sortDir, iwc))
                 {
                     using (DirectoryReader reader = DirectoryReader.Open(dir))
                     {

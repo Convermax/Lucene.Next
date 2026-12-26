@@ -28,7 +28,12 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(new LZ4WithPresetCompressingCodec(4096, 2, false, 8)).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb).SetMergePolicy(NoMergePolicy.Instance)))
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.Codec = new LZ4WithPresetCompressingCodec(4096, 2, false, 8);
+            iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
+            iwc.RAMBufferSizeMB = IndexWriterConfig.DefaultRamBufferSizeMb;
+            iwc.MergePolicy = NoMergePolicy.Instance;
+            using (IndexWriter writer = new IndexWriter(dir, iwc))
             {
                 string[] values = new string[] { "a".Repeat(512), "b".Repeat(512), null, "c".Repeat(512), "d".Repeat(512), "e".Repeat(512), "f".Repeat(512) };
                 foreach (string value in values)
@@ -281,7 +286,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // we have to enforce certain things like maxDocsPerChunk to cause dirty chunks to be created
         // by this test.
-        iwConf.SetCodec(CompressingCodec.RandomInstance(Random(), 4 * 1024, 4, false, 8));
+        iwConf.Codec = CompressingCodec.RandomInstance(Random(), 4 * 1024, 4, false, 8);
         IndexWriter iw = new IndexWriter(dir, iwConf);
         DirectoryReader ir = DirectoryReader.Open(iw);
         for (int i = 0; i < 5; i++)
@@ -306,7 +311,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             }
         }
 
-        iw.Config.SetMergePolicy(NewLogMergePolicy());
+        iw.Config.MergePolicy = NewLogMergePolicy();
         iw.ForceMerge(1);
         // add a single doc and merge again
         Document doc = new Document();

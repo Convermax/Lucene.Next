@@ -13,7 +13,9 @@ public class TestPKIndexSplitter : LuceneTestCase
     {
         NumberFormat format = new DecimalFormat("000000000", DecimalFormatSymbols.GetInstance(Locale.Root));
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false), NoMergePolicy.Instance).SetOpenMode(OpenMode.Create));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false), NoMergePolicy.Instance);
+        iwc.OpenMode = OpenMode.Create;
+        IndexWriter w = new IndexWriter(dir, iwc);
         for (int x = 0; x < 11; x++)
         {
             Document doc = CreateDocument(x, "1", 3, format);
@@ -34,7 +36,9 @@ public class TestPKIndexSplitter : LuceneTestCase
         Term midTerm = new Term("id", format.Format(11));
         CheckSplitting(dir, midTerm, 11, 9);
         // delete some documents
-        w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false), NoMergePolicy.Instance).SetOpenMode(OpenMode.Append));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false), NoMergePolicy.Instance);
+        iwc1.OpenMode = OpenMode.Append;
+        w = new IndexWriter(dir, iwc1);
         w.DeleteDocuments(midTerm);
         w.DeleteDocuments(new Term("id", format.Format(2)));
         w.Dispose();

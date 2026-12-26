@@ -161,7 +161,8 @@ public class TestSimilarity2 : LuceneTestCase
     {
         Directory dir = NewDirectory();
         // an evil merge policy could reorder our docs for no reason
-        IndexWriterConfig iwConfig = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig iwConfig = NewIndexWriterConfig();
+        iwConfig.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
         Document doc = new Document();
         doc.Add(NewTextField("foo", "bar baz somethingelse", Field.Store.No));

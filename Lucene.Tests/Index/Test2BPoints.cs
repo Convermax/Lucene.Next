@@ -15,7 +15,15 @@ public class Test2BPoints : LuceneTestCase
     public virtual void Test1D()
     {
         Directory dir = FSDirectory.Open(CreateTempDir("2BPoints1D"));
-        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create);
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()))
+        {
+            Codec = GetCodec(),
+            MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush,
+            RAMBufferSizeMB = 256.0,
+            MergeScheduler = new ConcurrentMergeScheduler(),
+            MergePolicy = NewLogMergePolicy(10),
+            OpenMode = OpenMode.Create
+        };
         iwc.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         ((ConcurrentMergeScheduler)iwc.MergeScheduler).SetMaxMergesAndThreads(6, 3);
         IndexWriter w = new IndexWriter(dir, iwc);
@@ -60,7 +68,15 @@ public class Test2BPoints : LuceneTestCase
     public virtual void Test2D()
     {
         Directory dir = FSDirectory.Open(CreateTempDir("2BPoints2D"));
-        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create);
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()))
+        {
+            Codec = GetCodec(),
+            MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush,
+            RAMBufferSizeMB = 256.0,
+            MergeScheduler = new ConcurrentMergeScheduler(),
+            MergePolicy = NewLogMergePolicy(10),
+            OpenMode = OpenMode.Create
+        };
         iwc.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         ((ConcurrentMergeScheduler)iwc.MergeScheduler).SetMaxMergesAndThreads(6, 3);
         IndexWriter w = new IndexWriter(dir, iwc);

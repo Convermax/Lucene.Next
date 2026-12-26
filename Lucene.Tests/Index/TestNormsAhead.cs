@@ -53,8 +53,11 @@ public class TestNormsAhead : LuceneTestCase
         using Directory dir = NewDirectory();
         var type = new FieldType { IndexOptions = IndexOptions.Docs, OmitNorms = false };
         type.Freeze();
-        IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.GetDefaultCodec()).SetSimilarity(new AnyNorm(Random()));
-        config.SetMaxBufferedDocs(count + 1).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        config.Codec = TestUtil.GetDefaultCodec();
+        config.Similarity = new AnyNorm(Random());
+        config.MaxBufferedDocs = count + 1;
+        config.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
         using (var writer = new IndexWriter(dir, config))
         {
             for (int i = 0; i < count; i++)

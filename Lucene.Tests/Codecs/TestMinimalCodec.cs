@@ -22,11 +22,13 @@ public class TestMinimalCodec : LuceneTestCase
     {
         using (BaseDirectoryWrapper dir = NewDirectory())
         {
-            IndexWriterConfig writerConfig = NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(useCompoundFile ? new MinimalCompoundCodec() : new MinimalCodec()).SetUseCompoundFile(useCompoundFile);
+            IndexWriterConfig writerConfig = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            writerConfig.Codec = useCompoundFile ? new MinimalCompoundCodec() : new MinimalCodec();
+            writerConfig.UseCompoundFile = useCompoundFile;
             if (!useCompoundFile)
             {
                 // Avoid using MockMP as it randomly enables compound file creation
-                writerConfig.SetMergePolicy(NewMergePolicy(Random(), false));
+                writerConfig.MergePolicy = NewMergePolicy(Random(), false);
                 writerConfig.Codec.CompoundFormat.ShouldUseCompoundFile = false;
                 writerConfig.Codec.CompoundFormat.MaxCFSSegmentSizeMB = double.PositiveInfinity;
             }

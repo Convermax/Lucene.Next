@@ -16,7 +16,11 @@ public class TestCrash : LuceneTestCase
 
     private IndexWriter InitIndex(Random random, MockDirectoryWrapper dir, bool initialCommit, bool commitOnClose)
     {
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetMaxBufferedDocs(10).SetMergeScheduler(new ConcurrentMergeScheduler()).SetCommitOnClose(commitOnClose));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(random));
+        iwc.MaxBufferedDocs = 10;
+        iwc.MergeScheduler = new ConcurrentMergeScheduler();
+        iwc.CommitOnClose = commitOnClose;
+        IndexWriter writer = new IndexWriter(dir, iwc);
         ((ConcurrentMergeScheduler)writer.Config.MergeScheduler).SetSuppressExceptions();
         if (initialCommit)
         {

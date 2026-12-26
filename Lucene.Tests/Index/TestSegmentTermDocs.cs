@@ -74,7 +74,9 @@ public class TestSegmentTermDocs : LuceneTestCase
     public virtual void TestSkipTo()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter writer = new IndexWriter(dir, iwc);
         Term ta = new Term("content", "aaa");
         for (int i = 0; i < 10; i++)
             AddDoc(writer, "aaa aaa aaa aaa");

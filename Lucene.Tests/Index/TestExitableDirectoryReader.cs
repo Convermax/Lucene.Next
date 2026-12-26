@@ -242,7 +242,8 @@ public class TestExitableDirectoryReader : LuceneTestCase
         int numTerms = 20_000;
         using (Directory directory = NewDirectory())
         {
-            IndexWriterConfig iwc = NewIndexWriterConfig().SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat()));
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.Codec = TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat());
             using (IndexWriter writer = new IndexWriter(directory, iwc))
             {
                 for (int i = 0; i < numTerms; i++)

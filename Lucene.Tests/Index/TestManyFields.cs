@@ -13,7 +13,9 @@ public class TestManyFields : LuceneTestCase
     public virtual void DoTestManyFields()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 10;
+        IndexWriter writer = new IndexWriter(dir, iwc);
         for (int j = 0; j < 100; j++)
         {
             Document doc = new Document();
@@ -47,7 +49,9 @@ public class TestManyFields : LuceneTestCase
     public virtual void TestDiverseDocs()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(0.5));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.RAMBufferSizeMB = 0.5;
+        IndexWriter writer = new IndexWriter(dir, iwc);
         int n = AtLeast(1);
         for (int i = 0; i < n; i++)
         {
@@ -105,8 +109,8 @@ public class TestManyFields : LuceneTestCase
     {
         Directory dir = NewFSDirectory(CreateTempDir("TestIndexWriter.testChangingFields"));
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetRAMBufferSizeMB(0.2);
-        iwc.SetMaxBufferedDocs(-1);
+        iwc.RAMBufferSizeMB = 0.2;
+        iwc.MaxBufferedDocs = -1;
         IndexWriter w = new IndexWriter(dir, iwc);
         int upto = 0;
         FieldType ft = new FieldType(TextField.TypeNotStored);

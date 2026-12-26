@@ -10,7 +10,7 @@ public class TestSegmentReordering : LuceneTestCase
     public virtual void TestSingleValuedNumericSorts()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
+        IndexWriterConfig iwc = new IndexWriterConfig() { MergePolicy = NoMergePolicy.Instance };
         IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < 500; i++)
         {
@@ -55,7 +55,7 @@ public class TestSegmentReordering : LuceneTestCase
     public virtual void TestMultiValuedSegmentSorts()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
+        IndexWriterConfig iwc = new IndexWriterConfig() { MergePolicy = NoMergePolicy.Instance };
         IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < 1000; i += 2)
         {
@@ -124,7 +124,7 @@ public class TestSegmentReordering : LuceneTestCase
     public virtual void TestNumericSegmentSortsWithMissingValues()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
+        IndexWriterConfig iwc = new IndexWriterConfig() { MergePolicy = NoMergePolicy.Instance };
         IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < 500; i++)
         {

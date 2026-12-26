@@ -39,8 +39,8 @@ public class TestMultiOutputMerge : LuceneTestCase
     private IndexWriterConfig NoAutoFlush()
     {
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
-        iwc.SetRAMBufferSizeMB(64);
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
+        iwc.RAMBufferSizeMB = 64;
         return iwc;
     }
 
@@ -48,8 +48,8 @@ public class TestMultiOutputMerge : LuceneTestCase
     {
         IndexWriterConfig iwc = NoAutoFlush();
         // A contiguous doc range is a contiguous key range only when sorted.
-        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.String)));
-        iwc.SetMergePolicy(new PartitioningMergePolicy(this));
+        iwc.IndexSort = new Sort(new SortField("sort", SortFieldType.String));
+        iwc.MergePolicy = new PartitioningMergePolicy(this);
         return iwc;
     }
 
@@ -273,8 +273,8 @@ public class TestMultiOutputMerge : LuceneTestCase
     private IndexWriterConfig FullFlushConfig()
     {
         IndexWriterConfig iwc = Config();
-        iwc.SetMergePolicy(new FullFlushPartitioningMergePolicy(this));
-        iwc.SetMaxFullFlushMergeWaitMillis(30_000);
+        iwc.MergePolicy = new FullFlushPartitioningMergePolicy(this);
+        iwc.MaxFullFlushMergeWaitMillis = 30_000;
         return iwc;
     }
 
@@ -371,7 +371,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             }
 
             IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-            iwc.SetMergePolicy(new AnonymousMergePolicy());
+            iwc.MergePolicy = new AnonymousMergePolicy();
 
             using (IndexWriter w = new IndexWriter(dest, iwc))
             using (DirectoryReader r = DirectoryReader.Open(src))
@@ -673,8 +673,8 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = Config();
-            iwc.SetSoftDeletesField(Soft);
-            iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy(Soft, () => MatchAllDocsQuery.Instance, new PartitioningMergePolicy(this)));
+            iwc.SoftDeletesField = Soft;
+            iwc.MergePolicy = new SoftDeletesRetentionMergePolicy(Soft, () => MatchAllDocsQuery.Instance, new PartitioningMergePolicy(this));
             HashSet<string> originals = new HashSet<string>();
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -724,8 +724,8 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = Config();
-            iwc.SetSoftDeletesField(Soft);
-            iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy(Soft, () => MatchAllDocsQuery.Instance, new PartitioningMergePolicy(this)));
+            iwc.SoftDeletesField = Soft;
+            iwc.MergePolicy = new SoftDeletesRetentionMergePolicy(Soft, () => MatchAllDocsQuery.Instance, new PartitioningMergePolicy(this));
             HashSet<string> hardDeleted = new HashSet<string>();
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -782,10 +782,10 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = Config();
-            iwc.SetMergePolicy(new BadPartitioningMergePolicy(this));
+            iwc.MergePolicy = new BadPartitioningMergePolicy(this);
             // Serial, so the validation failure surfaces on this thread rather than
             // on a merge thread where the assertion could not observe it.
-            iwc.SetMergeScheduler(new SerialMergeScheduler());
+            iwc.MergeScheduler = new SerialMergeScheduler();
             Exception caught = null;
             try
             {
@@ -874,7 +874,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         {
             HashSet<string> committed = new HashSet<string>();
             IndexWriterConfig iwc = Config();
-            iwc.SetMergeScheduler(new SerialMergeScheduler());
+            iwc.MergeScheduler = new SerialMergeScheduler();
             IndexWriter w = new IndexWriter(dir, iwc);
             for (int seg = 0; seg < Segments; seg++)
             {
@@ -1024,8 +1024,8 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = Config();
-            iwc.SetMergeScheduler(new SerialMergeScheduler());
-            iwc.SetMergePolicy(new OneMergeWrappingMergePolicy(new PartitioningMergePolicy(this), toWrap => /* Deliberately forgets to forward IsPartitioned. */ new AnonymousMergePolicy1(toWrap)));
+            iwc.MergeScheduler = new SerialMergeScheduler();
+            iwc.MergePolicy = new OneMergeWrappingMergePolicy(new PartitioningMergePolicy(this), toWrap => /* Deliberately forgets to forward IsPartitioned. */ new AnonymousMergePolicy1(toWrap));
             Exception caught = null;
             try
             {
@@ -1095,7 +1095,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = Config();
-            iwc.SetMergePolicy(new OneMergeWrappingMergePolicy(new PartitioningMergePolicy(this), x => new MergePolicy.FilterOneMerge(x)));
+            iwc.MergePolicy = new OneMergeWrappingMergePolicy(new PartitioningMergePolicy(this), x => new MergePolicy.FilterOneMerge(x));
             HashSet<string> expected = new HashSet<string>();
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -1380,7 +1380,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                     using (Directory reference = NewDirectory())
                     {
                         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-                        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.String)));
+                        iwc.IndexSort = new Sort(new SortField("sort", SortFieldType.String));
                         using (IndexWriter rw = new IndexWriter(reference, iwc))
                         {
                             foreach (string id in ids)
@@ -1413,7 +1413,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         {
             IndexWriterConfig iwc = MisalignedBlockConfig();
             // Serial, so the validation failure surfaces on this thread.
-            iwc.SetMergeScheduler(new SerialMergeScheduler());
+            iwc.MergeScheduler = new SerialMergeScheduler();
             Exception caught = null;
             try
             {
@@ -1545,7 +1545,7 @@ public class TestMultiOutputMerge : LuceneTestCase
     private IndexWriterConfig BlockConfig()
     {
         IndexWriterConfig iwc = MisalignedBlockConfig();
-        iwc.SetMergePolicy(new BlockAlignedPartitioningMergePolicy(this));
+        iwc.MergePolicy = new BlockAlignedPartitioningMergePolicy(this);
         return iwc;
     }
 
@@ -1555,9 +1555,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     private IndexWriterConfig MisalignedBlockConfig()
     {
         IndexWriterConfig iwc = NoAutoFlush();
-        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.String)));
-        iwc.SetParentField("_parent");
-        iwc.SetMergePolicy(new PartitioningMergePolicy(this));
+        iwc.IndexSort = new Sort(new SortField("sort", SortFieldType.String));
+        iwc.ParentField = "_parent";
+        iwc.MergePolicy = new PartitioningMergePolicy(this);
         return iwc;
     }
 
@@ -1620,7 +1620,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-            iwc.SetMergePolicy(new PartitioningMergePolicy(this)); // deliberately no index sort
+            iwc.MergePolicy = new PartitioningMergePolicy(this); // deliberately no index sort
             HashSet<string> expected = new HashSet<string>();
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -1743,8 +1743,8 @@ public class TestMultiOutputMerge : LuceneTestCase
     private IndexWriterConfig OneSegmentConfig()
     {
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer, NoMergePolicy.Instance);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
-        iwc.SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb);
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
+        iwc.RAMBufferSizeMB = IndexWriterConfig.DefaultRamBufferSizeMb;
         return iwc;
     }
 
@@ -1840,8 +1840,8 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-            iwc.SetIndexSort(new Sort(new SortField("tenant", SortFieldType.String)));
-            iwc.SetMergePolicy(new KeyPartitioningMergePolicy());
+            iwc.IndexSort = new Sort(new SortField("tenant", SortFieldType.String));
+            iwc.MergePolicy = new KeyPartitioningMergePolicy();
             Random random = Random();
             int expected = 0;
             using (IndexWriter w = new IndexWriter(dir, iwc))
@@ -1910,8 +1910,8 @@ public class TestMultiOutputMerge : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-            iwc.SetIndexSort(new Sort(new SortField("tenant", SortFieldType.String, false, SortField.StringLast)));
-            iwc.SetMergePolicy(new KeyPartitioningMergePolicy());
+            iwc.IndexSort = new Sort(new SortField("tenant", SortFieldType.String, false, SortField.StringLast));
+            iwc.MergePolicy = new KeyPartitioningMergePolicy();
             Random random = Random();
             int expected = 0;
             using (IndexWriter w = new IndexWriter(dir, iwc))

@@ -19,7 +19,9 @@ public class TestMultiFields : LuceneTestCase
             }
 
             Directory dir = NewDirectory();
-            IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new AnonymousFilterMergePolicy(NoMergePolicy.Instance)));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.MergePolicy = new AnonymousFilterMergePolicy(NoMergePolicy.Instance);
+            IndexWriter w = new IndexWriter(dir, iwc);
             Dictionary<BytesRef, IList<int>> docs = new Dictionary<BytesRef, IList<int>>();
             HashSet<int> deleted = new HashSet<int>();
             IList<BytesRef> terms = new List<BytesRef>();

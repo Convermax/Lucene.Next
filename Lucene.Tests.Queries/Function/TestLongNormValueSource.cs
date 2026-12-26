@@ -19,8 +19,8 @@ public class TestLongNormValueSource : LuceneTestCase
         var analyzer = new MockAnalyzer(Random());
         var dir = NewDirectory();
         IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
-        iwConfig.SetMergePolicy(NewLogMergePolicy());
-        iwConfig.SetSimilarity(sim);
+        iwConfig.MergePolicy = NewLogMergePolicy();
+        iwConfig.Similarity = sim;
         try
         {
             using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig))

@@ -18,7 +18,9 @@ public class TestSpans : LuceneTestCase
     {
         base.SetUp();
         directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         for (int i = 0; i < docFields.Length; i++)
         {
             Document doc = new Document();

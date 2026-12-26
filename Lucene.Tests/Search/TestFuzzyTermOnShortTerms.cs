@@ -56,7 +56,10 @@ public class TestFuzzyTermOnShortTerms : LuceneTestCase
     public static Directory GetDirectory(Analyzer analyzer, string[] vals)
     {
         Directory directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 100, 1000);
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         foreach (string s in vals)
         {
             Document d = new Document();

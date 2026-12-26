@@ -30,7 +30,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
         using (Directory directory = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-            iwc.SetCodec(new AnonymousAssertingCodec());
+            iwc.Codec = new AnonymousAssertingCodec();
             using (IndexWriter iwriter = new IndexWriter(directory, iwc))
             {
                 Document doc = new Document();
@@ -65,7 +65,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
             IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             WriteRecordingKnnVectorsFormat format1 = new WriteRecordingKnnVectorsFormat(TestUtil.GetDefaultKnnVectorsFormat());
             WriteRecordingKnnVectorsFormat format2 = new WriteRecordingKnnVectorsFormat(TestUtil.GetDefaultKnnVectorsFormat());
-            iwc.SetCodec(new AnonymousAssertingCodec1(format1, format2));
+            iwc.Codec = new AnonymousAssertingCodec1(format1, format2);
             using (IndexWriter iwriter = new IndexWriter(directory, iwc))
             {
                 Document doc = new Document();
@@ -138,7 +138,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
             IndexWriterConfig newConfig = NewIndexWriterConfig(new MockAnalyzer(Random()));
             WriteRecordingKnnVectorsFormat format1 = new WriteRecordingKnnVectorsFormat(TestUtil.GetDefaultKnnVectorsFormat());
             WriteRecordingKnnVectorsFormat format2 = new WriteRecordingKnnVectorsFormat(TestUtil.GetDefaultKnnVectorsFormat());
-            newConfig.SetCodec(new AnonymousAssertingCodec2(format1, format2));
+            newConfig.Codec = new AnonymousAssertingCodec2(format1, format2);
             using (IndexWriter iw = new IndexWriter(directory, newConfig))
             {
                 iw.ForceMerge(1);
@@ -181,7 +181,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
             IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             KnnVectorsFormat format1 = new KnnVectorsFormatMaxDims32(new Lucene99HnswVectorsFormat(16, 100));
             KnnVectorsFormat format2 = new Lucene99HnswVectorsFormat(16, 100);
-            iwc.SetCodec(new AnonymousAssertingCodec3(format1, format2));
+            iwc.Codec = new AnonymousAssertingCodec3(format1, format2);
             using (IndexWriter writer = new IndexWriter(directory, iwc))
             {
                 Document doc1 = new Document();

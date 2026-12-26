@@ -63,7 +63,7 @@ public class TestLucene90TermVectorsFormat : BaseTermVectorsFormatTestCase
         {
             AtomicInt32 counter = new AtomicInt32();
             Directory dir = new CountingPrefetchDirectory(origDir, counter);
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(codec)))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig() { Codec = codec }))
             {
                 FieldType ft = new FieldType(TextField.TypeNotStored);
                 ft.StoreTermVectors = true;

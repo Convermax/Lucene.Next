@@ -785,7 +785,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         int maxDoc = DenseConjunctionBulkScorer.WindowSize + 1;
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            IndexWriterConfig iwc = new IndexWriterConfig() { Codec = new Lucene104Codec() };
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < maxDoc; i++)

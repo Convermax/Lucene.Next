@@ -14,7 +14,10 @@ public class TestPayloadFilteredInterval : LuceneTestCase
     {
         Analyzer analyzer = new AnonymousAnalyzer();
         Directory directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 100, 1000);
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         Document doc = new Document();
         doc.Add(NewTextField("field", "a sentence with words repeated words words quite often words", Field.Store.No));
         writer.AddDocument(doc);

@@ -35,8 +35,8 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             MergePolicy mp = MergePolicy();
             AssumeFalse("this test cannot tolerate random forceMerges", mp.ToString().Contains("MockRandomMergePolicy"));
             IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-            iwc.SetMergeScheduler(mergeScheduler);
-            iwc.SetMergePolicy(mp);
+            iwc.MergeScheduler = mergeScheduler;
+            iwc.MergePolicy = mp;
             iwc.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
             IndexWriter writer = new IndexWriter(dir, iwc);
             int numSegments = TestUtil.NextInt(Random(), 2, 20);

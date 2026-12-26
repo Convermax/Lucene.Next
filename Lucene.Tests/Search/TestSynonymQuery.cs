@@ -475,7 +475,9 @@ public class TestSynonymQuery : LuceneTestCase
         ft.OmitNorms = true;
         // The default codec writes impacts for every block, unlike some random postings formats.
         // LogMergePolicy keeps docs in insertion order when merging down to one segment.
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Codec = TestUtil.GetDefaultCodec();
+        iwc.MergePolicy = NewLogMergePolicy();
         using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             for (int i = 0; i < 2048; ++i)

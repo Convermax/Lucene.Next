@@ -451,7 +451,14 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         {
             dir.SetCheckIndexOnClose(false); // raw .vec is deliberately emptied below
 
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergePolicy(NoMergePolicy.Instance).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig()
+            {
+                MaxBufferedDocs = numVectors + 1,
+                RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush,
+                MergePolicy = NoMergePolicy.Instance,
+                UseCompoundFile = false,
+                Codec = GetCodecForFloatVectorFallbackTest()
+            }))
             {
                 for (int i = 0; i < numVectors; i++)
                 {
@@ -521,7 +528,14 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         {
             dir.SetCheckIndexOnClose(false); // raw .vec is deliberately emptied below
 
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergePolicy(NoMergePolicy.Instance).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig()
+            {
+                MaxBufferedDocs = numVectors + 1,
+                RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush,
+                MergePolicy = NoMergePolicy.Instance,
+                UseCompoundFile = false,
+                Codec = GetCodecForFloatVectorFallbackTest()
+            }))
             {
                 for (int i = 0; i < numVectors; i++)
                 {

@@ -367,8 +367,8 @@ public class TestFunctionScoreQuery : FunctionTestSetup
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig conf = NewIndexWriterConfig();
-            conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
-            conf.SetMergePolicy(NewLogMergePolicy());
+            conf.Codec = TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16));
+            conf.MergePolicy = NewLogMergePolicy();
             using (IndexWriter indexWriter = new IndexWriter(dir, conf))
             {
                 for (int i = 0; i < 512; i++)
@@ -407,8 +407,8 @@ public class TestFunctionScoreQuery : FunctionTestSetup
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig conf = NewIndexWriterConfig();
-            conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
-            conf.SetMergePolicy(NewLogMergePolicy());
+            conf.Codec = TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16));
+            conf.MergePolicy = NewLogMergePolicy();
             using (IndexWriter indexWriter = new IndexWriter(dir, conf))
             {
                 for (int i = 0; i < 2000; i++)

@@ -351,10 +351,10 @@ public class TestPointQueries : LuceneTestCase
         int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < values.Length / 100)
         {
-            iwc.SetMaxBufferedDocs(values.Length / 100);
+            iwc.MaxBufferedDocs = values.Length / 100;
         }
 
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         Directory dir;
         if (values.Length > 100000)
         {
@@ -648,10 +648,10 @@ public class TestPointQueries : LuceneTestCase
         int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < docValues.Length / 100)
         {
-            iwc.SetMaxBufferedDocs(docValues.Length / 100);
+            iwc.MaxBufferedDocs = docValues.Length / 100;
         }
 
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         Directory dir;
         if (docValues.Length > 100000)
         {
@@ -947,7 +947,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(new LongPoint("value", long.MinValue));
@@ -986,7 +986,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(new BinaryPoint("value", ToUTF8("abc")));
@@ -1012,7 +1012,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(new LongPoint("value", long.MinValue));
@@ -1033,7 +1033,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(new LongPoint("value", long.MinValue));
@@ -1054,7 +1054,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(new BinaryPoint("value", ToUTF8("a")));
@@ -1072,7 +1072,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(new SortedNumericDocValuesField("value", 17));
@@ -1090,7 +1090,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         w.AddDocument(new Document());
         IndexReader r = w.GetReader();
@@ -1103,7 +1103,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(new LongPoint("value", long.MinValue));
@@ -1126,7 +1126,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(new LongPoint("value", long.MinValue));
@@ -1148,7 +1148,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.No));
@@ -1235,7 +1235,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new LongPoint("long", 5L));
@@ -1350,7 +1350,7 @@ public class TestPointQueries : LuceneTestCase
         }
 
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         int[] docValues = new int[numDocs];
         for (int i = 0; i < numDocs; i++)
@@ -1563,7 +1563,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new IntPoint("int", 17, 42));
@@ -1583,7 +1583,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new IntPoint("int", 17, 42));
@@ -1607,7 +1607,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         IndexWriter w = new IndexWriter(dir, iwc);
         int zeroCount = 0;
         for (int i = 0; i < 10000; i++)
@@ -1646,7 +1646,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new IntPoint("int", 17));
@@ -1721,7 +1721,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new IntPoint("int", 17));
@@ -1771,7 +1771,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new IntPoint("int", 17));
@@ -1796,7 +1796,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         IndexWriter w = new IndexWriter(dir, iwc);
         int zeroCount = 0;
         for (int i = 0; i < 10000; i++)
@@ -1852,7 +1852,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         IndexWriter w = new IndexWriter(dir, iwc);
         int cardinality = TestUtil.NextInt(Random(), 2, 20);
         int zeroCount = 0;
@@ -1909,7 +1909,7 @@ public class TestPointQueries : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         IndexWriter w = new IndexWriter(dir, iwc);
         int zeroCount = 0;
         for (int i = 0; i < 10000; i++)

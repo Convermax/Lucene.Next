@@ -19,7 +19,7 @@ public class TestNRTReaderCleanup : LuceneTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.MergeFactor = 2;
-        iwc.SetMergePolicy(lmp);
+        iwc.MergePolicy = lmp;
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(new TextField("a", "foo", Field.Store.No));

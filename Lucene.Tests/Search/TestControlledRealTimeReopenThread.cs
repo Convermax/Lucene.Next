@@ -560,9 +560,9 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         SnapshotDeletionPolicy sdp = new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
         Directory dir = new NRTCachingDirectory(NewFSDirectory(CreateTempDir("nrt")), 5, 128);
         IndexWriterConfig config = new IndexWriterConfig(new MockAnalyzer(Random()));
-        config.SetCommitOnClose(true);
-        config.SetIndexDeletionPolicy(sdp);
-        config.SetOpenMode(OpenMode.CreateOrAppend);
+        config.CommitOnClose = true;
+        config.IndexDeletionPolicy = sdp;
+        config.OpenMode = OpenMode.CreateOrAppend;
         IndexWriter iw = new IndexWriter(dir, config);
         SearcherManager sm = new SearcherManager(iw, new SearcherFactory());
         ControlledRealTimeReopenThread<IndexSearcher> controlledRealTimeReopenThread = new ControlledRealTimeReopenThread<IndexSearcher>(iw, sm, maxStale, TimeSpan.Zero);

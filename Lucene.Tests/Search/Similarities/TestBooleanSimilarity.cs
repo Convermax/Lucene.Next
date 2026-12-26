@@ -41,7 +41,9 @@ public class TestBooleanSimilarity : BaseSimilarityTestCase
     public virtual void TestPhraseScoreIsEqualToBoost()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetSimilarity(new BooleanSimilarity()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Similarity = new BooleanSimilarity();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(new TextField("foo", "bar baz quux", Field.Store.No));
         w.AddDocument(doc);

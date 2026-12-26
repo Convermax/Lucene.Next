@@ -19,13 +19,17 @@ public class TestForTooMuchCloning : LuceneTestCase
         // set true to view clone stacks.
         dir.SetVerboseClone(false);
         TieredMergePolicy tmp = new TieredMergePolicy();
-        tmp.SetSegmentsPerTier(2);
+        tmp.SegmentsPerTier = 2;
         AtomicInt32 segmentsMerged = new AtomicInt32();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetMaxBufferedDocs(2).SetMergePolicy(new OneMergeWrappingMergePolicy(tmp, (oneMerge) =>
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergeScheduler = new SerialMergeScheduler();
+        iwc.MaxBufferedDocs = 2;
+        iwc.MergePolicy = new OneMergeWrappingMergePolicy(tmp, (oneMerge) =>
         {
             segmentsMerged.AddAndGet(oneMerge.Segments.Count);
             return oneMerge;
-        })));
+        });
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = 20;
         for (int docs = 0; docs < numDocs; docs++)
         {

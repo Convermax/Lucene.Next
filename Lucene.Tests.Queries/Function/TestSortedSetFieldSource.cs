@@ -15,7 +15,7 @@ public class TestSortedSetFieldSource : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance); // prevent merges for this test
         // generate few segments
-        conf.SetMaxBufferedDocs(2);
+        conf.MaxBufferedDocs = 2;
         // prevent merges for this test
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();

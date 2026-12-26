@@ -16,7 +16,7 @@ public class TestMultiDocValues : LuceneTestCase
         Field field = new NumericDocValuesField("numbers", 0);
         doc.Add(field);
         IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TestNightly ? AtLeast(500) : AtLeast(50);
         RandomLongValues values = RandomLongValues.Random(Random());
@@ -58,7 +58,7 @@ public class TestMultiDocValues : LuceneTestCase
         Field field = new BinaryDocValuesField("bytes", new BytesRef());
         doc.Add(field);
         IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TestNightly ? AtLeast(500) : AtLeast(50);
         for (int i = 0; i < numDocs; i++)
@@ -102,7 +102,7 @@ public class TestMultiDocValues : LuceneTestCase
         Field field = new SortedDocValuesField("bytes", new BytesRef());
         doc.Add(field);
         IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TestNightly ? AtLeast(500) : AtLeast(50);
         for (int i = 0; i < numDocs; i++)
@@ -160,7 +160,7 @@ public class TestMultiDocValues : LuceneTestCase
         Field field = new SortedDocValuesField("bytes", new BytesRef());
         doc.Add(field);
         IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TestNightly ? AtLeast(500) : AtLeast(50);
         for (int i = 0; i < numDocs; i++)
@@ -205,7 +205,7 @@ public class TestMultiDocValues : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TestNightly ? AtLeast(500) : AtLeast(50);
         for (int i = 0; i < numDocs; i++)
@@ -276,7 +276,7 @@ public class TestMultiDocValues : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TestNightly ? AtLeast(500) : AtLeast(50);
         for (int i = 0; i < numDocs; i++)
@@ -346,7 +346,7 @@ public class TestMultiDocValues : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int numDocs = TestNightly ? AtLeast(500) : AtLeast(50);
         RandomLongValues values = RandomLongValues.Random(Random());

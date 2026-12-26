@@ -167,7 +167,9 @@ public class TestRollingUpdates : LuceneTestCase
         LineFileDocs docs = new LineFileDocs(Random());
         for (int r = 0; r < 3; r++)
         {
-            IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.MaxBufferedDocs = 2;
+            IndexWriter w = new IndexWriter(dir, iwc);
             int numUpdates = AtLeast(20);
             int numThreads = TestUtil.NextInt(Random(), 2, 6);
             IndexingThread[] threads = new IndexingThread[numThreads];

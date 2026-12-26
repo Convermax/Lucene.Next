@@ -230,11 +230,11 @@ public class TestLatLonShape : LuceneTestCase
     {
         int numVertices = TestNightly ? TestUtil.NextInt(Random(), 200000, 500000) : TestUtil.NextInt(Random(), 20000, 50000);
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
+        iwc.MergeScheduler = new SerialMergeScheduler();
         int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < numVertices / 100)
         {
-            iwc.SetMaxBufferedDocs(numVertices / 100);
+            iwc.MaxBufferedDocs = numVertices / 100;
         }
 
         Directory dir = NewFSDirectory(CreateTempDir(GetType().GetSimpleName()));

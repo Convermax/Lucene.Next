@@ -26,7 +26,9 @@ public class TestFeatureField : LuceneTestCase
     public virtual void TestBasics()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         writer.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1);
@@ -121,7 +123,9 @@ public class TestFeatureField : LuceneTestCase
     public virtual void TestExplanations()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         writer.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1);
@@ -227,7 +231,9 @@ public class TestFeatureField : LuceneTestCase
     public virtual void TestDemo()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         writer.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1);
@@ -267,7 +273,9 @@ public class TestFeatureField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             DirectoryReader reader;
-            using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.MergePolicy = NewLogMergePolicy();
+            using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc))
             {
                 writer.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
                 Document doc = new Document();
@@ -332,7 +340,9 @@ public class TestFeatureField : LuceneTestCase
     public virtual void TestStoreTermVectors()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         writer.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1, true);

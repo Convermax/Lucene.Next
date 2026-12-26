@@ -20,10 +20,11 @@ public class TestTermScorerDirectWay : LuceneTestCase
         using Directory dir = NewDirectory();
         FieldType noNorms = new(TextField.TypeNotStored) { OmitNorms = true }, noFreqs = new(TextField.TypeNotStored) { IndexOptions = IndexOptions.Docs };
         FieldType neither = new(noFreqs) { OmitNorms = true };
-        IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(new ClassicSimilarity());
+        IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        config.Similarity = new ClassicSimilarity();
         if (Random().NextInt(4) != 0)
         {
-            config.SetCodec(TestUtil.GetDefaultCodec());
+            config.Codec = TestUtil.GetDefaultCodec();
         }
 
         using (var writer = new IndexWriter(dir, config))

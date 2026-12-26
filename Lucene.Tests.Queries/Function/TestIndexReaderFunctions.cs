@@ -22,7 +22,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
         dir = NewDirectory();
         analyzer = new MockAnalyzer(Random());
         IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
-        iwConfig.SetMergePolicy(NewLogMergePolicy());
+        iwConfig.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
         foreach (string[] doc in documents)
         {

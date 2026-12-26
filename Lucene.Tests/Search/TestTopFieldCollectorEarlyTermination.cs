@@ -45,12 +45,12 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         if (iwc.MergePolicy is MockRandomMergePolicy)
         {
             // MockRandomMP randomly wraps the leaf readers which makes merging angry
-            iwc.SetMergePolicy(NewTieredMergePolicy());
+            iwc.MergePolicy = NewTieredMergePolicy();
         }
 
         // for reproducible tests
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
-        iwc.SetIndexSort(sort);
+        iwc.MergeScheduler = new SerialMergeScheduler();
+        iwc.IndexSort = sort;
         iw = new RandomIndexWriter(new Random(seed), dir, iwc);
         // don't do this, it may happen anyway with MockRandomMP
         iw.SetDoRandomForceMerge(false);
@@ -240,7 +240,8 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         // Index A: sorted ndv ASC, many docs with a moderate value (50). Under an ASC search sort this
         // leaf is prefix-sorted, so its leaf comparator is the early-terminating one.
         Directory dirA = NewDirectory();
-        IndexWriterConfig iwcA = NewIndexWriterConfig().SetIndexSort(ascSort);
+        IndexWriterConfig iwcA = NewIndexWriterConfig();
+        iwcA.IndexSort = ascSort;
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), dirA, iwcA))
         {
             for (int i = 0; i < 20; i++)
@@ -258,7 +259,8 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         // wrongly treated as prefix-sorted, collection terminates in docid order after the threshold
         // and never reaches the trailing value 1 -- the true top result is dropped.
         Directory dirB = NewDirectory();
-        IndexWriterConfig iwcB = NewIndexWriterConfig().SetIndexSort(new Sort(new SortField("ndv", SortFieldType.Long, true)));
+        IndexWriterConfig iwcB = NewIndexWriterConfig();
+        iwcB.IndexSort = new Sort(new SortField("ndv", SortFieldType.Long, true));
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), dirB, iwcB))
         {
             for (int i = 0; i < 20; i++)
@@ -322,7 +324,8 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
     private Directory IndexAB(Sort indexSort, Func<long, long> a, int numDocs)
     {
         Directory d = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(indexSort);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.IndexSort = indexSort;
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc))
         {
             for (int i = 0; i < numDocs; i++)
@@ -398,7 +401,9 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         Sort indexSort = new Sort(new SortField("b", SortFieldType.Long));
         int numBlocks = 200;
         Directory d = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(indexSort).SetParentField("parent");
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.IndexSort = indexSort;
+        iwc.ParentField = "parent";
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc))
         {
             for (int i = 0; i < numBlocks; i++)
@@ -439,7 +444,10 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         Sort indexSort = new Sort(new SortField("b", SortFieldType.Long));
         int numBlocks = 200;
         Directory d = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(indexSort).SetParentField("parent").SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.IndexSort = indexSort;
+        iwc.ParentField = "parent";
+        iwc.Codec = TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16));
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc))
         {
             for (int i = 0; i < numBlocks; i++)
@@ -499,7 +507,8 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
     {
         Sort sort = new Sort(new SortField("b", SortFieldType.Long));
         Directory d = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.Instance).SetIndexSort(sort);
+        IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.Instance);
+        iwc.IndexSort = sort;
         int numSegments = 4;
         int docsPerSegment = 500;
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc))
@@ -547,8 +556,8 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         Sort sort = new Sort(new SortField("b", SortFieldType.Long));
         int numHits = 5;
         Directory d = NewDirectory();
-        IndexWriterConfig iwc = new IndexWriterConfig().SetIndexSort(sort);
-        iwc.SetMergePolicy(NoMergePolicy.Instance);
+        IndexWriterConfig iwc = new IndexWriterConfig() { IndexSort = sort };
+        iwc.MergePolicy = NoMergePolicy.Instance;
         using (IndexWriter w = new IndexWriter(d, iwc))
         {
             // segment A: exactly numHits docs, all worse than those in B

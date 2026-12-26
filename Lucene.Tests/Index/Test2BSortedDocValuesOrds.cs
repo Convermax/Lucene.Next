@@ -21,7 +21,15 @@ public class Test2BSortedDocValuesOrds : LuceneTestCase
             ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.Never);
         }
 
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec()));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random()))
+        {
+            MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush,
+            RAMBufferSizeMB = 256.0,
+            MergeScheduler = new ConcurrentMergeScheduler(),
+            MergePolicy = NewLogMergePolicy(10),
+            OpenMode = OpenMode.Create,
+            Codec = TestUtil.GetDefaultCodec()
+        });
         w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         Document doc = new Document();
         byte[] bytes = new byte[4];

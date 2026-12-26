@@ -11,7 +11,7 @@ public class TestPerThreadPKLookup : LuceneTestCase
     public virtual void TestReopen()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.Instance));
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { MergePolicy = NoMergePolicy.Instance });
         Document doc;
         doc = new Document();
         doc.Add(new KeywordField("PK", "1", Field.Store.No));
@@ -80,7 +80,7 @@ public class TestPerThreadPKLookup : LuceneTestCase
     public virtual void TestPKLookupWithUpdate()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.Instance));
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { MergePolicy = NoMergePolicy.Instance });
         Document doc;
         doc = new Document();
         doc.Add(new KeywordField("PK", "1", Field.Store.No));

@@ -165,10 +165,10 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         // Use a LogMergePolicy to ensure segments are merged in order, preserving the document
         // layout. Random merge policies like MockRandomMergePolicy can reorder segments during
         // forceMerge, which would interleave clustered values and break test assertions.
-        config.SetMergePolicy(NewLogMergePolicy());
+        config.MergePolicy = NewLogMergePolicy();
         // A random tiny maxBufferedDocs creates tens of thousands of segments to merge
-        config.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
-        config.SetRAMBufferSizeMB(256);
+        config.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
+        config.RAMBufferSizeMB = 256;
         using (IndexWriter writer = new IndexWriter(dir, config))
         {
             for (int i = 0; i < NumDocs; i++)

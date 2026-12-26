@@ -76,7 +76,9 @@ public class TestPayloadSpans : LuceneTestCase
         SpanQuery spq = new SpanNearQuery(clauses, 5, true);
         SpanNotQuery snq = new SpanNotQuery(spq, new SpanTermQuery(new Term(PayloadHelper.FieldName, "two")));
         Directory directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new PayloadAnalyzer()).SetSimilarity(similarity));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new PayloadAnalyzer());
+        iwc.Similarity = similarity;
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         Document doc = new Document();
         doc.Add(NewTextField(PayloadHelper.FieldName, "one two three one four three", Field.Store.Yes));
         writer.AddDocument(doc);
@@ -383,7 +385,9 @@ public class TestPayloadSpans : LuceneTestCase
             "one two three four five six seven eight nine ten eleven",
             "nine one two three four five six seven eight eleven ten"
         };
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new PayloadAnalyzer()).SetSimilarity(similarity));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new PayloadAnalyzer());
+        iwc.Similarity = similarity;
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         Document doc = null;
         for (int i = 0; i < docs.Length; i++)
         {

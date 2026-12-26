@@ -42,7 +42,9 @@ public class TestSegmentTermEnum : LuceneTestCase
         // verify document frequency of terms in an multi segment index
         VerifyDocFreq();
         // merge segments
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.OpenMode = OpenMode.Append;
+        writer = new IndexWriter(dir, iwc);
         writer.ForceMerge(1);
         writer.Dispose();
         // verify document frequency of terms in a single segment index
@@ -51,7 +53,9 @@ public class TestSegmentTermEnum : LuceneTestCase
 
     public virtual void TestPrevTermAtEnd()
     {
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.Codec = TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat());
+        IndexWriter writer = new IndexWriter(dir, iwc);
         AddDoc(writer, "aaa bbb");
         writer.Dispose();
         LeafReader reader = GetOnlyLeafReader(DirectoryReader.Open(dir));

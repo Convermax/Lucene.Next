@@ -19,7 +19,7 @@ public class TestScorerUtil : LuceneTestCase
         AssertNotSame(bits2, ScorerUtil.LikelyLiveDocs(bits2));
         AssertEquals(ScorerUtil.LikelyLiveDocs(bits1).GetType(), ScorerUtil.LikelyLiveDocs(bits2).GetType());
         using (Directory dir = new ByteBuffersDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(NoMergePolicy.Instance)))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig() { Codec = TestUtil.GetDefaultCodec(), MergePolicy = NoMergePolicy.Instance }))
         {
             Document doc = new Document();
             doc.Add(new StringField("id", "1", Field.Store.No));
@@ -43,7 +43,7 @@ public class TestScorerUtil : LuceneTestCase
         DocIdSetIterator iterator = DocIdSetIterator.All(10);
         AssertTrue(ScorerUtil.LikelyImpactsEnum(iterator) is FilterDocIdSetIterator);
         using (Directory dir = new ByteBuffersDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec())))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig() { Codec = TestUtil.GetDefaultCodec() }))
         {
             Document doc = new Document();
             doc.Add(new FeatureField("field", "value", 1F));

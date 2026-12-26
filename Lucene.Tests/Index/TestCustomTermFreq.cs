@@ -458,7 +458,7 @@ public class TestCustomTermFreq : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetSimilarity(NeverForgetsSimilarity.Instance);
+        iwc.Similarity = NeverForgetsSimilarity.Instance;
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         FieldType fieldType = GetTermDocFieldType();

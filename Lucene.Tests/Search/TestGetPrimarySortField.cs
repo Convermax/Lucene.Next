@@ -38,7 +38,7 @@ public class TestGetPrimarySortField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         SortField sortField = new SortField("field", SortFieldType.Long);
-        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(sortField)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig() { IndexSort = new Sort(sortField) });
         for (int i = 0; i < 10; i++)
         {
             Document doc = new Document();
@@ -65,7 +65,7 @@ public class TestGetPrimarySortField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         SortField sortField = new SortField("field", SortFieldType.Long);
-        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(sortField)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig() { IndexSort = new Sort(sortField) });
         for (int i = 0; i < 10; i++)
         {
             Document doc = new Document();
@@ -94,7 +94,7 @@ public class TestGetPrimarySortField : LuceneTestCase
         Directory dir = NewDirectory();
         SortField primary = new SortField("field1", SortFieldType.Long);
         SortField secondary = new SortField("field2", SortFieldType.Long);
-        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig() { IndexSort = new Sort(primary, secondary) });
         for (int i = 0; i < 10; i++)
         {
             Document doc = new Document();
@@ -127,7 +127,7 @@ public class TestGetPrimarySortField : LuceneTestCase
         Directory dir = NewDirectory();
         SortField primary = new SortField("field1", SortFieldType.Long);
         SortField secondary = new SortField("field2", SortFieldType.Long);
-        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig() { IndexSort = new Sort(primary, secondary) });
         for (int i = 0; i < 10; i++)
         {
             Document doc = new Document();
@@ -156,7 +156,7 @@ public class TestGetPrimarySortField : LuceneTestCase
         Directory dir = NewDirectory();
         SortField primary = new SortField("field1", SortFieldType.Long);
         SortField secondary = new SortField("field2", SortFieldType.Long);
-        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig() { IndexSort = new Sort(primary, secondary) });
         for (int i = 0; i < 10; i++)
         {
             Document doc = new Document();
@@ -185,7 +185,7 @@ public class TestGetPrimarySortField : LuceneTestCase
         Directory dir = NewDirectory();
         SortField primary = new SortField("field1", SortFieldType.Long);
         SortField secondary = new SortField("field2", SortFieldType.Long);
-        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig() { IndexSort = new Sort(primary, secondary) });
         for (int i = 0; i < 10; i++)
         {
             Document doc = new Document();
@@ -212,8 +212,8 @@ public class TestGetPrimarySortField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig();
-        iwc.SetMergePolicy(NoMergePolicy.Instance);
-        iwc.SetIndexSort(new Sort(new SortField("field1", SortFieldType.Long), /* primary */ new SortField("field2", SortFieldType.Long))); // secondary
+        iwc.MergePolicy = NoMergePolicy.Instance;
+        iwc.IndexSort = new Sort(new SortField("field1", SortFieldType.Long), /* primary */ new SortField("field2", SortFieldType.Long)); // secondary
         IndexWriter iw = new IndexWriter(dir, iwc);
 
         // Segment 0: field1 has two distinct values → effective primary is field1
@@ -283,7 +283,7 @@ public class TestGetPrimarySortField : LuceneTestCase
         Directory dir = NewDirectory();
         SortField primary = new SortField("field1", SortFieldType.Long, false); // ascending
         SortField secondary = new SortField("field2", SortFieldType.Long, true); // descending
-        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig() { IndexSort = new Sort(primary, secondary) });
         for (int i = 0; i < 10; i++)
         {
             Document doc = new Document();

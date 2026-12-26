@@ -74,8 +74,8 @@ public class IndexRearranger
         IndexWriterConfig createSegmentsConfig = new IndexWriterConfig(config.Analyzer);
         IndexWriterConfig applyDeletesConfig = new IndexWriterConfig(config.Analyzer);
         // Do not merge - each addIndexes call creates one segment
-        createSegmentsConfig.SetMergePolicy(NoMergePolicy.Instance);
-        applyDeletesConfig.SetMergePolicy(NoMergePolicy.Instance);
+        createSegmentsConfig.MergePolicy = NoMergePolicy.Instance;
+        applyDeletesConfig.MergePolicy = NoMergePolicy.Instance;
         using (IndexWriter writer = new IndexWriter(output, createSegmentsConfig))
         using (IndexReader reader = DirectoryReader.Open(input))
         {

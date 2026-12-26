@@ -30,7 +30,10 @@ public class TestMatchNoDocsQuery : LuceneTestCase
     public virtual void TestQuery()
     {
         Directory dir = NewDirectory();
-        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = 2;
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter iw = new IndexWriter(dir, iwc);
         AddDoc("one", iw);
         AddDoc("two", iw);
         AddDoc("three", iw);

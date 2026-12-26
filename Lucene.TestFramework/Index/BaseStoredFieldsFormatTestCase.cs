@@ -28,7 +28,9 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     {
         Directory dir = NewDirectory();
         Random rand = NonAssertingRandom(Random());
-        RandomIndexWriter w = new RandomIndexWriter(rand, dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(TestUtil.NextInt(rand, 5, 20)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = TestUtil.NextInt(rand, 5, 20);
+        RandomIndexWriter w = new RandomIndexWriter(rand, dir, iwc);
         // w.w.setNoCFSRatio(0.0);
         int docCount = AtLeast(200);
         int fieldCount = TestUtil.NextInt(rand, 1, 5);
@@ -305,7 +307,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwConf.SetMaxBufferedDocs(RandomNumbers.RandomIntBetween(Random(), 2, 30));
+        iwConf.MaxBufferedDocs = RandomNumbers.RandomIntBetween(Random(), 2, 30);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         FieldType ft = new FieldType();
         ft.IsStored = true;
@@ -357,7 +359,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwConf.SetMaxBufferedDocs(RandomNumbers.RandomIntBetween(Random(), 2, 30));
+        iwConf.MaxBufferedDocs = RandomNumbers.RandomIntBetween(Random(), 2, 30);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         // make sure that the fact that documents might be empty is not a problem
         Document emptyDoc = new Document();
@@ -386,7 +388,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwConf.SetMaxBufferedDocs(RandomNumbers.RandomIntBetween(Random(), 2, 30));
+        iwConf.MaxBufferedDocs = RandomNumbers.RandomIntBetween(Random(), 2, 30);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         // make sure the readers are properly cloned
         Document doc = new Document();
@@ -509,7 +511,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
         Directory dir = NewDirectory();
         IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwConf.SetMaxBufferedDocs(RandomNumbers.RandomIntBetween(Random(), 2, 30));
+        iwConf.MaxBufferedDocs = RandomNumbers.RandomIntBetween(Random(), 2, 30);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         int docCount = AtLeast(200);
         byte[][][] data = new byte[docCount][][];
@@ -551,11 +553,11 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 // test merging against a non-compressing codec
                 if (iwConf.Codec == otherCodec)
                 {
-                    iwConfNew.SetCodec(Codec.Default);
+                    iwConfNew.Codec = Codec.Default;
                 }
                 else
                 {
-                    iwConfNew.SetCodec(otherCodec);
+                    iwConfNew.Codec = otherCodec;
                 }
 
                 iwConf = iwConfNew;
@@ -739,7 +741,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         // so if we get NRTCachingDir+SimpleText, we make massive stored fields and OOM (LUCENE-4484)
         Directory dir = new MockDirectoryWrapper(Random(), new MMapDirectory(CreateTempDir("testBigDocuments")));
         IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwConf.SetMaxBufferedDocs(RandomNumbers.RandomIntBetween(Random(), 2, 30));
+        iwConf.MaxBufferedDocs = RandomNumbers.RandomIntBetween(Random(), 2, 30);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         if (dir is MockDirectoryWrapper)
         {
@@ -961,8 +963,8 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 5, 20));
-        iwc.SetIndexSort(new Sort(sortFields));
+        iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 5, 20);
+        iwc.IndexSort = new Sort(sortFields);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         IList<string> addedIds = new List<string>();
         Action verifyStoreFields = () =>
@@ -1014,7 +1016,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             {
                 // add via foreign reader
                 IndexWriterConfig otherIwc = NewIndexWriterConfig();
-                otherIwc.SetIndexSort(new Sort(sortFields));
+                otherIwc.IndexSort = new Sort(sortFields);
                 using (Directory otherDir = NewDirectory())
                 using (RandomIndexWriter otherIw = new RandomIndexWriter(Random(), otherDir, otherIwc))
                 {

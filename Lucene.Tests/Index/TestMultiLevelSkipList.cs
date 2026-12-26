@@ -36,7 +36,10 @@ public class TestMultiLevelSkipList : LuceneTestCase
     public virtual void TestSimpleSkip()
     {
         Directory dir = new CountingDirectory(this, new ByteBuffersDirectory());
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new PayloadAnalyzer()).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new PayloadAnalyzer());
+        iwc.Codec = TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat());
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter writer = new IndexWriter(dir, iwc);
         Term term = new Term("test", "a");
         for (int i = 0; i < 5000; i++)
         {

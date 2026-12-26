@@ -29,7 +29,7 @@ public class TestNonPruningSortField : LuceneTestCase
         SortField wrapped = SortField.WithoutPruning(plain);
         AssertNotNull(plain.GetIndexSorter());
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => wrapped.GetIndexSorter());
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => new IndexWriterConfig().SetIndexSort(new Sort(wrapped)));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => new IndexWriterConfig() { IndexSort = new Sort(wrapped) });
     }
 
     public virtual void TestRewrite()

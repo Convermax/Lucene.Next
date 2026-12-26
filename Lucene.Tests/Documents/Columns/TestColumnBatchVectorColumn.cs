@@ -796,6 +796,12 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     private static IndexWriterConfig SingleSegmentConfig(KnnVectorsFormat format)
     {
-        return new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(format)).SetMergePolicy(NoMergePolicy.Instance).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(64);
+        return new IndexWriterConfig()
+        {
+            Codec = TestUtil.AlwaysKnnVectorsFormat(format),
+            MergePolicy = NoMergePolicy.Instance,
+            MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush,
+            RAMBufferSizeMB = 64
+        };
     }
 }

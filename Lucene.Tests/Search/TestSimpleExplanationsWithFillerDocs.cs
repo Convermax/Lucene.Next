@@ -36,7 +36,9 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
         reader.Dispose();
         directory.Dispose();
         directory = NewDirectory();
-        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy())))
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MergePolicy = NewLogMergePolicy();
+        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc))
         {
             for (int filler = 0; filler < PreFillerDocs; filler++)
             {

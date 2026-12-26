@@ -32,7 +32,7 @@ for (int seed = 1; seed <= seeds; seed++)
     var live = new HashSet<int>(Enumerable.Range(0, n));
     Guard("index", () =>
     {
-        var cfg = new IndexWriterConfig(new StandardAnalyzer()); cfg.SetMaxBufferedDocs(r.Next(20, 5000));
+        var cfg = new IndexWriterConfig(new StandardAnalyzer()); cfg.MaxBufferedDocs = r.Next(20, 5000);
         using var w = new IndexWriter(dir, cfg);
         for (int i = 0; i < n; i++)
         {

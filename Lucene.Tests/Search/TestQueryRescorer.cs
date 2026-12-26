@@ -24,7 +24,9 @@ public class TestQueryRescorer : LuceneTestCase
     public new static IndexWriterConfig NewIndexWriterConfig()
     {
         // We rely on more tokens = lower score:
-        return LuceneTestCase.NewIndexWriterConfig().SetSimilarity(new ClassicSimilarity());
+        IndexWriterConfig iwc = LuceneTestCase.NewIndexWriterConfig();
+        iwc.Similarity = new ClassicSimilarity();
+        return iwc;
     }
 
     private static readonly IList<string> dictionary = Arrays.AsList("river", "quick", "brown", "fox", "jumped", "lazy", "fence");

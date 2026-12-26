@@ -365,7 +365,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         hybridDir = NewDirectory();
         IndexWriterConfig config = new IndexWriterConfig();
-        config.SetCodec(TestUtil.GetDefaultCodec());
+        config.Codec = TestUtil.GetDefaultCodec();
         IndexWriter writer = new IndexWriter(hybridDir, config);
         // doc0: text match + vector near queryA
         Document doc0 = new Document();
@@ -487,7 +487,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         float[] queryB = Normalize(new float[] { 0.0F, 1.0F });
         Directory testDir = NewDirectory();
         IndexWriterConfig config = new IndexWriterConfig();
-        config.SetCodec(TestUtil.GetDefaultCodec());
+        config.Codec = TestUtil.GetDefaultCodec();
         IndexWriter writer = new IndexWriter(testDir, config);
         Document doc0 = new Document();
         doc0.Add(new KnnFloatVectorField("emb_a", Normalize(new float[] { 0.95F, 0.05F }), VectorSimilarityFunction.Cosine));
@@ -598,7 +598,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         float[] queryY = Normalize(new float[] { 0.0F, 1.0F });
         Directory testDir = NewDirectory();
         IndexWriterConfig config = new IndexWriterConfig();
-        config.SetCodec(TestUtil.GetDefaultCodec());
+        config.Codec = TestUtil.GetDefaultCodec();
         IndexWriter writer = new IndexWriter(testDir, config);
         Document doc0 = new Document();
         doc0.Add(new KnnFloatVectorField("emb", Normalize(new float[] { 0.7F, 0.7F }), VectorSimilarityFunction.Cosine));

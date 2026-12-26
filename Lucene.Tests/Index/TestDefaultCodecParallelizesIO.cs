@@ -16,7 +16,12 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase, IDisposable
     {
         Directory bbDir = new ByteBuffersDirectory();
         using (LineFileDocs docs = new LineFileDocs(Random()))
-        using (IndexWriter w = new IndexWriter(bbDir, new IndexWriterConfig().SetUseCompoundFile(false).SetMergePolicy(NewLogMergePolicy()).SetCodec(TestUtil.GetDefaultCodec())))
+        using (IndexWriter w = new IndexWriter(bbDir, new IndexWriterConfig()
+        {
+            UseCompoundFile = false,
+            MergePolicy = NewLogMergePolicy(),
+            Codec = TestUtil.GetDefaultCodec()
+        }))
         {
             w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
             int numDocs = AtLeast(10000);

@@ -74,8 +74,8 @@ public class TestBoolean2 : LuceneTestCase
 
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // randomized codecs are sometimes too costly for this test:
-        iwc.SetCodec(TestUtil.GetDefaultCodec());
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.Codec = TestUtil.GetDefaultCodec();
+        iwc.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         // we'll make a ton of docs, disable store/norms/vectors
         FieldType ft = new FieldType(TextField.TypeNotStored);
@@ -127,8 +127,8 @@ public class TestBoolean2 : LuceneTestCase
 
         iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // randomized codecs are sometimes too costly for this test:
-        iwc.SetCodec(TestUtil.GetDefaultCodec());
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.Codec = TestUtil.GetDefaultCodec();
+        iwc.MergePolicy = NewLogMergePolicy();
         using (IndexWriter subw = new IndexWriter(singleSegmentDirectory, iwc))
         {
             subw.ForceMerge(1, true);
@@ -157,7 +157,7 @@ public class TestBoolean2 : LuceneTestCase
             Directory copy = CopyOf(dir2);
             iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             // randomized codecs are sometimes too costly for this test:
-            iwc.SetCodec(TestUtil.GetDefaultCodec());
+            iwc.Codec = TestUtil.GetDefaultCodec();
             RandomIndexWriter subw = new RandomIndexWriter(Random(), dir2, iwc);
             subw.AddIndexes(copy);
             copy.Dispose();
@@ -167,9 +167,9 @@ public class TestBoolean2 : LuceneTestCase
         }
         while (docCount < 3000 * NumFillerDocs);
         iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000));
+        iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 50, 1000);
         // randomized codecs are sometimes too costly for this test:
-        iwc.SetCodec(TestUtil.GetDefaultCodec());
+        iwc.Codec = TestUtil.GetDefaultCodec();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir2, iwc);
         doc = new Document();
         doc.Add(new Field("field2", "xxx", ft));

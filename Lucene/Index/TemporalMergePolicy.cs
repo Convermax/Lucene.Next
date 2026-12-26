@@ -31,16 +31,20 @@ namespace Lucene.Index;
 /// <b>Configuration:</b>
 /// </para>
 /// <code>
-/// TemporalMergePolicy policy = new TemporalMergePolicy()
-///     .setTemporalField("timestamp")           // Required: name of the timestamp field
-///     .setBaseTimeSeconds(3600)                // Base window size: 1 hour
-///     .setMinThreshold(4)                      // Merge when 4+ segments in a window
-///     .setMaxThreshold(8)                      // Merge at most 8 segments at once
-///     .setCompactionRatio(1.2);                // Size ratio threshold for merging
-///     // By default, exponential buckets are enabled. Use .disableExponentialBuckets() to disable.
+/// TemporalMergePolicy policy = new TemporalMergePolicy
+/// {
+///     TemporalField = "timestamp",           // Required: name of the timestamp field
+///     BaseTimeInSeconds = 3600,              // Base window size: 1 hour
+///     MinThreshold = 4,                      // Merge when 4+ segments in a window
+///     MaxThreshold = 8,                      // Merge at most 8 segments at once
+///     CompactionRatio = 1.2                  // Size ratio threshold for merging
+/// };
+/// // By default, exponential buckets are enabled. Use .DisableExponentialBuckets() to disable.
 ///
-/// IndexWriterConfig config = new IndexWriterConfig(analyzer);
-/// config.setMergePolicy(policy);
+/// IndexWriterConfig config = new IndexWriterConfig(analyzer)
+/// {
+///     MergePolicy = policy
+/// };
 /// </code>
 /// <para>
 /// <b>Time bucketing:</b> By default, window sizes grow exponentially: <c>baseTime</c>, <c>baseTime * minThreshold</c>, <c>baseTime * minThreshold^2</c>, etc. This ensures that recent data
@@ -49,7 +53,7 @@ namespace Lucene.Index;
 /// windows have the same size (<c>baseTime</c>).
 /// </para>
 /// <para>
-/// <b>Compaction ratio:</b> The <c>SetCompactionRatio</c> parameter controls when merges are
+/// <b>Compaction ratio:</b> The <see cref="CompactionRatio"/> parameter controls when merges are
 /// triggered. A merge is considered when the total document count across candidate segments exceeds
 /// <c>largestSegment * compactionRatio</c>. Lower values (e.g., 1.2) trigger merges more
 /// aggressively, while higher values (e.g., 2.0) allow more segments to accumulate before merging.
@@ -65,7 +69,7 @@ namespace Lucene.Index;
 /// multiple time windows, you will end up with one segment per time window.
 /// </para>
 /// <para>
-/// <b>NOTE:</b> Very old segments (older than <c>SetMaxAgeSeconds</c>) are not merged to avoid
+/// <b>NOTE:</b> Very old segments (older than <see cref="MaxAgeSeconds"/>) are not merged to avoid
 /// unnecessary I/O on cold data.
 /// </para>
 /// </summary>
@@ -111,26 +115,23 @@ public class TemporalMergePolicy : MergePolicy
     /// Default is empty (no temporal field configured, policy is inactive).
     /// </para>
     /// </summary>
-    public virtual TemporalMergePolicy SetTemporalField(string temporalField)
+    public virtual string TemporalField
     {
-        if (temporalField == null || temporalField.IsBlank())
+        get => temporalField;
+        set
         {
-            throw new ArgumentException("temporalField cannot be blank");
-        }
+            if (value == null || value.IsBlank())
+            {
+                throw new ArgumentException("temporalField cannot be blank");
+            }
 
-        this.temporalField = temporalField;
-        return this;
+            this.temporalField = value;
+        }
     }
 
     /// <summary>
-    /// Returns the current temporal field name.
-    /// </summary>
-    /// <seealso cref="SetTemporalField"/>
-    public virtual string TemporalField => temporalField;
-
-    /// <summary>
     /// <para>
-    /// Sets the base time window size in seconds. This determines the size of the smallest (most
+    /// Gets or sets the base time window size in seconds. This determines the size of the smallest (most
     /// recent) time buckets.
     /// </para>
     /// <para>
@@ -145,26 +146,23 @@ public class TemporalMergePolicy : MergePolicy
     /// Default is 3600 seconds (1 hour).
     /// </para>
     /// </summary>
-    public virtual TemporalMergePolicy SetBaseTimeInSeconds(long baseTimeInSeconds)
+    public virtual long BaseTimeInSeconds
     {
-        if (baseTimeInSeconds <= 0)
+        get => baseTimeSeconds;
+        set
         {
-            throw new ArgumentException("baseTimeSeconds must be positive");
-        }
+            if (value <= 0)
+            {
+                throw new ArgumentException("baseTimeSeconds must be positive");
+            }
 
-        this.baseTimeSeconds = baseTimeInSeconds;
-        return this;
+            this.baseTimeSeconds = value;
+        }
     }
 
     /// <summary>
-    /// Returns the current base time window size in seconds.
-    /// </summary>
-    /// <seealso cref="SetBaseTimeInSeconds"/>
-    public virtual long BaseTimeInSeconds => baseTimeSeconds;
-
-    /// <summary>
     /// <para>
-    /// Sets the minimum number of segments required in a time window to trigger a merge. Higher values
+    /// Gets or sets the minimum number of segments required in a time window to trigger a merge. Higher values
     /// reduce merge frequency and I/O but allow more segments to accumulate. Lower values keep segment
     /// counts lower but increase write amplification.
     /// </para>
@@ -174,30 +172,27 @@ public class TemporalMergePolicy : MergePolicy
     /// <c>baseTime * 4</c>, <c>baseTime * 16</c>, etc.
     /// </para>
     /// <para>
-    /// Must be at least 2 and cannot exceed <see cref="SetMaxThreshold"/>. Default is 4.
+    /// Must be at least 2 and cannot exceed <see cref="MaxThreshold"/>. Default is 4.
     /// </para>
     /// </summary>
-    public virtual TemporalMergePolicy SetMinThreshold(int minThreshold)
+    public virtual int MinThreshold
     {
-        if (minThreshold < 2)
+        get => minThreshold;
+        set
         {
-            throw new ArgumentException("minThreshold must be at least 2");
-        }
+            if (value < 2)
+            {
+                throw new ArgumentException("minThreshold must be at least 2");
+            }
 
-        if (minThreshold > maxThreshold)
-        {
-            throw new ArgumentException("minThreshold cannot exceed maxThreshold (" + maxThreshold + ")");
-        }
+            if (value > maxThreshold)
+            {
+                throw new ArgumentException("minThreshold cannot exceed maxThreshold (" + maxThreshold + ")");
+            }
 
-        this.minThreshold = minThreshold;
-        return this;
+            this.minThreshold = value;
+        }
     }
-
-    /// <summary>
-    /// Returns the current minimum threshold for merging.
-    /// </summary>
-    /// <seealso cref="SetMinThreshold"/>
-    public virtual int MinThreshold => minThreshold;
 
     /// <summary>
     /// <para>
@@ -228,12 +223,12 @@ public class TemporalMergePolicy : MergePolicy
 
     /// <summary>
     /// <para>
-    /// Sets the maximum number of segments to merge at once within a time window. Larger values allow
+    /// Gets or sets the maximum number of segments to merge at once within a time window. Larger values allow
     /// more aggressive merging (reducing segment count faster) but increase the cost of individual
     /// merge operations.
     /// </para>
     /// <para>
-    /// Must be at least equal to <see cref="SetMinThreshold"/>. When a time window accumulates more
+    /// Must be at least equal to <see cref="MinThreshold"/>. When a time window accumulates more
     /// segments than this threshold, the policy will schedule multiple smaller merges rather than one
     /// large merge.
     /// </para>
@@ -241,26 +236,23 @@ public class TemporalMergePolicy : MergePolicy
     /// Default is 8.
     /// </para>
     /// </summary>
-    public virtual TemporalMergePolicy SetMaxThreshold(int maxThreshold)
+    public virtual int MaxThreshold
     {
-        if (maxThreshold < minThreshold)
+        get => maxThreshold;
+        set
         {
-            throw new ArgumentException("maxThreshold must be >= minThreshold (" + minThreshold + ")");
-        }
+            if (value < minThreshold)
+            {
+                throw new ArgumentException("maxThreshold must be >= minThreshold (" + minThreshold + ")");
+            }
 
-        this.maxThreshold = maxThreshold;
-        return this;
+            this.maxThreshold = value;
+        }
     }
 
     /// <summary>
-    /// Returns the current maximum threshold for merging.
-    /// </summary>
-    /// <seealso cref="SetMaxThreshold"/>
-    public virtual int MaxThreshold => maxThreshold;
-
-    /// <summary>
     /// <para>
-    /// Sets the compaction ratio that controls when merges are triggered based on segment size
+    /// Gets or sets the compaction ratio that controls when merges are triggered based on segment size
     /// distribution. A merge is considered when the total document count of candidate segments exceeds
     /// <c>largestSegment * compactionRatio</c>.
     /// </para>
@@ -274,7 +266,7 @@ public class TemporalMergePolicy : MergePolicy
     /// whenever the minimum threshold is met, regardless of segment size distribution.
     /// </para>
     /// <para>
-    /// This parameter works together with <see cref="SetMinThreshold"/>: a time window must have both
+    /// This parameter works together with <see cref="MinThreshold"/>: a time window must have both
     /// (1) at least <c>minThreshold</c> segments, and (2) satisfy the compaction ratio, before a
     /// merge is triggered.
     /// </para>
@@ -282,26 +274,23 @@ public class TemporalMergePolicy : MergePolicy
     /// Default is 1.2.
     /// </para>
     /// </summary>
-    public virtual TemporalMergePolicy SetCompactionRatio(double compactionRatio)
+    public virtual double CompactionRatio
     {
-        if (compactionRatio < 1.0D)
+        get => compactionRatio;
+        set
         {
-            throw new ArgumentException("compactionRatio must be >= 1.0");
-        }
+            if (value < 1.0D)
+            {
+                throw new ArgumentException("compactionRatio must be >= 1.0");
+            }
 
-        this.compactionRatio = compactionRatio;
-        return this;
+            this.compactionRatio = value;
+        }
     }
 
     /// <summary>
-    /// Returns the current compaction ratio.
-    /// </summary>
-    /// <seealso cref="SetCompactionRatio"/>
-    public virtual double CompactionRatio => compactionRatio;
-
-    /// <summary>
     /// <para>
-    /// Sets the maximum size for exponentially growing time windows. When exponential bucketing is
+    /// Gets or sets the maximum size for exponentially growing time windows. When exponential bucketing is
     /// enabled (the default), window sizes grow exponentially but are capped at this value.
     /// </para>
     /// <para>
@@ -313,26 +302,23 @@ public class TemporalMergePolicy : MergePolicy
     /// Default is 31536000 seconds (365 days).
     /// </para>
     /// </summary>
-    public virtual TemporalMergePolicy SetMaxWindowSizeSeconds(long maxWindowSizeSeconds)
+    public virtual long MaxWindowSizeSeconds
     {
-        if (maxWindowSizeSeconds <= 0)
+        get => maxWindowSizeSeconds;
+        set
         {
-            throw new ArgumentException("maxWindowSizeSeconds must be positive");
-        }
+            if (value <= 0)
+            {
+                throw new ArgumentException("maxWindowSizeSeconds must be positive");
+            }
 
-        this.maxWindowSizeSeconds = maxWindowSizeSeconds;
-        return this;
+            this.maxWindowSizeSeconds = value;
+        }
     }
 
     /// <summary>
-    /// Returns the current maximum window size in seconds.
-    /// </summary>
-    /// <seealso cref="SetMaxWindowSizeSeconds"/>
-    public virtual long MaxWindowSizeSeconds => maxWindowSizeSeconds;
-
-    /// <summary>
     /// <para>
-    /// Sets the maximum age threshold for merging segments. Segments containing data older than this
+    /// Gets or sets the maximum age threshold for merging segments. Segments containing data older than this
     /// threshold (based on current time minus the segment's maximum timestamp) will not be merged.
     /// </para>
     /// <para>
@@ -344,22 +330,19 @@ public class TemporalMergePolicy : MergePolicy
     /// Default is <c>long.MaxValue</c> (no age limit, all segments are merge candidates).
     /// </para>
     /// </summary>
-    public virtual TemporalMergePolicy SetMaxAgeSeconds(long maxAgeSeconds)
+    public virtual long MaxAgeSeconds
     {
-        if (maxAgeSeconds <= 0)
+        get => maxAgeSeconds;
+        set
         {
-            throw new ArgumentException("maxAgeSeconds must be positive");
+            if (value <= 0)
+            {
+                throw new ArgumentException("maxAgeSeconds must be positive");
+            }
+
+            this.maxAgeSeconds = value;
         }
-
-        this.maxAgeSeconds = maxAgeSeconds;
-        return this;
     }
-
-    /// <summary>
-    /// Returns the current maximum age threshold in seconds.
-    /// </summary>
-    /// <seealso cref="SetMaxAgeSeconds"/>
-    public virtual long MaxAgeSeconds => maxAgeSeconds;
 
     /// <summary>
     /// <para>
@@ -374,22 +357,19 @@ public class TemporalMergePolicy : MergePolicy
     /// Default is 10.0 (merge segments with more than 10% deleted documents).
     /// </para>
     /// </summary>
-    public virtual TemporalMergePolicy SetForceMergeDeletesPctAllowed(double pct)
+    public virtual double ForceMergeDeletesPctAllowed
     {
-        if (pct < 0D)
+        get => forceMergeDeletesPctAllowed;
+        set
         {
-            throw new ArgumentException("forceMergeDeletesPctAllowed must be >= 0");
+            if (value < 0D)
+            {
+                throw new ArgumentException("forceMergeDeletesPctAllowed must be >= 0");
+            }
+
+            this.forceMergeDeletesPctAllowed = value;
         }
-
-        this.forceMergeDeletesPctAllowed = pct;
-        return this;
     }
-
-    /// <summary>
-    /// Returns the current force merge deletes percentage threshold.
-    /// </summary>
-    /// <seealso cref="SetForceMergeDeletesPctAllowed"/>
-    public virtual double ForceMergeDeletesPctAllowed => forceMergeDeletesPctAllowed;
 
     // Visible for testing.
     internal virtual void SetSegmentDateRangeOverrides(Dictionary<SegmentCommitInfo, SegmentDateRange> overrides)

@@ -105,7 +105,7 @@ public class TestIndexWriterReader : LuceneTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         if (iwc.MaxBufferedDocs < 20)
         {
-            iwc.SetMaxBufferedDocs(20);
+            iwc.MaxBufferedDocs = 20;
         }
 
         // no merging
@@ -207,10 +207,11 @@ public class TestIndexWriterReader : LuceneTestCase
     {
         bool doFullMerge = false;
         Directory dir1 = GetAssertNoDeletesDirectory(NewDirectory());
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance).SetMaxFullFlushMergeWaitMillis(0);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
+        iwc.MaxFullFlushMergeWaitMillis = 0;
         if (iwc.MaxBufferedDocs < 20)
         {
-            iwc.SetMaxBufferedDocs(20);
+            iwc.MaxBufferedDocs = 20;
         }
 
         IndexWriter writer = new IndexWriter(dir1, iwc);
@@ -250,10 +251,14 @@ public class TestIndexWriterReader : LuceneTestCase
     {
         bool doFullMerge = false;
         Directory dir1 = GetAssertNoDeletesDirectory(NewDirectory());
-        IndexWriter writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxFullFlushMergeWaitMillis = 0;
+        IndexWriter writer = new IndexWriter(dir1, iwc);
         // create a 2nd index
         Directory dir2 = NewDirectory();
-        IndexWriter writer2 = new IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc1.MaxFullFlushMergeWaitMillis = 0;
+        IndexWriter writer2 = new IndexWriter(dir2, iwc1);
         CreateIndexNoClose(!doFullMerge, "index2", writer2);
         writer2.Dispose();
         writer.AddIndexes(dir2);
@@ -276,7 +281,9 @@ public class TestIndexWriterReader : LuceneTestCase
     {
         bool doFullMerge = true;
         Directory dir1 = GetAssertNoDeletesDirectory(NewDirectory());
-        IndexWriter writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxFullFlushMergeWaitMillis = 0;
+        IndexWriter writer = new IndexWriter(dir1, iwc);
         // create the index
         CreateIndexNoClose(!doFullMerge, "index1", writer);
         writer.Flush(false, true);
@@ -305,7 +312,9 @@ public class TestIndexWriterReader : LuceneTestCase
         r4.Dispose();
         writer.Dispose();
         // reopen the writer to verify the delete made it to the directory
-        writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc1.MaxFullFlushMergeWaitMillis = 0;
+        writer = new IndexWriter(dir1, iwc1);
         IndexReader w2r1 = DirectoryReader.Open(writer);
         AssertEquals(0, Count(new Term("id", id10), w2r1));
         w2r1.Dispose();
@@ -318,7 +327,10 @@ public class TestIndexWriterReader : LuceneTestCase
         int numIter = TestNightly ? 2 : 1;
         int numDirs = TestNightly ? 3 : 2;
         Directory mainDir = GetAssertNoDeletesDirectory(NewDirectory());
-        IndexWriter mainWriter = new IndexWriter(mainDir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetMaxFullFlushMergeWaitMillis(0));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewLogMergePolicy();
+        iwc.MaxFullFlushMergeWaitMillis = 0;
+        IndexWriter mainWriter = new IndexWriter(mainDir, iwc);
         TestUtil.ReduceOpenFiles(mainWriter);
         AddDirectoriesThreads addDirThreads = new AddDirectoriesThreads(this, numIter, mainWriter);
         addDirThreads.LaunchThreads(numDirs);
@@ -356,7 +368,10 @@ public class TestIndexWriterReader : LuceneTestCase
             this.numDirs = numDirs;
             this.mainWriter = mainWriter;
             addDir = NewDirectory();
-            IndexWriter writer = new IndexWriter(addDir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0).SetMaxBufferedDocs(2));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.MaxFullFlushMergeWaitMillis = 0;
+            iwc.MaxBufferedDocs = 2;
+            IndexWriter writer = new IndexWriter(addDir, iwc);
             TestUtil.ReduceOpenFiles(writer);
             for (int i = 0; i < NumInitDocs; i++)
             {
@@ -505,7 +520,9 @@ public class TestIndexWriterReader : LuceneTestCase
     public virtual void DoTestIndexWriterReopenSegment(bool doFullMerge)
     {
         Directory dir1 = GetAssertNoDeletesDirectory(NewDirectory());
-        IndexWriter writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxFullFlushMergeWaitMillis = 0;
+        IndexWriter writer = new IndexWriter(dir1, iwc);
         IndexReader r1 = DirectoryReader.Open(writer);
         AssertEquals(0, r1.MaxDoc);
         CreateIndexNoClose(false, "index1", writer);
@@ -539,7 +556,9 @@ public class TestIndexWriterReader : LuceneTestCase
         iwr2.Dispose();
         writer.Dispose();
         // test whether the changes made it to the directory
-        writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc1.MaxFullFlushMergeWaitMillis = 0;
+        writer = new IndexWriter(dir1, iwc1);
         IndexReader w2r1 = DirectoryReader.Open(writer);
         // insure the deletes were actually flushed to the directory
         AssertEquals(200, w2r1.MaxDoc);
@@ -550,7 +569,9 @@ public class TestIndexWriterReader : LuceneTestCase
 
     public static void CreateIndex(Random random, Directory dir1, string indexName, bool multiSegment)
     {
-        IndexWriter w = new IndexWriter(dir1, LuceneTestCase.NewIndexWriterConfig(random, new MockAnalyzer(random)).SetMergePolicy(new LogDocMergePolicy()));
+        IndexWriterConfig iwc = LuceneTestCase.NewIndexWriterConfig(random, new MockAnalyzer(random));
+        iwc.MergePolicy = new LogDocMergePolicy();
+        IndexWriter w = new IndexWriter(dir1, iwc);
         for (int i = 0; i < 100; i++)
         {
             w.AddDocument(DocHelper.CreateDocument(i, indexName, 4));
@@ -582,7 +603,13 @@ public class TestIndexWriterReader : LuceneTestCase
         Directory dir1 = GetAssertNoDeletesDirectory(NewDirectory());
         // Enroll warmer
         AtomicInt32 warmCount = new AtomicInt32();
-        IndexWriter writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMaxFullFlushMergeWaitMillis(0).SetMergedSegmentWarmer((_) => warmCount.IncrementAndGet()).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        iwc.MaxFullFlushMergeWaitMillis = 0;
+        iwc.MergedSegmentWarmer = (_) => warmCount.IncrementAndGet();
+        iwc.MergeScheduler = new ConcurrentMergeScheduler();
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter writer = new IndexWriter(dir1, iwc);
         // create the index
         CreateIndexNoClose(false, "test", writer);
         // get a reader to put writer into near real-time mode
@@ -608,7 +635,10 @@ public class TestIndexWriterReader : LuceneTestCase
     public virtual void TestAfterCommit()
     {
         Directory dir1 = GetAssertNoDeletesDirectory(NewDirectory());
-        IndexWriter writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMaxFullFlushMergeWaitMillis(0));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergeScheduler = new ConcurrentMergeScheduler();
+        iwc.MaxFullFlushMergeWaitMillis = 0;
+        IndexWriter writer = new IndexWriter(dir1, iwc);
         writer.Commit();
         // create the index
         CreateIndexNoClose(false, "test", writer);
@@ -641,7 +671,9 @@ public class TestIndexWriterReader : LuceneTestCase
     public virtual void TestAfterClose()
     {
         Directory dir1 = GetAssertNoDeletesDirectory(NewDirectory());
-        IndexWriter writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxFullFlushMergeWaitMillis = 0;
+        IndexWriter writer = new IndexWriter(dir1, iwc);
         // create the index
         CreateIndexNoClose(false, "test", writer);
         DirectoryReader r = DirectoryReader.Open(writer);
@@ -662,7 +694,10 @@ public class TestIndexWriterReader : LuceneTestCase
     public virtual void TestDuringAddIndexes()
     {
         Directory dir1 = GetAssertNoDeletesDirectory(NewDirectory());
-        IndexWriter writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0).SetMergePolicy(NewLogMergePolicy(2)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxFullFlushMergeWaitMillis = 0;
+        iwc.MergePolicy = NewLogMergePolicy(2);
+        IndexWriter writer = new IndexWriter(dir1, iwc);
         // create the index
         CreateIndexNoClose(false, "test", writer);
         writer.Commit();
@@ -783,13 +818,14 @@ public class TestIndexWriterReader : LuceneTestCase
     public virtual void TestDuringAddDelete()
     {
         Directory dir1 = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(2));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewLogMergePolicy(2);
         if (TestNightly)
         {
             // if we have a ton of iterations we need to make sure we don't do unnecessary
             // extra flushing otherwise we will time out on nightly
-            iwc.SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb);
-            iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+            iwc.RAMBufferSizeMB = IndexWriterConfig.DefaultRamBufferSizeMb;
+            iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         }
 
         IndexWriter writer = new IndexWriter(dir1, iwc);
@@ -894,7 +930,9 @@ public class TestIndexWriterReader : LuceneTestCase
     public virtual void TestForceMergeDeletes()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(NewTextField("field", "a b c", Field.Store.No));
         Field id = NewStringField("id", "", Field.Store.No);
@@ -960,13 +998,18 @@ public class TestIndexWriterReader : LuceneTestCase
         AtomicBoolean didWarm = new AtomicBoolean();
         LogMergePolicy mp = NewLogMergePolicy(10);
         mp.TargetSearchConcurrency = 1;
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetReaderPooling(true).SetMergedSegmentWarmer((r) =>
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        iwc.ReaderPooling = true;
+        iwc.MergedSegmentWarmer = (r) =>
         {
             IndexSearcher s = NewSearcher(r);
             int count = s.Count(new TermQuery(new Term("foo", "bar")));
             AssertEquals(20, count);
             didWarm.Set(true);
-        }).SetMergePolicy(mp));
+        };
+        iwc.MergePolicy = mp;
+        IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(NewStringField("foo", "bar", Field.Store.No));
         for (int i = 0; i < 20; i++)
@@ -987,7 +1030,13 @@ public class TestIndexWriterReader : LuceneTestCase
         InfoStream infoStream = new AnonymousInfoStream(didWarm);
         LogMergePolicy mp = NewLogMergePolicy(10);
         mp.TargetSearchConcurrency = 1;
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetReaderPooling(true).SetInfoStream(infoStream).SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(infoStream).Warm).SetMergePolicy(mp));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        iwc.ReaderPooling = true;
+        iwc.InfoStream = infoStream;
+        iwc.MergedSegmentWarmer = new SimpleMergedSegmentWarmer(infoStream).Warm;
+        iwc.MergePolicy = mp;
+        IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(NewStringField("foo", "bar", Field.Store.No));
         for (int i = 0; i < 20; i++)
@@ -1030,7 +1079,9 @@ public class TestIndexWriterReader : LuceneTestCase
     public virtual void TestReopenAfterNoRealChange()
     {
         Directory d = GetAssertNoDeletesDirectory(NewDirectory());
-        IndexWriter w = new IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxFullFlushMergeWaitMillis = 0;
+        IndexWriter w = new IndexWriter(d, iwc);
         // start pooling readers
         DirectoryReader r = DirectoryReader.Open(w);
         DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
@@ -1062,7 +1113,8 @@ public class TestIndexWriterReader : LuceneTestCase
         MockDirectoryWrapper dir = (MockDirectoryWrapper)GetAssertNoDeletesDirectory(NewMockDirectory());
         AtomicBoolean shouldFail = new AtomicBoolean();
         dir.FailOn(new AnonymousFailure(shouldFail));
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance).SetMaxFullFlushMergeWaitMillis(0);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
+        conf.MaxFullFlushMergeWaitMillis = 0;
         // prevent merges from getting in the way
         IndexWriter writer = new IndexWriter(dir, conf);
         // create a segment and open an NRT reader
@@ -1119,7 +1171,7 @@ public class TestIndexWriterReader : LuceneTestCase
         Directory dir = GetAssertNoDeletesDirectory(new ByteBuffersDirectory());
         // Don't use newIndexWriterConfig, because we need a
         // "sane" mergePolicy:
-        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxFullFlushMergeWaitMillis(0);
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())) { MaxFullFlushMergeWaitMillis = 0 };
         IndexWriter w = new IndexWriter(dir, iwc);
         // Create 500 segments:
         for (int i = 0; i < 500; i++)
@@ -1188,7 +1240,7 @@ public class TestIndexWriterReader : LuceneTestCase
         int NUM_DOCS = AtLeast(30);
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig();
-        iwc.SetLeafSorter(leafSorter);
+        iwc.LeafSorter = leafSorter;
         IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < NUM_DOCS; ++i)
         {

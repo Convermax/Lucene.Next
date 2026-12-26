@@ -18,7 +18,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
-        iwconfig.SetMergePolicy(NewLogMergePolicy());
+        iwconfig.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.No));
@@ -52,7 +52,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
-        iwconfig.SetMergePolicy(NewLogMergePolicy());
+        iwconfig.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.No));
@@ -86,7 +86,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
-        iwconfig.SetMergePolicy(NewLogMergePolicy());
+        iwconfig.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.No));
@@ -116,7 +116,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
-        iwconfig.SetMergePolicy(NewLogMergePolicy());
+        iwconfig.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.No));
@@ -147,7 +147,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
-        iwconfig.SetMergePolicy(NewLogMergePolicy());
+        iwconfig.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.No));
@@ -185,7 +185,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
-        iwconfig.SetMergePolicy(NewLogMergePolicy());
+        iwconfig.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.No));
@@ -223,7 +223,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
-        iwconfig.SetMergePolicy(NewLogMergePolicy());
+        iwconfig.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.No));
@@ -258,7 +258,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
-        iwconfig.SetMergePolicy(NewLogMergePolicy());
+        iwconfig.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
         Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.No));
@@ -923,7 +923,9 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         doc.Add(new SortedSetDocValuesField("sorted_set", new BytesRef("engine")));
         w1.AddDocument(doc);
         Directory dir2 = NewDirectory();
-        IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergeScheduler = new SerialMergeScheduler();
+        IndexWriter w2 = new IndexWriter(dir2, iwc);
         w2.AddDocument(doc);
         w2.Commit();
         DirectoryReader reader = DirectoryReader.Open(w1);

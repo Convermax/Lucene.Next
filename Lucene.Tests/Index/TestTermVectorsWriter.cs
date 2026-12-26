@@ -314,7 +314,12 @@ public class TestTermVectorsWriter : LuceneTestCase
         Directory dir = NewDirectory();
         for (int iter = 0; iter < 2; iter++)
         {
-            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.MaxBufferedDocs = 2;
+            iwc.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
+            iwc.MergeScheduler = new SerialMergeScheduler();
+            iwc.MergePolicy = new LogDocMergePolicy();
+            IndexWriter writer = new IndexWriter(dir, iwc);
             Document document = new Document();
             FieldType customType = new FieldType();
             customType.IsStored = true;
@@ -343,7 +348,12 @@ public class TestTermVectorsWriter : LuceneTestCase
             }
 
             reader.Dispose();
-            writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
+            IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc1.MaxBufferedDocs = 2;
+            iwc1.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
+            iwc1.MergeScheduler = new SerialMergeScheduler();
+            iwc1.MergePolicy = new LogDocMergePolicy();
+            writer = new IndexWriter(dir, iwc1);
             Directory[] indexDirs = new[]
             {
                 new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(dir))
@@ -362,7 +372,12 @@ public class TestTermVectorsWriter : LuceneTestCase
         Directory dir = NewDirectory();
         for (int iter = 0; iter < 2; iter++)
         {
-            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.MaxBufferedDocs = 2;
+            iwc.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
+            iwc.MergeScheduler = new SerialMergeScheduler();
+            iwc.MergePolicy = new LogDocMergePolicy();
+            IndexWriter writer = new IndexWriter(dir, iwc);
             Document document = new Document();
             FieldType customType = new FieldType();
             customType.IsStored = true;
@@ -395,7 +410,12 @@ public class TestTermVectorsWriter : LuceneTestCase
     public virtual void TestTermVectorCorruption3()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        iwc.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
+        iwc.MergeScheduler = new SerialMergeScheduler();
+        iwc.MergePolicy = new LogDocMergePolicy();
+        IndexWriter writer = new IndexWriter(dir, iwc);
         Document document = new Document();
         FieldType customType = new FieldType();
         customType.IsStored = true;
@@ -410,7 +430,12 @@ public class TestTermVectorsWriter : LuceneTestCase
         for (int i = 0; i < 10; i++)
             writer.AddDocument(document);
         writer.Dispose();
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergeScheduler(new SerialMergeScheduler()).SetMergePolicy(new LogDocMergePolicy()));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc1.MaxBufferedDocs = 2;
+        iwc1.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
+        iwc1.MergeScheduler = new SerialMergeScheduler();
+        iwc1.MergePolicy = new LogDocMergePolicy();
+        writer = new IndexWriter(dir, iwc1);
         for (int i = 0; i < 6; i++)
             writer.AddDocument(document);
         writer.ForceMerge(1);

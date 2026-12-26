@@ -24,7 +24,11 @@ public class TestThreadedForceMerge : LuceneTestCase
 
     public virtual void RunTest(Random random, Directory directory)
     {
-        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.OpenMode = OpenMode.Create;
+        iwc.MaxBufferedDocs = 2;
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter writer = new IndexWriter(directory, iwc);
         for (int iter = 0; iter < NumIter; iter++)
         {
             int iterFinal = iter;
@@ -57,7 +61,10 @@ public class TestThreadedForceMerge : LuceneTestCase
             AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().NumDocs + " maxDoc=" + writer.GetDocStats().MaxDoc + " config=" + writer.Config, expectedDocCount, writer.GetDocStats().NumDocs);
             AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().NumDocs + " maxDoc=" + writer.GetDocStats().MaxDoc + " config=" + writer.Config, expectedDocCount, writer.GetDocStats().MaxDoc);
             writer.Dispose();
-            writer = new IndexWriter(directory, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.Append).SetMaxBufferedDocs(2));
+            IndexWriterConfig iwc1 = NewIndexWriterConfig(analyzer);
+            iwc1.OpenMode = OpenMode.Append;
+            iwc1.MaxBufferedDocs = 2;
+            writer = new IndexWriter(directory, iwc1);
             DirectoryReader reader = DirectoryReader.Open(directory);
             AssertEquals("reader=" + reader, 1, reader.Leaves.Count);
             AssertEquals(expectedDocCount, reader.NumDocs);

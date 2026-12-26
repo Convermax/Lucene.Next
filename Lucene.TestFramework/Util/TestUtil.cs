@@ -1906,7 +1906,7 @@ public sealed class TestUtil
         }
         else if (mp is TieredMergePolicy tmp)
         {
-            tmp.SetSegmentsPerTier(Math.Min(5, tmp.SegmentsPerTier));
+            tmp.SegmentsPerTier = Math.Min(5, tmp.SegmentsPerTier);
         }
 
         MergeScheduler ms = w.Config.MergeScheduler;

@@ -17,7 +17,8 @@ public class TestSimilarityProvider : LuceneTestCase
         base.SetUp();
         directory = NewDirectory();
         PerFieldSimilarityWrapper sim = new ExampleSimilarityProvider();
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(sim);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.Similarity = sim;
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, iwc);
         Document doc = new Document();
         Field field = NewTextField("foo", "", Field.Store.No);

@@ -52,10 +52,10 @@ public class TestCheckIndex : BaseTestCheckIndex
         {
             int liveDocCount = 1 + Random().NextInt(10);
             IndexWriterConfig config = NewIndexWriterConfig();
-            config.SetIndexSort(new Sort(new SortField("sort_field", SortFieldType.Int, true)));
-            config.SetSoftDeletesField("soft_delete");
+            config.IndexSort = new Sort(new SortField("sort_field", SortFieldType.Int, true));
+            config.SoftDeletesField = "soft_delete";
             // preserves soft-deletes across merges
-            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.Instance, config.MergePolicy));
+            config.MergePolicy = new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.Instance, config.MergePolicy);
             using (IndexWriter w = new IndexWriter(dir, config))
             {
                 for (int i = 0; i < liveDocCount; i++)
@@ -215,7 +215,7 @@ public class TestCheckIndex : BaseTestCheckIndex
             // disable this normally useful test infra feature since this test intentionally leaves broken
             // indices:
             dir.SetCheckIndexOnClose(false);
-            IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance).SetIndexDeletionPolicy(DeleteNothingIndexDeletionPolicy.Instance);
+            IndexWriterConfig iwc = new IndexWriterConfig() { MergePolicy = NoMergePolicy.Instance, IndexDeletionPolicy = DeleteNothingIndexDeletionPolicy.Instance };
             using (IndexWriter iw = new IndexWriter(dir, iwc))
             {
                 // create first segment, and commit point referencing only segment 0
@@ -262,7 +262,7 @@ public class TestCheckIndex : BaseTestCheckIndex
                 // this test intentionally leaves a broken index behind
                 dir.SetCheckIndexOnClose(false);
 
-                IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
+                IndexWriterConfig iwc = new IndexWriterConfig() { MergePolicy = NoMergePolicy.Instance };
                 using (IndexWriter iw = new IndexWriter(dir, iwc))
                 {
                     for (int seg = 0; seg < 2; seg++)
@@ -328,7 +328,7 @@ public class TestCheckIndex : BaseTestCheckIndex
         {
             using (Directory dir = NewDirectory())
             {
-                IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
+                IndexWriterConfig iwc = new IndexWriterConfig() { MergePolicy = NoMergePolicy.Instance };
                 using (IndexWriter iw = new IndexWriter(dir, iwc))
                 {
                     for (int seg = 0; seg < 2; seg++)

@@ -1024,7 +1024,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         HashSet<string> allFiles = new HashSet<string>(Arrays.AsList(ListAll()));
                         string[] startFiles = allFiles.ToArray();
                         IndexWriterConfig iwc = new IndexWriterConfig(null);
-                        iwc.SetIndexDeletionPolicy(NoDeletionPolicy.Instance);
+                        iwc.IndexDeletionPolicy = NoDeletionPolicy.Instance;
                         // We must do this before opening writer otherwise writer will be angry if there are
                         // pending deletions:
                         TestUtil.DisableVirusChecker(@in);
@@ -1076,7 +1076,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         int numDocs1 = ir1.NumDocs;
                         ir1.Dispose();
                         // Don't commit on close, so that no merges will be scheduled.
-                        new IndexWriter(this, new IndexWriterConfig(null).SetCommitOnClose(false)).Dispose();
+                        new IndexWriter(this, new IndexWriterConfig(null) { CommitOnClose = false }).Dispose();
                         DirectoryReader ir2 = DirectoryReader.Open(this);
                         int numDocs2 = ir2.NumDocs;
                         ir2.Dispose();

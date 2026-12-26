@@ -12,7 +12,7 @@ public class TestFlex : LuceneTestCase
     {
         Directory d = NewDirectory();
         int DOC_COUNT = 177;
-        IndexWriter w = new IndexWriter(d, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(7).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriter w = new IndexWriter(d, new IndexWriterConfig(new MockAnalyzer(Random())) { MaxBufferedDocs = 7, MergePolicy = NewLogMergePolicy() });
         for (int iter = 0; iter < 2; iter++)
         {
             if (iter == 0)
@@ -45,7 +45,9 @@ public class TestFlex : LuceneTestCase
     public virtual void TestTermOrd()
     {
         Directory d = NewDirectory();
-        IndexWriter w = new IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.Codec = TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat());
+        IndexWriter w = new IndexWriter(d, iwc);
         Document doc = new Document();
         doc.Add(NewTextField("f", "a b c", Field.Store.No));
         w.AddDocument(doc);

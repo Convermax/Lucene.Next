@@ -59,7 +59,7 @@ public class TestBinarySortField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(new Sort(new BinarySortField("dv", Random().NextBoolean())));
+            iwc.IndexSort = new Sort(new BinarySortField("dv", Random().NextBoolean()));
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 w.Commit();
@@ -77,7 +77,7 @@ public class TestBinarySortField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(new Sort(new BinarySortField("dv", Random().NextBoolean())));
+            iwc.IndexSort = new Sort(new BinarySortField("dv", Random().NextBoolean()));
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 Document doc = new Document();
@@ -105,8 +105,8 @@ public class TestBinarySortField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(new Sort(new BinarySortField("dv", reverse, Random().NextBoolean() ? SortField.StringFirst : null)));
-            iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 10, 30));
+            iwc.IndexSort = new Sort(new BinarySortField("dv", reverse, Random().NextBoolean() ? SortField.StringFirst : null));
+            iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 10, 30);
             int numDocs = AtLeast(50);
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -148,14 +148,17 @@ public class TestBinarySortField : LuceneTestCase
             }
 
             // a binary index sort cannot be retrofitted onto the existing unsorted index
-            IndexWriterConfig sortedConfig = NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", false)));
+            IndexWriterConfig sortedConfig = NewIndexWriterConfig();
+            sortedConfig.IndexSort = new Sort(new BinarySortField("dv", false));
             ExpectThrows(typeof(ArgumentException), () => new IndexWriter(dir, sortedConfig));
         }
 
         using (Directory dir = NewDirectory())
         {
             // a new index created with the binary sort
-            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", false)))))
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.IndexSort = new Sort(new BinarySortField("dv", false));
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 Document doc = new Document();
                 doc.Add(new BinaryDocValuesField("dv", new BytesRef("a")));
@@ -164,13 +167,16 @@ public class TestBinarySortField : LuceneTestCase
             }
 
             // reopening with the same sort is fine
-            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", false)))))
+            IndexWriterConfig iwc1 = NewIndexWriterConfig();
+            iwc1.IndexSort = new Sort(new BinarySortField("dv", false));
+            using (IndexWriter w = new IndexWriter(dir, iwc1))
             {
                 AssertEquals(1, w.GetDocStats().MaxDoc);
             }
 
             // reopening with a different binary sort is rejected
-            IndexWriterConfig changed = NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", true)));
+            IndexWriterConfig changed = NewIndexWriterConfig();
+            changed.IndexSort = new Sort(new BinarySortField("dv", true));
             ExpectThrows(typeof(ArgumentException), () => new IndexWriter(dir, changed));
         }
     }
@@ -209,8 +215,8 @@ public class TestBinarySortField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(new Sort(new BinarySortField("dv", reverse, missingValue)));
-            iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 10, 30));
+            iwc.IndexSort = new Sort(new BinarySortField("dv", reverse, missingValue));
+            iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 10, 30);
             int numDocs = AtLeast(100);
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -255,9 +261,9 @@ public class TestBinarySortField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(new Sort(new BinarySortField("sort", reverse)));
-            iwc.SetParentField("parent");
-            iwc.SetMergePolicy(NewLogMergePolicy());
+            iwc.IndexSort = new Sort(new BinarySortField("sort", reverse));
+            iwc.ParentField = "parent";
+            iwc.MergePolicy = NewLogMergePolicy();
             int numBlocks = AtLeast(80);
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -346,8 +352,8 @@ public class TestBinarySortField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(new Sort(new BinarySortField("dv", reverse)));
-            iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 20, 50));
+            iwc.IndexSort = new Sort(new BinarySortField("dv", reverse));
+            iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 20, 50);
             int numDocs = AtLeast(200);
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -398,8 +404,8 @@ public class TestBinarySortField : LuceneTestCase
                 SortField numeric = new SortField("num", SortFieldType.Long, false);
                 Sort sort = binaryFirst ? new Sort(binary, numeric) : new Sort(numeric, binary);
                 IndexWriterConfig iwc = NewIndexWriterConfig();
-                iwc.SetIndexSort(sort);
-                iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 20, 50));
+                iwc.IndexSort = sort;
+                iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 20, 50);
                 int numDocs = AtLeast(200);
                 using (IndexWriter w = new IndexWriter(dir, iwc))
                 {
@@ -469,8 +475,8 @@ public class TestBinarySortField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.Instance); // keep the flush-sorted segments separate
-            iwc.SetIndexSort(new Sort(new BinarySortField("a", false), new BinarySortField("b", false)));
-            iwc.SetMaxBufferedDocs(25);
+            iwc.IndexSort = new Sort(new BinarySortField("a", false), new BinarySortField("b", false));
+            iwc.MaxBufferedDocs = 25;
             // keep the flush-sorted segments separate
             int numDocs = 300;
             using (IndexWriter w = new IndexWriter(dir, iwc))
@@ -535,9 +541,9 @@ public class TestBinarySortField : LuceneTestCase
         {
             Sort sort = new Sort(new FirstValueSortField("a", false), new BinarySortField("b", false), new SortField("n", SortFieldType.Long, false)); // numeric
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(sort);
-            iwc.SetMaxBufferedDocs(25);
-            iwc.SetMergePolicy(Random().NextBoolean() ? NoMergePolicy.Instance : NewLogMergePolicy());
+            iwc.IndexSort = sort;
+            iwc.MaxBufferedDocs = 25;
+            iwc.MergePolicy = Random().NextBoolean() ? NoMergePolicy.Instance : NewLogMergePolicy();
             int numDocs = AtLeast(300);
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -624,7 +630,7 @@ public class TestBinarySortField : LuceneTestCase
             IndexRandom(src1, sort, AtLeast(100));
             IndexRandom(src2, sort, AtLeast(100));
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(sort);
+            iwc.IndexSort = sort;
             using (IndexWriter w = new IndexWriter(dest, iwc))
             using (DirectoryReader r1 = DirectoryReader.Open(src1))
             using (DirectoryReader r2 = DirectoryReader.Open(src2))
@@ -748,9 +754,9 @@ public class TestBinarySortField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(new Sort(new FirstValueSortField("dv", reverse)));
-            iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 20, 50));
-            iwc.SetMergePolicy(NewLogMergePolicy());
+            iwc.IndexSort = new Sort(new FirstValueSortField("dv", reverse));
+            iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 20, 50);
+            iwc.MergePolicy = NewLogMergePolicy();
             int numDocs = AtLeast(200);
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -850,10 +856,10 @@ public class TestBinarySortField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(new Sort(new MinValueSortField("dv", reverse)));
+            iwc.IndexSort = new Sort(new MinValueSortField("dv", reverse));
             // force frequent flushes
-            iwc.SetMaxBufferedDocs(25);
-            iwc.SetMergePolicy(merge ? NewLogMergePolicy() : NoMergePolicy.Instance);
+            iwc.MaxBufferedDocs = 25;
+            iwc.MergePolicy = merge ? NewLogMergePolicy() : NoMergePolicy.Instance;
             int numDocs = 400;
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -1023,13 +1029,13 @@ public class TestBinarySortField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(new Sort(new BinarySortField("dv", reverse, missingValue)));
+            iwc.IndexSort = new Sort(new BinarySortField("dv", reverse, missingValue));
             if (Random().NextBoolean())
             {
-                iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 20, 80));
+                iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 20, 80);
             }
 
-            iwc.SetMergePolicy(NewLogMergePolicy());
+            iwc.MergePolicy = NewLogMergePolicy();
             int numDocs = AtLeast(500);
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
@@ -1070,8 +1076,8 @@ public class TestBinarySortField : LuceneTestCase
     private void IndexRandom(Directory dir, Sort sort, int numDocs)
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexSort(sort);
-        iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 20, 50));
+        iwc.IndexSort = sort;
+        iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 20, 50);
         using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             for (int i = 0; i < numDocs; i++)
@@ -1142,11 +1148,11 @@ public class TestBinarySortField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(new Sort(new BinarySortField("dv", reverse, missingValue)));
+            iwc.IndexSort = new Sort(new BinarySortField("dv", reverse, missingValue));
             if (multiSegment)
             {
-                iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 20, 50));
-                iwc.SetMergePolicy(NewLogMergePolicy());
+                iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 20, 50);
+                iwc.MergePolicy = NewLogMergePolicy();
             }
 
             using (IndexWriter w = new IndexWriter(dir, iwc))
@@ -1212,9 +1218,9 @@ public class TestBinarySortField : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetIndexSort(new Sort(sortField));
-            iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 20, 60));
-            iwc.SetMergePolicy(NewLogMergePolicy());
+            iwc.IndexSort = new Sort(sortField);
+            iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 20, 60);
+            iwc.MergePolicy = NewLogMergePolicy();
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < values.Count; i++)

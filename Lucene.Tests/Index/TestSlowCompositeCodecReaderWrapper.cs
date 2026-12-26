@@ -13,7 +13,7 @@ public class TestSlowCompositeCodecReaderWrapper : LuceneTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
+            IndexWriterConfig iwc = new IndexWriterConfig() { MergePolicy = NoMergePolicy.Instance };
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 w.AddDocument(VectorDoc(1));

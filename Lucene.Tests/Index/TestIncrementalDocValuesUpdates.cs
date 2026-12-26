@@ -17,7 +17,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
 {
     private IndexWriterConfig IncrementalConfig()
     {
-        return new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(TestUtil.NextInt(Random(), 1, 6));
+        return new IndexWriterConfig(new MockAnalyzer(Random())) { MaxDocValuesOverlays = TestUtil.NextInt(Random(), 1, 6) };
     }
 
     private static void AssertNumeric(IndexReader reader, string id, long expected)
@@ -36,7 +36,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     public virtual void TestDefaultBudgetHeavyStackingAndFolding()
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
-        IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(IndexWriterConfig.DefaultMaxDocValuesOverlays);
+        IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())) { MaxDocValuesOverlays = IndexWriterConfig.DefaultMaxDocValuesOverlays };
         using (Directory dir = NewDirectory())
         using (IndexWriter w = new IndexWriter(dir, conf))
         {
@@ -226,7 +226,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(0)))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { MaxDocValuesOverlays = 0 }))
             {
                 for (int i = 0; i < 10; i++)
                 {
@@ -270,7 +270,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     public virtual void TestFoldsToDenseOnFullCorpusUpdates()
     {
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(2)))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { MaxDocValuesOverlays = 2 }))
         {
             int numDocs = 40;
             for (int i = 0; i < numDocs; i++)
@@ -430,7 +430,8 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         RandomLongValues randomValues = RandomLongValues.Random(Random());
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig conf = IncrementalConfig().SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Long)));
+            IndexWriterConfig conf = IncrementalConfig();
+            conf.IndexSort = new Sort(new SortField("sortkey", SortFieldType.Long));
             using (IndexWriter w = new IndexWriter(dir, conf))
             {
                 int numDocs = AtLeast(40);
@@ -631,7 +632,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     {
         int numDocs = 10;
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.Instance)))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { MaxDocValuesOverlays = 1, MergePolicy = NoMergePolicy.Instance }))
         {
             for (int i = 0; i < numDocs; i++)
             {
@@ -692,7 +693,12 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         string softField = "__soft_deletes";
         int numDocs = 20;
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetSoftDeletesField(softField).SetMaxDocValuesOverlays(2).SetMergePolicy(NoMergePolicy.Instance)))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random()))
+        {
+            SoftDeletesField = softField,
+            MaxDocValuesOverlays = 2,
+            MergePolicy = NoMergePolicy.Instance
+        }))
         {
             for (int i = 0; i < numDocs; i++)
             {
@@ -734,7 +740,9 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         using (Directory dst = NewDirectory())
         {
             int numDocs = 10;
-            using (IndexWriter w = new IndexWriter(src, IncrementalConfig().SetMergePolicy(NoMergePolicy.Instance)))
+            IndexWriterConfig iwc = IncrementalConfig();
+            iwc.MergePolicy = NoMergePolicy.Instance;
+            using (IndexWriter w = new IndexWriter(src, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
@@ -754,7 +762,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                 AssertTrue("source segment should carry an overlay", HasOverlay(src));
             }
 
-            using (IndexWriter w = new IndexWriter(dst, new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.Instance)))
+            using (IndexWriter w = new IndexWriter(dst, new IndexWriterConfig(new MockAnalyzer(Random())) { MergePolicy = NoMergePolicy.Instance }))
             {
                 w.AddIndexes(src);
                 w.Commit();

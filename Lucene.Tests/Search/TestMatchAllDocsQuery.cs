@@ -18,7 +18,10 @@ public class TestMatchAllDocsQuery : LuceneTestCase
     public virtual void TestQuery()
     {
         Directory dir = NewDirectory();
-        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = 2;
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter iw = new IndexWriter(dir, iwc);
         AddDoc("one", iw);
         AddDoc("two", iw);
         AddDoc("three four", iw);
@@ -69,7 +72,10 @@ public class TestMatchAllDocsQuery : LuceneTestCase
     public virtual void TestEarlyTermination()
     {
         Directory dir = NewDirectory();
-        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = 2;
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter iw = new IndexWriter(dir, iwc);
         int numDocs = 500;
         for (int i = 0; i < numDocs; i++)
         {

@@ -372,7 +372,7 @@ public class TestIndexOptions : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetParentField("__parent");
+        iwc.ParentField = "__parent";
         IndexWriter w = new IndexWriter(dir, iwc);
         FieldType ft = new FieldType(TextField.TypeStored);
         ft.Freeze();

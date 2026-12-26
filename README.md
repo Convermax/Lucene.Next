@@ -42,7 +42,7 @@ using Lucene.Store;
 using MMapDirectory directory = new(new DirectoryInfo("index"));
 StandardAnalyzer analyzer = new();
 
-using (IndexWriter writer = new(directory, new IndexWriterConfig(analyzer).SetOpenMode(OpenMode.Create)))
+using (IndexWriter writer = new(directory, new IndexWriterConfig(analyzer) { OpenMode = OpenMode.Create }))
 {
     Add("Trail running shoes", 89, [0.9f, 0.1f, 0.2f]);
     Add("Road running shoes, light", 129, [0.8f, 0.2f, 0.1f]);

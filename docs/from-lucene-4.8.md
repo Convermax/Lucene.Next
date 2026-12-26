@@ -41,7 +41,7 @@ For programs that move here from Lucene.Net 4.8. What does not compile is easily
 | --- | --- |
 | Fields of one name may differ between documents | They have to agree on index options, norms and the type of doc values, or the writer refuses the document |
 | `StandardAnalyzer` leaves out English stop words | It leaves out none unless they are passed |
-| `SortingMergePolicy`, `SortingAtomicReader` | `IndexWriterConfig.SetIndexSort`. The field needs the same type of doc values in every document |
+| `SortingMergePolicy`, `SortingAtomicReader` | `IndexWriterConfig.IndexSort`. The field needs the same type of doc values in every document |
 
 ## Checking a move
 

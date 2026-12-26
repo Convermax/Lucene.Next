@@ -22,7 +22,7 @@ public abstract class TestByteBuffersDirectoryBase : BaseDirectoryTestCase
     public virtual void TestBuildIndex()
     {
         using (Directory dir = GetDirectory(null))
-        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create)))
+        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { OpenMode = OpenMode.Create }))
         {
             int docs = RandomizedTest.RandomIntBetween(0, 10);
             for (int i = docs; i > 0; i--)

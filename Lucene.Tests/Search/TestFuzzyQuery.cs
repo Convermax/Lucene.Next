@@ -30,7 +30,9 @@ public class TestFuzzyQuery : LuceneTestCase
     public virtual void TestFuzziness()
     {
         Directory directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewMergePolicy(Random(), false)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewMergePolicy(Random(), false);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         AddDoc("aaaaa", writer);
         AddDoc("aaaab", writer);
         AddDoc("aaabb", writer);

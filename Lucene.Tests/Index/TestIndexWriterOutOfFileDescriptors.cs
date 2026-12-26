@@ -38,7 +38,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 {
                     // Do this ourselves instead of relying on LTC so
                     // we see incrementing messageID:
-                    iwc.SetInfoStream(new PrintStreamInfoStream(JavaSystem.Out));
+                    iwc.InfoStream = new PrintStreamInfoStream(JavaSystem.Out);
                 }
 
                 MergeScheduler ms = iwc.MergeScheduler;

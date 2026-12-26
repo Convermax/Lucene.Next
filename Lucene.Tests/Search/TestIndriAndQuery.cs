@@ -21,7 +21,10 @@ public class TestIndriAndQuery : LuceneTestCase
     {
         base.SetUp();
         index = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), index, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, true, MockTokenFilter.EnglishStopset)).SetSimilarity(sim).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, true, MockTokenFilter.EnglishStopset));
+        iwc.Similarity = sim;
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), index, iwc);
         // Query is "President Washington"
         {
             Document d1 = new Document();

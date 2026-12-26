@@ -55,7 +55,7 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
         StreamWriter infoPrintStream = new StreamWriter(infoBytes, Encoding.UTF8);
         infoPrintStream.AutoFlush = true;
         PrintStreamInfoStream printStreamInfoStream = new PrintStreamInfoStream(infoPrintStream);
-        c.SetInfoStream(printStreamInfoStream);
+        c.InfoStream = printStreamInfoStream;
         writer = new IndexWriter(dir, c);
         Document doc = new Document();
         doc.Add(NewField("distinctiveFieldName", "aaa ", storedTextType));
@@ -76,7 +76,7 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
         StreamWriter infoPrintStream = new StreamWriter(infoBytes, Encoding.UTF8);
         infoPrintStream.AutoFlush = true;
         PrintStreamInfoStream printStreamInfoStream = new PrintStreamInfoStream(infoPrintStream);
-        c.SetInfoStream(printStreamInfoStream);
+        c.InfoStream = printStreamInfoStream;
         writer = new IndexWriter(dir, c);
         Document doc = new Document();
         doc.Add(NewField("boringFieldName", "aaa ", storedTextType));

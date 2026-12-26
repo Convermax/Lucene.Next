@@ -434,8 +434,8 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     private static IndexWriter Writer(Directory dir, KnnVectorsFormat format, bool compound)
     {
         IndexWriterConfig iwc = new IndexWriterConfig();
-        iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format));
-        iwc.SetUseCompoundFile(compound);
+        iwc.Codec = TestUtil.AlwaysKnnVectorsFormat(format);
+        iwc.UseCompoundFile = compound;
         return new IndexWriter(dir, iwc);
     }
 

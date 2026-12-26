@@ -216,7 +216,9 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     {
         Directory dir = NewDirectory();
         // Test can deadlock if we use SMS:
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergeScheduler = new ConcurrentMergeScheduler();
+        IndexWriter writer = new IndexWriter(dir, iwc);
         writer.AddDocument(new Document());
         writer.Commit();
         CountDownLatch awaitEnterWarm = new CountDownLatch(1);
@@ -368,7 +370,9 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     public virtual void TestReferenceDecrementIllegally()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergeScheduler = new ConcurrentMergeScheduler();
+        IndexWriter writer = new IndexWriter(dir, iwc);
         SearcherManager sm = new SearcherManager(writer, false, false, new SearcherFactory());
         writer.AddDocument(new Document());
         writer.Commit();
@@ -892,7 +896,9 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     public virtual void TestStepWiseCommitRefresh()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.Instance));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.IndexDeletionPolicy = NoDeletionPolicy.Instance;
+        IndexWriter w = new IndexWriter(dir, iwc);
         int docId = 0;
         // create initial commit
         for (int i = 0; i < 20; i++)

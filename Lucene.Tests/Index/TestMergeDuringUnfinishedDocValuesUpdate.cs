@@ -20,7 +20,13 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
         // flight. BD trace reports each applied packet; "done inner apply del packet" is that point.
         InfoStream pauseLateAfterApply = new AnonymousInfoStream(held, release);
         MergePolicy mergeFirstTwoOnRequest = new AnonymousFilterMergePolicy();
-        IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(mergeFirstTwoOnRequest).SetMergeScheduler(new SerialMergeScheduler()).SetInfoStream(pauseLateAfterApply);
+        IndexWriterConfig iwc = new IndexWriterConfig()
+        {
+            Codec = TestUtil.GetDefaultCodec(),
+            MergePolicy = mergeFirstTwoOnRequest,
+            MergeScheduler = new SerialMergeScheduler(),
+            InfoStream = pauseLateAfterApply
+        };
         using (Directory dir = new ByteBuffersDirectory())
         using (IndexWriter w = new IndexWriter(dir, iwc))
         {

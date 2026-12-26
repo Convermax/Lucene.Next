@@ -18,19 +18,19 @@ public class Test4GBStoredFields : LuceneTestCase
         MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), new MMapDirectory(CreateTempDir("4GBStoredFields")));
         dir.SetThrottling(MockDirectoryWrapper.Throttling.Never);
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
-        iwc.SetRAMBufferSizeMB(256.0);
-        iwc.SetMergeScheduler(new ConcurrentMergeScheduler());
-        iwc.SetMergePolicy(NewLogMergePolicy(10));
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
+        iwc.RAMBufferSizeMB = 256.0;
+        iwc.MergeScheduler = new ConcurrentMergeScheduler();
+        iwc.MergePolicy = NewLogMergePolicy(10);
         iwc.Codec.CompoundFormat.ShouldUseCompoundFile = false;
-        iwc.SetOpenMode(OpenMode.Create);
+        iwc.OpenMode = OpenMode.Create;
         // TODO: we disable "Compressing" since it likes to pick very extreme values which will be too
         // slow for this test.
         // maybe we should factor out crazy cases to ExtremeCompressing? then annotations can handle
         // this stuff...
         if (Random().NextBoolean())
         {
-            iwc.SetCodec(CompressingCodec.ReasonableInstance(Random()));
+            iwc.Codec = CompressingCodec.ReasonableInstance(Random());
         }
 
         IndexWriter w = new IndexWriter(dir, iwc);

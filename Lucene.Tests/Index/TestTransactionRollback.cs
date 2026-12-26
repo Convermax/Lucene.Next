@@ -34,7 +34,10 @@ public class TestTransactionRollback : LuceneTestCase
             throw new Exception("Couldn't find commit point " + id);
         }
 
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new RollbackDeletionPolicy(id)).SetIndexCommit(last));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.IndexDeletionPolicy = new RollbackDeletionPolicy(id);
+        iwc.IndexCommit = last;
+        IndexWriter w = new IndexWriter(dir, iwc);
         Dictionary<string, string> data = new Dictionary<string, string>();
         data.Put("index", "Rolled back to 1-" + id);
         w.SetLiveCommitData(data.GetEntrySet());
@@ -85,7 +88,9 @@ public class TestTransactionRollback : LuceneTestCase
         dir = NewDirectory();
         // Build index, of records 1 to 100, committing after each batch of 10
         IndexDeletionPolicy sdp = new KeepAllDeletionPolicy();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(sdp));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.IndexDeletionPolicy = sdp;
+        IndexWriter w = new IndexWriter(dir, iwc);
         for (int currentRecordId = 1; currentRecordId <= 100; currentRecordId++)
         {
             Document doc = new Document();
@@ -162,7 +167,9 @@ public class TestTransactionRollback : LuceneTestCase
         {
             // Unless you specify a prior commit point, rollback
             // should not work:
-            new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new DeleteLastCommitPolicy())).Dispose();
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.IndexDeletionPolicy = new DeleteLastCommitPolicy();
+            new IndexWriter(dir, iwc).Dispose();
             IndexReader r = DirectoryReader.Open(dir);
             AssertEquals(100, r.NumDocs);
             r.Dispose();

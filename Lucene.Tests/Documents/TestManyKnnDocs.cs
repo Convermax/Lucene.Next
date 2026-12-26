@@ -37,13 +37,13 @@ public class TestManyKnnDocs : LuceneTestCase
     public virtual void TestLargeSegment()
     {
         IndexWriterConfig iwc = new IndexWriterConfig();
-        iwc.SetCodec(new ConfigurableMCodec(128)); // Make sure to use the ConfigurableMCodec instead of a random one
+        iwc.Codec = new ConfigurableMCodec(128); // Make sure to use the ConfigurableMCodec instead of a random one
         // Use a 64MB buffer to create larger initial segments
-        iwc.SetRAMBufferSizeMB(64);
+        iwc.RAMBufferSizeMB = 64;
         TieredMergePolicy mp = new TieredMergePolicy();
         // only merge once at the end when we ask
-        mp.SetSegmentsPerTier(256);
-        iwc.SetMergePolicy(mp);
+        mp.SegmentsPerTier = 256;
+        iwc.MergePolicy = mp;
         string fieldName = "field";
         VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.DotProduct;
         using (Directory dir = FSDirectory.Open(CreateTempDir("ManyKnnVectorDocs")))

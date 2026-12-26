@@ -391,8 +391,10 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         V queryVector = GetRandomVector(dim);
         float resultSimilarity = GetSimilarity(vectors, queryVector, targetVisited);
         Query filter = IntField.NewSetQuery(idField, GetFiltered(numFiltered));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DefaultMaxConn, DefaultBeamWidth, 0));
         using (Directory indexStore = GetIndexStore(vectors))
-        using (IndexWriter w = new IndexWriter(indexStore, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DefaultMaxConn, DefaultBeamWidth, 0)))))
+        using (IndexWriter w = new IndexWriter(indexStore, iwc))
         {
             // Force merge because smaller segments have few filtered docs and often fall back to exact
             // search, making this test flaky
@@ -497,7 +499,9 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
     internal Directory GetIndexStore(params V[] vectors)
     {
         Directory dir = NewDirectory();
-        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DefaultMaxConn, DefaultBeamWidth, 0)))))
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DefaultMaxConn, DefaultBeamWidth, 0));
+        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc))
         {
             for (int i = 0; i < vectors.Length; ++i)
             {
@@ -515,7 +519,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
     internal Directory GetStableIndexStore(params V[] vectors)
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        IndexWriterConfig iwc = new IndexWriterConfig() { Codec = TestUtil.GetDefaultCodec() };
         using (IndexWriter writer = new IndexWriter(dir, iwc))
         {
             for (int i = 0; i < vectors.Length; ++i)

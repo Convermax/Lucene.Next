@@ -134,7 +134,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     public virtual void TestMergeOfRenumberedCodecReaders()
     {
         ScalarEncoding encoding = RandomAsymmetricEncoding();
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, AlwaysGraph))).SetUseCompoundFile(false);
+        IndexWriterConfig config = new IndexWriterConfig() { Codec = TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, AlwaysGraph)), UseCompoundFile = false };
         config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         using (Directory source = NewDirectory())
         using (Directory target = NewDirectory())
@@ -162,7 +162,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             }
 
             using (DirectoryReader reader = DirectoryReader.Open(source))
-            using (IndexWriter writer = new IndexWriter(target, new IndexWriterConfig().SetCodec(config.Codec).SetUseCompoundFile(false)))
+            using (IndexWriter writer = new IndexWriter(target, new IndexWriterConfig() { Codec = config.Codec, UseCompoundFile = false }))
             {
                 IList<CodecReader> readers = new List<CodecReader>();
                 foreach (LeafReaderContext context in reader.Leaves)
@@ -369,7 +369,12 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     /// </summary>
     private void AssertMergeFailsWithoutLeftovers(Directory dir, ScalarEncoding encoding, bool singleField)
     {
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, AlwaysGraph))).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false);
+        IndexWriterConfig config = new IndexWriterConfig()
+        {
+            Codec = TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, AlwaysGraph)),
+            MergeScheduler = new SerialMergeScheduler(),
+            UseCompoundFile = false
+        };
         config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         IndexWriter writer = new IndexWriter(dir, config);
         try
@@ -469,7 +474,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         float[][] vectors = RandomVectors(2 * docsPerSegment, similarity);
         using (ReadCountingDirectory dir = new ReadCountingDirectory(NewDirectory()))
         {
-            IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(format)) /* keep the raw vector file a file of its own rather than a region of a .cfs */ .SetUseCompoundFile(false);
+            IndexWriterConfig config = new IndexWriterConfig() { Codec = TestUtil.AlwaysKnnVectorsFormat(format), /* keep the raw vector file a file of its own rather than a region of a .cfs */ UseCompoundFile = false };
             config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
             using (IndexWriter writer = new IndexWriter(dir, config))
             {

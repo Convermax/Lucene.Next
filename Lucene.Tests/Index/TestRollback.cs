@@ -21,7 +21,10 @@ public class TestRollback : LuceneTestCase
 
         rw.Dispose();
         // If buffer size is small enough to cause a flush, errors ensue...
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetOpenMode(OpenMode.Append));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        iwc.OpenMode = OpenMode.Append;
+        IndexWriter w = new IndexWriter(dir, iwc);
         for (int i = 0; i < 3; i++)
         {
             Document doc = new Document();

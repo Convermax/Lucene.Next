@@ -128,7 +128,12 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             }
 
             MockDirectoryWrapper dir = NewMockDirectory();
-            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.MaxBufferedDocs = 2;
+            iwc.MergeScheduler = new ConcurrentMergeScheduler();
+            iwc.MergePolicy = NewLogMergePolicy(4);
+            iwc.CommitOnClose = false;
+            IndexWriter writer = new IndexWriter(dir, iwc);
             ((ConcurrentMergeScheduler)writer.Config.MergeScheduler).SetSuppressExceptions();
             dir.SetMaxSizeInBytes(4 * 1024 + 20 * iter);
             CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
@@ -187,7 +192,12 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             using (Directory dir = NewDirectory())
             {
                 IndexerThread[] threads = new IndexerThread[NUM_THREADS];
-                using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false)))
+                IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+                iwc.MaxBufferedDocs = 10;
+                iwc.MergeScheduler = new ConcurrentMergeScheduler();
+                iwc.MergePolicy = NewLogMergePolicy(4);
+                iwc.CommitOnClose = false;
+                using (IndexWriter writer = new IndexWriter(dir, iwc))
                 {
                     ((ConcurrentMergeScheduler)writer.Config.MergeScheduler).SetSuppressExceptions();
                     CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
@@ -264,7 +274,12 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             }
 
             MockDirectoryWrapper dir = NewMockDirectory();
-            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.MaxBufferedDocs = 2;
+            iwc.MergeScheduler = new ConcurrentMergeScheduler();
+            iwc.MergePolicy = NewLogMergePolicy(4);
+            iwc.CommitOnClose = false;
+            IndexWriter writer = new IndexWriter(dir, iwc);
             ((ConcurrentMergeScheduler)writer.Config.MergeScheduler).SetSuppressExceptions();
             CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
             IndexerThread[] threads = new IndexerThread[NUM_THREADS];
@@ -337,10 +352,13 @@ public class TestIndexWriterWithThreads : LuceneTestCase
     public virtual void _testSingleThreadFailure(MockDirectoryWrapper.Failure failure)
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetCommitOnClose(false);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        iwc.MergeScheduler = new ConcurrentMergeScheduler();
+        iwc.CommitOnClose = false;
         if (iwc.MergeScheduler is ConcurrentMergeScheduler)
         {
-            iwc.SetMergeScheduler(new AnonymousSuppressingConcurrentMergeScheduler());
+            iwc.MergeScheduler = new AnonymousSuppressingConcurrentMergeScheduler();
         }
 
         IndexWriter writer = new IndexWriter(dir, iwc);
@@ -709,8 +727,11 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
     public virtual void StressUpdateSingleDocWithThreads(bool useSoftDeletes, bool forceMerge)
     {
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MaxBufferedDocs = -1;
+        iwc.RAMBufferSizeMB = 0.00001;
         using (Directory dir = NewDirectory())
-        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(0.00001), useSoftDeletes))
+        using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc, useSoftDeletes))
         {
             int numThreads = TestNightly ? 3 + Random().NextInt(3) : 3;
             ThreadWrapper[] threads = new ThreadWrapper[numThreads];

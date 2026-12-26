@@ -96,11 +96,19 @@ public class TestTransactions : LuceneTestCase
 
         public override void DoWork()
         {
-            IndexWriter writer1 = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(3).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(2)));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.MaxBufferedDocs = 3;
+            iwc.MergeScheduler = new ConcurrentMergeScheduler();
+            iwc.MergePolicy = NewLogMergePolicy(2);
+            IndexWriter writer1 = new IndexWriter(dir1, iwc);
             ((ConcurrentMergeScheduler)writer1.Config.MergeScheduler).SetSuppressExceptions();
             // Intentionally use different params so flush/merge
             // happen @ different times
-            IndexWriter writer2 = new IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(3)));
+            IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc1.MaxBufferedDocs = 2;
+            iwc1.MergeScheduler = new ConcurrentMergeScheduler();
+            iwc1.MergePolicy = NewLogMergePolicy(3);
+            IndexWriter writer2 = new IndexWriter(dir2, iwc1);
             ((ConcurrentMergeScheduler)writer2.Config.MergeScheduler).SetSuppressExceptions();
             Update(writer1);
             Update(writer2);

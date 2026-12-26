@@ -12,7 +12,7 @@ public class TestIndexManyDocuments : LuceneTestCase
     {
         Directory dir = NewFSDirectory(CreateTempDir());
         IndexWriterConfig iwc = new IndexWriterConfig();
-        iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 2000));
+        iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 100, 2000);
         int numDocs = AtLeast(10000);
         IndexWriter w = new IndexWriter(dir, iwc);
         AtomicInt32 count = new AtomicInt32();

@@ -246,7 +246,8 @@ public class TestParallelLeafReader : LuceneTestCase
     private Directory GetDir1(Random random)
     {
         Directory dir1 = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new LogDocMergePolicy());
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        conf.MergePolicy = new LogDocMergePolicy();
         IndexWriter w1 = new IndexWriter(dir1, conf);
         Document d1 = new Document();
         d1.Add(NewTextField("f1", "v1", Field.Store.Yes));
@@ -264,7 +265,8 @@ public class TestParallelLeafReader : LuceneTestCase
     private Directory GetDir2(Random random)
     {
         Directory dir2 = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new LogDocMergePolicy());
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        conf.MergePolicy = new LogDocMergePolicy();
         IndexWriter w2 = new IndexWriter(dir2, conf);
         Document d3 = new Document();
         d3.Add(NewTextField("f3", "v1", Field.Store.Yes));
@@ -284,7 +286,7 @@ public class TestParallelLeafReader : LuceneTestCase
     {
         Directory dir1 = NewDirectory();
         IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc1.SetIndexSort(new Sort(new SortField("foo", SortFieldType.Int)));
+        iwc1.IndexSort = new Sort(new SortField("foo", SortFieldType.Int));
         IndexWriter w1 = new IndexWriter(dir1, iwc1);
         w1.AddDocument(new Document());
         w1.Commit();
@@ -294,7 +296,7 @@ public class TestParallelLeafReader : LuceneTestCase
         IndexReader r1 = DirectoryReader.Open(dir1);
         Directory dir2 = NewDirectory();
         IndexWriterConfig iwc2 = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc2.SetIndexSort(new Sort(new SortField("bar", SortFieldType.Int)));
+        iwc2.IndexSort = new Sort(new SortField("bar", SortFieldType.Int));
         IndexWriter w2 = new IndexWriter(dir2, iwc2);
         w2.AddDocument(new Document());
         w2.Commit();
@@ -315,7 +317,7 @@ public class TestParallelLeafReader : LuceneTestCase
     {
         Directory dir1 = NewDirectory();
         IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc1.SetIndexSort(new Sort(new SortField("foo", SortFieldType.Int)));
+        iwc1.IndexSort = new Sort(new SortField("foo", SortFieldType.Int));
         IndexWriter w1 = new IndexWriter(dir1, iwc1);
         w1.AddDocument(new Document());
         w1.Commit();

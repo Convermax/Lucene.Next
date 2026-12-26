@@ -32,15 +32,15 @@ public class TestSwappedIndexFiles : LuceneTestCase
     {
         Random random = new Random(seed);
         IndexWriterConfig conf = NewIndexWriterConfig(random, new MockAnalyzer(random));
-        conf.SetCodec(TestUtil.GetDefaultCodec());
+        conf.Codec = TestUtil.GetDefaultCodec();
         if (useCFS == false)
         {
-            conf.SetUseCompoundFile(false);
+            conf.UseCompoundFile = false;
             conf.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         }
         else
         {
-            conf.SetUseCompoundFile(true);
+            conf.UseCompoundFile = true;
             conf.Codec.CompoundFormat.ShouldUseCompoundFile = true;
         }
 

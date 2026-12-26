@@ -148,7 +148,9 @@ public class TestConstantScoreScorer : LuceneTestCase
         internal TestConstantScoreScorerIndex()
         {
             directory = NewDirectory();
-            writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.MergePolicy = NewLogMergePolicy();
+            writer = new RandomIndexWriter(Random(), directory, iwc);
             writer.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
             foreach (string VALUE in values)
             {
@@ -349,7 +351,10 @@ public class TestConstantScoreScorer : LuceneTestCase
     {
         Analyzer analyzer = new MockAnalyzer(Random());
         Directory dir = NewDirectory();
-        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = 2;
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter iw = new IndexWriter(dir, iwc);
         int numDocs = 50;
         for (int i = 0; i < numDocs; i++)
         {

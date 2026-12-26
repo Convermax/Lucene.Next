@@ -23,7 +23,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
 
     public virtual void TestSkipperAllEqualValue()
     {
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec());
+        IndexWriterConfig config = new IndexWriterConfig() { Codec = GetCodec() };
         using (Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {
@@ -54,9 +54,9 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
     // break on different value
     public virtual void TestSkipperFewValuesSorted()
     {
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec());
+        IndexWriterConfig config = new IndexWriterConfig() { Codec = GetCodec() };
         bool reverse = Random().NextBoolean();
-        config.SetIndexSort(new Sort(new SortField("dv", SortFieldType.Long, reverse)));
+        config.IndexSort = new Sort(new SortField("dv", SortFieldType.Long, reverse));
         using (Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {
@@ -184,8 +184,8 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
     /// </summary>
     private void DoTestValuesFromSkipper(SortField sortField, LongFunction<Field> fieldFactory, ValuesSupplier valuesSupplier)
     {
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec());
-        config.SetIndexSort(new Sort(sortField));
+        IndexWriterConfig config = new IndexWriterConfig() { Codec = GetCodec() };
+        config.IndexSort = new Sort(sortField);
         using (Directory directory = NewDirectory())
         using (IndexWriter writer = new IndexWriter(directory, config))
         {
@@ -278,7 +278,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
 
     public virtual void TestValuesNotFromSkipperWhenIntervalHoldsMultipleValues()
     {
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec());
+        IndexWriterConfig config = new IndexWriterConfig() { Codec = GetCodec() };
         using (Directory directory = NewDirectory())
         using (IndexWriter writer = new IndexWriter(directory, config))
         {
@@ -307,8 +307,8 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
     // break on empty doc values
     public virtual void TestSkipperAllEqualValueWithGaps()
     {
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec());
-        config.SetIndexSort(new Sort(new SortField("sort", SortFieldType.Long, false)));
+        IndexWriterConfig config = new IndexWriterConfig() { Codec = GetCodec() };
+        config.IndexSort = new Sort(new SortField("sort", SortFieldType.Long, false));
         using (Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {
@@ -356,8 +356,8 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
     // break on multi-values
     public virtual void TestSkipperAllEqualValueWithMultiValues()
     {
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec());
-        config.SetIndexSort(new Sort(new SortField("sort", SortFieldType.Long, false)));
+        IndexWriterConfig config = new IndexWriterConfig() { Codec = GetCodec() };
+        config.IndexSort = new Sort(new SortField("sort", SortFieldType.Long, false));
         using (Directory directory = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, config))
         {

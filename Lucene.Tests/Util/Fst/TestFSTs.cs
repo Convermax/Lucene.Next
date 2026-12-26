@@ -309,7 +309,9 @@ public class TestFSTs : LuceneTestCase
         int numDocs = TestNightly ? AtLeast(1000) : AtLeast(50);
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(Tests.Util.TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
-        IndexWriterConfig conf = NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(64);
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        conf.MaxBufferedDocs = -1;
+        conf.RAMBufferSizeMB = 64;
         FileSystemInfo tempDir = CreateTempDir("fstlines");
         Directory dir = NewFSDirectory(tempDir);
         IndexWriter writer = new IndexWriter(dir, conf);
@@ -893,7 +895,9 @@ public class TestFSTs : LuceneTestCase
                 JavaSystem.Out.Println("TEST: cycle=" + cycle);
             }
 
-            RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.OpenMode = OpenMode.Create;
+            RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
             Document doc = new Document();
             Field idField = NewStringField("id", "", Field.Store.No);
             doc.Add(idField);
@@ -1054,7 +1058,9 @@ public class TestFSTs : LuceneTestCase
     public virtual void TestRandomTermLookup()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.OpenMode = OpenMode.Create;
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         Field f = NewStringField("field", "", Field.Store.No);
         doc.Add(f);

@@ -117,7 +117,11 @@ public class TestBaseRangeFilter : LuceneTestCase
         doc.Add(randDVField);
         doc.Add(bodyField);
         doc.Add(bodyDVField);
-        RandomIndexWriter writer = new RandomIndexWriter(random, index.index, NewIndexWriterConfig(random, new MockAnalyzer(random)).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(TestUtil.NextInt(random, 50, 1000)).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(random, new MockAnalyzer(random));
+        iwc.OpenMode = OpenMode.Create;
+        iwc.MaxBufferedDocs = TestUtil.NextInt(random, 50, 1000);
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(random, index.index, iwc);
         TestUtil.ReduceOpenFiles(writer.w);
         while (true)
         {

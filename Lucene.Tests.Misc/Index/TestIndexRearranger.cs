@@ -128,7 +128,12 @@ public class TestIndexRearranger : LuceneTestCase
 
     private static IndexWriterConfig GetIndexWriterConfig()
     {
-        return new IndexWriterConfig(null).SetOpenMode(OpenMode.Create).SetMergePolicy(NoMergePolicy.Instance).SetIndexSort(new Sort(new SortField("ord", SortFieldType.Int)));
+        return new IndexWriterConfig(null)
+        {
+            OpenMode = OpenMode.Create,
+            MergePolicy = NoMergePolicy.Instance,
+            IndexSort = new Sort(new SortField("ord", SortFieldType.Int))
+        };
     }
 
     private static void CreateIndex(Directory dir)

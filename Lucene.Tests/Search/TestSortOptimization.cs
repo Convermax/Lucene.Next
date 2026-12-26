@@ -25,7 +25,7 @@ public class TestSortOptimization : LuceneTestCase
     private void TestLongSortOptimization(Func<string, int, IList<IIndexableField>> fieldsBuilder)
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        IndexWriterConfig config = new IndexWriterConfig() { Codec = TestUtil.GetDefaultCodec() };
         IndexWriter writer = new IndexWriter(dir, config);
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; ++i)
@@ -152,7 +152,7 @@ public class TestSortOptimization : LuceneTestCase
     private void TestSortOptimizationWithMissingValues(Func<string, int, IList<IIndexableField>> fieldsBuilder)
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        IndexWriterConfig config = new IndexWriterConfig() { Codec = TestUtil.GetDefaultCodec() };
         IndexWriter writer = new IndexWriter(dir, config);
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; ++i)
@@ -266,7 +266,7 @@ public class TestSortOptimization : LuceneTestCase
     private void TestNumericDocValuesOptimizationWithMissingValues(Func<string, int, IList<IIndexableField>> fieldsBuilder)
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        IndexWriterConfig config = new IndexWriterConfig() { Codec = TestUtil.GetDefaultCodec() };
         IndexWriter writer = new IndexWriter(dir, config);
         int numDocs = AtLeast(10000);
         int missValuesNumDocs = numDocs / 2;
@@ -348,7 +348,7 @@ public class TestSortOptimization : LuceneTestCase
     private void TestSortOptimizationEqualValues(Func<string, int, IList<IIndexableField>> fieldsBuilder)
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        IndexWriterConfig config = new IndexWriterConfig() { Codec = TestUtil.GetDefaultCodec() };
         IndexWriter writer = new IndexWriter(dir, config);
         int numDocs = AtLeast(TestNightly ? 50000 : 10000);
         for (int i = 1; i <= numDocs; ++i)
@@ -493,7 +493,7 @@ public class TestSortOptimization : LuceneTestCase
         for (int i = 0; i < numIndices; i++)
         {
             dirs[i] = NewDirectory();
-            IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+            IndexWriterConfig config = new IndexWriterConfig() { Codec = TestUtil.GetDefaultCodec() };
             using (IndexWriter writer = new IndexWriter(dirs[i], config))
             {
                 for (int docID = 0; docID < numDocsInIndex; docID++)
@@ -1014,7 +1014,7 @@ public class TestSortOptimization : LuceneTestCase
     private void TestPrunesOnSegmentEntry(Codec codec, int blockSize, Func<string, int, IList<IIndexableField>> fieldsBuilder)
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig config = new IndexWriterConfig().SetCodec(codec).SetMergePolicy(NoMergePolicy.Instance);
+        IndexWriterConfig config = new IndexWriterConfig() { Codec = codec, MergePolicy = NoMergePolicy.Instance };
         IndexWriter writer = new IndexWriter(dir, config);
         int numHits = 5;
         int docsInFirstSegment = numHits * 2;
@@ -1118,7 +1118,7 @@ public class TestSortOptimization : LuceneTestCase
     private void TestStringSortOptimizationWithMissingValues(Func<string, BytesRef, IIndexableField> fieldsBuilder)
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig() { MergePolicy = NewLogMergePolicy() });
         // Larger number of documents as some of them are missing values and we still want
         // to have multiple skipper blocks of 4096 entries.
         int numDocs = AtLeast(30000);
@@ -1170,7 +1170,7 @@ public class TestSortOptimization : LuceneTestCase
     {
         Directory dir = NewDirectory();
         // Use NoMergePolicy to ensure we have deterministic segment geometry
-        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance));
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig() { MergePolicy = NoMergePolicy.Instance });
         // First segment: a small number of docs with the keyword field, enough to fill the top-N queue.
         int docsWithField = 20;
         for (int i = 0; i < docsWithField; i++)

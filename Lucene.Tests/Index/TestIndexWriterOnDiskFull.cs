@@ -290,7 +290,9 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
                 // Make a new dir that will enforce disk usage:
                 MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(startDir));
-                IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMergePolicy(NewLogMergePolicy());
+                IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+                iwc.OpenMode = OpenMode.Append;
+                iwc.MergePolicy = NewLogMergePolicy();
                 iwc.Codec.CompoundFormat.ShouldUseCompoundFile = false;
                 writer = new IndexWriter(dir, iwc);
                 Exception err = null;
@@ -438,7 +440,10 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     {
                         dir.SetRandomIOExceptionRateOnOpen(0.0);
                         writer.Rollback();
-                        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMergePolicy(NewLogMergePolicy()));
+                        IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+                        iwc1.OpenMode = OpenMode.Append;
+                        iwc1.MergePolicy = NewLogMergePolicy();
+                        writer = new IndexWriter(dir, iwc1);
                         writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
                     }
 
@@ -585,7 +590,11 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         // MockAnalyzer(random)).setReaderPooling(true));
         LogDocMergePolicy mp = new LogDocMergePolicy();
         mp.MergeFactor = 2;
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetReaderPooling(true).SetMergePolicy(new AnonymousFilterMergePolicy(mp)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergeScheduler = new SerialMergeScheduler();
+        iwc.ReaderPooling = true;
+        iwc.MergePolicy = new AnonymousFilterMergePolicy(mp);
+        IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(NewTextField("f", "doctor who", Field.Store.No));
         w.AddDocument(doc);
@@ -629,7 +638,11 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
     public virtual void TestImmediateDiskFull()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetCommitOnClose(false));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        iwc.MergeScheduler = new ConcurrentMergeScheduler();
+        iwc.CommitOnClose = false;
+        IndexWriter writer = new IndexWriter(dir, iwc);
         // empty commit, to not create confusing situation with first commit
         writer.Commit();
         dir.SetMaxSizeInBytes(Math.Max(1, dir.SizeInBytes()));

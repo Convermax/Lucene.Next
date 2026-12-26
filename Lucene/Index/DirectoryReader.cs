@@ -279,7 +279,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// resources (RAM, file descriptors, CPU time) will be consumed.
     /// </para>
     /// <para>
-    /// For lower latency on reopening a reader, you should call <see cref="IndexWriterConfig.SetMergedSegmentWarmer"/> to pre-warm a newly merged segment before it's
+    /// For lower latency on reopening a reader, you should call <see cref="IndexWriterConfig.MergedSegmentWarmer"/> to pre-warm a newly merged segment before it's
     /// committed to the index. This is important for minimizing index-to-search delay after a large
     /// merge.
     /// </para>
@@ -326,7 +326,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// resources (RAM, file descriptors, CPU time) will be consumed.
     /// </para>
     /// <para>
-    /// For lower latency on reopening a reader, you should call <see cref="IndexWriterConfig.SetMergedSegmentWarmer"/> to pre-warm a newly merged segment before it's
+    /// For lower latency on reopening a reader, you should call <see cref="IndexWriterConfig.MergedSegmentWarmer"/> to pre-warm a newly merged segment before it's
     /// committed to the index. This is important for minimizing index-to-search delay after a large
     /// merge.
     /// </para>

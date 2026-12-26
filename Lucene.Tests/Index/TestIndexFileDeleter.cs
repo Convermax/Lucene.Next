@@ -15,7 +15,11 @@ public class TestIndexFileDeleter : LuceneTestCase
     {
         Directory dir = NewDirectory();
         MergePolicy mergePolicy = NewLogMergePolicy(10);
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(mergePolicy).SetUseCompoundFile(true));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 10;
+        iwc.MergePolicy = mergePolicy;
+        iwc.UseCompoundFile = true;
+        IndexWriter writer = new IndexWriter(dir, iwc);
         // This test expects all of its segments to be in CFS
         writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = true;
         writer.Config.Codec.CompoundFormat.MaxCFSSegmentSizeMB = double.PositiveInfinity;
@@ -26,7 +30,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         }
 
         writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
-        writer.Config.SetUseCompoundFile(false);
+        writer.Config.UseCompoundFile = false;
         for (; i < 45; i++)
         {
             AddDoc(writer, i);
@@ -34,7 +38,9 @@ public class TestIndexFileDeleter : LuceneTestCase
 
         writer.Dispose();
         // Delete one doc so we get a .del file:
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance).SetUseCompoundFile(true));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
+        iwc1.UseCompoundFile = true;
+        writer = new IndexWriter(dir, iwc1);
         Term searchTerm = new Term("id", "7");
         writer.DeleteDocuments(searchTerm);
         writer.Dispose();
@@ -107,7 +113,9 @@ public class TestIndexFileDeleter : LuceneTestCase
         CopyFile(dir, cfsFiles1[0], "_3.cfs");
         string[] filesPre = dir.ListAll();
         // Open & close a writer: it should delete the above files and nothing more:
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
+        IndexWriterConfig iwc2 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc2.OpenMode = OpenMode.Append;
+        writer = new IndexWriter(dir, iwc2);
         writer.Dispose();
         string[] files2 = dir.ListAll();
         dir.Dispose();
@@ -362,7 +370,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             ConcurrentMergeScheduler suppressFakeFail = new AnonymousConcurrentMergeScheduler();
             ConcurrentMergeScheduler cms = (ConcurrentMergeScheduler)ms;
             suppressFakeFail.SetMaxMergesAndThreads(cms.MaxMergeCount, cms.MaxThreadCount);
-            iwc.SetMergeScheduler(suppressFakeFail);
+            iwc.MergeScheduler = suppressFakeFail;
         }
 
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
@@ -463,7 +471,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             AtomicBoolean doFailExc = new AtomicBoolean();
             dir.FailOn(new AnonymousFailure1(doFailExc));
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetMergeScheduler(new SerialMergeScheduler());
+            iwc.MergeScheduler = new SerialMergeScheduler();
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
             w.AddDocument(new Document());
             // makes segments_1
@@ -555,7 +563,8 @@ public class TestIndexFileDeleter : LuceneTestCase
             AtomicBoolean failOnDeleteCommits = new AtomicBoolean();
             dir.FailOn(new AnonymousFailure2(failOnDeleteCommits));
             SnapshotDeletionPolicy snapshotDeletionPolicy = new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
-            IndexWriterConfig config = NewIndexWriterConfig().SetIndexDeletionPolicy(snapshotDeletionPolicy);
+            IndexWriterConfig config = NewIndexWriterConfig();
+            config.IndexDeletionPolicy = snapshotDeletionPolicy;
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config))
             {
                 writer.AddDocument(new Document());

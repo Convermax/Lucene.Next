@@ -63,7 +63,7 @@ public class TestLucene90StoredFieldsFormat : BaseStoredFieldsFormatTestCase
         {
             AtomicInt32 counter = new AtomicInt32();
             Directory dir = new CountingPrefetchDirectory(origDir, counter);
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(codec)))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig() { Codec = codec }))
             {
                 for (int i = 0; i < 100; ++i)
                 {

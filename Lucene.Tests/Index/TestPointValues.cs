@@ -323,14 +323,14 @@ public class TestPointValues : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetCodec(TestUtil.GetDefaultCodec());
+        iwc.Codec = TestUtil.GetDefaultCodec();
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new IntPoint("int", 1));
         w.AddDocument(doc);
         w.Dispose();
         iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetCodec(Codec.ForName("SimpleText"));
+        iwc.Codec = Codec.ForName("SimpleText");
         w = new IndexWriter(dir, iwc);
         doc = new Document();
         doc.Add(new IntPoint("int", 1));
@@ -346,14 +346,14 @@ public class TestPointValues : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetCodec(Codec.ForName("SimpleText"));
+        iwc.Codec = Codec.ForName("SimpleText");
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new IntPoint("int", 1));
         w.AddDocument(doc);
         w.Dispose();
         iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetCodec(TestUtil.GetDefaultCodec());
+        iwc.Codec = TestUtil.GetDefaultCodec();
         w = new IndexWriter(dir, iwc);
         doc = new Document();
         doc.Add(new IntPoint("int", 1));
@@ -582,7 +582,7 @@ public class TestPointValues : LuceneTestCase
     public virtual void TestMergedStatsOneSegmentWithoutPoints()
     {
         Directory dir = new ByteBuffersDirectory();
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null).SetMergePolicy(NoMergePolicy.Instance));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null) { MergePolicy = NoMergePolicy.Instance });
         w.AddDocument(new Document());
         DirectoryReader.Open(w).Dispose();
         Document doc = new Document();

@@ -21,7 +21,7 @@ public class TestSortedSkipperScorerSupplier : LuceneTestCase
     {
         using (Directory dir = NewDirectory())
         {
-            IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(skipIntervalSize))).SetIndexSort(new Sort(new SortField("dv", SortFieldType.Long, reverse)));
+            IndexWriterConfig config = new IndexWriterConfig() { Codec = TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(skipIntervalSize)), IndexSort = new Sort(new SortField("dv", SortFieldType.Long, reverse)) };
             using (IndexWriter iw = new IndexWriter(dir, config))
             {
                 // not RandomIndexWriter so we stay deterministic

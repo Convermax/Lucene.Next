@@ -36,7 +36,7 @@ public class TestFieldInvertState : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetSimilarity(NeverForgetsSimilarity.Instance);
+        iwc.Similarity = NeverForgetsSimilarity.Instance;
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         Field field = new Field("field", new CannedTokenStream(new Token("a", 0, 1), new Token("b", 2, 3), new Token("c", 4, 5)), TextField.TypeNotStored);
@@ -55,7 +55,7 @@ public class TestFieldInvertState : LuceneTestCase
         int numUniqueTokens = TestUtil.NextInt(Random(), 1, 25);
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetSimilarity(NeverForgetsSimilarity.Instance);
+        iwc.Similarity = NeverForgetsSimilarity.Instance;
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         int numTokens = AtLeast(10000);

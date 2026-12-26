@@ -11,7 +11,7 @@ public class TestReaderWrapperDVTypeCheck : LuceneTestCase
     public virtual void TestNoDVFieldOnSegment()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat()));
+        IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())) { Codec = TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat()) };
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, cfg);
         bool sdvExist = false;
         bool ssdvExist = false;

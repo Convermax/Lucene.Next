@@ -187,12 +187,12 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             if (codec.KnnVectorsFormat is PerFieldKnnVectorsFormat perFieldKnnVectorsFormat)
             {
                 KnnVectorsFormat format = perFieldKnnVectorsFormat.GetKnnVectorsFormatForField("field");
-                iwc.SetCodec(new AnonymousFilterCodec(codec.Name, codec, format));
+                iwc.Codec = new AnonymousFilterCodec(codec.Name, codec, format);
             }
 
             TestMergeScheduler mergeScheduler = new TestMergeScheduler();
-            iwc.SetMergeScheduler(mergeScheduler);
-            iwc.SetMergePolicy(new ForceMergePolicy(iwc.MergePolicy));
+            iwc.MergeScheduler = mergeScheduler;
+            iwc.MergePolicy = new ForceMergePolicy(iwc.MergePolicy);
             using (var writer = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < 10; i++)
@@ -238,12 +238,12 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             if (codec.KnnVectorsFormat is PerFieldKnnVectorsFormat perFieldKnnVectorsFormat)
             {
                 KnnVectorsFormat format = perFieldKnnVectorsFormat.GetKnnVectorsFormatForField("field");
-                iwc.SetCodec(new AnonymousFilterCodec1(codec.Name, codec, format));
+                iwc.Codec = new AnonymousFilterCodec1(codec.Name, codec, format);
             }
 
             TestMergeScheduler mergeScheduler = new TestMergeScheduler();
-            iwc.SetMergeScheduler(mergeScheduler);
-            iwc.SetMergePolicy(new ForceMergePolicy(iwc.MergePolicy));
+            iwc.MergeScheduler = mergeScheduler;
+            iwc.MergePolicy = new ForceMergePolicy(iwc.MergePolicy);
             using (var writer = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < 10; i++)
@@ -715,7 +715,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             IndexWriterConfig iwc = NewIndexWriterConfig();
-            iwc.SetCodec(Codec.ForName("SimpleText"));
+            iwc.Codec = Codec.ForName("SimpleText");
             using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 Document doc = new Document();
@@ -730,7 +730,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestDifferentCodecs2()
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(Codec.ForName("SimpleText"));
+        iwc.Codec = Codec.ForName("SimpleText");
         using (Directory dir = NewDirectory())
         {
             using (IndexWriter w = new IndexWriter(dir, iwc))
@@ -1098,8 +1098,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         int numDocs = AtLeast(20);
         IList<int> docsWithVector = new List<int>();
         // the test relies on docids following indexing order
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             for (int i = 0; i < numDocs; i++)
             {
@@ -1146,7 +1148,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
-            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Int)));
+            iwc.IndexSort = new Sort(new SortField("sortkey", SortFieldType.Int));
         }
 
         string fieldName = "field";
@@ -1229,7 +1231,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
-            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Int)));
+            iwc.IndexSort = new Sort(new SortField("sortkey", SortFieldType.Int));
         }
 
         string fieldName = "field";
@@ -1385,8 +1387,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             0f,
             0f
         };
+        IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.Instance);
+        iwc.MaxBufferedDocs = 3;
+        iwc.RAMBufferSizeMB = -1;
         using (Directory dir = NewDirectory())
-        using (IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance).SetMaxBufferedDocs(3).SetRAMBufferSizeMB(-1)))
+        using (IndexWriter iw = new IndexWriter(dir, iwc))
         {
             Document doc1 = new Document();
             doc1.Add(new KnnFloatVectorField(fieldName, v, VectorSimilarityFunction.Euclidean));
@@ -1422,7 +1427,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestSortedIndex()
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Int)));
+        iwc.IndexSort = new Sort(new SortField("sortkey", SortFieldType.Int));
         string fieldName = "field";
         using (Directory dir = NewDirectory())
         using (IndexWriter iw = new IndexWriter(dir, iwc))
@@ -1454,7 +1459,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestSortedIndexBytes()
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Int)));
+        iwc.IndexSort = new Sort(new SortField("sortkey", SortFieldType.Int));
         string fieldName = "field";
         using (Directory dir = NewDirectory())
         using (IndexWriter iw = new IndexWriter(dir, iwc))
@@ -1485,8 +1490,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIndexMultipleKnnVectorFields()
     {
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
         using (Directory dir = NewDirectory())
-        using (IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+        using (IndexWriter iw = new IndexWriter(dir, iwc))
         {
             Document doc = new Document();
             float[] v = new float[]
@@ -1545,7 +1552,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
-            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Int)));
+            iwc.IndexSort = new Sort(new SortField("sortkey", SortFieldType.Int));
         }
         // float32, or float16 when the format supports it
         bool float16 = RandomVectorEncoding() == VectorEncoding.Float16;
@@ -1690,7 +1697,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         if (Random().NextBoolean())
         {
-            iwc.SetIndexSort(new Sort(new SortField("sortkey", SortFieldType.Int)));
+            iwc.IndexSort = new Sort(new SortField("sortkey", SortFieldType.Int));
         }
 
         string fieldName = "field";
@@ -2407,7 +2414,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (BaseDirectoryWrapper dir = NewDirectory())
         {
             dir.SetCheckIndexOnClose(false);
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergePolicy(NoMergePolicy.Instance).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig()
+            {
+                MaxBufferedDocs = numVectors + 1,
+                RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush,
+                MergePolicy = NoMergePolicy.Instance,
+                UseCompoundFile = false,
+                Codec = GetCodecForFloatVectorFallbackTest()
+            }))
             {
                 for (int i = 0; i < numVectors; i++)
                 {
@@ -2482,7 +2496,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             // The raw vector file is emptied below, which CheckIndex rightly rejects.
             dir.SetCheckIndexOnClose(false);
 
-            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergePolicy(NoMergePolicy.Instance).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig()
+            {
+                MaxBufferedDocs = numVectors + 1,
+                RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush,
+                MergePolicy = NoMergePolicy.Instance,
+                UseCompoundFile = false,
+                Codec = GetCodecForFloatVectorFallbackTest()
+            }))
             {
                 for (int i = 0; i < numVectors; i++)
                 {
@@ -2560,7 +2581,9 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         doc.Add(new KnnByteVectorField("byte", new byte[] { 42 }));
         w1.AddDocument(doc);
         Directory dir2 = NewDirectory();
-        IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergeScheduler = new SerialMergeScheduler();
+        IndexWriter w2 = new IndexWriter(dir2, iwc);
         w2.AddDocument(doc);
         w2.Commit();
         DirectoryReader reader = DirectoryReader.Open(w1);

@@ -16,9 +16,9 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetCodec(TestUtil.GetDefaultCodec());
+        conf.Codec = TestUtil.GetDefaultCodec();
         // Disable CFS, which makes it harder to test due to its double checksumming
-        conf.SetUseCompoundFile(false);
+        conf.UseCompoundFile = false;
         conf.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();

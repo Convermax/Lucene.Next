@@ -48,14 +48,14 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             segsPath = root.Resolve("segs");
             Files.CreateDirectories(segsPath);
             IndexWriterConfig iwc = GetIndexWriterConfig();
-            iwc.SetMergePolicy(new ReindexingMergePolicy(this, iwc.MergePolicy));
+            iwc.MergePolicy = new ReindexingMergePolicy(this, iwc.MergePolicy);
             if (Debug)
             {
                 JavaSystem.Out.Println("TEST: use IWC:\n" + iwc);
             }
 
             w = new IndexWriter(indexDir, iwc);
-            w.Config.SetMergedSegmentWarmer((reader) =>
+            w.Config.MergedSegmentWarmer = (reader) =>
             {
                 // This will build the parallel index for the merged segment before the merge
                 // becomes visible, so reopen delay is only due to
@@ -67,7 +67,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 // building the parallel index, if necessary
                 // building the parallel index, if necessary
                 GetParallelLeafReader(reader, false, GetCurrentSchemaGen());
-            });
+            };
             // start with empty commit:
             w.Commit();
             mgr = new ReaderManager(new ParallelLeafDirectoryReader(this, currentSchemaGen, DirectoryReader.Open(w)));
@@ -690,8 +690,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             IndexWriterConfig iwc = NewIndexWriterConfig();
             TieredMergePolicy tmp = new TieredMergePolicy();
             // We write tiny docs, so we need tiny floor to avoid O(N^2) merging:
-            tmp.SetFloorSegmentMB(.01);
-            iwc.SetMergePolicy(tmp);
+            tmp.FloorSegmentMB = .01;
+            iwc.MergePolicy = tmp;
             return iwc;
         }
 
@@ -707,7 +707,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
             // The order of our docIDs must precisely match incoming reader:
-            iwc.SetMergePolicy(new LogByteSizeMergePolicy());
+            iwc.MergePolicy = new LogByteSizeMergePolicy();
             IndexWriter w = new IndexWriter(parallelDir, iwc);
             int maxDoc = reader.MaxDoc;
             StoredFields storedFields = reader.GetStoredFields();
@@ -748,8 +748,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             IndexWriterConfig iwc = NewIndexWriterConfig();
             TieredMergePolicy tmp = new TieredMergePolicy();
             // We write tiny docs, so we need tiny floor to avoid O(N^2) merging:
-            tmp.SetFloorSegmentMB(.01);
-            iwc.SetMergePolicy(tmp);
+            tmp.FloorSegmentMB = .01;
+            iwc.MergePolicy = tmp;
             return iwc;
         }
 
@@ -765,7 +765,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
             // The order of our docIDs must precisely match incoming reader:
-            iwc.SetMergePolicy(new LogByteSizeMergePolicy());
+            iwc.MergePolicy = new LogByteSizeMergePolicy();
             IndexWriter w = new IndexWriter(parallelDir, iwc);
             int maxDoc = reader.MaxDoc;
             StoredFields storedFields = reader.GetStoredFields();
@@ -865,12 +865,12 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             IndexWriterConfig iwc = NewIndexWriterConfig();
             TieredMergePolicy tmp = new TieredMergePolicy();
             // We write tiny docs, so we need tiny floor to avoid O(N^2) merging:
-            tmp.SetFloorSegmentMB(.01);
-            iwc.SetMergePolicy(tmp);
+            tmp.FloorSegmentMB = .01;
+            iwc.MergePolicy = tmp;
             if (TestNightly)
             {
                 // during nightly tests, we might use too many files if we aren't careful
-                iwc.SetUseCompoundFile(true);
+                iwc.UseCompoundFile = true;
             }
 
             return iwc;
@@ -888,7 +888,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         {
             IndexWriterConfig iwc = NewIndexWriterConfig();
             // The order of our docIDs must precisely match incoming reader:
-            iwc.SetMergePolicy(new LogByteSizeMergePolicy());
+            iwc.MergePolicy = new LogByteSizeMergePolicy();
             IndexWriter w = new IndexWriter(parallelDir, iwc);
             int maxDoc = reader.MaxDoc;
             StoredFields storedFields = reader.GetStoredFields();

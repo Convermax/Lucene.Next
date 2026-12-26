@@ -20,7 +20,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         LogMergePolicy lmp = NewLogMergePolicy();
         // merge often
         lmp.MergeFactor = 3;
-        conf.SetMergePolicy(lmp);
+        conf.MergePolicy = lmp;
         IndexWriter writer = new IndexWriter(dir, conf);
         bool isNRT = random.NextBoolean();
         DirectoryReader reader;
@@ -366,7 +366,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         // update same document multiple times across generations
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMaxBufferedDocs(4);
+        conf.MaxBufferedDocs = 4;
         IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = AtLeast(10);
         for (int i = 0; i < numDocs; i++)
@@ -423,9 +423,9 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         Directory dir = NewDirectory();
         Random random = Random();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb);
+        conf.RAMBufferSizeMB = IndexWriterConfig.DefaultRamBufferSizeMb;
         // don't flush by doc
-        conf.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        conf.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         IndexWriter writer = new IndexWriter(dir, conf);
         // test data: lots of documents (few 10Ks) and lots of update terms (few hundreds)
         int numDocs = AtLeast(20000);
@@ -464,7 +464,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // set to flush every 2048 bytes (approximately every 12 updates), so we get
         // many flushes during binary updates
-        writer.Config.SetRAMBufferSizeMB(2048.0 / 1024 / 1024);
+        writer.Config.RAMBufferSizeMB = 2048.0 / 1024 / 1024;
         int numUpdates = AtLeast(100);
         //    System.out.println("numUpdates=" + numUpdates);
         for (int i = 0; i < numUpdates; i++)

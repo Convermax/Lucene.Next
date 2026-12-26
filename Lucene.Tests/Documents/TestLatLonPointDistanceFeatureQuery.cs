@@ -30,7 +30,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     public virtual void TestBasics()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);
@@ -79,7 +81,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     public virtual void TestCrossesDateLine()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);
@@ -129,7 +133,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     public virtual void TestMissingValue()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LatLonPoint point = new LatLonPoint("foo", 0, 0);
@@ -161,7 +167,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     public virtual void TestMultiValued()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         foreach (double[] point in new double[][]
@@ -318,7 +326,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     public virtual void TestRandom()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter w = new IndexWriter(dir, iwc);
         w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);
@@ -356,7 +366,9 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     public virtual void TestCompareSorting()
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);

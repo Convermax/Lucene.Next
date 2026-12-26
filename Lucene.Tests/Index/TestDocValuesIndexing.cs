@@ -152,7 +152,7 @@ public class TestDocValuesIndexing : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwconfig = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwconfig.SetMergePolicy(NewLogMergePolicy());
+        iwconfig.MergePolicy = NewLogMergePolicy();
         IndexWriter writer = new IndexWriter(dir, iwconfig);
         for (int i = 0; i < 50; i++)
         {
@@ -230,7 +230,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Directory directory = NewDirectory();
         // we don't use RandomIndexWriter because it might add more docvalues than we expect !!!!1
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         IndexWriter iwriter = new IndexWriter(directory, iwc);
         Document doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo!")));
@@ -253,7 +253,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Directory directory = NewDirectory();
         // we don't use RandomIndexWriter because it might add more docvalues than we expect !!!!1
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         IndexWriter iwriter = new IndexWriter(directory, iwc);
         Document doc = new Document();
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("foo!")));
@@ -276,7 +276,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Directory directory = NewDirectory();
         // we don't use RandomIndexWriter because it might add more docvalues than we expect !!!!1
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         IndexWriter iwriter = new IndexWriter(directory, iwc);
         Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 1));
@@ -299,7 +299,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Directory directory = NewDirectory();
         // we don't use RandomIndexWriter because it might add more docvalues than we expect !!!!1
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         IndexWriter iwriter = new IndexWriter(directory, iwc);
         Document doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("just fine")));
@@ -326,7 +326,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         Directory directory = NewDirectory();
         // we don't use RandomIndexWriter because it might add more docvalues than we expect !!!!1
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         IndexWriter iwriter = new IndexWriter(directory, iwc);
         Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("dv", NewBytesRef("just fine")));
@@ -392,7 +392,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         w.AddDocument(doc);
         w.Dispose();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetOpenMode(OpenMode.Create);
+        iwc.OpenMode = OpenMode.Create;
         w = new IndexWriter(dir, iwc);
         doc = new Document();
         w.AddDocument(doc);
@@ -678,7 +678,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         writer.AddDocument(doc);
         writer.Dispose();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetOpenMode(OpenMode.Create);
+        conf.OpenMode = OpenMode.Create;
         writer = new IndexWriter(dir, conf);
         doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));

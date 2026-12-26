@@ -14,8 +14,10 @@ public class TestNeverDelete : LuceneTestCase
     {
         FileSystemInfo tmpDir = CreateTempDir("TestNeverDelete");
         BaseDirectoryWrapper d = NewFSDirectory(tmpDir);
-        RandomIndexWriter w = new RandomIndexWriter(Random(), d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.Instance));
-        w.w.Config.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 5, 30));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.IndexDeletionPolicy = NoDeletionPolicy.Instance;
+        RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc);
+        w.w.Config.MaxBufferedDocs = TestUtil.NextInt(Random(), 5, 30);
         w.Commit();
         ThreadWrapper[] indexThreads = new ThreadWrapper[Random().NextInt(4)];
         int stopIterations = AtLeast(100);

@@ -203,7 +203,9 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         AssertEquals(1, hits.Length);
         QueryUtils.Check(Random(), termQuery, searcher);
         reader.Dispose();
-        writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.OpenMode = OpenMode.Create;
+        writer = new RandomIndexWriter(Random(), directory, iwc);
         doc = new Document();
         doc.Add(NewTextField("contents", "map entry woo", Field.Store.Yes));
         writer.AddDocument(doc);
@@ -240,7 +242,10 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     public virtual void TestSlopScoring()
     {
         Directory directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetSimilarity(new BM25Similarity()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewLogMergePolicy();
+        iwc.Similarity = new BM25Similarity();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         Document doc = new Document();
         doc.Add(NewTextField("field", "foo firstname lastname foo", Field.Store.Yes));
         writer.AddDocument(doc);
@@ -498,7 +503,9 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     {
         Directory dir = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         IList<IList<string>> docs = new List<IList<string>>();
         Document d = new Document();
         Field f = NewTextField("f", "", Field.Store.No);

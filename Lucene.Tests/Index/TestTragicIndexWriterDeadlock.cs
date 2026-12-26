@@ -13,7 +13,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         if (iwc.MergeScheduler is ConcurrentMergeScheduler)
         {
-            iwc.SetMergeScheduler(new AnonymousSuppressingConcurrentMergeScheduler());
+            iwc.MergeScheduler = new AnonymousSuppressingConcurrentMergeScheduler();
         }
 
         IndexWriter w = new IndexWriter(dir, iwc);
@@ -130,18 +130,18 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
     private void DoTestDeadlockStalledMerges(bool mergeOnFlush)
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = new IndexWriterConfig().SetMaxFullFlushMergeWaitMillis(mergeOnFlush ? 1000 : 0);
+        IndexWriterConfig iwc = new IndexWriterConfig() { MaxFullFlushMergeWaitMillis = mergeOnFlush ? 1000 : 0 };
         // so we merge every 2 segments:
         LogMergePolicy mp = new LogDocMergePolicy();
         mp.MergeFactor = 2;
-        iwc.SetMergePolicy(mp);
+        iwc.MergePolicy = mp;
         CountDownLatch done = new CountDownLatch(1);
         ConcurrentMergeScheduler cms = new AnonymousConcurrentMergeScheduler(done);
         // so we stall once the 2nd merge wants to run:
         cms.SetMaxMergesAndThreads(1, 1);
-        iwc.SetMergeScheduler(cms);
+        iwc.MergeScheduler = cms;
         // so we write a segment every 2 indexed docs:
-        iwc.SetMaxBufferedDocs(2);
+        iwc.MaxBufferedDocs = 2;
         IndexWriter w = new AnonymousIndexWriter(dir, iwc);
         w.AddDocument(new Document());
         w.AddDocument(new Document());

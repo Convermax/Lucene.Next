@@ -71,7 +71,9 @@ public class TestIndexWriterCommit : LuceneTestCase
     public virtual void TestCommitOnCloseAbort()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 10;
+        IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < 14; i++)
         {
             TestIndexWriter.AddDoc(writer);
@@ -84,7 +86,10 @@ public class TestIndexWriterCommit : LuceneTestCase
         ScoreDoc[] hits = searcher.Search(new TermQuery(searchTerm), 1000).ScoreDocs;
         AssertEquals("first number of hits", 14, hits.Length);
         reader.Dispose();
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMaxBufferedDocs(10));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc1.OpenMode = OpenMode.Append;
+        iwc1.MaxBufferedDocs = 10;
+        writer = new IndexWriter(dir, iwc1);
         for (int j = 0; j < 17; j++)
         {
             TestIndexWriter.AddDoc(writer);
@@ -107,7 +112,10 @@ public class TestIndexWriterCommit : LuceneTestCase
         reader.Dispose();
         // Now make sure we can re-open the index, add docs,
         // and all is good:
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMaxBufferedDocs(10));
+        IndexWriterConfig iwc2 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc2.OpenMode = OpenMode.Append;
+        iwc2.MaxBufferedDocs = 10;
+        writer = new IndexWriter(dir, iwc2);
         for (int i = 0; i < 12; i++)
         {
             for (int j = 0; j < 17; j++)
@@ -156,7 +164,11 @@ public class TestIndexWriterCommit : LuceneTestCase
             analyzer = new AnonymousAnalyzer1(length);
         }
 
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetReaderPooling(false).SetMergePolicy(NewLogMergePolicy(10)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = 10;
+        iwc.ReaderPooling = false;
+        iwc.MergePolicy = NewLogMergePolicy(10);
+        IndexWriter writer = new IndexWriter(dir, iwc);
         for (int j = 0; j < 30; j++)
         {
             TestIndexWriter.AddDocWithIndex(writer, j);
@@ -166,7 +178,13 @@ public class TestIndexWriterCommit : LuceneTestCase
         dir.ResetMaxUsedSizeInBytes();
         dir.SetTrackDiskUsage(true);
         long startDiskUsage = dir.GetMaxUsedSizeInBytes();
-        writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.Append).SetMaxBufferedDocs(10).SetMergeScheduler(new SerialMergeScheduler()).SetReaderPooling(false).SetMergePolicy(NewLogMergePolicy(10)));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(analyzer);
+        iwc1.OpenMode = OpenMode.Append;
+        iwc1.MaxBufferedDocs = 10;
+        iwc1.MergeScheduler = new SerialMergeScheduler();
+        iwc1.ReaderPooling = false;
+        iwc1.MergePolicy = NewLogMergePolicy(10);
+        writer = new IndexWriter(dir, iwc1);
         for (int j = 0; j < 1470; j++)
         {
             TestIndexWriter.AddDocWithIndex(writer, j);
@@ -223,14 +241,19 @@ public class TestIndexWriterCommit : LuceneTestCase
     public virtual void TestCommitOnCloseForceMerge()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(10)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 10;
+        iwc.MergePolicy = NewLogMergePolicy(10);
+        IndexWriter writer = new IndexWriter(dir, iwc);
         for (int j = 0; j < 17; j++)
         {
             TestIndexWriter.AddDocWithIndex(writer, j);
         }
 
         writer.Dispose();
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc1.OpenMode = OpenMode.Append;
+        writer = new IndexWriter(dir, iwc1);
         writer.ForceMerge(1);
         // Open a reader before closing (committing) the writer:
         DirectoryReader reader = DirectoryReader.Open(dir);
@@ -251,7 +274,9 @@ public class TestIndexWriterCommit : LuceneTestCase
             JavaSystem.Out.Println("TEST: do real full merge");
         }
 
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
+        IndexWriterConfig iwc2 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc2.OpenMode = OpenMode.Append;
+        writer = new IndexWriter(dir, iwc2);
         writer.ForceMerge(1);
         writer.Dispose();
         if (Verbose)
@@ -278,7 +303,9 @@ public class TestIndexWriterCommit : LuceneTestCase
         int NUM_THREADS = 5;
         int maxIterations = 10;
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         TestUtil.ReduceOpenFiles(w.w);
         w.Commit();
         AtomicBoolean failed = new AtomicBoolean();
@@ -359,7 +386,10 @@ public class TestIndexWriterCommit : LuceneTestCase
     public virtual void TestForceCommit()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(5)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        iwc.MergePolicy = NewLogMergePolicy(5);
+        IndexWriter writer = new IndexWriter(dir, iwc);
         writer.Commit();
         for (int i = 0; i < 23; i++)
             TestIndexWriter.AddDoc(writer);
@@ -389,7 +419,9 @@ public class TestIndexWriterCommit : LuceneTestCase
     public virtual void TestFutureCommit()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.Instance));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.IndexDeletionPolicy = NoDeletionPolicy.Instance;
+        IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         w.AddDocument(doc);
         // commit to "first"
@@ -414,7 +446,10 @@ public class TestIndexWriterCommit : LuceneTestCase
         }
 
         AssertNotNull(commit);
-        w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.Instance).SetIndexCommit(commit));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc1.IndexDeletionPolicy = NoDeletionPolicy.Instance;
+        iwc1.IndexCommit = commit;
+        w = new IndexWriter(dir, iwc1);
         AssertEquals(1, w.GetDocStats().NumDocs);
         // commit IndexWriter to "third"
         w.AddDocument(doc);
@@ -457,7 +492,10 @@ public class TestIndexWriterCommit : LuceneTestCase
     public virtual void TestPrepareCommit()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(5)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        iwc.MergePolicy = NewLogMergePolicy(5);
+        IndexWriter writer = new IndexWriter(dir, iwc);
         writer.Commit();
         for (int i = 0; i < 23; i++)
             TestIndexWriter.AddDoc(writer);
@@ -497,7 +535,10 @@ public class TestIndexWriterCommit : LuceneTestCase
     public virtual void TestPrepareCommitRollback()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(5)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        iwc.MergePolicy = NewLogMergePolicy(5);
+        IndexWriter writer = new IndexWriter(dir, iwc);
         writer.Commit();
         for (int i = 0; i < 23; i++)
         {
@@ -555,7 +596,9 @@ public class TestIndexWriterCommit : LuceneTestCase
     public virtual void TestCommitUserData()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        IndexWriter w = new IndexWriter(dir, iwc);
         for (int j = 0; j < 17; j++)
             TestIndexWriter.AddDoc(w);
         w.Dispose();
@@ -563,7 +606,9 @@ public class TestIndexWriterCommit : LuceneTestCase
         // commit(Map) never called for this index
         AssertEquals(0, r.IndexCommit.UserData.Count);
         r.Dispose();
-        w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc1.MaxBufferedDocs = 2;
+        w = new IndexWriter(dir, iwc1);
         for (int j = 0; j < 17; j++)
             TestIndexWriter.AddDoc(w);
         Dictionary<string, string> data = new Dictionary<string, string>();

@@ -18,7 +18,12 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
 {
     public virtual void TestReleasePendingUpdatesWithoutReaderPooling()
     {
-        IndexWriterConfig conf = new IndexWriterConfig().SetReaderPooling(false).SetMergeScheduler(new SerialMergeScheduler()).SetMaxDocValuesOverlays(1);
+        IndexWriterConfig conf = new IndexWriterConfig()
+        {
+            ReaderPooling = false,
+            MergeScheduler = new SerialMergeScheduler(),
+            MaxDocValuesOverlays = 1
+        };
         using (MergePausingDirectory dir = new MergePausingDirectory(NewDirectory()))
         {
             using (IndexWriter writer = new IndexWriter(dir, conf))
@@ -144,7 +149,8 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
     public virtual void TestUpdatesResolvedDuringMergeAreCarriedOver()
     {
         MergePausingDirectory dir = new MergePausingDirectory(NewDirectory());
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler());
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        conf.MergeScheduler = new ConcurrentMergeScheduler();
         IndexWriter writer = new IndexWriter(dir, conf);
 
         // Two segments; the default TieredMergePolicy won't auto-merge two small segments. docs 0-3 are
@@ -294,7 +300,9 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
     public virtual void TestFoldedOverlaysCarriedOverDuringMerge()
     {
         MergePausingDirectory dir = new MergePausingDirectory(NewDirectory());
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()) /* small overlay budget so a handful of updates already triggers a fold */ .SetMaxDocValuesOverlays(4);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        conf.MergeScheduler = new ConcurrentMergeScheduler();
+        conf.MaxDocValuesOverlays = 4; // small overlay budget so a handful of updates already triggers a fold
         IndexWriter writer = new IndexWriter(dir, conf);
         // Segment 1 (docs 0-3): single-valued snv, stored as a numeric column. Segment 2 (docs 4-7):
         // multi-valued snv ({i, i+1000}), stored as a sorted-numeric column.
@@ -383,7 +391,9 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
     public virtual void TestSoftDeleteResolvedDuringMergeIsCarriedOver()
     {
         MergePausingDirectory dir = new MergePausingDirectory(NewDirectory());
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()).SetSoftDeletesField("__soft");
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        conf.MergeScheduler = new ConcurrentMergeScheduler();
+        conf.SoftDeletesField = "__soft";
         IndexWriter writer = new IndexWriter(dir, conf);
         // Segment 1 (docs 0-3): single-valued snv, stored as a numeric column. Segment 2 (docs 4-7):
         // multi-valued snv ({i, i+1000}), stored as a sorted-numeric column.

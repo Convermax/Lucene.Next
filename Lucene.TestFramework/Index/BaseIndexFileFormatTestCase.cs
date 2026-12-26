@@ -191,11 +191,11 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         // do not use newMergePolicy that might return a MockMergePolicy that ignores the no-CFS ratio
         // do not use RIW which will change things up!
         MergePolicy mp = NewTieredMergePolicy();
-        IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(mp);
+        IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())) { UseCompoundFile = false, MergePolicy = mp };
         cfg.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         if (Verbose)
         {
-            cfg.SetInfoStream(JavaSystem.Out);
+            cfg.InfoStream = new PrintStreamInfoStream(JavaSystem.Out);
         }
 
         IndexWriter w = new IndexWriter(dir, cfg);
@@ -213,7 +213,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         DirectoryReader reader = DirectoryReader.Open(dir);
         Directory dir2 = ApplyCreatedVersionMajor(NewDirectory());
         mp = NewTieredMergePolicy();
-        cfg = new IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(mp);
+        cfg = new IndexWriterConfig(new MockAnalyzer(Random())) { UseCompoundFile = false, MergePolicy = mp };
         cfg.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         w = new IndexWriter(dir2, cfg);
         TestUtil.AddIndexesSlowly(w, reader);
@@ -546,8 +546,8 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         // just for now, try to keep this test reproducible
-        conf.SetMergeScheduler(new SerialMergeScheduler());
-        conf.SetCodec(GetCodec());
+        conf.MergeScheduler = new SerialMergeScheduler();
+        conf.Codec = GetCodec();
         int numDocs = AtLeast(100);
         IndexWriter iw = new IndexWriter(dir, conf);
         try
@@ -576,8 +576,8 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                     allowAlreadyClosed = false;
                     conf = NewIndexWriterConfig(analyzer);
                     // just for now, try to keep this test reproducible
-                    conf.SetMergeScheduler(new SerialMergeScheduler());
-                    conf.SetCodec(GetCodec());
+                    conf.MergeScheduler = new SerialMergeScheduler();
+                    conf.Codec = GetCodec();
                     iw = new IndexWriter(dir, conf);
                 }
                 catch (IOException e)
@@ -626,8 +626,8 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                         allowAlreadyClosed = false;
                         conf = NewIndexWriterConfig(analyzer);
                         // just for now, try to keep this test reproducible
-                        conf.SetMergeScheduler(new SerialMergeScheduler());
-                        conf.SetCodec(GetCodec());
+                        conf.MergeScheduler = new SerialMergeScheduler();
+                        conf.Codec = GetCodec();
                         iw = new IndexWriter(dir, conf);
                     }
                     catch (IOException e)

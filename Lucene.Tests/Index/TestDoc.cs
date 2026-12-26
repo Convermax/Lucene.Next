@@ -74,7 +74,11 @@ public class TestDoc : LuceneTestCase
             ((MockDirectoryWrapper)directory).SetAssertNoUnrefencedFilesOnClose(false);
         }
 
-        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.OpenMode = OpenMode.Create;
+        iwc.MaxBufferedDocs = -1;
+        iwc.MergePolicy = NewLogMergePolicy(10);
+        IndexWriter writer = new IndexWriter(directory, iwc);
         SegmentCommitInfo si1 = IndexDoc(writer, "test.txt");
         PrintSegment(@out, si1);
         SegmentCommitInfo si2 = IndexDoc(writer, "test2.txt");
@@ -100,7 +104,11 @@ public class TestDoc : LuceneTestCase
             ((MockDirectoryWrapper)directory).SetAssertNoUnrefencedFilesOnClose(false);
         }
 
-        writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc1.OpenMode = OpenMode.Create;
+        iwc1.MaxBufferedDocs = -1;
+        iwc1.MergePolicy = NewLogMergePolicy(10);
+        writer = new IndexWriter(directory, iwc1);
         si1 = IndexDoc(writer, "test.txt");
         PrintSegment(@out, si1);
         si2 = IndexDoc(writer, "test2.txt");

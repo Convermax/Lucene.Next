@@ -20,8 +20,8 @@ public class TestUniqueTermCount : LuceneTestCase
         dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
         IndexWriterConfig config = NewIndexWriterConfig(analyzer);
-        config.SetMergePolicy(NewLogMergePolicy());
-        config.SetSimilarity(new TestSimilarity());
+        config.MergePolicy = NewLogMergePolicy();
+        config.Similarity = new TestSimilarity();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
         Field foo = NewTextField("foo", "", Field.Store.No);

@@ -300,7 +300,9 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         FileSystemInfo path = CreateTempDir("mmap" + chunkSize);
         Directory chunkedDir = GetDirectory(path, chunkSize);
         MockDirectoryWrapper dir = new MockDirectoryWrapper(random, chunkedDir);
-        RandomIndexWriter writer = new RandomIndexWriter(random, dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(random));
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(random, dir, iwc);
         Document doc = new Document();
         Field docid = NewStringField("docid", "0", Field.Store.Yes);
         Field junk = NewStringField("junk", "", Field.Store.Yes);

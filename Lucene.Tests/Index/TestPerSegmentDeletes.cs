@@ -15,11 +15,11 @@ public class TestPerSegmentDeletes : LuceneTestCase
         // IndexWriter.debug2 = System.out;
         Directory dir = new MockDirectoryWrapper(new Random(Random().NextInt()), new ByteBuffersDirectory());
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
-        iwc.SetMaxBufferedDocs(5000);
-        iwc.SetRAMBufferSizeMB(100);
+        iwc.MergeScheduler = new SerialMergeScheduler();
+        iwc.MaxBufferedDocs = 5000;
+        iwc.RAMBufferSizeMB = 100;
         RangeMergePolicy fsmp = new RangeMergePolicy();
-        iwc.SetMergePolicy(fsmp);
+        iwc.MergePolicy = fsmp;
         IndexWriter writer = new IndexWriter(dir, iwc);
         for (int x = 0; x < 5; x++)
         {

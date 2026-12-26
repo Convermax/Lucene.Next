@@ -38,10 +38,10 @@ public class TestForceMergeForever : LuceneTestCase
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         // SMS can cause this test to run indefinitely long:
-        iwc.SetMergeScheduler(new ConcurrentMergeScheduler());
+        iwc.MergeScheduler = new ConcurrentMergeScheduler();
         MyIndexWriter w = new MyIndexWriter(d, iwc);
         // Try to make an index that requires merging:
-        w.Config.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 2, 11));
+        w.Config.MaxBufferedDocs = TestUtil.NextInt(Random(), 2, 11);
         int numStartDocs = AtLeast(20);
         LineFileDocs docs = new LineFileDocs(Random());
         for (int docIDX = 0; docIDX < numStartDocs; docIDX++)
@@ -53,7 +53,7 @@ public class TestForceMergeForever : LuceneTestCase
         int mergeAtOnce = 1 + w.CloneSegmentInfos().Count();
         if (mp is TieredMergePolicy)
         {
-            ((TieredMergePolicy)mp).SetSegmentsPerTier(mergeAtOnce);
+            ((TieredMergePolicy)mp).SegmentsPerTier = mergeAtOnce;
         }
         else if (mp is LogMergePolicy)
         {
@@ -68,7 +68,7 @@ public class TestForceMergeForever : LuceneTestCase
         }
 
         AtomicBoolean doStop = new AtomicBoolean();
-        w.Config.SetMaxBufferedDocs(2);
+        w.Config.MaxBufferedDocs = 2;
         ThreadWrapper t = new AnonymousThreadWrapper(doStop, w, numStartDocs, docs);
         t.Start();
         w.ForceMerge(1);

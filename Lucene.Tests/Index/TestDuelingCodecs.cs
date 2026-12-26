@@ -37,13 +37,13 @@ public class TestDuelingCodecs : LuceneTestCase
         // but these can be different
         // TODO: this turns this into a really big test of Multi*, is that what we want?
         IndexWriterConfig leftConfig = NewIndexWriterConfig(leftAnalyzer);
-        leftConfig.SetCodec(leftCodec);
+        leftConfig.Codec = leftCodec;
         // preserve docids
-        leftConfig.SetMergePolicy(NewLogMergePolicy());
+        leftConfig.MergePolicy = NewLogMergePolicy();
         IndexWriterConfig rightConfig = NewIndexWriterConfig(rightAnalyzer);
-        rightConfig.SetCodec(rightCodec);
+        rightConfig.Codec = rightCodec;
         // preserve docids
-        rightConfig.SetMergePolicy(NewLogMergePolicy());
+        rightConfig.MergePolicy = NewLogMergePolicy();
         // must use same seed because of random docvalues fields, etc
         leftWriter = new RandomIndexWriter(new Random(seed), leftDir, leftConfig);
         rightWriter = new RandomIndexWriter(new Random(seed), rightDir, rightConfig);

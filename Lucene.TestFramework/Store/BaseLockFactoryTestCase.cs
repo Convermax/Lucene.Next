@@ -176,7 +176,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
         AssumeFalse("cannot handle buggy Files.delete", TestUtil.HasWindowsFS(tempPath));
         Directory dir = GetDirectory(tempPath);
         // First create a 1 doc index:
-        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { OpenMode = OpenMode.Create });
         AddDoc(w);
         w.Dispose();
         int numIterations = AtLeast(20);
@@ -248,9 +248,9 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                     throw new Exception(nameof(UnsupportedEncodingException), uee);
                 }
 
-                iwc.SetInfoStream(new PrintStreamInfoStream(printStream));
+                iwc.InfoStream = new PrintStreamInfoStream(printStream);
                 printStream.Println("\nTEST: WriterThread iter=" + i);
-                iwc.SetOpenMode(OpenMode.Append);
+                iwc.OpenMode = OpenMode.Append;
                 try
                 {
                     writer = new IndexWriter(dir, iwc);

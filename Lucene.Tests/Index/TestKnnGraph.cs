@@ -53,8 +53,10 @@ public class TestKnnGraph : LuceneTestCase
     /// </summary>
     public virtual void TestBasic()
     {
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Codec = codec;
         using (Directory dir = NewDirectory())
-        using (IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(codec)))
+        using (IndexWriter iw = new IndexWriter(dir, iwc))
         {
             int numDoc = AtLeast(10);
             int dimension = AtLeast(3);
@@ -75,8 +77,10 @@ public class TestKnnGraph : LuceneTestCase
 
     public virtual void TestSingleDocument()
     {
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Codec = codec;
         using (Directory dir = NewDirectory())
-        using (IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(codec)))
+        using (IndexWriter iw = new IndexWriter(dir, iwc))
         {
             float[][] values = new float[][]
             {
@@ -112,8 +116,10 @@ public class TestKnnGraph : LuceneTestCase
     /// </summary>
     public virtual void TestMerge()
     {
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Codec = codec;
         using (Directory dir = NewDirectory())
-        using (IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(codec)))
+        using (IndexWriter iw = new IndexWriter(dir, iwc))
         {
             int numDoc = AtLeast(100);
             int dimension = AtLeast(10);
@@ -158,8 +164,10 @@ public class TestKnnGraph : LuceneTestCase
             fieldTypes[field] = KnnFloatVectorField.CreateFieldType(dims[field], similarityFunction);
         }
 
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Codec = codec;
         using (Directory dir = NewDirectory())
-        using (IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(codec)))
+        using (IndexWriter iw = new IndexWriter(dir, iwc))
         {
             for (int docID = 0; docID < numDoc; docID++)
             {
@@ -227,7 +235,7 @@ public class TestKnnGraph : LuceneTestCase
         // We can't use dot product here since the vectors are laid out on a grid, not a sphere.
         similarityFunction = VectorSimilarityFunction.Euclidean;
         IndexWriterConfig config = NewIndexWriterConfig();
-        config.SetCodec(float32Codec);
+        config.Codec = float32Codec;
         using (Directory dir = NewDirectory())
         using (IndexWriter iw = new IndexWriter(dir, config))
         {
@@ -295,7 +303,7 @@ public class TestKnnGraph : LuceneTestCase
     {
         similarityFunction = VectorSimilarityFunction.Euclidean;
         IndexWriterConfig config = NewIndexWriterConfig();
-        config.SetCodec(float32Codec);
+        config.Codec = float32Codec;
         Directory dir = NewDirectory();
         IndexWriter iw = new IndexWriter(dir, config);
         IndexData(iw);

@@ -29,7 +29,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     {
         Directory dir = GetDirectory(20);
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         IndexWriter w = new IndexWriter(dir, iwc);
         byte[] point = new byte[4];
         for (int i = 0; i < 20; i++)
@@ -82,7 +82,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     {
         Directory dir = GetDirectory(20);
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         IndexWriter w = new IndexWriter(dir, iwc);
         byte[] point = new byte[4];
         for (int i = 0; i < 20; i++)
@@ -437,7 +437,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             int numDims = TestUtil.NextInt(Random(), 1, PointValues.MaxIndexDimensions);
             IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             // We rely on docIDs not changing:
-            iwc.SetMergePolicy(NewLogMergePolicy());
+            iwc.MergePolicy = NewLogMergePolicy();
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
             BigInteger[][] docs = new BigInteger[numDocs][];
             for (int docID = 0; docID < numDocs; docID++)
@@ -1378,7 +1378,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        iwc.SetMaxBufferedDocs(2);
+        iwc.MaxBufferedDocs = 2;
         for (int i = 0; i < 2; i++)
         {
             Document subdoc = new Document();
@@ -1590,7 +1590,9 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         doc.Add(new LongPoint("g", 42L, 43L));
         w1.AddDocument(doc);
         Directory dir2 = NewDirectory();
-        IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergeScheduler = new SerialMergeScheduler();
+        IndexWriter w2 = new IndexWriter(dir2, iwc);
         w2.AddDocument(doc);
         w2.Commit();
         DirectoryReader reader = DirectoryReader.Open(w1);

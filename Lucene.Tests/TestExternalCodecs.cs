@@ -42,7 +42,10 @@ public class TestExternalCodecs : LuceneTestCase
         BaseDirectoryWrapper dir = NewDirectory();
         // we use a custom codec provider
         dir.SetCheckIndexOnClose(false);
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(new CustomPerFieldCodec()).SetMergePolicy(NewLogMergePolicy(3)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.Codec = new CustomPerFieldCodec();
+        iwc.MergePolicy = NewLogMergePolicy(3);
+        IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         // uses default codec:
         doc.Add(NewTextField("field1", "this field uses the standard codec as the test", Field.Store.No));

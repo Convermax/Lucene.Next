@@ -16,7 +16,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     private IndexWriter NewWriter(Directory dir, IndexWriterConfig conf)
     {
         LogDocMergePolicy logByteSizeMergePolicy = new LogDocMergePolicy();
-        conf.SetMergePolicy(logByteSizeMergePolicy);
+        conf.MergePolicy = logByteSizeMergePolicy;
         // make sure we use plain
         conf.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         IndexWriter writer = new IndexWriter(dir, conf);
@@ -60,7 +60,9 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     public virtual void TestMergeUnusedPerFieldCodec()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetCodec(new MockCodec());
+        IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwconf.OpenMode = OpenMode.Create;
+        iwconf.Codec = new MockCodec();
         IndexWriter writer = NewWriter(dir, iwconf);
         AddDocs(writer, 10);
         writer.Commit();
@@ -89,8 +91,10 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
             JavaSystem.Out.Println("TEST: make new index");
         }
 
-        IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetCodec(new MockCodec());
-        iwconf.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwconf.OpenMode = OpenMode.Create;
+        iwconf.Codec = new MockCodec();
+        iwconf.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         // ((LogMergePolicy) iwconf.MergePolicy).setMergeFactor(10);
         IndexWriter writer = NewWriter(dir, iwconf);
         AddDocs(writer, 10);
@@ -107,12 +111,14 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertQuery(new Term("content", "ccc"), dir, 10);
         AssertQuery(new Term("content", "aaa"), dir, 10);
         Codec codec = iwconf.Codec;
-        iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetCodec(codec);
+        iwconf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwconf.OpenMode = OpenMode.Append;
+        iwconf.Codec = codec;
         // ((LogMergePolicy) iwconf.MergePolicy).setNoCFSRatio(0.0);
         // ((LogMergePolicy) iwconf.MergePolicy).setMergeFactor(10);
-        iwconf.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        iwconf.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         // uses standard for field content
-        iwconf.SetCodec(new MockCodec());
+        iwconf.Codec = new MockCodec();
         writer = NewWriter(dir, iwconf);
         // swap in new codec for currently written segments
         if (Verbose)
@@ -196,7 +202,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         {
             int num = TestUtil.NextInt(Random(), 30, 60);
             IndexWriterConfig config = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
-            config.SetOpenMode(OpenMode.CreateOrAppend);
+            config.OpenMode = OpenMode.CreateOrAppend;
             IndexWriter writer = NewWriter(dir, config);
             for (int j = 0; j < docsPerRound; j++)
             {
@@ -280,7 +286,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetCodec(codec);
+        iwc.Codec = codec;
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
@@ -309,7 +315,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         MergeRecordingPostingsFormatWrapper pf1 = new MergeRecordingPostingsFormatWrapper(TestUtil.GetDefaultPostingsFormat());
         MergeRecordingPostingsFormatWrapper pf2 = new MergeRecordingPostingsFormatWrapper(TestUtil.GetDefaultPostingsFormat());
         IndexWriterConfig iwc = new IndexWriterConfig();
-        iwc.SetCodec(new AnonymousAssertingCodec2(pf1, pf2));
+        iwc.Codec = new AnonymousAssertingCodec2(pf1, pf2);
         Directory directory = NewDirectory();
         IndexWriter iwriter = new IndexWriter(directory, iwc);
         Document doc = new Document();

@@ -17,7 +17,10 @@ public class TestNRTReaderWithThreads : LuceneTestCase
             ((MockDirectoryWrapper)mainDir).SetAssertNoDeleteOpenFile(true);
         }
 
-        IndexWriter writer = new IndexWriter(mainDir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2))));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 10;
+        iwc.MergePolicy = NewLogMergePolicy(2);
+        IndexWriter writer = new IndexWriter(mainDir, EnsureSaneIWCOnNightly(iwc));
         writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         // start pooling readers
         IndexReader reader = DirectoryReader.Open(writer);

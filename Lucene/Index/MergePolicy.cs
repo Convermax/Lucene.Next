@@ -1071,7 +1071,7 @@ public abstract class MergePolicy
     /// <param name="delCount">the number deleted documents for this segment</param>
     /// <param name="readerSupplier">a supplier that allows to obtain a <see cref="CodecReader"/> for this segment</param>
     /// <remarks>See <c>IndexWriter.SoftUpdateDocument(Term, IEnumerable{IndexableField}, Field[])</c></remarks>
-    /// <seealso cref="IndexWriterConfig.SetSoftDeletesField(string)"/>
+    /// <seealso cref="IndexWriterConfig.SoftDeletesField"/>
     public virtual int GetNumDeletesToMerge(SegmentCommitInfo info, int delCount, IOSupplier<CodecReader> readerSupplier)
     {
         return delCount;

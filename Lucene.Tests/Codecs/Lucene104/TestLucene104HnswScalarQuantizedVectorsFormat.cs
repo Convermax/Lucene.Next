@@ -91,7 +91,9 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
             }
             // a threshold of 0 makes every merge build a graph, so the merge scorer is always requested
             KnnVectorsFormat graphFormat = new Lucene104HnswScalarQuantizedVectorsFormat(asymmetric, Lucene99HnswVectorsFormat.DefaultMaxConn, Lucene99HnswVectorsFormat.DefaultBeamWidth, 1, null, 0);
-            IndexWriterConfig config = NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(graphFormat)).SetMergePolicy(NewLogMergePolicy());
+            IndexWriterConfig config = NewIndexWriterConfig();
+            config.Codec = TestUtil.AlwaysKnnVectorsFormat(graphFormat);
+            config.MergePolicy = NewLogMergePolicy();
             int dim = Random().NextInt(8, 64);
             int numDocs = AtLeast(50);
             float[][] vectors = new float[numDocs][];
@@ -257,7 +259,9 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                 }
 
                 MergeScorerCounts counts = new MergeScorerCounts();
-                IndexWriterConfig config = NewIndexWriterConfig(NoMergePolicy.Instance) /* no merges while indexing */ .SetCodec(TestUtil.AlwaysKnnVectorsFormat(new MergeScorerCountingFormat(scalarEncoding, counts))).SetMergeScheduler(new SerialMergeScheduler());
+                IndexWriterConfig config = NewIndexWriterConfig(NoMergePolicy.Instance); // no merges while indexing
+                config.Codec = TestUtil.AlwaysKnnVectorsFormat(new MergeScorerCountingFormat(scalarEncoding, counts));
+                config.MergeScheduler = new SerialMergeScheduler();
 
                 using (Directory dir = NewDirectory())
                 using (IndexWriter w = new IndexWriter(dir, config))
@@ -286,7 +290,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                     AssertEquals(preparedMessage + " before merge", 0, counts.prepared.Get());
                     AssertEquals(fromReaderMessage + " before merge", 0, counts.fromReader.Get());
 
-                    w.Config.SetMergePolicy(new TieredMergePolicy());
+                    w.Config.MergePolicy = new TieredMergePolicy();
                     w.ForceMerge(1);
 
                     // asymmetric encodings get their merge scorer from query data the flat writer prepared

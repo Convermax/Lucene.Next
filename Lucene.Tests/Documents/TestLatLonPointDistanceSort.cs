@@ -157,7 +157,7 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
         // else seeds may not to reproduce:
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
+        iwc.MergeScheduler = new SerialMergeScheduler();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         for (int i = 0; i < numDocs; i++)
         {

@@ -23,7 +23,9 @@ public class TestReqOptSumScorer : LuceneTestCase
     private void DoTestBasics(Occur reqOccur)
     {
         Directory dir = NewDirectory();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         doc.Add(new StringField("f", "foo", Field.Store.No));
@@ -102,7 +104,9 @@ public class TestReqOptSumScorer : LuceneTestCase
     public virtual void TestMaxBlock()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter w = new IndexWriter(dir, iwc);
         FieldType ft = new FieldType();
         ft.IndexOptions = IndexOptions.DocsAndFreqs;
         ft.IsTokenized = true;
@@ -148,7 +152,9 @@ public class TestReqOptSumScorer : LuceneTestCase
     public virtual void TestMaxScoreSegment()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter w = new IndexWriter(dir, iwc);
         foreach (string[] values in Arrays.AsList(new string[] { "A" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B" }, new string[] { "A" }, new string[] { "B" }, new string[] { "A", "B" }, new string[] { "B" }))
         {
             Document doc = new Document();

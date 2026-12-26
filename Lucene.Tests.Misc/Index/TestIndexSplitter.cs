@@ -22,7 +22,7 @@ public class TestIndexSplitter : LuceneTestCase
         }
 
         MergePolicy mergePolicy = new LogByteSizeMergePolicy();
-        IndexWriter iw = new IndexWriter(fsDir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMergePolicy(mergePolicy));
+        IndexWriter iw = new IndexWriter(fsDir, new IndexWriterConfig(new MockAnalyzer(Random())) { OpenMode = OpenMode.Create, MergePolicy = mergePolicy });
         iw.Config.Codec.CompoundFormat.ShouldUseCompoundFile = true;
         iw.Config.Codec.CompoundFormat.MaxCFSSegmentSizeMB = double.PositiveInfinity;
         for (int x = 0; x < 100; x++)

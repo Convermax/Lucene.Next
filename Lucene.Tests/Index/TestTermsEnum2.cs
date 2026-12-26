@@ -27,7 +27,9 @@ public class TestTermsEnum2 : LuceneTestCase
         base.SetUp();
         numIterations = AtLeast(50);
         dir = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Keyword, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Keyword, false));
+        iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 50, 1000);
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         Field field = NewStringField("field", "", Field.Store.Yes);
         doc.Add(field);

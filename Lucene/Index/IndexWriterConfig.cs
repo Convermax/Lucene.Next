@@ -12,14 +12,6 @@ namespace Lucene.Index;
 /// <para>
 /// Holds all the configuration that is used to create an <see cref="IndexWriter"/>. Once <see cref="IndexWriter"/> has been created with this object, changes to this object will not affect the <see cref="IndexWriter"/> instance. For that, use <see cref="LiveIndexWriterConfig"/> that is returned from <see cref="IndexWriter.Config"/>.
 /// </para>
-/// <para>
-/// All setter methods return <see cref="IndexWriterConfig"/> to allow chaining settings conveniently,
-/// for example:
-/// </para>
-/// <code>
-/// IndexWriterConfig conf = new IndexWriterConfig(analyzer);
-/// conf.setter1().setter2();
-/// </code>
 /// </summary>
 /// <remarks>Since: 3.1</remarks>
 /// <seealso cref="IndexWriter.Config"/>
@@ -46,11 +38,11 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     // False is still supported, but will have worse performance since readers will
     // be forced to aggressively move all state to disk.
     /// <summary>
-    /// Default setting (true) for <see cref="SetReaderPooling"/>.
+    /// Default setting (true) for <see cref="ReaderPooling"/>.
     /// </summary>
     public static readonly bool DefaultReaderPooling = true;
     /// <summary>
-    /// Default value is 1945. Change using <see cref="SetRAMPerThreadHardLimitMB(int)"/>
+    /// Default value is 1945. Change using <see cref="RAMPerThreadHardLimitMB"/>.
     /// </summary>
     public static readonly int DefaultRamPerThreadHardLimitMb = 1945;
     /// <summary>
@@ -81,7 +73,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Sets the <see cref="IndexWriter"/> this config is attached to.
     /// </summary>
     /// <exception cref="InvalidOperationException">if this config is already attached to a writer.</exception>
-    internal IndexWriterConfig SetIndexWriter(IndexWriter writer)
+    internal void SetIndexWriter(IndexWriter writer)
     {
         if (this.writer.TryGet(out IndexWriter? dummy) != null)
         {
@@ -89,7 +81,6 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         }
 
         this.writer.Set(writer);
-        return this;
     }
 
     /// <summary>
@@ -118,13 +109,11 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Only takes effect when IndexWriter is first created.
     /// </para>
     /// </summary>
-    public IndexWriterConfig SetOpenMode(OpenMode openMode)
+    new public OpenMode OpenMode
     {
-        this.openMode = openMode;
-        return this;
+        get => openMode;
+        set => this.openMode = value;
     }
-
-    public override OpenMode OpenMode => openMode;
 
     /// <summary>
     /// <para>
@@ -140,21 +129,23 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// sooner when <c>Version.MinSupportedMajor</c> is later bumped.
     /// </para>
     /// </summary>
-    /// <param name="indexCreatedVersionMajor">the major version to use for compatibility</param>
-    public IndexWriterConfig SetIndexCreatedVersionMajor(int indexCreatedVersionMajor)
+    new public int IndexCreatedVersionMajor
     {
-        if (indexCreatedVersionMajor > Version.Latest.Major)
+        get => createdVersionMajor;
+        set
         {
-            throw new ArgumentException("indexCreatedVersionMajor may not be in the future: current major version is " + Version.Latest.Major + ", but got: " + indexCreatedVersionMajor);
-        }
+            if (value > Version.Latest.Major)
+            {
+                throw new ArgumentException("indexCreatedVersionMajor may not be in the future: current major version is " + Version.Latest.Major + ", but got: " + value);
+            }
 
-        if (indexCreatedVersionMajor < Version.MinSupportedMajor)
-        {
-            throw new ArgumentException("indexCreatedVersionMajor may not be less than the minimum supported version: " + Version.MinSupportedMajor + ", but got: " + indexCreatedVersionMajor);
-        }
+            if (value < Version.MinSupportedMajor)
+            {
+                throw new ArgumentException("indexCreatedVersionMajor may not be less than the minimum supported version: " + Version.MinSupportedMajor + ", but got: " + value);
+            }
 
-        this.createdVersionMajor = indexCreatedVersionMajor;
-        return this;
+            this.createdVersionMajor = value;
+        }
     }
 
     /// <summary>
@@ -174,18 +165,19 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Only takes effect when IndexWriter is first created.
     /// </para>
     /// </summary>
-    public IndexWriterConfig SetIndexDeletionPolicy(IndexDeletionPolicy delPolicy)
+    new public IndexDeletionPolicy IndexDeletionPolicy
     {
-        if (delPolicy == null)
+        get => delPolicy;
+        set
         {
-            throw new ArgumentException("indexDeletionPolicy must not be null");
+            if (value == null)
+            {
+                throw new ArgumentException("indexDeletionPolicy must not be null");
+            }
+
+            this.delPolicy = value;
         }
-
-        this.delPolicy = delPolicy;
-        return this;
     }
-
-    public override IndexDeletionPolicy IndexDeletionPolicy => delPolicy;
 
     /// <summary>
     /// <para>
@@ -197,13 +189,11 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Only takes effect when IndexWriter is first created.
     /// </para>
     /// </summary>
-    public IndexWriterConfig SetIndexCommit(IndexCommit commit)
+    new public IndexCommit IndexCommit
     {
-        this.commit = commit;
-        return this;
+        get => commit;
+        set => this.commit = value;
     }
-
-    public override IndexCommit IndexCommit => commit;
 
     /// <summary>
     /// <para>
@@ -216,18 +206,19 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Only takes effect when IndexWriter is first created.
     /// </para>
     /// </summary>
-    public IndexWriterConfig SetSimilarity(Similarity similarity)
+    new public Similarity Similarity
     {
-        if (similarity == null)
+        get => similarity;
+        set
         {
-            throw new ArgumentException("similarity must not be null");
+            if (value == null)
+            {
+                throw new ArgumentException("similarity must not be null");
+            }
+
+            this.similarity = value;
         }
-
-        this.similarity = similarity;
-        return this;
     }
-
-    public override Similarity Similarity => similarity;
 
     /// <summary>
     /// <para>
@@ -240,18 +231,19 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Only takes effect when IndexWriter is first created.
     /// </para>
     /// </summary>
-    public IndexWriterConfig SetMergeScheduler(MergeScheduler mergeScheduler)
+    new public MergeScheduler MergeScheduler
     {
-        if (mergeScheduler == null)
+        get => mergeScheduler;
+        set
         {
-            throw new ArgumentException("mergeScheduler must not be null");
+            if (value == null)
+            {
+                throw new ArgumentException("mergeScheduler must not be null");
+            }
+
+            this.mergeScheduler = value;
         }
-
-        this.mergeScheduler = mergeScheduler;
-        return this;
     }
-
-    public override MergeScheduler MergeScheduler => mergeScheduler;
 
     /// <summary>
     /// <para>
@@ -261,20 +253,19 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Only takes effect when IndexWriter is first created.
     /// </para>
     /// </summary>
-    public IndexWriterConfig SetCodec(Codec codec)
+    new public Codec Codec
     {
-        if (codec == null)
+        get => codec;
+        set
         {
-            throw new ArgumentException("codec must not be null");
+            if (value == null)
+            {
+                throw new ArgumentException("codec must not be null");
+            }
+
+            this.codec = value;
         }
-
-        this.codec = codec;
-        return this;
     }
-
-    public override Codec Codec => codec;
-
-    public override MergePolicy MergePolicy => mergePolicy;
 
     /// <summary>
     /// <para>
@@ -287,13 +278,11 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Only takes effect when IndexWriter is first created.
     /// </para>
     /// </summary>
-    public IndexWriterConfig SetReaderPooling(bool readerPooling)
+    new public bool ReaderPooling
     {
-        this.readerPooling = readerPooling;
-        return this;
+        get => readerPooling;
+        set => this.readerPooling = value;
     }
-
-    public override bool ReaderPooling => readerPooling;
 
     /// <summary>
     /// <para>
@@ -311,15 +300,18 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// </para>
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public IndexWriterConfig SetMaxDocValuesOverlays(int maxDocValuesOverlays)
+    new public int MaxDocValuesOverlays
     {
-        if (maxDocValuesOverlays < 0)
+        get => maxDocValuesOverlays;
+        set
         {
-            throw new ArgumentException("maxDocValuesOverlays must be >= 0; got " + maxDocValuesOverlays);
-        }
+            if (value < 0)
+            {
+                throw new ArgumentException("maxDocValuesOverlays must be >= 0; got " + value);
+            }
 
-        this.maxDocValuesOverlays = maxDocValuesOverlays;
-        return this;
+            this.maxDocValuesOverlays = value;
+        }
     }
 
     /// <summary>
@@ -327,111 +319,68 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// initialized during <see cref="IndexWriter"/> instantiation and once initialized the given instance is
     /// bound to this <see cref="IndexWriter"/> and should not be used with another writer.
     /// </summary>
-    /// <seealso cref="SetMaxBufferedDocs(int)"/>
-    /// <seealso cref="SetRAMBufferSizeMB(double)"/>
-    internal IndexWriterConfig SetFlushPolicy(FlushPolicy flushPolicy)
+    /// <seealso cref="LiveIndexWriterConfig.MaxBufferedDocs"/>
+    /// <seealso cref="LiveIndexWriterConfig.RAMBufferSizeMB"/>
+    new internal FlushPolicy FlushPolicy
     {
-        if (flushPolicy == null)
+        get => flushPolicy;
+        set
         {
-            throw new ArgumentException("flushPolicy must not be null");
-        }
+            if (value == null)
+            {
+                throw new ArgumentException("flushPolicy must not be null");
+            }
 
-        this.flushPolicy = flushPolicy;
-        return this;
+            this.flushPolicy = value;
+        }
     }
 
     /// <summary>
     /// Expert: Sets the maximum memory consumption per thread triggering a forced flush if exceeded. A
     /// <see cref="DocumentsWriterPerThread"/> is forcefully flushed once it exceeds this limit even if the
-    /// <see cref="RAMBufferSizeMB"/> has not been exceeded. This is a safety limit to prevent a <see cref="DocumentsWriterPerThread"/> from address space exhaustion due to its internal 32 bit signed
+    /// <see cref="LiveIndexWriterConfig.RAMBufferSizeMB"/> has not been exceeded. This is a safety limit to prevent a <see cref="DocumentsWriterPerThread"/> from address space exhaustion due to its internal 32 bit signed
     /// integer based memory addressing. The given value must be less that 2GB (2048MB)
     /// </summary>
     /// <seealso cref="DefaultRamPerThreadHardLimitMb"/>
-    public IndexWriterConfig SetRAMPerThreadHardLimitMB(int perThreadHardLimitMB)
+    new public int RAMPerThreadHardLimitMB
     {
-        if (perThreadHardLimitMB <= 0 || perThreadHardLimitMB >= 2048)
+        get => perThreadHardLimitMB;
+        set
         {
-            throw new ArgumentException("PerThreadHardLimit must be greater than 0 and less than 2048MB");
+            if (value <= 0 || value >= 2048)
+            {
+                throw new ArgumentException("PerThreadHardLimit must be greater than 0 and less than 2048MB");
+            }
+
+            this.perThreadHardLimitMB = value;
         }
-
-        this.perThreadHardLimitMB = perThreadHardLimitMB;
-        return this;
     }
-
-    public override int RAMPerThreadHardLimitMB => perThreadHardLimitMB;
-
-    internal override FlushPolicy FlushPolicy => flushPolicy;
-
-    public override InfoStream InfoStream => infoStream;
-
-    public override Analyzer Analyzer => base.Analyzer;
-
-    public override int MaxBufferedDocs => base.MaxBufferedDocs;
-
-    public override IndexWriter.IndexReaderWarmer MergedSegmentWarmer => base.MergedSegmentWarmer;
-
-    public override double RAMBufferSizeMB => base.RAMBufferSizeMB;
 
     /// <summary>
     /// Information about merges, deletes and a message when maxFieldLength is reached will be printed
     /// to this. Must not be null, but <c>InfoStream.noOutput</c> may be used to suppress output.
     /// </summary>
-    public IndexWriterConfig SetInfoStream(InfoStream infoStream)
+    new public InfoStream InfoStream
     {
-        if (infoStream == null)
+        get => infoStream;
+        set
         {
-            throw new ArgumentException("Cannot set InfoStream implementation to null. " + "To disable logging use InfoStream.NO_OUTPUT");
+            if (value == null)
+            {
+                throw new ArgumentException("Cannot set InfoStream implementation to null. " + "To disable logging use InfoStream.NO_OUTPUT");
+            }
+
+            this.infoStream = value;
         }
-
-        this.infoStream = infoStream;
-        return this;
-    }
-
-    /// <summary>
-    /// Convenience method that uses <see cref="PrintStreamInfoStream"/>. Must not be null.
-    /// </summary>
-    public IndexWriterConfig SetInfoStream(TextWriter printStream)
-    {
-        if (printStream == null)
-        {
-            throw new ArgumentException("printStream must not be null");
-        }
-
-        return SetInfoStream(new PrintStreamInfoStream(printStream));
-    }
-
-    public override IndexWriterConfig SetMergePolicy(MergePolicy mergePolicy)
-    {
-        return (IndexWriterConfig)base.SetMergePolicy(mergePolicy);
-    }
-
-    public override IndexWriterConfig SetMaxBufferedDocs(int maxBufferedDocs)
-    {
-        return (IndexWriterConfig)base.SetMaxBufferedDocs(maxBufferedDocs);
-    }
-
-    public override IndexWriterConfig SetMergedSegmentWarmer(IndexWriter.IndexReaderWarmer mergeSegmentWarmer)
-    {
-        return (IndexWriterConfig)base.SetMergedSegmentWarmer(mergeSegmentWarmer);
-    }
-
-    public override IndexWriterConfig SetRAMBufferSizeMB(double ramBufferSizeMB)
-    {
-        return (IndexWriterConfig)base.SetRAMBufferSizeMB(ramBufferSizeMB);
-    }
-
-    public override IndexWriterConfig SetUseCompoundFile(bool useCompoundFile)
-    {
-        return (IndexWriterConfig)base.SetUseCompoundFile(useCompoundFile);
     }
 
     /// <summary>
     /// Sets if calls <see cref="IndexWriter.Dispose()"/> should first commit before closing. Use <c>true</c> to match behavior of Lucene 4.x.
     /// </summary>
-    public IndexWriterConfig SetCommitOnClose(bool commitOnClose)
+    new public bool CommitOnClose
     {
-        this.commitOnClose = commitOnClose;
-        return this;
+        get => commitOnClose;
+        set => this.commitOnClose = value;
     }
 
     /// <summary>
@@ -453,40 +402,41 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// timeout.
     /// </para>
     /// </summary>
-    public IndexWriterConfig SetMaxFullFlushMergeWaitMillis(long maxFullFlushMergeWaitMillis)
+    new public long MaxFullFlushMergeWaitMillis
     {
-        Volatile.Write(ref this.maxFullFlushMergeWaitMillis, maxFullFlushMergeWaitMillis);
-        return this;
+        get => Interlocked.Read(ref maxFullFlushMergeWaitMillis);
+        set => Volatile.Write(ref this.maxFullFlushMergeWaitMillis, value);
     }
 
     /// <summary>
     /// Set the <see cref="Sort"/> order to use for all (flushed and merged) segments.
     /// </summary>
-    public IndexWriterConfig SetIndexSort(Sort sort)
+    new public Sort IndexSort
     {
-        foreach (SortField sortField in sort.GetSort())
+        get => indexSort;
+        set
         {
-            if (sortField.GetIndexSorter() == null)
+            foreach (SortField sortField in value.GetSort())
             {
-                throw new ArgumentException("Cannot sort index with sort field " + sortField);
+                if (sortField.GetIndexSorter() == null)
+                {
+                    throw new ArgumentException("Cannot sort index with sort field " + sortField);
+                }
             }
-        }
 
-        this.indexSort = sort;
-        this.indexSortFields = Arrays.Stream(sort.GetSort()).Map(v => v.Field).Collect(Collectors.ToSet<string>());
-        return this;
+            this.indexSort = value;
+            this.indexSortFields = Arrays.Stream(value.GetSort()).Map(v => v.Field).Collect(Collectors.ToSet<string>());
+        }
     }
 
     /// <summary>
     /// Set the comparator for sorting leaf readers. A DirectoryReader opened from a IndexWriter with
     /// this configuration will have its leaf readers sorted with the provided leaf sorter.
     /// </summary>
-    /// <param name="leafSorter">– a comparator for sorting leaf readers</param>
-    /// <returns>IndexWriterConfig with leafSorter set.</returns>
-    public IndexWriterConfig SetLeafSorter(IComparer<LeafReader> leafSorter)
+    new public IComparer<LeafReader> LeafSorter
     {
-        this.leafSorter = leafSorter;
-        return this;
+        get => leafSorter;
+        set => this.leafSorter = value;
     }
 
     public override string ToString()
@@ -494,11 +444,6 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         StringBuilder sb = new StringBuilder(base.ToString());
         sb.Append("writer=").Append(writer.TryGet(out IndexWriter? dummy)).Append("\n");
         return sb.ToString();
-    }
-
-    public override IndexWriterConfig SetCheckPendingFlushUpdate(bool checkPendingFlushOnUpdate)
-    {
-        return (IndexWriterConfig)base.SetCheckPendingFlushUpdate(checkPendingFlushOnUpdate);
     }
 
     /// <summary>
@@ -530,19 +475,19 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// </para>
     /// </summary>
     /// <remarks>See <c>SoftDeletesField</c></remarks>
-    public IndexWriterConfig SetSoftDeletesField(string softDeletesField)
+    new public string SoftDeletesField
     {
-        this.softDeletesField = softDeletesField;
-        return this;
+        get => softDeletesField;
+        set => this.softDeletesField = value;
     }
 
     /// <summary>
     /// Set event listener to record key events in IndexWriter
     /// </summary>
-    public IndexWriterConfig SetIndexWriterEventListener(IIndexWriterEventListener eventListener)
+    new public IIndexWriterEventListener IndexWriterEventListener
     {
-        this.eventListener = eventListener;
-        return this;
+        get => eventListener;
+        set => this.eventListener = value;
     }
 
     /// <summary>
@@ -555,10 +500,10 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// sorting. In order to maintain the API guarantee that the document order of a block is not
     /// altered by the <see cref="IndexWriter"/> a marker for parent documents is required.
     /// </summary>
-    public IndexWriterConfig SetParentField(string parentField)
+    new public string ParentField
     {
-        this.parentField = parentField;
-        return this;
+        get => parentField;
+        set => this.parentField = value;
     }
 }
 

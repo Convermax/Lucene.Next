@@ -25,7 +25,7 @@ public class PKIndexSplitter
 
     private static IndexWriterConfig NewDefaultConfig()
     {
-        return new IndexWriterConfig(null).SetOpenMode(OpenMode.Create);
+        return new IndexWriterConfig(null) { OpenMode = OpenMode.Create };
     }
 
     public PKIndexSplitter(Directory input, Directory dir1, Directory dir2, Query docsInFirstIndex, IndexWriterConfig config1, IndexWriterConfig config2)

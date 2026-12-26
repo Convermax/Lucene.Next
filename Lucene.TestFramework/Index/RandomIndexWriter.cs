@@ -54,7 +54,7 @@ public class RandomIndexWriter : IDisposable
     /// </summary>
     public static IndexWriter MockIndexWriter(Random r, Directory dir, IndexWriterConfig conf, TestPoint testPoint)
     {
-        conf.SetInfoStream(new TestPointInfoStream(conf.InfoStream, testPoint));
+        conf.InfoStream = new TestPointInfoStream(conf.InfoStream, testPoint);
         DirectoryReader reader = null;
         if (r.NextBoolean() && DirectoryReader.IndexExists(dir) && conf.OpenMode != OpenMode.Create)
         {
@@ -64,7 +64,7 @@ public class RandomIndexWriter : IDisposable
             }
 
             reader = DirectoryReader.Open(dir);
-            conf.SetIndexCommit(reader.IndexCommit);
+            conf.IndexCommit = reader.IndexCommit;
         }
 
         IndexWriter iw;
@@ -135,7 +135,7 @@ public class RandomIndexWriter : IDisposable
         this.r = new Random(r.NextInt());
         if (useSoftDeletes)
         {
-            c.SetSoftDeletesField("___soft_deletes");
+            c.SoftDeletesField = "___soft_deletes";
             softDeletesRatio = 1.0D / (double)1 + r.NextInt(10);
         }
         else

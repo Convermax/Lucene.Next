@@ -118,7 +118,7 @@ public class TestPerFieldConsistency : LuceneTestCase
     public virtual void TestDocWithMissingSchemaOptionsThrowsError()
     {
         using (Directory dir = NewDirectory())
-        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance)))
+        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig() { MergePolicy = NoMergePolicy.Instance }))
         {
             Field[] fields = RandomFieldsWithTheSameName("myfield");
             Document doc0 = new Document();
@@ -167,7 +167,7 @@ public class TestPerFieldConsistency : LuceneTestCase
     public virtual void TestDocWithExtraSchemaOptionsThrowsError()
     {
         using (Directory dir = NewDirectory())
-        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance)))
+        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig() { MergePolicy = NoMergePolicy.Instance }))
         {
             Field[] fields = RandomFieldsWithTheSameName("myfield");
             Document doc0 = new Document();

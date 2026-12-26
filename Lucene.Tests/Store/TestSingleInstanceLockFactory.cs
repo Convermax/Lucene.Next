@@ -20,7 +20,7 @@ public class TestSingleInstanceLockFactory : BaseLockFactoryTestCase
         // Create a 2nd IndexWriter.  This should fail.
         ExpectThrows<IOException>(typeof(IOException), () =>
         {
-            new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
+            new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { OpenMode = OpenMode.Append });
         });
         writer.Dispose();
     }

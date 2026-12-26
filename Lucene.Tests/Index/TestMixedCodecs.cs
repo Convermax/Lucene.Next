@@ -30,7 +30,7 @@ public class TestMixedCodecs : LuceneTestCase
                     // Make sure we aggressively mix in SimpleText
                     // since it has different impls for all codec
                     // formats...
-                    iwc.SetCodec(Codec.ForName("SimpleText"));
+                    iwc.Codec = Codec.ForName("SimpleText");
                 }
 
                 if (w != null)

@@ -12,8 +12,8 @@ public class TestTryDelete : LuceneTestCase
     {
         MergePolicy policy = new LogByteSizeMergePolicy();
         IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMergePolicy(policy);
-        conf.SetOpenMode(OpenMode.CreateOrAppend);
+        conf.MergePolicy = policy;
+        conf.OpenMode = OpenMode.CreateOrAppend;
         IndexWriter writer = new IndexWriter(directory, conf);
         return writer;
     }

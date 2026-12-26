@@ -172,13 +172,13 @@ static class Writing
     private static IndexWriter Writer(LDir dir, bool sorted)
     {
         IndexWriterConfig c = new(new StandardAnalyzer());
-        c.SetMaxBufferedDocs(512);
-        c.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
-        c.SetMergePolicy(new LogDocMergePolicy { MergeFactor = 5 });
-        c.SetUseCompoundFile(sorted);
-        c.SetMergeScheduler(new SerialMergeScheduler());
-        if (sorted) c.SetIndexSort(new Sort(new SortField("n-few", SortFieldType.Long), new SortField("o-few", SortFieldType.String, true), new SortField("n-skip", SortFieldType.Long)));
-        c.SetCodec(new PerField(sorted ? Lucene104Codec.Mode.BestCompression : Lucene104Codec.Mode.BestSpeed));
+        c.MaxBufferedDocs = 512;
+        c.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
+        c.MergePolicy = new LogDocMergePolicy { MergeFactor = 5 };
+        c.UseCompoundFile = sorted;
+        c.MergeScheduler = new SerialMergeScheduler();
+        if (sorted) c.IndexSort = new Sort(new SortField("n-few", SortFieldType.Long), new SortField("o-few", SortFieldType.String, true), new SortField("n-skip", SortFieldType.Long));
+        c.Codec = new PerField(sorted ? Lucene104Codec.Mode.BestCompression : Lucene104Codec.Mode.BestSpeed);
         c.Codec.CompoundFormat.ShouldUseCompoundFile = sorted;
         return new IndexWriter(dir, c);
     }

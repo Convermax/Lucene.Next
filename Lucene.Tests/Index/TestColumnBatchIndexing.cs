@@ -54,7 +54,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig();
-        config.SetParentField("_parent");
+        config.ParentField = "_parent";
         IndexWriter w = new IndexWriter(dir, config);
         int[] docIds = new[]
         {
@@ -135,7 +135,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig();
-        config.SetParentField("_parent");
+        config.ParentField = "_parent";
         using (IndexWriter w = new IndexWriter(dir, config))
         {
             int[] docIds = new[]
@@ -431,9 +431,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
         int totalDocs = 7;
         // --- Batch path ---
         Directory batchDir = NewDirectory();
-        IndexWriterConfig batchIwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
-        batchIwc.SetRAMBufferSizeMB(16);
-        batchIwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig batchIwc = NewIndexWriterConfig();
+        batchIwc.MergePolicy = new TieredMergePolicy();
+        batchIwc.RAMBufferSizeMB = 16;
+        batchIwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         using (IndexWriter batchW = new IndexWriter(batchDir, batchIwc))
         {
             BytesRef[] refs = new BytesRef[values.Length];
@@ -448,9 +449,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
         }
 
         Directory singleDir = NewDirectory();
-        IndexWriterConfig singleIwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
-        singleIwc.SetRAMBufferSizeMB(16);
-        singleIwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig singleIwc = NewIndexWriterConfig();
+        singleIwc.MergePolicy = new TieredMergePolicy();
+        singleIwc.RAMBufferSizeMB = 16;
+        singleIwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         using (IndexWriter singleW = new IndexWriter(singleDir, singleIwc))
         {
             int next = 0;
@@ -619,7 +621,9 @@ public class TestColumnBatchIndexing : LuceneTestCase
     public virtual void TestVectorAcrossMultipleBatches()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = new TieredMergePolicy();
+        IndexWriter w = new IndexWriter(dir, iwc);
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.Euclidean);
         float[][] firstBatch = new[]
         {
@@ -725,7 +729,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig();
-        config.SetParentField("_parent");
+        config.ParentField = "_parent";
         IndexWriter w = new IndexWriter(dir, config);
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.Euclidean);
         float[][] vectors = new[]
@@ -772,9 +776,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
     public virtual void TestLongTupleCursorThrowMidBatchRecovers()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = new TieredMergePolicy();
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         IndexWriter w = new IndexWriter(dir, iwc);
         // 5-doc batch; LongTupleCursor#nextDoc throws at index 2 (during column pass).
         int[] docIds = new[]
@@ -838,9 +843,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
     public virtual void TestLongValuesCursorThrowMidBatchRecovers()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = new TieredMergePolicy();
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         IndexWriter w = new IndexWriter(dir, iwc);
         // 6-doc dense batch; LongValuesCursor#fillDocValues throws partway (after 3 fills).
         long[] values = new long[]
@@ -894,9 +900,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
     public virtual void TestBinaryTupleCursorThrowMidBatchRecovers()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = new TieredMergePolicy();
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         IndexWriter w = new IndexWriter(dir, iwc);
         int[] docIds = new[]
         {
@@ -943,9 +950,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
     public virtual void TestVectorTupleCursorThrowMidBatchRecovers()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = new TieredMergePolicy();
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         IndexWriter w = new IndexWriter(dir, iwc);
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.Euclidean);
         int[] docIds = new[]
@@ -1006,8 +1014,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.Instance);
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         IndexWriter w = new IndexWriter(dir, iwc);
 
         // the failed batch stays in the same segment as the recovery batch, so flush checks that the
@@ -1064,9 +1072,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
     public virtual void TestMultipleBatchesIntoOneSegment()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = new TieredMergePolicy();
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         IndexWriter w = new IndexWriter(dir, iwc);
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("v", NumericDocValuesField.Type, new int[] { 0, 1, 2 }, new long[] { 10, 20, 30 })));
         w.AddBatch(SimpleBatch(2, new ArrayLongColumn("v", NumericDocValuesField.Type, new int[] { 0, 1 }, new long[] { 40, 50 })));
@@ -1102,9 +1111,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
     public virtual void TestStoredFieldsAppearAfterStoredFreeBatch()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = new TieredMergePolicy();
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         IndexWriter w = new IndexWriter(dir, iwc);
         // Batch A: 3 docs, indexed-only string column (no stored).
         BytesRef[] ids = new[]
@@ -1157,7 +1167,9 @@ public class TestColumnBatchIndexing : LuceneTestCase
     public virtual void TestNoStoredFieldsAcrossSegment()
     {
         Directory dir = NewDirectory();
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = new TieredMergePolicy();
+        IndexWriter w = new IndexWriter(dir, iwc);
         // Two indexed-only batches (no stored column anywhere).
         BytesRef[] idsA = new[]
         {
@@ -1199,9 +1211,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
     public virtual void TestAddBatchInterleavedWithAddDocument()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = new TieredMergePolicy();
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         IndexWriter w = new IndexWriter(dir, iwc);
         // batch (3) → doc → batch (2) → doc, expecting docs 0..6 in order.
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("v", NumericDocValuesField.Type, new int[] { 0, 1, 2 }, new long[] { 10, 20, 30 })));
@@ -1277,7 +1290,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig();
-        config.SetIndexSort(new Sort(new SortField("sort", SortFieldType.Long)));
+        config.IndexSort = new Sort(new SortField("sort", SortFieldType.Long));
         IndexWriter w = new IndexWriter(dir, config);
         // Out-of-order: input is 30, 10, 20 — segment should reorder to 10, 20, 30.
         long[] values = new long[]
@@ -1323,9 +1336,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
         // Also disable auto-flush so the 3 addDocument calls land in a single segment; otherwise a
         // randomized tiny maxBufferedDocs splits them into multiple small segments and TMP's
         // size-sorted forceMerge can interleave them with the addBatch segment.
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = new TieredMergePolicy();
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         IndexWriter w = new IndexWriter(dir, iwc);
         // Segment A via addDocument: values 10, 20, 30.
         for (int i = 0; i < 3; i++)
@@ -1505,9 +1519,9 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     private static void BuildDocByDocIndex(Directory dir, ParityDoc[] docs)
     {
-        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new TieredMergePolicy());
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())) { MergePolicy = new TieredMergePolicy() };
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             foreach (ParityDoc d in docs)
@@ -1575,9 +1589,9 @@ public class TestColumnBatchIndexing : LuceneTestCase
         FieldType vecType = new FieldType();
         vecType.SetVectorAttributes(2, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean);
         vecType.Freeze();
-        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new TieredMergePolicy());
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())) { MergePolicy = new TieredMergePolicy() };
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             for (int bi = 0; bi < numBatches; bi++)
@@ -2014,9 +2028,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
         Directory dir = NewDirectory();
         // Pin a stable IWC so randomized small buffers / merge policies cannot reorder
         // this test asserts doc-id ordering.
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
-        iwc.SetRAMBufferSizeMB(16);
-        iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = new TieredMergePolicy();
+        iwc.RAMBufferSizeMB = 16;
+        iwc.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             w.AddBatch(SimpleBatch(1, new ArrayLongColumn("f", NumericDocValuesField.Type, new int[] { 0 }, new long[] { 1L })));

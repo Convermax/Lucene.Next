@@ -34,10 +34,14 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
     {
         Directory dir1 = NewDirectory();
         Directory dir2 = NewDirectory();
-        IndexWriter w1 = new IndexWriter(dir1, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter w1 = new IndexWriter(dir1, iwc);
         BPReorderingMergePolicy mp = new BPReorderingMergePolicy(NewLogMergePolicy(), reorderer);
         mp.SetMinNaturalMergeNumDocs(2);
-        IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig().SetMergePolicy(mp));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig();
+        iwc1.MergePolicy = mp;
+        IndexWriter w2 = new IndexWriter(dir2, iwc1);
         Document doc = new Document();
         StringField idField = new StringField("id", "", Field.Store.Yes);
         doc.Add(idField);
@@ -118,7 +122,9 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
     public virtual void TestReorderOnAddIndexes()
     {
         Directory dir1 = NewDirectory();
-        IndexWriter w1 = new IndexWriter(dir1, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter w1 = new IndexWriter(dir1, iwc);
         Document doc = new Document();
         StringField idField = new StringField("id", "", Field.Store.Yes);
         doc.Add(idField);
@@ -147,7 +153,9 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         Directory dir2 = NewDirectory();
         BPReorderingMergePolicy mp = new BPReorderingMergePolicy(NewLogMergePolicy(), reorderer);
         mp.SetMinNaturalMergeNumDocs(2);
-        IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig().SetMergePolicy(mp));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig();
+        iwc1.MergePolicy = mp;
+        IndexWriter w2 = new IndexWriter(dir2, iwc1);
         IndexReader reader1 = DirectoryReader.Open(w1);
         CodecReader[] codecReaders = reader1.Leaves.Stream().Map(v => v.Reader).Map((t) =>
         {
@@ -217,7 +225,9 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         reorderer.SetRAMBudgetMB(double.Epsilon);
         BPReorderingMergePolicy mp = new BPReorderingMergePolicy(NewLogMergePolicy(), reorderer);
         mp.SetMinNaturalMergeNumDocs(2);
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(mp));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergePolicy = mp;
+        IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         StringField idField = new StringField("id", "", Field.Store.Yes);
         doc.Add(idField);

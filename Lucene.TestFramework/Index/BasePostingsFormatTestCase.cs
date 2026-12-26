@@ -121,7 +121,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(NewStringField("", "something", Field.Store.No));
@@ -144,7 +144,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(NewStringField("", "", Field.Store.No));
@@ -167,7 +167,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(NewTextField("field", "value", Field.Store.No));
@@ -191,7 +191,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        iwc.SetCodec(GetCodec());
+        iwc.Codec = GetCodec();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(NewStringField("field", "value", Field.Store.No));
@@ -217,8 +217,8 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.Codec = GetCodec();
+        iwc.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         iw.AddDocument(doc);
@@ -255,8 +255,8 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
-        iwc.SetMergePolicy(NewTieredMergePolicy());
+        iwc.Codec = GetCodec();
+        iwc.MergePolicy = NewTieredMergePolicy();
         IndexWriter iw = new IndexWriter(dir, iwc);
         for (int i = 0; i < 1000; i++)
         {
@@ -294,8 +294,8 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
-        iwc.SetMergePolicy(NewTieredMergePolicy());
+        iwc.Codec = GetCodec();
+        iwc.MergePolicy = NewTieredMergePolicy();
         IndexWriter iw = new IndexWriter(dir, iwc);
         for (int i = 100000; i <= 100400; i++)
         {
@@ -359,8 +359,8 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetCodec(GetCodec());
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.Codec = GetCodec();
+        iwc.MergePolicy = NewLogMergePolicy();
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document document = new Document();
         document.Add(new StringField("id", "0", Field.Store.No));
@@ -411,7 +411,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         IDictionary<string, TermFreqs> termFreqs = new ConcurrentDictionary<string, TermFreqs>();
         AtomicInt64 sumDocFreq = new AtomicInt64();
         AtomicInt64 sumTotalTermFreq = new AtomicInt64();
-        iwc.SetCodec(new AnonymousFilterCodec(GetCodec().Name, GetCodec(), termFreqs, sumDocFreq, sumTotalTermFreq));
+        iwc.Codec = new AnonymousFilterCodec(GetCodec().Name, GetCodec(), termFreqs, sumDocFreq, sumTotalTermFreq);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         LineFileDocs docs = new LineFileDocs(Random());
         int bytesToIndex = AtLeast(100) * 1024;
@@ -1631,7 +1631,9 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         doc.Add(new StringField("g", "b", Field.Store.No));
         w1.AddDocument(doc);
         Directory dir2 = NewDirectory();
-        IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergeScheduler = new SerialMergeScheduler();
+        IndexWriter w2 = new IndexWriter(dir2, iwc);
         w2.AddDocument(doc);
         w2.Commit();
         DirectoryReader reader = DirectoryReader.Open(w1);
@@ -1660,12 +1662,13 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Directory dir = NewDirectory();
         for (int iter = 0; iter < 100; ++iter)
         {
-            IndexWriterConfig iwc = NewIndexWriterConfig().SetOpenMode(OpenMode.Create);
-            iwc.SetCodec(GetCodec());
+            IndexWriterConfig iwc = NewIndexWriterConfig();
+            iwc.OpenMode = OpenMode.Create;
+            iwc.Codec = GetCodec();
             // Prevent randomization from slowing down indexing too much
             if (iwc.MaxBufferedDocs < 1000)
             {
-                iwc.SetMaxBufferedDocs(1000);
+                iwc.MaxBufferedDocs = 1000;
             }
 
             IndexWriter iw = new IndexWriter(dir, iwc);

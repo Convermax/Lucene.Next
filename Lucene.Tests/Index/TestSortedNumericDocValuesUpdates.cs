@@ -31,7 +31,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     {
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // exercise both the classic dense rewrite and the sparse-delta overlay
-        conf.SetMaxDocValuesOverlays(Random().NextBoolean() ? 0 : 1 + Random().NextInt(4));
+        conf.MaxDocValuesOverlays = Random().NextBoolean() ? 0 : 1 + Random().NextInt(4);
         return conf;
     }
 
@@ -112,7 +112,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = Conf();
-        conf.SetMaxBufferedDocs(2);
+        conf.MaxBufferedDocs = 2;
         IndexWriter writer = new IndexWriter(dir, conf);
         for (int i = 0; i < 6; i++)
         {
@@ -156,7 +156,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         // (the update winning): the matched doc collapses to the single update value while every other
         // doc keeps its whole (sorted) value set read from the base column.
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(0)))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { MaxDocValuesOverlays = 0 }))
         {
             w.AddDocument(Doc(0, 5, 1, 3)); // multi-valued, unsorted input
             w.AddDocument(Doc(1, 9, 8));
@@ -189,7 +189,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         // must keep their full value sets.
         int numDocs = 10;
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.Instance)))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { MaxDocValuesOverlays = 1, MergePolicy = NoMergePolicy.Instance }))
         {
             for (int i = 0; i < numDocs; i++)
             {
@@ -280,7 +280,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = Conf();
-        conf.SetMaxDocValuesOverlays(4); // force the overlay path with several stacked deltas
+        conf.MaxDocValuesOverlays = 4; // force the overlay path with several stacked deltas
         IndexWriter writer = new IndexWriter(dir, conf);
         writer.AddDocument(Doc(0, 1));
         writer.AddDocument(Doc(1, 2));
@@ -304,7 +304,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = Conf();
-        conf.SetMaxBufferedDocs(2);
+        conf.MaxBufferedDocs = 2;
         IndexWriter writer = new IndexWriter(dir, conf);
         for (int i = 0; i < 10; i++)
         {
@@ -348,7 +348,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = Conf();
-        conf.SetIndexSort(new Sort(new SortedNumericSortField("val", SortFieldType.Long)));
+        conf.IndexSort = new Sort(new SortedNumericSortField("val", SortFieldType.Long));
         IndexWriter writer = new IndexWriter(dir, conf);
         writer.AddDocument(Doc(0, 1));
         writer.Commit();
@@ -363,7 +363,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         // the
         // stacked deltas cover the whole corpus the field folds back to a single dense column.
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(2)))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { MaxDocValuesOverlays = 2 }))
         {
             int numDocs = 40;
             for (int i = 0; i < numDocs; i++)
@@ -405,7 +405,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         // sorted-numeric fold must preserve this.
         int numDocs = 10;
         using (Directory dir = NewDirectory())
-        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.Instance)))
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())) { MaxDocValuesOverlays = 1, MergePolicy = NoMergePolicy.Instance }))
         {
             for (int i = 0; i < numDocs; i++)
             {
@@ -507,7 +507,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // Low overlay budget (0..2) so stacked deltas frequently fold to a dense rewrite over the
         // multi-valued base, exercising the base+update dense merge against the model.
-        conf.SetMaxDocValuesOverlays(Random().NextInt(3));
+        conf.MaxDocValuesOverlays = Random().NextInt(3);
         IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = AtLeast(50);
         Dictionary<string, long[]> expected = new Dictionary<string, long[]>();
@@ -646,7 +646,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         Directory dir = NewDirectory();
         // Overlays on, so the single-valued updates are written as sparse deltas over the multi-valued
         // base rather than as a dense rewrite.
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1 + Random().NextInt(4));
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        conf.MaxDocValuesOverlays = 1 + Random().NextInt(4);
         IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = 20;
         for (int i = 0; i < numDocs; i++)
@@ -701,8 +702,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMaxDocValuesOverlays(1 + Random().NextInt(4)); // write the update as a delta overlay
-        conf.SetMergePolicy(NoMergePolicy.Instance); // a merge would fold the overlay away
+        conf.MaxDocValuesOverlays = 1 + Random().NextInt(4); // write the update as a delta overlay
+        conf.MergePolicy = NoMergePolicy.Instance; // a merge would fold the overlay away
         IndexWriter writer = new IndexWriter(dir, conf);
         Dictionary<string, long[]> expected = new Dictionary<string, long[]>();
         for (int i = 0; i < 10; i++)
@@ -738,7 +739,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMaxDocValuesOverlays(1 + Random().NextInt(4)); // write the updates as delta overlays
+        conf.MaxDocValuesOverlays = 1 + Random().NextInt(4); // write the updates as delta overlays
         IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = AtLeast(20);
         Dictionary<string, long[]> expected = new Dictionary<string, long[]>();
@@ -800,7 +801,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMaxDocValuesOverlays(1 + Random().NextInt(4)); // write the updates as delta overlays
+        conf.MaxDocValuesOverlays = 1 + Random().NextInt(4); // write the updates as delta overlays
         IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = AtLeast(50);
         Dictionary<string, long[]> expected = new Dictionary<string, long[]>();

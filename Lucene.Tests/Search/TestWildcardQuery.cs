@@ -22,7 +22,9 @@ public class TestWildcardQuery : LuceneTestCase
         // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate subBlock.
         PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
 
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Codec = AlwaysPostingsFormat(postingsFormat);
+        IndexWriter writer = new IndexWriter(dir, iwc);
         string[] categories = new string[] { "regular", "request", "rest", "teacher", "team" };
 
         foreach (string category in categories)
@@ -56,7 +58,9 @@ public class TestWildcardQuery : LuceneTestCase
         // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate deep subBlock.
         PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
 
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Codec = AlwaysPostingsFormat(postingsFormat);
+        IndexWriter writer = new IndexWriter(dir, iwc);
         string[] categories = new string[] { "regular", "request1", "request2", "request3", "request4", "rest", "teacher", "team" };
 
         foreach (string category in categories)
@@ -407,7 +411,9 @@ public class TestWildcardQuery : LuceneTestCase
         };
         // prepare the index
         Directory dir = NewDirectory();
-        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         for (int i = 0; i < docs.Length; i++)
         {
             Document doc = new Document();

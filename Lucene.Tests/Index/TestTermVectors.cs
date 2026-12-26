@@ -11,7 +11,9 @@ public class TestTermVectors : LuceneTestCase
 {
     private IndexWriter CreateWriter(Directory dir)
     {
-        return new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        return new IndexWriter(dir, iwc);
     }
 
     private void CreateDir(Directory dir)
@@ -132,7 +134,7 @@ public class TestTermVectors : LuceneTestCase
         )
         {
             Directory dir = NewDirectory();
-            IndexWriterConfig indexWriterConfig = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(numDocsInSegment);
+            IndexWriterConfig indexWriterConfig = new IndexWriterConfig(new MockAnalyzer(Random())) { MaxBufferedDocs = numDocsInSegment };
             IndexWriter writer = new IndexWriter(dir, indexWriterConfig);
             TokenStreamGenerator tkg1 = new TokenStreamGenerator(hasPayloads);
             TokenStreamGenerator tkg2 = new TokenStreamGenerator(!hasPayloads);

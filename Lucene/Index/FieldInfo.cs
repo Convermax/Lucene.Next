@@ -530,7 +530,7 @@ public sealed class FieldInfo
 
     /// <summary>
     /// Returns true if this field is configured and used as the parent document field field. See
-    /// <see cref="IndexWriterConfig.SetParentField(string)"/>
+    /// <see cref="IndexWriterConfig.ParentField"/>
     /// </summary>
     public bool IsParentField => isParentField;
 

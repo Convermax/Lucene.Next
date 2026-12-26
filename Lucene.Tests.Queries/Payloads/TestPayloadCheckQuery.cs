@@ -21,7 +21,10 @@ public class TestPayloadCheckQuery : LuceneTestCase
     {
         Analyzer simplePayloadAnalyzer = new AnonymousAnalyzer();
         directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(simplePayloadAnalyzer).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(simplePayloadAnalyzer);
+        iwc.MaxBufferedDocs = TestUtil.NextInt(Random(), 100, 1000);
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         // writer.infoStream = System.out;
         for (int i = 0; i < 2000; i++)
         {

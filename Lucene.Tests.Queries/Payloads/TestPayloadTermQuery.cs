@@ -96,7 +96,10 @@ public class TestPayloadTermQuery : LuceneTestCase
     public TestPayloadTermQuery()
     {
         directory = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new PayloadAnalyzer()).SetSimilarity(similarity).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new PayloadAnalyzer());
+        iwc.Similarity = similarity;
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         // writer.infoStream = System.out;
         for (int i = 0; i < 1000; i++)
         {

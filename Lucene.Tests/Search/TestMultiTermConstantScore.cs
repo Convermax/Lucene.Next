@@ -34,7 +34,9 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
             "X       4 5 6"
         };
         small = NewDirectory();
-        RandomIndexWriter writer = new RandomIndexWriter(Random(), small, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false)).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false));
+        iwc.MergePolicy = NewLogMergePolicy();
+        RandomIndexWriter writer = new RandomIndexWriter(Random(), small, iwc);
         FieldType customType = new FieldType(TextField.TypeStored);
         customType.IsTokenized = false;
         for (int i = 0; i < data.Length; i++)

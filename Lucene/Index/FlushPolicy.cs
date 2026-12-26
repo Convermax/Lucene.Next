@@ -11,8 +11,8 @@ namespace Lucene.Index;
 /// Segments are traditionally flushed by:
 /// </para>
 /// <list type="bullet">
-/// <item><description>RAM consumption - configured via <see cref="IndexWriterConfig.SetRAMBufferSizeMB(double)"/></description></item>
-/// <item><description>Number of RAM resident documents - configured via <see cref="IndexWriterConfig.SetMaxBufferedDocs(int)"/></description></item>
+/// <item><description>RAM consumption - configured via <see cref="IndexWriterConfig.RAMBufferSizeMB"/></description></item>
+/// <item><description>Number of RAM resident documents - configured via <see cref="IndexWriterConfig.MaxBufferedDocs"/></description></item>
 /// </list>
 /// <para>
 /// <see cref="IndexWriter"/> consults the provided <see cref="FlushPolicy"/> to control the flushing process.
@@ -23,7 +23,7 @@ namespace Lucene.Index;
 /// </summary>
 /// <seealso cref="DocumentsWriterFlushControl"/>
 /// <seealso cref="DocumentsWriterPerThread"/>
-/// <seealso cref="IndexWriterConfig.SetFlushPolicy(FlushPolicy)"/>
+/// <seealso cref="IndexWriterConfig.FlushPolicy"/>
 internal abstract class FlushPolicy
 {
     protected LiveIndexWriterConfig indexWriterConfig;

@@ -51,7 +51,7 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         int numIters = AtLeast(5);
         using (Directory d = NewDirectoryForTest())
         {
-            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+            IndexWriterConfig iwc = new IndexWriterConfig() { Codec = TestUtil.GetDefaultCodec() };
             RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc);
             for (int i = 0; i < numDocs; i++)
             {
@@ -100,7 +100,7 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
             // visitedLimit. This is fine since the test targets AbstractKnnVectorQuery logic, not the kNN
             // format
             // implementation.
-            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DefaultMaxConn, DefaultBeamWidth, 0)));
+            IndexWriterConfig iwc = new IndexWriterConfig() { Codec = TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DefaultMaxConn, DefaultBeamWidth, 0)) };
             RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc);
             for (int i = 0; i < numDocs; i++)
             {

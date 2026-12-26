@@ -23,7 +23,11 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             LogDocMergePolicy ldmp = new LogDocMergePolicy();
             ldmp.MinMergeDocs = 1;
             ldmp.MergeFactor = 5;
-            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(2).SetMergePolicy(ldmp));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.OpenMode = OpenMode.Create;
+            iwc.MaxBufferedDocs = 2;
+            iwc.MergePolicy = ldmp;
+            IndexWriter writer = new IndexWriter(dir, iwc);
             for (int j = 0; j < numDocs; j++)
                 writer.AddDocument(doc);
             writer.Dispose();
@@ -31,7 +35,9 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             int segCount = sis.Count();
             ldmp = new LogDocMergePolicy();
             ldmp.MergeFactor = 5;
-            writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(ldmp));
+            IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc1.MergePolicy = ldmp;
+            writer = new IndexWriter(dir, iwc1);
             writer.ForceMerge(3);
             writer.Dispose();
             sis = SegmentInfos.ReadLatestCommit(dir);
@@ -53,7 +59,11 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         LogDocMergePolicy ldmp = new LogDocMergePolicy();
         ldmp.MinMergeDocs = 1;
         ldmp.MergeFactor = 4;
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(ldmp).SetMergeScheduler(new ConcurrentMergeScheduler()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MaxBufferedDocs = 2;
+        iwc.MergePolicy = ldmp;
+        iwc.MergeScheduler = new ConcurrentMergeScheduler();
+        IndexWriter writer = new IndexWriter(dir, iwc);
         for (int iter = 0; iter < 10; iter++)
         {
             for (int i = 0; i < 19; i++)
@@ -89,7 +99,10 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         // since things are optimized for fixed length case. this is a problem for MemoryPF's encoding.
         // (it might have other problems too)
         Analyzer analyzer = new AnonymousAnalyzer();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = 10;
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter writer = new IndexWriter(dir, iwc);
         if (Verbose)
         {
             JavaSystem.Out.Println("TEST: config1=" + writer.Config);
@@ -123,7 +136,10 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         string startListing = ListFiles(dir);
         dir.ResetMaxUsedSizeInBytes();
         dir.SetTrackDiskUsage(true);
-        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc1.OpenMode = OpenMode.Append;
+        iwc1.MergePolicy = NewLogMergePolicy();
+        writer = new IndexWriter(dir, iwc1);
         if (Verbose)
         {
             JavaSystem.Out.Println("TEST: config2=" + writer.Config);
@@ -201,7 +217,11 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         Directory dir = NewDirectory();
         for (int pass = 0; pass < 2; pass++)
         {
-            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(51)));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.OpenMode = OpenMode.Create;
+            iwc.MaxBufferedDocs = 2;
+            iwc.MergePolicy = NewLogMergePolicy(51);
+            IndexWriter writer = new IndexWriter(dir, iwc);
             Document doc = new Document();
             doc.Add(NewStringField("field", "aaa", Field.Store.No));
             for (int i = 0; i < 100; i++)
@@ -241,10 +261,10 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         IndexWriterConfig config = new IndexWriterConfig();
         ConcurrentMergeScheduler mergeScheduler = new AnonymousConcurrentMergeScheduler();
         mergeScheduler.SetMaxMergesAndThreads(4, 4);
-        config.SetMergeScheduler(mergeScheduler);
+        config.MergeScheduler = mergeScheduler;
         Codec codec = TestUtil.GetDefaultCodec();
         CyclicBarrier barrier = new CyclicBarrier(2);
-        config.SetCodec(new AnonymousFilterCodec(codec.Name, codec, barrier));
+        config.Codec = new AnonymousFilterCodec(codec.Name, codec, barrier);
         using (Directory directory = NewDirectory())
         using (IndexWriter writer = new IndexWriter(directory, config))
         {

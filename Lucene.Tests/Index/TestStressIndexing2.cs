@@ -98,7 +98,12 @@ public class TestStressIndexing2 : LuceneTestCase
     public virtual DocsAndWriter IndexRandomIWReader(int nThreads, int iterations, int range, Directory dir)
     {
         Dictionary<string, Document> docs = new Dictionary<string, Document>();
-        IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetMergePolicy(NewLogMergePolicy()), Random());
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.OpenMode = OpenMode.Create;
+        iwc.RAMBufferSizeMB = 0.1;
+        iwc.MaxBufferedDocs = maxBufferedDocs;
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, iwc, Random());
         w.Commit();
         LogMergePolicy lmp = (LogMergePolicy)w.Config.MergePolicy;
         w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
@@ -143,7 +148,13 @@ public class TestStressIndexing2 : LuceneTestCase
     public virtual Dictionary<string, Document> IndexRandom(int nThreads, int iterations, int range, Directory dir, bool doReaderPooling)
     {
         Dictionary<string, Document> docs = new Dictionary<string, Document>();
-        IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetReaderPooling(doReaderPooling).SetMergePolicy(NewLogMergePolicy()), Random());
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.OpenMode = OpenMode.Create;
+        iwc.RAMBufferSizeMB = 0.1;
+        iwc.MaxBufferedDocs = maxBufferedDocs;
+        iwc.ReaderPooling = doReaderPooling;
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, iwc, Random());
         LogMergePolicy lmp = (LogMergePolicy)w.Config.MergePolicy;
         w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         lmp.MergeFactor = mergeFactor;
@@ -186,7 +197,9 @@ public class TestStressIndexing2 : LuceneTestCase
 
     public static void IndexSerial(Random random, Dictionary<string, Document> docs, Directory dir)
     {
-        IndexWriter w = new IndexWriter(dir, LuceneTestCase.NewIndexWriterConfig(random, new MockAnalyzer(random)).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = LuceneTestCase.NewIndexWriterConfig(random, new MockAnalyzer(random));
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter w = new IndexWriter(dir, iwc);
         // index all docs in a single thread
         IEnumerator<Document> iter = docs.Values().GetEnumerator();
         while (iter.MoveNext())

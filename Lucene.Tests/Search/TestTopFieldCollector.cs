@@ -158,7 +158,11 @@ public class TestTopFieldCollector : LuceneTestCase
     {
         Directory dir = NewDirectory();
         Sort sort = new Sort(new SortField("foo", SortFieldType.Long));
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.Instance).SetIndexSort(sort).SetMaxBufferedDocs(7).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush));
+        IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.Instance);
+        iwc.IndexSort = sort;
+        iwc.MaxBufferedDocs = 7;
+        iwc.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
+        IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 3));
         foreach (Document d in Arrays.AsList(doc, doc, doc, doc))

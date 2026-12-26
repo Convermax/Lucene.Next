@@ -45,7 +45,7 @@ public class TestOrdinalMap : LuceneTestCase
     public virtual void TestRamBytesUsed()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat()));
+        IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())) { Codec = TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat()) };
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, cfg);
         int maxDoc = TestUtil.NextInt(Random(), 10, 1000);
         int maxTermLength = TestUtil.NextInt(Random(), 1, 4);
@@ -98,7 +98,7 @@ public class TestOrdinalMap : LuceneTestCase
     public virtual void TestOneSegmentWithAllValues()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat())).SetMergePolicy(NoMergePolicy.Instance);
+        IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())) { Codec = TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat()), MergePolicy = NoMergePolicy.Instance };
         IndexWriter iw = new IndexWriter(dir, cfg);
         int numTerms = 1000;
         for (int i = 0; i < numTerms; ++i)

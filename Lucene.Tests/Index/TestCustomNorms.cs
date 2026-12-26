@@ -18,7 +18,7 @@ public class TestCustomNorms : LuceneTestCase
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 2, IndexWriter.MaxTermLength));
         IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         Similarity provider = new MySimProvider();
-        config.SetSimilarity(provider);
+        config.Similarity = provider;
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         LineFileDocs docs = new LineFileDocs(Random());
         int num = AtLeast(100);

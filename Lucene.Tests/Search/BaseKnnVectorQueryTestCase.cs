@@ -45,7 +45,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     protected virtual IndexWriterConfig ConfigStandardCodec()
     {
-        return new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        return new IndexWriterConfig() { Codec = TestUtil.GetDefaultCodec() };
     }
 
     public virtual void TestEquals()
@@ -620,10 +620,10 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         {
             // To ensure consistency between seeded runs, remove some randomness
             IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-            iwc.SetMergeScheduler(new SerialMergeScheduler());
-            iwc.SetMergePolicy(NoMergePolicy.Instance);
-            iwc.SetMaxBufferedDocs(numDocs);
-            iwc.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
+            iwc.MergeScheduler = new SerialMergeScheduler();
+            iwc.MergePolicy = NoMergePolicy.Instance;
+            iwc.MaxBufferedDocs = numDocs;
+            iwc.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
             using (IndexWriter w = new IndexWriter(d, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
@@ -1324,7 +1324,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             IndexWriterConfig iwc = NewIndexWriterConfig(mockAnalyzer);
             KnnVectorsFormat format1 = RandomVectorFormat(VectorEncoding.Float32);
             KnnVectorsFormat format2 = RandomVectorFormat(VectorEncoding.Float32);
-            iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format1));
+            iwc.Codec = TestUtil.AlwaysKnnVectorsFormat(format1);
             using (IndexWriter iwriter = new IndexWriter(directory, iwc))
             {
                 Document doc = new Document();
@@ -1337,7 +1337,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             }
 
             iwc = NewIndexWriterConfig(mockAnalyzer);
-            iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format2));
+            iwc.Codec = TestUtil.AlwaysKnnVectorsFormat(format2);
             using (IndexWriter iwriter = new IndexWriter(directory, iwc))
             {
                 Document doc = new Document();

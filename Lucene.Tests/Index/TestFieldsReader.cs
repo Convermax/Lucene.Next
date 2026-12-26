@@ -23,7 +23,8 @@ public class TestFieldsReader : LuceneTestCase
         }
 
         dir = NewDirectory();
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        conf.MergePolicy = NewLogMergePolicy();
         IndexWriter writer = new IndexWriter(dir, conf);
         writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         writer.AddDocument(testDoc);
@@ -155,7 +156,8 @@ public class TestFieldsReader : LuceneTestCase
         FileSystemInfo indexDir = CreateTempDir("testfieldswriterexceptions");
         Directory fsDir = NewFSDirectory(indexDir);
         FaultyFSDirectory dir = new FaultyFSDirectory(fsDir);
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.OpenMode = OpenMode.Create;
         IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < 2; i++)
             writer.AddDocument(testDoc);

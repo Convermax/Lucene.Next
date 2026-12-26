@@ -192,11 +192,11 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     private void Verify(params object[] shapes)
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetMergeScheduler(new SerialMergeScheduler());
+        iwc.MergeScheduler = new SerialMergeScheduler();
         int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < shapes.Length / 100)
         {
-            iwc.SetMaxBufferedDocs(shapes.Length / 100);
+            iwc.MaxBufferedDocs = shapes.Length / 100;
         }
 
         Directory dir;

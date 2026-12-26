@@ -79,8 +79,8 @@ public class TestHnswMergeAbort : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig cfg = new IndexWriterConfig();
-            cfg.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format));
-            cfg.SetMergePolicy(NoMergePolicy.Instance);
+            cfg.Codec = TestUtil.AlwaysKnnVectorsFormat(format);
+            cfg.MergePolicy = NoMergePolicy.Instance;
             using (IndexWriter w = new IndexWriter(dir, cfg))
             {
                 Random r = Random();
@@ -123,9 +123,9 @@ public class TestHnswMergeAbort : LuceneTestCase
             InfoStream latching = new AnonymousInfoStream(hnswMessages, buildStarted, releasedAfterAbort, mergeAborted);
 
             IndexWriterConfig cfg2 = new IndexWriterConfig();
-            cfg2.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format));
-            cfg2.SetMergeScheduler(new ConcurrentMergeScheduler());
-            cfg2.SetInfoStream(latching);
+            cfg2.Codec = TestUtil.AlwaysKnnVectorsFormat(format);
+            cfg2.MergeScheduler = new ConcurrentMergeScheduler();
+            cfg2.InfoStream = latching;
             IndexWriter w2 = new IndexWriter(dir, cfg2);
             AtomicReference<Exception> mergeFailure = new AtomicReference<Exception>();
             ThreadWrapper merger = new ThreadWrapper(() =>

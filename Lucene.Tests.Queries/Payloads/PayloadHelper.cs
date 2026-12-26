@@ -108,7 +108,7 @@ public class PayloadHelper
         Directory directory = new MockDirectoryWrapper(random, new ByteBuffersDirectory());
         PayloadAnalyzer analyzer = new PayloadAnalyzer(this);
         // TODO randomize this
-        IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig(analyzer).SetSimilarity(similarity));
+        IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig(analyzer) { Similarity = similarity });
         // writer.infoStream = System.out;
         for (int i = 0; i < numDocs; i++)
         {

@@ -99,12 +99,16 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         Field idField = NewStringField("id", "", Field.Store.Yes);
         doc.Add(idField);
         MyMergeScheduler mergeScheduler = new MyMergeScheduler(this);
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(mergeScheduler).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush).SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.MergeScheduler = mergeScheduler;
+        iwc.MaxBufferedDocs = 2;
+        iwc.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
+        iwc.MergePolicy = NewLogMergePolicy();
         MemoryStream baos = new MemoryStream();
         StreamWriter baoswriter = new StreamWriter(baos, Encoding.UTF8);
         baoswriter.AutoFlush = true;
         infoStream = new PrintStreamInfoStream(baoswriter);
-        iwc.SetInfoStream(infoStream);
+        iwc.InfoStream = infoStream;
         IndexWriter writer = new IndexWriter(dir, iwc);
         LogMergePolicy logMP = (LogMergePolicy)writer.Config.MergePolicy;
         logMP.MergeFactor = 10;
@@ -165,7 +169,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         // dependencies or something. Therefore, don't use any random API !
         Directory dir = new ByteBuffersDirectory();
         IndexWriterConfig conf = new IndexWriterConfig(null);
-        conf.SetMergeScheduler(new ReportingMergeScheduler());
+        conf.MergeScheduler = new ReportingMergeScheduler();
         IndexWriter writer = new IndexWriter(dir, conf);
         writer.AddDocument(new Document());
         // trigger flush

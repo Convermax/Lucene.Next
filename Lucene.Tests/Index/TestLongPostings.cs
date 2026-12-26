@@ -82,9 +82,11 @@ public class TestLongPostings : LuceneTestCase
         }
 
         IndexReader r;
-        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMergePolicy(NewLogMergePolicy());
-        iwc.SetRAMBufferSizeMB(16.0 + 16.0 * Random().NextDouble());
-        iwc.SetMaxBufferedDocs(-1);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.OpenMode = OpenMode.Create;
+        iwc.MergePolicy = NewLogMergePolicy();
+        iwc.RAMBufferSizeMB = 16.0 + 16.0 * Random().NextDouble();
+        iwc.MaxBufferedDocs = -1;
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
         for (int idx = 0; idx < NUM_DOCS; idx++)
         {
@@ -304,9 +306,11 @@ public class TestLongPostings : LuceneTestCase
         IndexReader r;
         if (true)
         {
-            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMergePolicy(NewLogMergePolicy());
-            iwc.SetRAMBufferSizeMB(16.0 + 16.0 * Random().NextDouble());
-            iwc.SetMaxBufferedDocs(-1);
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.OpenMode = OpenMode.Create;
+            iwc.MergePolicy = NewLogMergePolicy();
+            iwc.RAMBufferSizeMB = 16.0 + 16.0 * Random().NextDouble();
+            iwc.MaxBufferedDocs = -1;
             RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
             FieldType ft = new FieldType(TextField.TypeNotStored);
             ft.IndexOptions = options;

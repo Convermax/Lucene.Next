@@ -26,7 +26,12 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         secondaryDir.SetCheckIndexOnClose(false);
         FileSwitchDirectory fsd = new FileSwitchDirectory(fileExtensions, primaryDir, secondaryDir, true);
         // for now we wire the default codec because we rely upon its specific impl
-        IndexWriter writer = new IndexWriter(fsd, new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetCodec(TestUtil.GetDefaultCodec()).SetUseCompoundFile(false));
+        IndexWriter writer = new IndexWriter(fsd, new IndexWriterConfig(new MockAnalyzer(Random()))
+        {
+            MergePolicy = NewLogMergePolicy(),
+            Codec = TestUtil.GetDefaultCodec(),
+            UseCompoundFile = false
+        });
         writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         TestIndexWriterReader.CreateIndexNoClose(true, "ram", writer);
         IndexReader reader = DirectoryReader.Open(writer);

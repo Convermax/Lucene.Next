@@ -715,7 +715,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             IndexWriterConfig iwc = NewIndexWriterConfig();
             if (indexSort != null)
             {
-                iwc.SetIndexSort(indexSort);
+                iwc.IndexSort = indexSort;
             }
 
             RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
@@ -758,7 +758,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                     IndexWriterConfig otherIwc = NewIndexWriterConfig();
                     if (indexSort != null)
                     {
-                        otherIwc.SetIndexSort(indexSort);
+                        otherIwc.IndexSort = indexSort;
                     }
 
                     using (Directory otherDir = NewDirectory())

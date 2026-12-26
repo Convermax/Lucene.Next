@@ -32,11 +32,11 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(NoMergePolicy.Instance);
         // Force using the default codec and not e.g. SimpleText which has a non-deterministic byte size
         // of its segment info due to escape characters.
-        conf.SetCodec(TestUtil.GetDefaultCodec());
-        conf.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb);
+        conf.Codec = TestUtil.GetDefaultCodec();
+        conf.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
+        conf.RAMBufferSizeMB = IndexWriterConfig.DefaultRamBufferSizeMb;
         // don't use compound files, because the overhead make size checks unreliable.
-        conf.SetUseCompoundFile(false);
+        conf.UseCompoundFile = false;
         // prevent any merges by default.
         return conf;
     }
@@ -71,7 +71,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         conf = NewWriterConfig();
         LogByteSizeMergePolicy lmp = new LogByteSizeMergePolicy();
         lmp.MaxMergeMBForForcedMerge = min / (1 << 20);
-        conf.SetMergePolicy(lmp);
+        conf.MergePolicy = lmp;
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -98,7 +98,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.MaxMergeDocs = 3;
-        conf.SetMergePolicy(lmp);
+        conf.MergePolicy = lmp;
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -120,7 +120,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.MaxMergeDocs = 3;
-        conf.SetMergePolicy(lmp);
+        conf.MergePolicy = lmp;
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -141,7 +141,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.MaxMergeDocs = 3;
-        conf.SetMergePolicy(lmp);
+        conf.MergePolicy = lmp;
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -162,7 +162,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.MaxMergeDocs = 3;
-        conf.SetMergePolicy(lmp);
+        conf.MergePolicy = lmp;
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -182,7 +182,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.MaxMergeDocs = 2;
-        conf.SetMergePolicy(lmp);
+        conf.MergePolicy = lmp;
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -203,7 +203,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.MaxMergeDocs = 3;
-        conf.SetMergePolicy(lmp);
+        conf.MergePolicy = lmp;
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -228,7 +228,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.MaxMergeDocs = 3;
         lmp.MergeFactor = 2;
-        conf.SetMergePolicy(lmp);
+        conf.MergePolicy = lmp;
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -252,7 +252,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.MaxMergeDocs = 3;
-        conf.SetMergePolicy(lmp);
+        conf.MergePolicy = lmp;
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -272,7 +272,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.MaxMergeDocs = 3;
-        conf.SetMergePolicy(lmp);
+        conf.MergePolicy = lmp;
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -292,7 +292,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.MaxMergeDocs = 2;
-        conf.SetMergePolicy(lmp);
+        conf.MergePolicy = lmp;
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
         writer.Dispose();

@@ -16,7 +16,9 @@ public class TestSortRescorer : LuceneTestCase
     {
         base.SetUp();
         dir = NewDirectory();
-        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetSimilarity(new ClassicSimilarity()));
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.Similarity = new ClassicSimilarity();
+        RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         doc.Add(NewStringField("id", "1", Field.Store.Yes));
         doc.Add(NewTextField("body", "some contents and more contents", Field.Store.No));

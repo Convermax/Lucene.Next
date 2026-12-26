@@ -89,7 +89,7 @@ public class TestPostingsOffsets : LuceneTestCase
         Analyzer analyzer = withPayloads ? new MockPayloadAnalyzer() : new MockAnalyzer(Random());
         iwc = NewIndexWriterConfig(analyzer);
         // will rely on docids a bit for skipping
-        iwc.SetMergePolicy(NewLogMergePolicy());
+        iwc.MergePolicy = NewLogMergePolicy();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         FieldType ft = new FieldType(TextField.TypeStored);
         ft.IndexOptions = IndexOptions.DocsAndFreqsAndPositionsAndOffsets;

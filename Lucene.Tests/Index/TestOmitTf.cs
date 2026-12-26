@@ -49,7 +49,10 @@ public class TestOmitTf : LuceneTestCase
     {
         Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = 10;
+        iwc.MergePolicy = NewLogMergePolicy(2);
+        IndexWriter writer = new IndexWriter(ram, iwc);
         Document d = new Document();
         // this field will have Tf
         Field f1 = NewField("f1", "This field has term freqs", normalType);
@@ -88,7 +91,10 @@ public class TestOmitTf : LuceneTestCase
     {
         Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = 3;
+        iwc.MergePolicy = NewLogMergePolicy();
+        IndexWriter writer = new IndexWriter(ram, iwc);
         LogMergePolicy lmp = (LogMergePolicy)writer.Config.MergePolicy;
         lmp.MergeFactor = 2;
         Document d = new Document();
@@ -108,7 +114,11 @@ public class TestOmitTf : LuceneTestCase
     {
         Directory dir = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewLogMergePolicy(2)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        iwc.MaxBufferedDocs = 2;
+        iwc.Similarity = new SimpleSimilarity();
+        iwc.MergePolicy = NewLogMergePolicy(2);
+        IndexWriter writer = new IndexWriter(dir, iwc);
         StringBuilder sb = new StringBuilder(265);
         string term = "term";
         for (int i = 0; i < 30; i++)

@@ -61,7 +61,9 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdatesAreFlushed()
     {
         Directory dir = NewDirectory();
-        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false)).SetRAMBufferSizeMB(0.00000001));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false));
+        iwc.RAMBufferSizeMB = 0.00000001;
+        IndexWriter writer = new IndexWriter(dir, iwc);
         // val=1
         writer.AddDocument(Doc(0));
         // val=2
@@ -76,7 +78,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         AssertEquals(3, writer.FlushDeletesCount);
         writer.UpdateBinaryDocValue(new Term("id", "doc-2"), "val", ToBytes(7));
         AssertEquals(4, writer.FlushDeletesCount);
-        writer.Config.SetRAMBufferSizeMB(1000D);
+        writer.Config.RAMBufferSizeMB = 1000D;
         writer.UpdateBinaryDocValue(new Term("id", "doc-2"), "val", ToBytes(7));
         AssertEquals(4, writer.FlushDeletesCount);
         writer.Dispose();
@@ -88,8 +90,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // make sure random config doesn't flush on us
-        conf.SetMaxBufferedDocs(10);
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
+        conf.MaxBufferedDocs = 10;
+        conf.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
         IndexWriter writer = new IndexWriter(dir, conf);
         // val=1
         writer.AddDocument(Doc(0));
@@ -133,7 +135,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance); // prevent merges for this test
         // generate few segments
-        conf.SetMaxBufferedDocs(2);
+        conf.MaxBufferedDocs = 2;
         // prevent merges for this test
         IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = 10;
@@ -237,7 +239,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance); // prevent merges for this test
         // control segment flushing
-        conf.SetMaxBufferedDocs(10);
+        conf.MaxBufferedDocs = 10;
         // prevent merges for this test
         IndexWriter writer = new IndexWriter(dir, conf);
         for (int i = 0; i < 6; i++)
@@ -310,7 +312,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance); // otherwise the delete might force a merge
         // control segment flushing
-        conf.SetMaxBufferedDocs(10);
+        conf.MaxBufferedDocs = 10;
         IndexWriter writer = new IndexWriter(dir, conf);
         writer.AddDocument(Doc(0));
         writer.AddDocument(Doc(1));
@@ -349,7 +351,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // prevent merges
-        conf.SetMaxBufferedDocs(10);
+        conf.MaxBufferedDocs = 10;
         IndexWriter writer = new IndexWriter(dir, conf);
         for (int i = 0; i < 4; i++)
         {
@@ -410,7 +412,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // prevent merges
-        conf.SetMaxBufferedDocs(10);
+        conf.MaxBufferedDocs = 10;
         IndexWriter writer = new IndexWriter(dir, conf);
         for (int i = 0; i < 2; i++)
         {
@@ -510,7 +512,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             throw new InvalidOperationException("TestUtil.GetDefaultDocValuesFormat()!=TestUtil.GetDefaultDocValuesFormat()");
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetCodec(new AnonymousAssertingCodec());
+        conf.Codec = new AnonymousAssertingCodec();
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
         doc.Add(new StringField("key", "doc", Field.Store.No));
@@ -718,7 +720,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexSort(new Sort(new SortField("sort", SortFieldType.Long)));
+        iwc.IndexSort = new Sort(new SortField("sort", SortFieldType.Long));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         int valueRange = TestUtil.NextInt(Random(), 1, 1000);
         int sortValueRange = TestUtil.NextInt(Random(), 1, 1000);
@@ -838,7 +840,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         LogMergePolicy lmp = NewLogMergePolicy();
         // merge often
         lmp.MergeFactor = 3;
-        conf.SetMergePolicy(lmp);
+        conf.MergePolicy = lmp;
         IndexWriter writer = new IndexWriter(dir, conf);
         bool isNRT = random.NextBoolean();
         DirectoryReader reader;
@@ -1247,7 +1249,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         // update same document multiple times across generations
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        conf.SetMaxBufferedDocs(4);
+        conf.MaxBufferedDocs = 4;
         IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = AtLeast(10);
         for (int i = 0; i < numDocs; i++)
@@ -1293,7 +1295,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance); // disable merges to simplify test assertions.
         // disable merges to simplify test assertions.
-        conf.SetCodec(new AnonymousAssertingCodec1());
+        conf.Codec = new AnonymousAssertingCodec1();
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
         doc.Add(new StringField("id", "d0", Field.Store.No));
@@ -1304,7 +1306,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         // change format
         // disable merges to simplify test assertions.
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
-        conf.SetCodec(new AnonymousAssertingCodec2());
+        conf.Codec = new AnonymousAssertingCodec2();
         writer = new IndexWriter(dir, conf);
         doc = new Document();
         doc.Add(new StringField("id", "d1", Field.Store.No));
@@ -1416,7 +1418,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         // Asserts the dense-rewrite behavior of superseding a field's prior generation, so it disables
         // the sparse incremental path, which intentionally retains prior overlays to layer them at read
         // time.
-        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(0);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        conf.MaxDocValuesOverlays = 0;
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
         doc.Add(new StringField("id", "d0", Field.Store.No));
@@ -1453,9 +1456,9 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Directory dir = NewDirectory();
         Random random = Random();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DefaultRamBufferSizeMb);
+        conf.RAMBufferSizeMB = IndexWriterConfig.DefaultRamBufferSizeMb;
         // don't flush by doc
-        conf.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+        conf.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
         IndexWriter writer = new IndexWriter(dir, conf);
         // test data: lots of documents (few 10Ks) and lots of update terms (few hundreds)
         int numDocs = AtLeast(20000);
@@ -1494,7 +1497,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // set to flush every 2048 bytes (approximately every 12 updates), so we get
         // many flushes during binary updates
-        writer.Config.SetRAMBufferSizeMB(2048.0 / 1024 / 1024);
+        writer.Config.RAMBufferSizeMB = 2048.0 / 1024 / 1024;
         int numUpdates = AtLeast(100);
         //    System.out.println("numUpdates=" + numUpdates);
         for (int i = 0; i < numUpdates; i++)
@@ -1614,8 +1617,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // we want a single large enough segment so that a doc-values update writes a large file
         // manually flush
-        conf.SetMaxBufferedDocs(int.MaxValue);
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
+        conf.MaxBufferedDocs = int.MaxValue;
+        conf.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
         IndexWriter writer = new IndexWriter(dir, conf);
         for (int i = 0; i < 100; i++)
         {
@@ -1628,8 +1631,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance);
         // we want a single large enough segment so that a doc-values update writes a large file
         // manually flush
-        conf.SetMaxBufferedDocs(int.MaxValue);
-        conf.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
+        conf.MaxBufferedDocs = int.MaxValue;
+        conf.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
         writer = new IndexWriter(cachingDir, conf);
         writer.UpdateBinaryDocValue(new Term("id", "doc-0"), "val", ToBytes(100L));
         // flush

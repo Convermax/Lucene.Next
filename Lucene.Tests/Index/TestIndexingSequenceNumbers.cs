@@ -154,7 +154,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         int idCount = TestUtil.NextInt(Random(), 10, 1000);
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexDeletionPolicy(NoDeletionPolicy.Instance);
+        iwc.IndexDeletionPolicy = NoDeletionPolicy.Instance;
         // Cannot use RIW since it randomly commits:
         IndexWriter w = new IndexWriter(dir, iwc);
         int numThreads = TestUtil.NextInt(Random(), 2, 4);
@@ -380,7 +380,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         int idCount = TestUtil.NextInt(Random(), 10, 1000);
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexDeletionPolicy(NoDeletionPolicy.Instance);
+        iwc.IndexDeletionPolicy = NoDeletionPolicy.Instance;
         // Cannot use RIW since it randomly commits:
         IndexWriter w = new IndexWriter(dir, iwc);
         int numThreads = TestUtil.NextInt(Random(), 2, 4);
@@ -590,7 +590,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         int idCount = TestUtil.NextInt(Random(), 10, 1000);
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexDeletionPolicy(NoDeletionPolicy.Instance);
+        iwc.IndexDeletionPolicy = NoDeletionPolicy.Instance;
         // Cannot use RIW since it randomly commits:
         IndexWriter w = new IndexWriter(dir, iwc);
         int numThreads = TestUtil.NextInt(Random(), 2, 4);

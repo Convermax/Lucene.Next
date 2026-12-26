@@ -11,7 +11,7 @@ namespace Lucene.Index;
 /// flush pending during indexing with respect to their live updates.
 /// </para>
 /// <para>
-/// If <see cref="IndexWriterConfig.SetRAMBufferSizeMB(double)"/> is enabled, the largest ram consuming
+/// If <see cref="IndexWriterConfig.RAMBufferSizeMB"/> is enabled, the largest ram consuming
 /// <see cref="DocumentsWriterPerThread"/> will be marked as pending iff the global active RAM consumption
 /// is <c>&gt;=</c> the configured max RAM buffer.
 /// </para>

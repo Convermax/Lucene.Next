@@ -1780,7 +1780,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     public static IndexWriterConfig NewSnapshotIndexWriterConfig(Analyzer analyzer)
     {
         IndexWriterConfig c = NewIndexWriterConfig(analyzer);
-        c.SetIndexDeletionPolicy(new SnapshotDeletionPolicy(NoDeletionPolicy.Instance));
+        c.IndexDeletionPolicy = new SnapshotDeletionPolicy(NoDeletionPolicy.Instance);
         return c;
     }
 
@@ -1834,7 +1834,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     {
         IndexWriterConfig c = new IndexWriterConfig(a);
         ConfigureRandomCompoundFormat(r, c.Codec.CompoundFormat);
-        c.SetSimilarity(GetTestFrameworkInfra().GetClassEnv().similarity);
+        c.Similarity = GetTestFrameworkInfra().GetClassEnv().similarity;
         if (Infostream)
         {
             // Even though TestRuleSetupAndRestoreClassEnv calls
@@ -1843,12 +1843,12 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             // that when there are separate instances of
             // IndexWriter created we see "IW 0", "IW 1", "IW 2",
             // ... instead of just always "IW 0":
-            c.SetInfoStream(new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(JavaSystem.Out));
+            c.InfoStream = new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(JavaSystem.Out);
         }
 
         if (Rarely(r))
         {
-            c.SetMergeScheduler(new SerialMergeScheduler());
+            c.MergeScheduler = new SerialMergeScheduler();
         }
         else if (Rarely(r))
         {
@@ -1872,7 +1872,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             }
 
             cms.ForceMergeMBPerSec = 10 + 10 * r.NextDouble();
-            c.SetMergeScheduler(cms);
+            c.MergeScheduler = cms;
         }
         else
         {
@@ -1883,7 +1883,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             // with up to 3 pending merges before segment-producing threads are
             // stalled:
             cms.SetMaxMergesAndThreads(3, 1);
-            c.SetMergeScheduler(cms);
+            c.MergeScheduler = cms;
         }
 
         if (r.NextBoolean())
@@ -1891,50 +1891,50 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             if (Rarely(r) && !(mergePolicy is NoMergePolicy))
             {
                 // crazy value
-                c.SetMaxBufferedDocs(TestUtil.NextInt(r, 2, 15));
+                c.MaxBufferedDocs = TestUtil.NextInt(r, 2, 15);
             }
             else
             {
                 // reasonable value
-                c.SetMaxBufferedDocs(TestUtil.NextInt(r, 16, 1000));
+                c.MaxBufferedDocs = TestUtil.NextInt(r, 16, 1000);
             }
         }
 
-        c.SetMergePolicy(mergePolicy != null ? mergePolicy : NewMergePolicy(r));
+        c.MergePolicy = mergePolicy != null ? mergePolicy : NewMergePolicy(r);
         if (Rarely(r))
         {
-            c.SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(c.InfoStream).Warm);
+            c.MergedSegmentWarmer = new SimpleMergedSegmentWarmer(c.InfoStream).Warm;
         }
 
-        c.SetUseCompoundFile(r.NextBoolean());
-        c.SetReaderPooling(r.NextBoolean());
+        c.UseCompoundFile = r.NextBoolean();
+        c.ReaderPooling = r.NextBoolean();
         if (Rarely(r))
         {
-            c.SetCheckPendingFlushUpdate(false);
+            c.IsCheckPendingFlushOnUpdate = false;
         }
 
         if (Rarely(r))
         {
-            c.SetIndexWriterEventListener(new MockIndexWriterEventListener());
+            c.IndexWriterEventListener = new MockIndexWriterEventListener();
         }
 
         switch (r.NextInt(3))
         {
             case 0:
                 // Disable merge on refresh
-                c.SetMaxFullFlushMergeWaitMillis(0L);
+                c.MaxFullFlushMergeWaitMillis = 0L;
                 break;
             case 1:
                 // Very low timeout, merges will likely not be able to run in time
-                c.SetMaxFullFlushMergeWaitMillis(1L);
+                c.MaxFullFlushMergeWaitMillis = 1L;
                 break;
             default:
                 // Very long timeout, merges will almost always be able to run in time
-                c.SetMaxFullFlushMergeWaitMillis(1000L);
+                c.MaxFullFlushMergeWaitMillis = 1000L;
                 break;
         }
 
-        c.SetMaxFullFlushMergeWaitMillis(Rarely(r) ? AtLeast(r, 1000) : AtLeast(r, 200));
+        c.MaxFullFlushMergeWaitMillis = Rarely(r) ? AtLeast(r, 1000) : AtLeast(r, 200);
 
         // Randomize the incremental doc-values overlay budget (GH#16418) over a small, bounded range.
         // A field's reader keeps one producer open per live generation (base plus up to this many
@@ -1943,7 +1943,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         // budgets (including the disabled, dense-rewrite path at 0) uncovered. Tests that need a
         // specific budget set it explicitly after newIndexWriterConfig and, if update-heavy, annotate a
         // matching @HandleLimitFS.MaxOpenHandles.
-        c.SetMaxDocValuesOverlays(TestUtil.NextInt(r, 0, 4));
+        c.MaxDocValuesOverlays = TestUtil.NextInt(r, 0, 4);
 
         return c;
     }
@@ -2029,34 +2029,34 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         TieredMergePolicy tmp = new TieredMergePolicy();
         if (Rarely(r))
         {
-            tmp.SetMaxMergedSegmentMB(0.2 + r.NextDouble() * 2.0);
+            tmp.MaxMergedSegmentMB = 0.2 + r.NextDouble() * 2.0;
         }
         else
         {
-            tmp.SetMaxMergedSegmentMB(10 + r.NextDouble() * 100);
+            tmp.MaxMergedSegmentMB = 10 + r.NextDouble() * 100;
         }
 
-        tmp.SetFloorSegmentMB(0.2 + r.NextDouble() * 2.0);
-        tmp.SetForceMergeDeletesPctAllowed(0.0 + r.NextDouble() * 30.0);
+        tmp.FloorSegmentMB = 0.2 + r.NextDouble() * 2.0;
+        tmp.ForceMergeDeletesPctAllowed = 0.0 + r.NextDouble() * 30.0;
         if (Rarely(r))
         {
-            tmp.SetSegmentsPerTier(TestUtil.NextInt(r, 2, 20));
+            tmp.SegmentsPerTier = TestUtil.NextInt(r, 2, 20);
         }
         else
         {
-            tmp.SetSegmentsPerTier(TestUtil.NextInt(r, 10, 50));
+            tmp.SegmentsPerTier = TestUtil.NextInt(r, 10, 50);
         }
 
         if (Rarely(r))
         {
-            tmp.SetTargetSearchConcurrency(TestUtil.NextInt(r, 10, 50));
+            tmp.TargetSearchConcurrency = TestUtil.NextInt(r, 10, 50);
         }
         else
         {
-            tmp.SetTargetSearchConcurrency(TestUtil.NextInt(r, 2, 20));
+            tmp.TargetSearchConcurrency = TestUtil.NextInt(r, 2, 20);
         }
 
-        tmp.SetDeletesPctAllowed(20 + r.NextDouble() * 30);
+        tmp.DeletesPctAllowed = 20 + r.NextDouble() * 30;
         return tmp;
     }
 
@@ -2104,23 +2104,23 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
                 if (flushByRAM)
                 {
-                    c.SetRAMBufferSizeMB(TestUtil.NextInt(r, 1, 10));
-                    c.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+                    c.RAMBufferSizeMB = TestUtil.NextInt(r, 1, 10);
+                    c.MaxBufferedDocs = IndexWriterConfig.DisableAutoFlush;
                 }
                 else
                 {
                     if (Rarely(r))
                     {
                         // crazy value
-                        c.SetMaxBufferedDocs(TestUtil.NextInt(r, 2, 15));
+                        c.MaxBufferedDocs = TestUtil.NextInt(r, 2, 15);
                     }
                     else
                     {
                         // reasonable value
-                        c.SetMaxBufferedDocs(TestUtil.NextInt(r, 16, 1000));
+                        c.MaxBufferedDocs = TestUtil.NextInt(r, 16, 1000);
                     }
 
-                    c.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
+                    c.RAMBufferSizeMB = IndexWriterConfig.DisableAutoFlush;
                 }
             }
 
@@ -2135,11 +2135,11 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 // change warmer parameters
                 if (r.NextBoolean())
                 {
-                    c.SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(c.InfoStream).Warm);
+                    c.MergedSegmentWarmer = new SimpleMergedSegmentWarmer(c.InfoStream).Warm;
                 }
                 else
                 {
-                    c.SetMergedSegmentWarmer(null);
+                    c.MergedSegmentWarmer = null;
                 }
             }
 
@@ -2149,7 +2149,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         if (Rarely(r))
         {
             // change CFS flush parameters
-            c.SetUseCompoundFile(r.NextBoolean());
+            c.UseCompoundFile = r.NextBoolean();
             didChange = true;
         }
 
@@ -2196,26 +2196,26 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             {
                 if (Rarely(r))
                 {
-                    tmp.SetMaxMergedSegmentMB(0.2 + r.NextDouble() * 2.0);
+                    tmp.MaxMergedSegmentMB = 0.2 + r.NextDouble() * 2.0;
                 }
                 else
                 {
-                    tmp.SetMaxMergedSegmentMB(r.NextDouble() * 100);
+                    tmp.MaxMergedSegmentMB = r.NextDouble() * 100;
                 }
 
-                tmp.SetFloorSegmentMB(0.2 + r.NextDouble() * 2.0);
-                tmp.SetForceMergeDeletesPctAllowed(0.0 + r.NextDouble() * 30.0);
+                tmp.FloorSegmentMB = 0.2 + r.NextDouble() * 2.0;
+                tmp.ForceMergeDeletesPctAllowed = 0.0 + r.NextDouble() * 30.0;
                 if (Rarely(r))
                 {
-                    tmp.SetSegmentsPerTier(TestUtil.NextInt(r, 2, 20));
+                    tmp.SegmentsPerTier = TestUtil.NextInt(r, 2, 20);
                 }
                 else
                 {
-                    tmp.SetSegmentsPerTier(TestUtil.NextInt(r, 10, 50));
+                    tmp.SegmentsPerTier = TestUtil.NextInt(r, 10, 50);
                 }
 
                 ConfigureRandomCompoundFormat(r, c.Codec.CompoundFormat);
-                tmp.SetDeletesPctAllowed(20 + r.NextDouble() * 30);
+                tmp.DeletesPctAllowed = 20 + r.NextDouble() * 30;
             }
 
             didChange = true;
@@ -3093,7 +3093,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             MergePolicy mp = conf.MergePolicy;
             if (mp is TieredMergePolicy)
             {
-                ((TieredMergePolicy)mp).SetMaxMergedSegmentMB(5000.0);
+                ((TieredMergePolicy)mp).MaxMergedSegmentMB = 5000.0;
             }
             else if (mp is LogByteSizeMergePolicy)
             {
@@ -3107,7 +3107,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             // when running nightly, merging can still have crazy parameters,
             // and might use many per-field codecs. turn on CFS for IW flushes
             // and ensure CFS ratio is reasonable to keep it contained.
-            conf.SetUseCompoundFile(true);
+            conf.UseCompoundFile = true;
         }
 
         return conf;

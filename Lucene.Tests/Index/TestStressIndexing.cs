@@ -108,7 +108,11 @@ public class TestStressIndexing : LuceneTestCase
      */
     public virtual void RunStressTest(Directory directory, MergeScheduler mergeScheduler)
     {
-        IndexWriter modifier = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(10).SetMergeScheduler(mergeScheduler));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        iwc.OpenMode = OpenMode.Create;
+        iwc.MaxBufferedDocs = 10;
+        iwc.MergeScheduler = mergeScheduler;
+        IndexWriter modifier = new IndexWriter(directory, iwc);
         modifier.Commit();
         TimedThread[] threads = new TimedThread[4];
         int numThread = 0;

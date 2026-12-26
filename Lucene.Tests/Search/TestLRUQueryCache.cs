@@ -467,7 +467,8 @@ public class TestLRUQueryCache : LuceneTestCase
         Directory dir = NewDirectory();
         // serial merges so that segments do not get closed while we are measuring ram usage
         // with RamUsageTester
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler());
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.MergeScheduler = new SerialMergeScheduler();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         IList<string> colors = Arrays.AsList("blue", "red", "green", "yellow");
         Document doc = new Document();
@@ -1755,7 +1756,7 @@ public class TestLRUQueryCache : LuceneTestCase
     public virtual void TestMinSegmentSizePredicate()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
+        IndexWriterConfig iwc = new IndexWriterConfig() { MergePolicy = NoMergePolicy.Instance };
         IndexWriter w = new IndexWriter(dir, iwc);
         Action<int> newSegment = (numDocs) =>
         {
@@ -2424,7 +2425,8 @@ public class TestLRUQueryCache : LuceneTestCase
     public virtual void TestQueryCacheSoftUpdate()
     {
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = NewIndexWriterConfig().SetSoftDeletesField("soft_delete");
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        iwc.SoftDeletesField = "soft_delete";
         IndexWriter w = new IndexWriter(dir, iwc);
         LRUQueryCache queryCache = new LRUQueryCache(10000, 1000 * 1000, (_) => true, Float.PositiveInfinity);
         IndexSearcher.DefaultQueryCache = queryCache;
@@ -2472,7 +2474,8 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Directory dir = NewDirectory();
         // the test framework sometimes sets crazy low values, prevent this since we are indexing many docs
-        IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.Instance).SetMaxBufferedDocs(-1);
+        IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.Instance);
+        iwc.MaxBufferedDocs = -1;
         IndexWriter w = new IndexWriter(dir, iwc);
         int numDocs = AtLeast(10);
         Document emptyDoc = new Document();
@@ -2864,7 +2867,7 @@ public class TestLRUQueryCache : LuceneTestCase
         // Use a non-randomized IndexWriterConfig to prevent randomized flush thresholds
         // (e.g., tiny RAM buffer) from splitting 3 docs into multiple segments.
         Directory dir = NewDirectory();
-        IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
+        IndexWriterConfig iwc = new IndexWriterConfig() { MergePolicy = NoMergePolicy.Instance };
         IndexWriter iw = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(new StringField("color", "red", Field.Store.No));
@@ -3010,7 +3013,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
     private static IndexReader MultiSegmentIndex(Directory dir, string term, int numSegments)
     {
-        IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.Instance);
+        IndexWriterConfig iwc = new IndexWriterConfig() { MergePolicy = NoMergePolicy.Instance };
         using IndexWriter w = new IndexWriter(dir, iwc);
         for (int i = 0; i < numSegments; i++)
         {

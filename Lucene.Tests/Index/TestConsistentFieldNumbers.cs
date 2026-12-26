@@ -163,7 +163,10 @@ public class TestConsistentFieldNumbers : LuceneTestCase
                 subwriter.Dispose();
             }
 
-            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new LogByteSizeMergePolicy()).SetInfoStream(new FailOnNonBulkMergesInfoStream()));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            iwc.MergePolicy = new LogByteSizeMergePolicy();
+            iwc.InfoStream = new FailOnNonBulkMergesInfoStream();
+            IndexWriter writer = new IndexWriter(dir, iwc);
             writer.ForceMerge(1);
             writer.Dispose();
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
