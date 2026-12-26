@@ -236,44 +236,60 @@ public class FieldExistsQuery : Query
 
                 return base.Count(context);
             }
-            else if (fieldInfo.HasVectorValues)
+
+            int count = -1;
+            if (fieldInfo.HasVectorValues)
             {
                 // the field indexes vectors
-                if (reader.HasDeletions == false)
-                {
-                    return this.pclass.GetVectorValuesSize(fieldInfo, reader);
-                }
-
-                return base.Count(context);
+                count = this.pclass.GetVectorValuesSize(fieldInfo, reader);
             }
             else if (fieldInfo.DocValuesType != DocValuesType.None)
             {
                 // the field indexes doc values
-                if (reader.HasDeletions == false)
+                if (fieldInfo.DocValuesSkipIndexType != DocValuesSkipIndexType.None)
                 {
+                    DocValuesSkipper docValuesSkipper = reader.GetDocValuesSkipper(this.pclass.field);
+                    count = docValuesSkipper == null ? 0 : docValuesSkipper.DocCount;
+                }
+                else if (reader.HasDeletions == false)
+                {
+                    // No deletions: we can use points or terms doc count as a proxy for doc values.
                     if (fieldInfo.PointDimensionCount > 0)
                     {
                         PointValues pointValues = reader.GetPointValues(this.pclass.field);
-                        return pointValues == null ? 0 : pointValues.DocCount;
+                        count = pointValues == null ? 0 : pointValues.DocCount;
                     }
                     else if (fieldInfo.IndexOptions != IndexOptions.None)
                     {
                         Terms terms = reader.GetTerms(this.pclass.field);
-                        return terms == null ? 0 : terms.DocCount;
-                    }
-                    else if (fieldInfo.DocValuesSkipIndexType != DocValuesSkipIndexType.None)
-                    {
-                        DocValuesSkipper docValuesSkipper = reader.GetDocValuesSkipper(this.pclass.field);
-                        return docValuesSkipper == null ? 0 : docValuesSkipper.DocCount;
+                        count = terms == null ? 0 : terms.DocCount;
                     }
                 }
-
-                return base.Count(context);
             }
             else
             {
                 throw new InvalidOperationException(this.pclass.BuildErrorMsg(fieldInfo));
             }
+
+            if (count == 0)
+            {
+                // One of the above cases shows the field is not present on this leaf
+                return 0;
+            }
+            else if (count == reader.MaxDoc)
+            {
+                // All docs in the leaf (live or deleted) have the field. Return the count of live docs.
+                return reader.NumDocs;
+            }
+            else if (count >= 0 && reader.HasDeletions == false)
+            {
+                // No deleted docs. The computed count can be trusted.
+                return count;
+            }
+
+            // Some docs don't have the field and some docs are deleted.
+            // Need to scan to get the correct intersection between field exists docs and live docs.
+            return base.Count(context);
         }
 
         public override bool IsCacheable(LeafReaderContext context)

@@ -1,6 +1,6 @@
 commit	date	modules	main_lines	test_lines	status	note	title
 45bba3ed534	2026-06-16	misc	0	2	ported		[TEST] Fix TestDiversifiedTopDocsCollector failure caused by reader wrapping
-0be06f9fe01	2026-06-16	core	40	72	todo		Optimize FieldExistsQuery.count() when all docs have the field (#16111)
+0be06f9fe01	2026-06-16	core	40	72	ported		Optimize FieldExistsQuery.count() when all docs have the field (#16111)
 7787b70ab5d	2026-06-17	test-framework	0	208	ported		Extract per-doc assertion helpers in QueryUtils (#16258)
 cd87d56dd43	2026-06-17	core	3	19	ported		Fix NPE in RoaringDocIdSet.Iterator#intoBitSet (#16252)
 4923c96dae6	2026-06-17	core	22	0	ported		Align batch exception handling with document method (#16270)

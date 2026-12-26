@@ -889,4 +889,82 @@ public class TestFieldExistsQuery : LuceneTestCase
         Weight weight = searcher.CreateWeight(testQuery, ScoreMode.Complete, 1);
         AssertEquals(weight.Count(reader.Leaves[0]), numMatchingDocs);
     }
+
+    /// <summary>
+    /// When every document in a segment has a doc values field and some documents are deleted, Count()
+    /// should still return the number of live docs in O(1) instead of falling back to iteration.
+    /// </summary>
+    public virtual void TestDocValuesCountWithDeletionsAllDocsHaveField()
+    {
+        Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        int numDocs = AtLeast(20);
+        for (int i = 0; i < numDocs; i++)
+        {
+            Document doc = new Document();
+            // Use IndexedField to ensure a DocValuesSkipper is available, which provides
+            // an exact doc count for doc values that we can use even with deletions.
+            doc.Add(NumericDocValuesField.IndexedField("dv", i));
+            doc.Add(new StringField("id", JavaText.Format(i), Field.Store.No));
+            w.AddDocument(doc);
+        }
+
+        w.ForceMerge(1);
+        // Delete some documents, but every remaining doc still has the field
+        w.w.Config.MergePolicy = NoMergePolicy.Instance;
+        w.DeleteDocuments(new Term("id", "0"));
+        w.DeleteDocuments(new Term("id", "1"));
+
+        DirectoryReader reader = w.GetReader();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        AssertTrue("Expected deletions in the segment", reader.HasDeletions);
+        AssertEquals(1, reader.Leaves.Count);
+
+        Query query = new FieldExistsQuery("dv");
+        Weight weight = searcher.CreateWeight(query, ScoreMode.Complete, 1);
+        // All docs had the field, so even with deletions we can count in O(1)
+        int count = weight.Count(reader.Leaves[0]);
+        AssertEquals(reader.NumDocs, count);
+        AssertEquals(numDocs - 2, count);
+
+        IOUtils.Dispose(reader, w, dir);
+    }
+
+    /// <summary>
+    /// When every document in a segment has a vector field and some documents are deleted, Count()
+    /// should still return the number of live docs in O(1) instead of falling back to iteration.
+    /// </summary>
+    public virtual void TestVectorCountWithDeletionsAllDocsHaveField()
+    {
+        Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        int numDocs = AtLeast(20);
+        for (int i = 0; i < numDocs; i++)
+        {
+            Document doc = new Document();
+            float[] vector = new float[] { i + 1, i + 2, i + 3, i + 4 };
+            VectorUtil.L2normalize(vector);
+            doc.Add(new KnnFloatVectorField("vector", vector));
+            doc.Add(new StringField("id", JavaText.Format(i), Field.Store.No));
+            w.AddDocument(doc);
+        }
+
+        w.ForceMerge(1);
+        w.w.Config.MergePolicy = NoMergePolicy.Instance;
+        w.DeleteDocuments(new Term("id", "0"));
+
+        DirectoryReader reader = w.GetReader();
+        IndexSearcher searcher = new IndexSearcher(reader);
+        AssertTrue("Expected deletions in the segment", reader.HasDeletions);
+        AssertEquals(1, reader.Leaves.Count);
+
+        Query query = new FieldExistsQuery("vector");
+        Weight weight = searcher.CreateWeight(query, ScoreMode.Complete, 1);
+        // All docs had the vector field, so even with deletions we can count in O(1)
+        int count = weight.Count(reader.Leaves[0]);
+        AssertEquals(reader.NumDocs, count);
+        AssertEquals(numDocs - 1, count);
+
+        IOUtils.Dispose(reader, w, dir);
+    }
 }
