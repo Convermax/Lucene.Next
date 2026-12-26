@@ -1,15 +1,4 @@
-using Lucene.Analysis;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using System.Globalization;
 
 namespace Lucene.Analysis.Miscellaneous;
 
@@ -28,7 +17,7 @@ namespace Lucene.Analysis.Miscellaneous;
 /// <para>
 /// The <c>datePattern</c> is optional. If omitted, <see cref="DateRecognizerFilter"/> will be created
 /// with the default date format of the system. The <c>locale</c> is optional and if omitted the
-/// filter will be created with <c>Locale.ENGLISH</c>.
+/// filter will be created with that of American English.
 /// </para>
 /// </summary>
 /// <remarks>
@@ -44,9 +33,9 @@ public class DateRecognizerFilterFactory : TokenFilterFactory
     public static readonly string DatePattern = "datePattern";
     public static readonly string Locale = "locale";
     private readonly DateFormat dateFormat;
-    private readonly Locale locale;
+    private readonly CultureInfo locale;
     /// <summary>
-    /// Creates a new FingerprintFilterFactory
+    /// Creates a new DateRecognizerFilterFactory
     /// </summary>
     public DateRecognizerFilterFactory(Dictionary<string, string> args) : base(args)
     {
@@ -71,15 +60,15 @@ public class DateRecognizerFilterFactory : TokenFilterFactory
         return new DateRecognizerFilter(input, dateFormat);
     }
 
-    private Locale GetLocale(string localeStr)
+    private static CultureInfo GetLocale(string localeStr)
     {
         if (localeStr == null)
         {
-            return Lucene.Support.Locale.English;
+            return Lucene.Support.Locale.Us;
         }
         else
         {
-            return new Locale.Builder().SetLanguageTag(localeStr).Build();
+            return new Lucene.Support.Locale.Builder().SetLanguageTag(localeStr).Build();
         }
     }
 
@@ -91,7 +80,7 @@ public class DateRecognizerFilterFactory : TokenFilterFactory
         }
         else
         {
-            return DateFormat.GetDateInstance(DateFormat.DEFAULT, locale);
+            return DateFormat.GetDateInstance(DateFormat.Default, locale);
         }
     }
 }

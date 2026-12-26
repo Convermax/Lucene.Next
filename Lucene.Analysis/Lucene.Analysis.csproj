@@ -7,11 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Miscellaneous\DateRecognizerFilter.cs" />
-    <Compile Remove="Miscellaneous\DateRecognizerFilterFactory.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Remove="Ar\stopwords.txt" />
     <None Remove="Bg\stopwords.txt" />
     <None Remove="Bn\stopwords.txt" />
@@ -110,11 +105,6 @@
     <EmbeddedResource Include="Te\stopwords.txt" />
     <EmbeddedResource Include="Th\stopwords.txt" />
     <EmbeddedResource Include="Tr\stopwords.txt" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="Miscellaneous\DateRecognizerFilter.cs" />
-    <None Include="Miscellaneous\DateRecognizerFilterFactory.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,18 +1,4 @@
-using Lucene.Analysis.Morph;
 using Lucene.Tests.Analysis;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Diagnostics;
-using System.Linq;
-using System.Net;
-using System.Numerics;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Miscellaneous;
 

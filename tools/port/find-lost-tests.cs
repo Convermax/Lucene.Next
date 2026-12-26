@@ -27,10 +27,8 @@ Dictionary<string, string> excludedClasses = new(StringComparer.Ordinal)
     ["Lucene.Util.TestJavaLoggingInfoStream"] = "tests java.util.logging",
     ["Lucene.Codecs.TestCodecLoadingDeadlock"] = "starts a child JVM for classloading deadlock",
     ["Lucene.Index.TestClassloadingDeadlock"] = "starts a child JVM for classloading deadlock",
-    // Lucene.Tests.Analysis: requires external Hunspell repos or unported DateRecognizerFilter
+    // Lucene.Tests.Analysis: requires external Hunspell repos
     ["Lucene.Analysis.Hunspell.TestHunspellRepositoryTestCases"] = "needs external Hunspell dictionary repositories",
-    ["Lucene.Analysis.Miscellaneous.TestDateRecognizerFilter"] = "DateRecognizerFilter is not ported",
-    ["Lucene.Analysis.Miscellaneous.TestDateRecognizerFilterFactory"] = "DateRecognizerFilter is not ported",
     // Lucene.Tests.Misc: platform-specific directories not ported
     ["Lucene.Misc.Store.TestDirectIODirectory"] = "DirectIODirectory is not ported",
     ["Lucene.Misc.Store.TestRAFDirectory"] = "RAFDirectory is not ported",

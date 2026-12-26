@@ -53,6 +53,10 @@ public class Locale
 
         public Builder SetLanguageTag(string languageTag)
         {
+            // .NET takes en_US too
+            if (languageTag.Contains('_'))
+                throw new ArgumentException("Invalid subtag: " + languageTag);
+
             this.languageTag = languageTag;
             return this;
         }

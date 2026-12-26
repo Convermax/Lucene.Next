@@ -9,6 +9,7 @@ public abstract class DateFormat : ICloneable
     public const int Long = 1;
     public const int Medium = 2;
     public const int Short = 3;
+    public const int Default = Medium;
 
     public static DateFormat GetDateInstance(int style, CultureInfo? culture)
     {

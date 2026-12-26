@@ -27,6 +27,7 @@ New:
 - Joins, Java's module `join`: parent-child block joins (including kNN diversifying queries) and query-time joins by terms, points and global ordinals, in `Lucene.Search.Join`.
 - Grouping, Java's module `grouping`: multi-pass and single-pass block grouping, group selectors by term, value source or numeric range, and concurrent grouped faceting, in `Lucene.Search.Grouping`. Grouping by a text takes three fifths of the time Java takes.
 - Suggestions and spell checking, Java's module `suggest`: analyzing, fuzzy, infix, blended infix, free-text and FST/WFST/TST suggesters, document completion postings (`Completion104PostingsFormat`, `SuggestField`, `ContextSuggestField`, `SuggestIndexSearcher`, `ContextQuery`), and spell checkers (`SpellChecker`, `DirectSpellChecker`, `WordBreakSpellChecker`), in `Lucene.Search.Suggest` and `Lucene.Search.Spell`. Completing a word takes two thirds of the time Java takes.
+- `DateRecognizerFilter` and its factory, which keep only the words that are dates.
 
 Faster:
 

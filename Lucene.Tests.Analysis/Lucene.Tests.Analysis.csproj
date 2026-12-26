@@ -7,8 +7,6 @@
 
   <ItemGroup>
     <Compile Remove="Hunspell\TestHunspellRepositoryTestCases.cs" />
-    <Compile Remove="Miscellaneous\TestDateRecognizerFilter.cs" />
-    <Compile Remove="Miscellaneous\TestDateRecognizerFilterFactory.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -18,7 +16,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Miscellaneous\TestDateRecognizerFilter.cs" />
     <Content Include="xunit.runner.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -35,6 +32,5 @@
 
   <ItemGroup>
     <None Include="Hunspell\TestHunspellRepositoryTestCases.cs" />
-    <None Include="Miscellaneous\TestDateRecognizerFilterFactory.cs" />
   </ItemGroup>
 </Project>
