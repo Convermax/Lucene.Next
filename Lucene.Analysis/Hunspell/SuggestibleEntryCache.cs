@@ -86,16 +86,12 @@ public class SuggestibleEntryCache
             }
 
             IntsRef forms = entry.Forms();
-            short rootCase = (short)WordCaseUtils.CaseOf(root).Ordinal();
+            short rootCase = (short)WordCaseUtils.CaseOf(root.Chars.AsSpan(root.Offset, root.Length)).Ordinal();
             meta = ArrayUtil.Grow(meta, metaOffset + 2);
             meta[metaOffset] = (short)forms.Length;
             meta[metaOffset + 1] = rootCase;
             metaOffset += 2;
-            ICharSequence lower = entry.LowerCaseRoot;
-            for (int i = 0, len = lower.Length; i < len; i++)
-            {
-                lowRoots.Append(lower.CharAt(i));
-            }
+            lowRoots.Append(entry.LowerCaseRoot.Span);
             if (HasUpperCase(rootCase))
             {
                 roots.Append(root.Chars, root.Offset, root.Length);
@@ -171,7 +167,7 @@ public class SuggestibleEntryCache
 
             public override bool HasTitleCase => wordCase == TitleCase;
 
-            public override ICharSequence LowerCaseRoot => lowerChars;
+            public override ReadOnlyMemory<char> LowerCaseRoot => lowerChars.Chars.AsMemory(lowerChars.Offset, lowerChars.Length);
 
             public override IntsRef Forms()
             {

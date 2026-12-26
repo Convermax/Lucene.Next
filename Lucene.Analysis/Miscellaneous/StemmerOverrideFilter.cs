@@ -146,7 +146,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
     {
         private readonly BytesRefHash hash = new BytesRefHash();
         private readonly BytesRefBuilder spare = new BytesRefBuilder();
-        private readonly List<ICharSequence> outputValues = new List<ICharSequence>();
+        private readonly List<string> outputValues = new List<string>();
         private readonly bool ignoreCase;
         private readonly CharsRefBuilder charsSpare = new CharsRefBuilder();
         /// <summary>
@@ -168,11 +168,11 @@ public sealed class StemmerOverrideFilter : TokenFilter
         /// <summary>
         /// Adds an input string and its stemmer override output to this builder.
         /// </summary>
-        /// <param name="input">the input char sequence</param>
-        /// <param name="output">the stemmer override output char sequence</param>
+        /// <param name="input">the input characters</param>
+        /// <param name="output">the stemmer override output string</param>
         /// <returns><c>false</c> iff the input has already been added to this builder otherwise
         ///     <c>true</c>.</returns>
-        public virtual bool Add(ICharSequence input, ICharSequence output)
+        public virtual bool Add(ReadOnlySpan<char> input, string output)
         {
             int length = input.Length;
             if (ignoreCase)
@@ -189,7 +189,9 @@ public sealed class StemmerOverrideFilter : TokenFilter
             }
             else
             {
-                spare.CopyChars(input, 0, length);
+                charsSpare.Grow(length);
+                input.CopyTo(charsSpare.Chars);
+                spare.CopyChars(charsSpare.Chars, 0, length);
             }
 
             if (hash.Add(spare.Get()) >= 0)
@@ -219,7 +221,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
                 int id = sort[i];
                 BytesRef bytesRef = hash.Get(id, spare);
                 intsSpare.CopyUTF8Bytes(bytesRef);
-                fstCompiler.Add(intsSpare.Get(), new BytesRef(outputValues[id].ToString()));
+                fstCompiler.Add(intsSpare.Get(), new BytesRef(outputValues[id]));
             }
 
             return new StemmerOverrideMap(FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader), ignoreCase);

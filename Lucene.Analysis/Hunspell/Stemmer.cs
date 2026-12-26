@@ -55,7 +55,7 @@ internal sealed class Stemmer
     {
         if (dictionary.MayNeedInputCleaning())
         {
-            CharsRef scratchSegment = new CharsRef(word, 0, length);
+            ReadOnlySpan<char> scratchSegment = word.AsSpan(0, length);
             if (dictionary.NeedsInputCleaning(scratchSegment))
             {
                 StringBuilder segment = new StringBuilder();

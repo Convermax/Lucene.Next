@@ -166,7 +166,7 @@ public class TestPerformance : LuceneTestCase
         JavaSystem.Out.Println("Populated " + trigram.HashCount() + " trigram hashes in " + elapsed + "ms");
         if ("de".Equals(langCode))
         {
-            return (word, start, end) => word.CharAt(0) != '-' && word.CharAt(word.Length - 1) != '-' && trigram.HasImpossibleFragmentAround(word, start, end);
+            return (word, start, end) => word[0] != '-' && word[word.Length - 1] != '-' && trigram.HasImpossibleFragmentAround(word, start, end);
         }
 
         return trigram.HasImpossibleFragmentAround;

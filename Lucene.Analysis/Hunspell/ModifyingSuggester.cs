@@ -206,7 +206,7 @@ internal class ModifyingSuggester
                         {
                             string subnext = accumulated + replacement;
                             int end = length + replacement.Length;
-                            if (!fragmentChecker(CharBuffer.Wrap(subnext), length, end))
+                            if (!fragmentChecker(subnext, length, end))
                             {
                                 EnumerateMapReplacements(word, subnext, offset + entry.Length);
                             }
@@ -217,7 +217,7 @@ internal class ModifyingSuggester
         }
 
         string next = accumulated + word.CharAt(offset);
-        if (!fragmentChecker(CharBuffer.Wrap(next), length, length + 1))
+        if (!fragmentChecker(next, length, length + 1))
         {
             EnumerateMapReplacements(word, next, offset + 1);
         }
@@ -292,7 +292,7 @@ internal class ModifyingSuggester
 
     private void TryModifiedSuggestions(int modOffset, string candidate)
     {
-        if (!fragmentChecker(CharBuffer.Wrap(candidate), modOffset, modOffset + 1))
+        if (!fragmentChecker(candidate, modOffset, modOffset + 1))
         {
             TrySuggestion(candidate);
         }

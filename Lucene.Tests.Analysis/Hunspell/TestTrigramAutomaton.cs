@@ -1,5 +1,4 @@
 using Lucene.Tests.Util;
-using Lucene.Util;
 
 namespace Lucene.Analysis.Hunspell;
 
@@ -42,7 +41,7 @@ public class TestTrigramAutomaton : LuceneTestCase
     private void CheckScores(string s1, string s2)
     {
         string message = "Fails: checkScores(\"" + s1 + "\", \"" + s2 + "\")";
-        AssertEquals(message, GeneratingSuggester.NgramScore(3, s1, s2, false), new TrigramAutomaton(s1).NgramScore(new CharsRef(s2)));
-        AssertEquals(message, GeneratingSuggester.NgramScore(3, s2, s1, false), new TrigramAutomaton(s2).NgramScore(new CharsRef(s1)));
+        AssertEquals(message, GeneratingSuggester.NgramScore(3, s1, s2, false), new TrigramAutomaton(s1).NgramScore(s2));
+        AssertEquals(message, GeneratingSuggester.NgramScore(3, s2, s1, false), new TrigramAutomaton(s2).NgramScore(s1));
     }
 }

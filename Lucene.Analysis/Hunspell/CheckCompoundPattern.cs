@@ -37,24 +37,24 @@ internal class CheckCompoundPattern
     {
         if (IsNonAffixedPattern(endChars))
         {
-            if (!CharsMatch(word, breakPos - rootBefore.Word.Length, rootBefore.Word))
+            if (!CharsMatch(word, breakPos - rootBefore.Word.Length, rootBefore.Word.Chars.AsSpan(rootBefore.Word.Offset, rootBefore.Word.Length)))
             {
                 return false;
             }
         }
-        else if (!CharsMatch(word, breakPos - endChars.Length, CharBuffer.Wrap(endChars)))
+        else if (!CharsMatch(word, breakPos - endChars.Length, endChars))
         {
             return false;
         }
 
         if (IsNonAffixedPattern(beginChars))
         {
-            if (!CharsMatch(word, breakPos, rootAfter.Word))
+            if (!CharsMatch(word, breakPos, rootAfter.Word.Chars.AsSpan(rootAfter.Word.Offset, rootAfter.Word.Length)))
             {
                 return false;
             }
         }
-        else if (!CharsMatch(word, breakPos, CharBuffer.Wrap(beginChars)))
+        else if (!CharsMatch(word, breakPos, beginChars))
         {
             return false;
         }
@@ -93,7 +93,7 @@ internal class CheckCompoundPattern
 
     internal virtual CharsRef ExpandReplacement(CharsRef word, int breakPos)
     {
-        if (replacement != null && CharsMatch(word, breakPos, CharBuffer.Wrap(replacement)))
+        if (replacement != null && CharsMatch(word, breakPos, replacement))
         {
             return new CharsRef(new string(word.Chars, 0, word.Offset + breakPos) + endChars + beginChars + word.SubSequence(breakPos + replacement.Length, word.Length));
         }
@@ -106,7 +106,7 @@ internal class CheckCompoundPattern
         return endChars.Length;
     }
 
-    private static bool CharsMatch(CharsRef word, int offset, ICharSequence pattern)
+    private static bool CharsMatch(CharsRef word, int offset, ReadOnlySpan<char> pattern)
     {
         int len = pattern.Length;
         if (word.Length - offset < len || offset < 0 || offset > word.Length)
@@ -116,7 +116,7 @@ internal class CheckCompoundPattern
 
         for (int i = 0; i < len; i++)
         {
-            if (word.Chars[word.Offset + offset + i] != pattern.CharAt(i))
+            if (word.Chars[word.Offset + offset + i] != pattern[i])
             {
                 return false;
             }

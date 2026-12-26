@@ -24,7 +24,7 @@ public abstract class FlyweightEntry
     /// <summary>
     /// the lower-case dictionary root
     /// </summary>
-    public abstract ICharSequence LowerCaseRoot { get; }
+    public abstract ReadOnlyMemory<char> LowerCaseRoot { get; }
 
     /// <summary>
     /// encoded form data for this entry

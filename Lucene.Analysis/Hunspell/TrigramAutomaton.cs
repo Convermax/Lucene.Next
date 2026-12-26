@@ -61,7 +61,7 @@ internal class TrigramAutomaton
         return state;
     }
 
-    internal virtual int NgramScore(ICharSequence s2)
+    internal virtual int NgramScore(ReadOnlySpan<char> s2)
     {
         countedSubstrings.Clear();
         int score = 0;
@@ -70,7 +70,7 @@ internal class TrigramAutomaton
         int limit = s2.Length;
         for (int i = 0; i < limit; i++)
         {
-            char c = s2.CharAt(i);
+            char c = s2[i];
             if (c < minChar || c > maxChar)
             {
                 state1 = state2 = -1;

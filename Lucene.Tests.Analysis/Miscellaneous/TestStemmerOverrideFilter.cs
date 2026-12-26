@@ -22,7 +22,7 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
         // the override filter will convert "booked" to "books",
         // but also mark it with KeywordAttribute so Porter will not change it.
         StemmerOverrideFilter.Builder builder = new StemmerOverrideFilter.Builder();
-        builder.Add(CharBuffer.Wrap("booked"), CharBuffer.Wrap("books"));
+        builder.Add("booked", "books");
         Tokenizer tokenizer = KeywordTokenizer("booked");
         TokenStream stream = new PorterStemFilter(new StemmerOverrideFilter(tokenizer, builder.Build()));
         AssertTokenStreamContents(stream, new string[] { "books" });
@@ -34,7 +34,7 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
         // the override filter will convert "booked" to "books",
         // but also mark it with KeywordAttribute so Porter will not change it.
         StemmerOverrideFilter.Builder builder = new StemmerOverrideFilter.Builder(true);
-        builder.Add(CharBuffer.Wrap("boOkEd"), CharBuffer.Wrap("books"));
+        builder.Add("boOkEd", "books");
         Tokenizer tokenizer = KeywordTokenizer("BooKeD");
         TokenStream stream = new PorterStemFilter(new StemmerOverrideFilter(tokenizer, builder.Build()));
         AssertTokenStreamContents(stream, new string[] { "books" });
@@ -107,7 +107,7 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
         IList<string> output = new List<string>();
         foreach (KeyValuePair<string, string> entry in entrySet)
         {
-            builder.Add(CharBuffer.Wrap(entry.GetKey()), CharBuffer.Wrap(entry.GetValue()));
+            builder.Add(entry.GetKey(), entry.GetValue());
             if (Random().NextBoolean() || output.IsEmpty())
             {
                 input.Append(entry.GetKey()).Append(" ");
@@ -146,7 +146,7 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
         IEnumerable<KeyValuePair<string, string>> entrySet = map.GetEntrySet();
         foreach (KeyValuePair<string, string> entry in entrySet)
         {
-            builder.Add(CharBuffer.Wrap(entry.GetKey()), CharBuffer.Wrap(entry.GetValue()));
+            builder.Add(entry.GetKey(), entry.GetValue());
         }
 
         StemmerOverrideMap build = builder.Build();

@@ -54,9 +54,9 @@ public class Hunspell
         checkCanceled();
         if (word.IsEmpty())
             return true;
-        if (dictionary.NeedsInputCleaning(CharBuffer.Wrap(word)))
+        if (dictionary.NeedsInputCleaning(word))
         {
-            word = dictionary.CleanInput(CharBuffer.Wrap(word), new StringBuilder()).ToString();
+            word = dictionary.CleanInput(word, new StringBuilder()).ToString();
         }
 
         if (word.EndsWith(".", StringComparison.Ordinal))

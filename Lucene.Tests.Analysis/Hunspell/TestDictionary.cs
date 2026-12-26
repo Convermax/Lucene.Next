@@ -282,9 +282,9 @@ public class TestDictionary : LuceneTestCase
             "",
             new MemoryStream("SET UTF-8\nICONV 1\nICONV \u0430\u0301 \u0430\n".GetBytes(UTF8)),
             new MemoryStream("1\n\u043C\u0430\u043C\u0430".GetBytes(UTF8)));
-        AssertFalse(dictionary.NeedsInputCleaning("\u043C\u0430\u043C\u0430".AsCharSequence()));
-        AssertTrue(dictionary.NeedsInputCleaning("\u043C\u0430\u0301\u043C\u0430".AsCharSequence()));
-        AssertEquals("\u043C\u0430\u043C\u0430", dictionary.CleanInput("\u043C\u0430\u0301\u043C\u0430".AsCharSequence(), new StringBuilder()).ToString());
+        AssertFalse(dictionary.NeedsInputCleaning("\u043C\u0430\u043C\u0430"));
+        AssertTrue(dictionary.NeedsInputCleaning("\u043C\u0430\u0301\u043C\u0430"));
+        AssertEquals("\u043C\u0430\u043C\u0430", dictionary.CleanInput("\u043C\u0430\u0301\u043C\u0430", new StringBuilder()).ToString());
     }
 
     public virtual void TestSetWithCrazyWhitespaceAndBOMs()

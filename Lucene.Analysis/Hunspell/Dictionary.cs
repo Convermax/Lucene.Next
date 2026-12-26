@@ -874,9 +874,9 @@ public class Dictionary
             int patternOrd = patternIndex.Value << 1 | (crossProduct ? 1 : 0);
             affixData[dataStart + AffixCondition] = (char)patternOrd;
             affixData[dataStart + AffixAppend] = (char)appendFlagsOrd;
-            if (NeedsInputCleaning(CharBuffer.Wrap(affixArg)))
+            if (NeedsInputCleaning(affixArg))
             {
-                affixArg = CleanInput(CharBuffer.Wrap(affixArg), sb).ToString();
+                affixArg = CleanInput(affixArg, sb).ToString();
             }
 
             if (kind == AffixKind.Suffix)
@@ -1189,9 +1189,9 @@ public class Dictionary
             return;
         object toWrite;
         string beforeSep = line.Substring(0, sep);
-        if (NeedsInputCleaning(CharBuffer.Wrap(beforeSep)))
+        if (NeedsInputCleaning(beforeSep))
         {
-            CleanInput(CharBuffer.Wrap(beforeSep), reuse);
+            CleanInput(beforeSep, reuse);
             reuse.Append(line, sep, line.Length - sep);
             toWrite = reuse;
         }
@@ -1203,7 +1203,7 @@ public class Dictionary
         string written = toWrite.ToString();
         sep = written.Length - (line.Length - sep);
         acc.AddEntry(written);
-        WordCase wordCase = WordCaseUtils.CaseOf(CharBuffer.Wrap(written), sep);
+        WordCase wordCase = WordCaseUtils.CaseOf(written, sep);
         if (wordCase == WordCase.Mixed || wordCase == WordCase.Upper && flagSep > 0)
         {
             AddHiddenCapitalizedWord(reuse, acc, written.Substring(0, sep), written.Substring(sep));
@@ -1742,13 +1742,13 @@ public class Dictionary
         return ignoreCase || ignore != null || iconv != null;
     }
 
-    internal virtual bool NeedsInputCleaning(ICharSequence input)
+    internal virtual bool NeedsInputCleaning(ReadOnlySpan<char> input)
     {
         if (MayNeedInputCleaning())
         {
             for (int i = 0; i < input.Length; i++)
             {
-                char ch = input.CharAt(i);
+                char ch = input[i];
                 if (ignore != null && Arrays.BinarySearch(ignore, ch) >= 0 || ignoreCase && CaseFold(ch) != ch || iconv != null && iconv.MightEndKey(ch))
                 {
                     return true;
@@ -1759,12 +1759,12 @@ public class Dictionary
         return false;
     }
 
-    internal virtual StringBuilder CleanInput(ICharSequence input, StringBuilder reuse)
+    internal virtual StringBuilder CleanInput(ReadOnlySpan<char> input, StringBuilder reuse)
     {
         reuse.SetLength(0);
         for (int i = 0; i < input.Length; i++)
         {
-            char ch = input.CharAt(i);
+            char ch = input[i];
             if (ignore != null && Arrays.BinarySearch(ignore, ch) >= 0)
             {
                 continue;

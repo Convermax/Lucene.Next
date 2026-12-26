@@ -24,5 +24,5 @@ public interface IFragmentChecker
     /// <param name="word">the whole word being checked for impossible substrings</param>
     /// <param name="start">the start of the range in question, inclusive</param>
     /// <param name="end">the end of the range in question, inclusive, not smaller than <c>start</c></param>
-    public delegate bool FragmentChecker(ICharSequence word, int start, int end);
+    public delegate bool FragmentChecker(ReadOnlySpan<char> word, int start, int end);
 }

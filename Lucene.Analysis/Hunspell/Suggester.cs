@@ -130,9 +130,9 @@ public class Suggester
         checkCanceled();
         if (word.Length >= 100)
             return Collections.EmptyList<string>();
-        if (dictionary.NeedsInputCleaning(CharBuffer.Wrap(word)))
+        if (dictionary.NeedsInputCleaning(word))
         {
-            word = dictionary.CleanInput(CharBuffer.Wrap(word), new StringBuilder()).ToString();
+            word = dictionary.CleanInput(word, new StringBuilder()).ToString();
         }
 
         Hunspell suggestionSpeller = new AnonymousHunspell(dictionary, TimeoutPolicy.NoTimeout, checkCanceled);

@@ -101,7 +101,7 @@ public sealed class DutchAnalyzer : Analyzer
             {
                 char[] nextKey = iter.NextKey();
                 spare.CopyChars(nextKey, 0, nextKey.Length);
-                builder.Add(spare.Get(), CharBuffer.Wrap(iter.CurrentValue));
+                builder.Add(spare.Chars.AsSpan(0, spare.Length), iter.CurrentValue);
             }
 
             try

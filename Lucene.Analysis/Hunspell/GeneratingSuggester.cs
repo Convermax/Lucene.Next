@@ -44,7 +44,7 @@ internal class GeneratingSuggester
                 return;
             }
 
-            int sc = automaton.NgramScore(entry.LowerCaseRoot);
+            int sc = automaton.NgramScore(entry.LowerCaseRoot.Span);
             if (sc == 0)
             {
                 // no common characters at all, don't suggest this root
@@ -52,7 +52,7 @@ internal class GeneratingSuggester
             }
 
             CharsRef rootChars = entry.Root;
-            sc += CommonPrefix(CharBuffer.Wrap(word), rootChars) - LongerWorsePenalty(word.Length, rootChars.Length);
+            sc += CommonPrefix(word, rootChars.Chars.AsSpan(rootChars.Offset, rootChars.Length)) - LongerWorsePenalty(word.Length, rootChars.Length);
             if (roots.Count == MaxRoots && IsWorseThan(sc, rootChars, roots.Peek()))
             {
                 return;
@@ -76,7 +76,7 @@ internal class GeneratingSuggester
 
     private static bool IsWorseThan(int score, CharsRef candidate, Weighted<Root<string>> root)
     {
-        return score < root.Score || score == root.Score && candidate.CompareTo(root.Word.Word) > 0;
+        return score < root.Score || score == root.Score && candidate.Chars.AsSpan(candidate.Offset, candidate.Length).SequenceCompareTo(root.Word.Word.AsSpan()) > 0;
     }
 
     private void ProcessSuggestibleWords(int minLength, int maxLength, Action<FlyweightEntry> processor)
@@ -100,7 +100,7 @@ internal class GeneratingSuggester
             foreach (string guess in ExpandRoot(weighted.Word, misspelled))
             {
                 string lower = dictionary.ToLowerCase(guess);
-                int sc = AnyMismatchNgram(misspelled.Length, misspelled, lower, false) + CommonPrefix(CharBuffer.Wrap(misspelled), CharBuffer.Wrap(guess));
+                int sc = AnyMismatchNgram(misspelled.Length, misspelled, lower, false) + CommonPrefix(misspelled, guess);
                 if (sc > thresh)
                 {
                     expanded.Add(new Weighted<string>(guess, sc));
@@ -273,7 +273,7 @@ internal class GeneratingSuggester
             }
 
             int re = AnyMismatchNgram(2, word, lower, true) + AnyMismatchNgram(2, lower, word, true);
-            int score = 2 * Lcs(word, lower) - Math.Abs(word.Length - lower.Length) + CommonCharacterPositionScore(word, lower) + CommonPrefix(CharBuffer.Wrap(word), CharBuffer.Wrap(lower)) + AnyMismatchNgram(4, word, lower, false) + re + (re < (word.Length + lower.Length) * fact ? -1000 : 0);
+            int score = 2 * Lcs(word, lower) - Math.Abs(word.Length - lower.Length) + CommonCharacterPositionScore(word, lower) + CommonPrefix(word, lower) + AnyMismatchNgram(4, word, lower, false) + re + (re < (word.Length + lower.Length) * fact ? -1000 : 0);
             bySimilarity.Add(new Weighted<string>(guess, score));
         }
 
@@ -321,11 +321,11 @@ internal class GeneratingSuggester
         return result;
     }
 
-    internal static int CommonPrefix(ICharSequence s1, ICharSequence s2)
+    internal static int CommonPrefix(ReadOnlySpan<char> s1, ReadOnlySpan<char> s2)
     {
         int i = 0;
         int limit = Math.Min(s1.Length, s2.Length);
-        while (i < limit && s1.CharAt(i) == s2.CharAt(i))
+        while (i < limit && s1[i] == s2[i])
         {
             i++;
         }
@@ -394,7 +394,7 @@ internal class GeneratingSuggester
         int limit = haystack.Length - len;
         for (int i = haystackPos; i <= limit; i++)
         {
-            if (haystack.CharAt(i) == c && haystack.RegionMatches(i + 1, CharBuffer.Wrap(needle), needlePos + 1, len - 1, StringComparison.Ordinal))
+            if (haystack.CharAt(i) == c && haystack.RegionMatches(i + 1, needle, needlePos + 1, len - 1, StringComparison.Ordinal))
             {
                 return i;
             }

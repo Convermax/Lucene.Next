@@ -67,24 +67,19 @@ public static class WordCaseUtils
         }
     }
 
-    internal static WordCase CaseOf(ICharSequence word)
+    internal static WordCase CaseOf(ReadOnlySpan<char> word)
     {
         return CaseOf(word, word.Length);
     }
 
-    internal static WordCase CaseOf(string word)
+    internal static WordCase CaseOf(ReadOnlySpan<char> word, int length)
     {
-        return CaseOf(word.AsCharSequence(), word.Length);
-    }
-
-    internal static WordCase CaseOf(ICharSequence word, int length)
-    {
-        CharCase startCase = ToCharCase(word.CharAt(0));
+        CharCase startCase = ToCharCase(word[0]);
         bool seenUpper = false;
         bool seenLower = false;
         for (int i = 1; i < length; i++)
         {
-            char c = word.CharAt(i);
+            char c = word[i];
             if (!seenUpper && Char.IsUpper(c))
             {
                 seenUpper = true;

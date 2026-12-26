@@ -322,7 +322,7 @@ internal abstract class WordStorage
                     }
 
                     int pos = FlushGroup();
-                    commonPrefixLength = GeneratingSuggester.CommonPrefix(CharBuffer.Wrap(currentEntry), CharBuffer.Wrap(entry));
+                    commonPrefixLength = GeneratingSuggester.CommonPrefix(currentEntry, entry);
                     ByteArrayDataInput @in = new ByteArrayDataInput(wordData);
                     @in.Position = pos;
                     for (int i = currentEntry.Length - 1; i >= commonPrefixLength; i--)
@@ -457,55 +457,36 @@ internal abstract class WordStorage
         private readonly ByteArrayDataInput @in;
         internal int dataPos;
         private readonly IntsRef forms = new IntsRef();
-        private readonly ICharSequence lower;
+        private char[] lowerBuf = Array.Empty<char>();
         internal MyFlyweightEntry(CharsRef chars, ByteArrayDataInput @in, WordStorage pclass)
         {
             this.pclass = pclass;
             this.chars = chars;
             this.@in = @in;
-            lower = new AnonymousCharSequence(this);
         }
 
-        private sealed class AnonymousCharSequence : ICharSequence
-        {
-            public int Length => this.pclass.chars.Length;
-
-            public char CharAt(int index)
-            {
-                return this.pclass.pclass.CaseFold(this.pclass.chars.Chars[index + this.pclass.chars.Offset]);
-            }
-
-            public ICharSequence SubSequence(int start, int end)
-            {
-                throw new NotSupportedException();
-            }
-
-            public override string ToString()
-            {
-                throw new NotSupportedException();
-            }
-
-            public ICharSequence Subsequence(int startIndex, int length)
-            {
-                throw new NotSupportedException();
-            }
-
-            int ICharSequence.Length => Length;
-
-            public char this[int index] => CharAt(index);
-
-            private readonly MyFlyweightEntry pclass;
-            public AnonymousCharSequence(MyFlyweightEntry pclass)
-            {
-                this.pclass = pclass;
-            }
-        }
-
-        public override bool HasTitleCase => Character.IsUpper(chars.CharAt(0)) && WordCaseUtils.CaseOf(chars) == WordCase.Title;
+        public override bool HasTitleCase => Character.IsUpper(chars.CharAt(0)) && WordCaseUtils.CaseOf(chars.Chars.AsSpan(chars.Offset, chars.Length)) == WordCase.Title;
 
         public override CharsRef Root => chars;
 
-        public override ICharSequence LowerCaseRoot => lower;
+        public override ReadOnlyMemory<char> LowerCaseRoot
+        {
+            get
+            {
+                int len = chars.Length;
+                if (lowerBuf.Length < len)
+                {
+                    lowerBuf = new char[ArrayUtil.Oversize(len, sizeof(char))];
+                }
+
+                for (int i = 0; i < len; i++)
+                {
+                    lowerBuf[i] = this.pclass.CaseFold(chars.Chars[i + chars.Offset]);
+                }
+
+                return lowerBuf.AsMemory(0, len);
+            }
+        }
 
         public override IntsRef Forms()
         {

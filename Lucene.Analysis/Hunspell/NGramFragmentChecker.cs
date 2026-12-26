@@ -1,5 +1,3 @@
-using System.Collections.ObjectModel;
-
 namespace Lucene.Analysis.Hunspell;
 
 /// <summary>
@@ -32,7 +30,7 @@ public class NGramFragmentChecker : IFragmentChecker
         return hashes.Cardinality();
     }
 
-    public virtual bool HasImpossibleFragmentAround(ICharSequence word, int start, int end)
+    public virtual bool HasImpossibleFragmentAround(ReadOnlySpan<char> word, int start, int end)
     {
         if (word.Length < n)
         {
@@ -52,12 +50,12 @@ public class NGramFragmentChecker : IFragmentChecker
         return false;
     }
 
-    private static int LowCollisionHash(ICharSequence chars, int offset, int end)
+    private static int LowCollisionHash(ReadOnlySpan<char> chars, int offset, int end)
     {
         int result = 0;
         for (int i = offset; i < end; i++)
         {
-            result = 239 * result + chars.CharAt(i);
+            result = 239 * result + chars[i];
         }
 
         return result;
@@ -94,11 +92,11 @@ public class NGramFragmentChecker : IFragmentChecker
     /// </summary>
     /// <param name="n">the length of the ngrams to consider.</param>
     /// <param name="words">the strings to extract n-grams from</param>
-    public static NGramFragmentChecker FromWords(int n, Collection<ICharSequence> words)
+    public static NGramFragmentChecker FromWords(int n, ICollection<string> words)
     {
         JavaBitSet hashes = new JavaBitSet(Integer.HighestOneBit(words.Count) * 4);
         NGramConsumer consumer = CollectHashes(hashes);
-        foreach (ICharSequence word in words)
+        foreach (string word in words)
         {
             consumer.ProcessNGrams(n, word);
         }
@@ -151,14 +149,14 @@ public class NGramFragmentChecker : IFragmentChecker
         public void Accept(AffixedWord aw)
         {
             string word = aw.Word;
-            consumer.ProcessNGrams(this.n, CharBuffer.Wrap(word));
+            consumer.ProcessNGrams(this.n, word);
             if (ShouldVaryCase(aw.DictEntry))
             {
-                consumer.ProcessNGrams(this.n, CharBuffer.Wrap(word.ToUpperCase(Locale.Root)));
+                consumer.ProcessNGrams(this.n, word.ToUpperCase(Locale.Root));
                 if (word.Length > 1)
                 {
                     string capitalized = CharUtils.ToUpper(word.CharAt(0)) + word.Substring(1, Math.Min(this.n, word.Length) - 1);
-                    consumer.ProcessNGrams(this.n, CharBuffer.Wrap(capitalized));
+                    consumer.ProcessNGrams(this.n, capitalized);
                 }
             }
         }
@@ -178,7 +176,7 @@ public class NGramFragmentChecker : IFragmentChecker
     /// <summary>
     /// A callback for n-gram ranges in words
     /// </summary>
-    public delegate void NGramConsumer(ICharSequence word, int start, int end);
+    public delegate void NGramConsumer(ReadOnlySpan<char> word, int start, int end);
 }
 
 public static class NGramConsumerExtensions
@@ -186,7 +184,7 @@ public static class NGramConsumerExtensions
     /// <summary>
     /// Call <c>ProcessNGram</c> for each fragment of the length <c>n</c> in the given word
     /// </summary>
-    public static void ProcessNGrams(this NGramFragmentChecker.NGramConsumer consumer, int n, ICharSequence word)
+    public static void ProcessNGrams(this NGramFragmentChecker.NGramConsumer consumer, int n, ReadOnlySpan<char> word)
     {
         if (word.Length >= n)
         {
