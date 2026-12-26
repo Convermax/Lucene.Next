@@ -200,7 +200,7 @@ public class MatchRegionRetriever
                     {
                         ProcessBlock(callable(), consumer);
                     }
-                    catch (Exception e)
+                    catch (Exception e) when (!e.IsBad())
                     {
                         throw new IOException(e.Message, e);
                     }
