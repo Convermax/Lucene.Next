@@ -92,7 +92,7 @@ public sealed class NGramTokenFilter : TokenFilter
 
                 state = CaptureState();
                 curTermLength = termAtt.Length;
-                curTermCodePointCount = Character.CodePointCount(termAtt, 0, termAtt.Length);
+                curTermCodePointCount = Character.CodePointCount(termAtt.Span);
                 curPosIncr += posIncrAtt.PositionIncrement;
                 curPos = 0;
                 if (preserveOriginal && curTermCodePointCount < minGram)

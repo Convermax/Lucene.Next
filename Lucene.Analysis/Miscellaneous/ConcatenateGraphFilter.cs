@@ -160,7 +160,8 @@ public sealed class ConcatenateGraphFilter : TokenStream
         if (charTermAttribute != null)
         {
             charTermAttribute.SetLength(0);
-            charTermAttribute.Append(bytesAtt.ToUTF16());
+            CharsRef utf16 = bytesAtt.ToUTF16();
+            charTermAttribute.Append(utf16.Chars, utf16.Offset, utf16.Length);
         }
 
         return true;
@@ -349,7 +350,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
         /// <summary>
         /// Returns the term represented as UTF-16
         /// </summary>
-        ICharSequence ToUTF16();
+        CharsRef ToUTF16();
     }
 
     /// <summary>
@@ -398,7 +399,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
             reflector(typeof(ITermToBytesRefAttribute), "bytes", BytesRef);
         }
 
-        public ICharSequence ToUTF16()
+        public CharsRef ToUTF16()
         {
             if (charsRef == null)
             {

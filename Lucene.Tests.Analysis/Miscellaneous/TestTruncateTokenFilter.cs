@@ -36,8 +36,8 @@ public class TestTruncateTokenFilter : BaseTokenStreamTestCase
             while (ts2.IncrementToken())
             {
                 AssertTrue(ts1.IncrementToken());
-                int len1 = Character.CodePointCount(termAtt1, 0, termAtt1.Length);
-                int len2 = Character.CodePointCount(termAtt2, 0, termAtt2.Length);
+                int len1 = Character.CodePointCount(termAtt1.Span);
+                int len2 = Character.CodePointCount(termAtt2.Span);
                 if (len1 <= truncateLength)
                 {
                     AssertEquals(len1, len2);

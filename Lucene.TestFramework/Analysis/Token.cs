@@ -22,40 +22,28 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.I
     /// <param name="text">term text</param>
     /// <param name="start">start offset in the source text</param>
     /// <param name="end">end offset in the source text</param>
-    public Token(ICharSequence text, int start, int end)
+    public Token(string text, int start, int end)
     {
         Append(text);
         SetOffset(start, end);
-    }
-
-    public Token(string text, int start, int end) : this(CharBuffer.Wrap(text), start, end)
-    {
     }
 
     /// <summary>
     /// Constructs a Token with the given term text, position increment, start and end offsets
     /// </summary>
-    public Token(ICharSequence text, int posInc, int start, int end)
+    public Token(string text, int posInc, int start, int end)
     {
         Append(text);
         SetOffset(start, end);
         PositionIncrement = posInc;
     }
 
-    public Token(string text, int posInc, int start, int end) : this(CharBuffer.Wrap(text), posInc, start, end)
-    {
-    }
-
-    public Token(ICharSequence text, int posInc, int start, int end, int posLength)
+    public Token(string text, int posInc, int start, int end, int posLength)
     {
         Append(text);
         SetOffset(start, end);
         PositionIncrement = posInc;
         PositionLength = posLength;
-    }
-
-    public Token(string text, int posInc, int start, int end, int posLength) : this(CharBuffer.Wrap(text), posInc, start, end, posLength)
-    {
     }
 
     /// <summary>

@@ -2564,9 +2564,9 @@ internal class KStemmer
         return word.ToString();
     }
 
-    internal virtual ICharSequence AsCharSequence()
+    internal virtual ReadOnlySpan<char> AsSpan()
     {
-        return result != null ? CharBuffer.Wrap(result) : word;
+        return result != null ? result.AsSpan() : word.AsSpan();
     }
 
     internal virtual string GetString()

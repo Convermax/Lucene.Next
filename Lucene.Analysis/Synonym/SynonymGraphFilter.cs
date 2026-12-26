@@ -512,7 +512,7 @@ public sealed class SynonymGraphFilter : TokenFilter
         token.endOffset = offsetAtt.EndOffset;
         if (Asserts.Enabled && !(token.term.Length == 0))
             throw new InvalidOperationException("token.term.Length()==0");
-        token.term.Append(termAtt);
+        token.term.Append(termAtt.Buffer, 0, termAtt.Length);
         captureCount++;
         maxLookaheadUsed = Math.Max(maxLookaheadUsed, lookahead.BufferSize); // System.out.println("  maxLookaheadUsed=" + maxLookaheadUsed);
     }

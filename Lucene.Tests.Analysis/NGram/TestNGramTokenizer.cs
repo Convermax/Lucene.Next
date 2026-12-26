@@ -113,9 +113,9 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
         TestNGrams(minGram, maxGram, s, nonTokenChars, false);
     }
 
-    internal static int[] ToCodePoints(ICharSequence s)
+    internal static int[] ToCodePoints(ReadOnlySpan<char> s)
     {
-        int[] codePoints = new int[Character.CodePointCount(s, 0, s.Length)];
+        int[] codePoints = new int[Character.CodePointCount(s)];
         for (int i = 0, j = 0; i < s.Length; ++j)
         {
             codePoints[j] = Character.CodePointAt(s, i);
@@ -144,7 +144,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
     internal static void TestNGrams(int minGram, int maxGram, string s, string nonTokenChars, bool edgesOnly)
     {
         // convert the string to code points
-        int[] codePoints = ToCodePoints(CharBuffer.Wrap(s));
+        int[] codePoints = ToCodePoints(s);
         int[] offsets = new int[codePoints.Length + 1];
         for (int i = 0; i < codePoints.Length; ++i)
         {
@@ -177,7 +177,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
                 }
 
                 AssertTrue(grams.IncrementToken());
-                AssertArrayEquals(ArrayUtil.CopyOfSubArray(codePoints, start, end), ToCodePoints(termAtt));
+                AssertArrayEquals(ArrayUtil.CopyOfSubArray(codePoints, start, end), ToCodePoints(termAtt.Span));
                 AssertEquals(1, posIncAtt.PositionIncrement);
                 AssertEquals(1, posLenAtt.PositionLength);
                 AssertEquals(offsets[start], offsetAtt.StartOffset);

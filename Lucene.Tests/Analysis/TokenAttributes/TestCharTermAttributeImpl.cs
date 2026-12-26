@@ -151,14 +151,16 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         CharTermAttribute t = new CharTermAttribute();
         t.Append(s);
         AssertEquals(s.Length, t.Length);
-        AssertEquals("12", t.SubSequence(1, 3).ToString());
-        AssertEquals(s, t.SubSequence(0, s.Length).ToString());
-        AssertTrue("01\\d+".Matches(t));
-        AssertTrue("34".Matches(t.SubSequence(3, 5)));
-        AssertEquals(s.SubSequence(3, 7).ToString(), t.SubSequence(3, 7).ToString());
+        AssertEquals(s.Length, t.Span.Length);
+        AssertEquals("12", t.SubSequence(1, 3));
+        AssertEquals(s, t.SubSequence(0, s.Length));
+        AssertTrue(t.ToString().Matches("01\\d+"));
+        AssertTrue(t.SubSequence(3, 5).Matches("34"));
+        AssertEquals(s.SubstringFromTo(3, 7), t.SubSequence(3, 7));
         for (int i = 0; i < s.Length; i++)
         {
             AssertTrue(t.CharAt(i) == s.CharAt(i));
+            AssertTrue(t.Span[i] == s[i]);
         }
     }
 
@@ -169,99 +171,59 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         AssertEquals("12345678", t.ToString());
         t.Append('9');
         AssertEquals("123456789", t.ToString());
-        t.Append(CharBuffer.Wrap("0"));
+        t.Append("0".AsSpan());
         AssertEquals("1234567890", t.ToString());
-        t.Append(CharBuffer.Wrap("0123456789"), 1, 3);
+        t.Append("0123456789", 1, 3);
         AssertEquals("123456789012", t.ToString());
-        t.Append(CharBuffer.Wrap(CharBuffer.Wrap("0123456789".ToCharArray())), 3, 5);
+        t.Append("0123456789".ToCharArray().AsSpan(3, 2));
         AssertEquals("12345678901234", t.ToString());
-        t.Append(CharBuffer.Wrap(t));
+        t.Append(t.Span);
         AssertEquals("1234567890123412345678901234", t.ToString());
-        t.Append(CharBuffer.Wrap(new StringBuilder("0123456789")), 5, 7);
+        t.Append(new StringBuilder("0123456789"), 5, 7);
         AssertEquals("123456789012341234567890123456", t.ToString());
-        t.Append(CharBuffer.Wrap(new StringBuilder(t.ToString())));
+        t.Append(new StringBuilder(t.ToString()));
         AssertEquals("123456789012341234567890123456123456789012341234567890123456", t.ToString());
-        // very weird, to test if a subSlice is wrapped correct :)
-        CharBuffer buf = CharBuffer.Wrap("0123456789".ToCharArray(), 3, 5);
+        // very weird, to test if a subSlice is copied correctly :)
+        ReadOnlySpan<char> buf = "0123456789".ToCharArray().AsSpan(3, 5);
         AssertEquals("34567", buf.ToString());
-        t.SetEmpty().Append(CharBuffer.Wrap(buf), 1, 2);
+        t.SetEmpty().Append(buf.Slice(1, 1));
         AssertEquals("4", t.ToString());
         ICharTermAttribute t2 = new CharTermAttribute();
         t2.Append("test");
-        t.Append(CharBuffer.Wrap(t2));
+        t.Append(t2);
         AssertEquals("4test", t.ToString());
-        t.Append(CharBuffer.Wrap(t2), 1, 2);
+        t.Append(t2.Span.Slice(1, 1));
         AssertEquals("4teste", t.ToString());
         ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
-            t.Append(CharBuffer.Wrap(t2), 1, 5);
+            t.Append(t2.ToString(), 1, 5);
         });
         ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
-            t.Append(CharBuffer.Wrap(t2), 1, 0);
+            t.Append(t2.ToString(), 1, 0);
         });
-        t.Append((ICharSequence?)null);
+        t.Append((string?)null);
         AssertEquals("4testenull", t.ToString());
     }
 
     public virtual void TestAppendableInterfaceWithLongSequences()
     {
         CharTermAttribute t = new CharTermAttribute();
-        t.Append(CharBuffer.Wrap("01234567890123456789012345678901234567890123456789"));
-        t.Append(CharBuffer.Wrap(CharBuffer.Wrap("01234567890123456789012345678901234567890123456789".ToCharArray())), 3, 50);
+        t.Append("01234567890123456789012345678901234567890123456789".AsSpan());
+        t.Append("01234567890123456789012345678901234567890123456789".ToCharArray().AsSpan(3, 47));
         AssertEquals("0123456789012345678901234567890123456789012345678934567890123456789012345678901234567890123456789", t.ToString());
-        t.SetEmpty().Append(CharBuffer.Wrap(new StringBuilder("01234567890123456789")), 5, 17);
+        t.SetEmpty().Append(new StringBuilder("01234567890123456789"), 5, 17);
         AssertEquals("567890123456", t.ToString());
         t.Append(new StringBuilder(t.ToString()));
         AssertEquals("567890123456567890123456", t.ToString());
-        // very weird, to test if a subSlice is wrapped correct :)
-        CharBuffer buf = CharBuffer.Wrap("012345678901234567890123456789".ToCharArray(), 3, 15);
+        // very weird, to test if a subSlice is copied correctly :)
+        ReadOnlySpan<char> buf = "012345678901234567890123456789".ToCharArray().AsSpan(3, 15);
         AssertEquals("345678901234567", buf.ToString());
-        t.SetEmpty().Append(buf, 1, 14);
+        t.SetEmpty().Append(buf.Slice(1, 13));
         AssertEquals("4567890123456", t.ToString());
-        // finally use a completely custom CharSequence that is not caught by instanceof checks
         string longTestString = "012345678901234567890123456789";
-        t.Append(new AnonymousCharSequence(longTestString));
+        t.Append(longTestString.AsSpan());
         AssertEquals("4567890123456" + longTestString, t.ToString());
-    }
-
-    private sealed class AnonymousCharSequence : ICharSequence
-    {
-        private string longTestString;
-
-        public AnonymousCharSequence(string longTestString)
-        {
-            this.longTestString = longTestString;
-        }
-
-        public char CharAt(int i)
-        {
-            return longTestString.CharAt(i);
-        }
-
-        public int Length()
-        {
-            return longTestString.Length;
-        }
-
-        public ICharSequence SubSequence(int start, int end)
-        {
-            return longTestString.SubSequence(start, end);
-        }
-
-        public override string ToString()
-        {
-            return longTestString;
-        }
-
-        public ICharSequence Subsequence(int startIndex, int length)
-        {
-            throw new NotImplementedException();
-        }
-
-        public char this[int index] => CharAt(index);
-
-        int ICharSequence.Length => Length();
     }
 
     public virtual void TestNonCharSequenceAppend()

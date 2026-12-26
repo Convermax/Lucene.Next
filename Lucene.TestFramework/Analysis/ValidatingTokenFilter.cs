@@ -144,7 +144,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
             tokens.Remove();
         }
 
-        tokens.AddLast(new Token(CharBuffer.Wrap(termAtt.ToString()), posInc, startOffset, endOffset));
+        tokens.AddLast(new Token(termAtt.ToString(), posInc, startOffset, endOffset));
     }
 
     /// <summary>

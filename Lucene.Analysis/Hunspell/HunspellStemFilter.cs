@@ -70,7 +70,7 @@ public sealed class HunspellStemFilter : TokenFilter
             CharsRef nextStem = buffer.Remove(0);
             RestoreState(savedState);
             posIncAtt.PositionIncrement = 0;
-            termAtt.SetEmpty().Append(nextStem);
+            termAtt.SetEmpty().Append(nextStem.Chars, nextStem.Offset, nextStem.Length);
             return true;
         }
 
@@ -109,7 +109,7 @@ public sealed class HunspellStemFilter : TokenFilter
         }
 
         CharsRef stem = buffer.Remove(0);
-        termAtt.SetEmpty().Append(stem);
+        termAtt.SetEmpty().Append(stem.Chars, stem.Offset, stem.Length);
         if (longestOnly)
         {
             buffer.Clear();

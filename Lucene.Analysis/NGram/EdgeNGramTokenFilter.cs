@@ -79,7 +79,7 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
 
                 state = CaptureState();
                 curTermLength = termAtt.Length;
-                curTermCodePointCount = Character.CodePointCount(termAtt, 0, curTermLength);
+                curTermCodePointCount = Character.CodePointCount(termAtt.Span);
                 curPosIncr += posIncrAtt.PositionIncrement;
                 if (preserveOriginal && curTermCodePointCount < minGram)
                 {

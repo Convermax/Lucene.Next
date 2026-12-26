@@ -16,9 +16,9 @@ public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytes
     /// </summary>
     protected BytesRefBuilder builder = new BytesRefBuilder();
 
-    int ICharSequence.Length => this.Length;
-
     public char this[int index] => CharAt(index);
+
+    public virtual ReadOnlySpan<char> Span => termBuffer.AsSpan(0, termLength);
 
     /// <summary>
     /// Initialize this attribute with empty term text
@@ -97,51 +97,13 @@ public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytes
         return new string(termBuffer, start, end - start);
     }
 
-    public virtual ICharTermAttribute Append(ICharSequence csq)
+    public virtual ICharTermAttribute Append(ReadOnlySpan<char> value)
     {
-        if (csq == null)
-            return AppendNull();
-        return Append(csq, 0, csq.Length);
-    }
-
-    public virtual ICharTermAttribute Append(ICharSequence csq, int start, int end)
-    {
-        if (csq == null)
-            csq = CharBuffer.Wrap("null");
-        // TODO: the optimized cases (jdk methods) will already do such checks, maybe re-organize this?
-        Objects.CheckFromToIndex(start, end, csq.Length);
-        int len = end - start;
-        if (len == 0)
+        if (value.IsEmpty)
             return this;
-        ResizeBuffer(termLength + len);
-        if (len > 4)
-        {
-            // only use instanceof check series for longer CSQs, else simply iterate
-            if (csq is ICharTermAttribute)
-            {
-                Array.Copy(((ICharTermAttribute)csq).Buffer, start, termBuffer, termLength, len);
-            }
-            else if (csq is CharBuffer)
-            {
-                ((CharBuffer)csq).Span.Slice(start, len).CopyTo(termBuffer.AsSpan(termLength));
-            }
-            else
-            {
-                while (start < end)
-                    termBuffer[termLength++] = csq.CharAt(start++);
-                // no fall-through here, as termLength is updated!
-                return this;
-            }
-
-            termLength += len;
-            return this;
-        }
-        else
-        {
-            while (start < end)
-                termBuffer[termLength++] = csq.CharAt(start++);
-            return this;
-        }
+        value.CopyTo(ResizeBuffer(termLength + value.Length).AsSpan(termLength));
+        termLength += value.Length;
+        return this;
     }
 
     public virtual ICharTermAttribute Append(char c)
@@ -238,7 +200,7 @@ public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytes
     }
 
     /// <summary>
-    /// Returns solely the term text as specified by the <see cref="ICharSequence"/> interface.
+    /// Returns solely the term text.
     /// </summary>
     public override string ToString()
     {
@@ -257,10 +219,13 @@ public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytes
         t.CopyBuffer(termBuffer, 0, termLength);
     }
 
-    public IAppendable Append(string? value, int start, int end)
+    public virtual ICharTermAttribute Append(string? value, int start, int end)
     {
         if (value == null)
-            return Append(CharBuffer.Wrap("null"), start, end);
+        {
+            Objects.CheckFromToIndex(start, end, 4);
+            return Append("null".AsSpan(start, end - start));
+        }
         Objects.CheckFromToIndex(start, end, value.Length);
         int len = end - start;
         if (len == 0)
@@ -270,10 +235,13 @@ public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytes
         return this;
     }
 
-    public IAppendable Append(StringBuilder? value, int start, int end)
+    public virtual ICharTermAttribute Append(StringBuilder? value, int start, int end)
     {
         if (value == null)
-            return Append(CharBuffer.Wrap("null"), start, end);
+        {
+            Objects.CheckFromToIndex(start, end, 4);
+            return Append("null".AsSpan(start, end - start));
+        }
         Objects.CheckFromToIndex(start, end, value.Length);
         int len = end - start;
         if (len == 0)
@@ -283,14 +251,14 @@ public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytes
         return this;
     }
 
-    public IAppendable Append(char[]? value)
+    public virtual ICharTermAttribute Append(char[]? value)
     {
         if (value == null)
             return AppendNull();
         return Append(value, 0, value.Length);
     }
 
-    public IAppendable Append(char[]? value, int startIndex, int count)
+    public virtual ICharTermAttribute Append(char[]? value, int startIndex, int count)
     {
         if (value == null)
             return AppendNull();
@@ -300,35 +268,5 @@ public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytes
         Array.Copy(value, startIndex, ResizeBuffer(termLength + count), termLength, count);
         termLength += count;
         return this;
-    }
-
-    IAppendable IAppendable.Append(char value)
-    {
-        return Append(value);
-    }
-
-    IAppendable IAppendable.Append(string? value)
-    {
-        return Append(value);
-    }
-
-    IAppendable IAppendable.Append(StringBuilder? value)
-    {
-        return Append(value);
-    }
-
-    public ICharSequence Subsequence(int startIndex, int length)
-    {
-        return CharBuffer.Wrap(SubSequence(startIndex, startIndex + length));
-    }
-
-    IAppendable IAppendable.Append(ICharSequence? value)
-    {
-        return Append(value);
-    }
-
-    IAppendable IAppendable.Append(ICharSequence? value, int startIndex, int count)
-    {
-        return Append(value, startIndex, count);
     }
 }

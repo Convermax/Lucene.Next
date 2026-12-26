@@ -5,7 +5,7 @@ namespace Lucene.Analysis.TokenAttributes;
 /// <summary>
 /// The term text of a Token.
 /// </summary>
-public interface ICharTermAttribute : Lucene.Util.IAttribute, ICharSequence, IAppendable
+public interface ICharTermAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
     /// Copies the contents of buffer, starting at offset for length characters, into the termBuffer
@@ -23,10 +23,35 @@ public interface ICharTermAttribute : Lucene.Util.IAttribute, ICharSequence, IAp
     /// placed into the termBuffer.
     /// </para>
     /// <para>
-    /// <b>NOTE</b>: The returned buffer may be larger than the valid <c>Length()</c>.
+    /// <b>NOTE</b>: The returned buffer may be larger than the valid <c>Length</c>.
     /// </para>
     /// </summary>
     char[] Buffer { get; }
+
+    /// <summary>
+    /// Returns a read-only span over the valid characters of the term buffer.
+    /// </summary>
+    ReadOnlySpan<char> Span { get; }
+
+    /// <summary>
+    /// Returns the number of valid characters in the term buffer.
+    /// </summary>
+    int Length { get; }
+
+    /// <summary>
+    /// Returns the character at the specified index in the term buffer.
+    /// </summary>
+    char this[int index] { get; }
+
+    /// <summary>
+    /// Returns the character at the specified index in the term buffer.
+    /// </summary>
+    char CharAt(int index);
+
+    /// <summary>
+    /// Returns a string containing the characters from <paramref name="start"/> (inclusive) to <paramref name="end"/> (exclusive).
+    /// </summary>
+    string SubSequence(int start, int end);
 
     /// <summary>
     /// Grows the termBuffer to at least size newSize, preserving the existing content.
@@ -42,11 +67,14 @@ public interface ICharTermAttribute : Lucene.Util.IAttribute, ICharSequence, IAp
     /// <param name="length">the truncated length</param>
     ICharTermAttribute SetLength(int length);
     /// <summary>
-    /// Sets the length of the termBuffer to zero. Use this method before appending contents using the
-    /// <c>Appendable</c> interface.
+    /// Sets the length of the termBuffer to zero. Use this method before appending contents.
     /// </summary>
     ICharTermAttribute SetEmpty();
-    new ICharTermAttribute Append(char c);
+    ICharTermAttribute Append(char c);
+    /// <summary>
+    /// Appends the specified span of characters to this term buffer.
+    /// </summary>
+    ICharTermAttribute Append(ReadOnlySpan<char> value);
     /// <summary>
     /// <para>
     /// Appends the specified <c>String</c> to this character sequence.
@@ -57,7 +85,8 @@ public interface ICharTermAttribute : Lucene.Util.IAttribute, ICharSequence, IAp
     /// characters <c>"null"</c> are appended.
     /// </para>
     /// </summary>
-    new ICharTermAttribute Append(string s);
+    ICharTermAttribute Append(string s);
+    ICharTermAttribute Append(string? value, int start, int end);
     /// <summary>
     /// <para>
     /// Appends the specified <c>StringBuilder</c> to this character sequence.
@@ -68,7 +97,10 @@ public interface ICharTermAttribute : Lucene.Util.IAttribute, ICharSequence, IAp
     /// four characters <c>"null"</c> are appended.
     /// </para>
     /// </summary>
-    new ICharTermAttribute Append(StringBuilder sb);
+    ICharTermAttribute Append(StringBuilder sb);
+    ICharTermAttribute Append(StringBuilder? value, int start, int end);
+    ICharTermAttribute Append(char[]? value);
+    ICharTermAttribute Append(char[]? value, int startIndex, int count);
     /// <summary>
     /// <para>
     /// Appends the contents of the other <c>CharTermAttribute</c> to this character sequence.

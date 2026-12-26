@@ -5,7 +5,7 @@ namespace Lucene.Analysis.Util;
 /// <summary>
 /// A StringBuilder that allows one to access the array.
 /// </summary>
-public class OpenStringBuilder : IAppendable, ICharSequence
+public class OpenStringBuilder
 {
     protected char[] buf;
     protected int len;
@@ -45,23 +45,19 @@ public class OpenStringBuilder : IAppendable, ICharSequence
 
     public virtual int Capacity => buf.Length;
 
-    public virtual IAppendable Append(ICharSequence csq)
-    {
-        return Append(csq, 0, csq.Length);
-    }
+    public virtual ReadOnlySpan<char> AsSpan() => buf.AsSpan(0, len);
 
-    public virtual IAppendable Append(ICharSequence csq, int start, int end)
+    public virtual OpenStringBuilder Append(ReadOnlySpan<char> value)
     {
-        Reserve(end - start);
-        for (int i = start; i < end; i++)
-        {
-            UnsafeWrite(csq.CharAt(i));
-        }
-
+        if (value.IsEmpty)
+            return this;
+        Reserve(value.Length);
+        value.CopyTo(buf.AsSpan(len));
+        len += value.Length;
         return this;
     }
 
-    public virtual IAppendable Append(char c)
+    public virtual OpenStringBuilder Append(char c)
     {
         Write(c);
         return this;
@@ -75,12 +71,6 @@ public class OpenStringBuilder : IAppendable, ICharSequence
     public virtual void SetCharAt(int index, char ch)
     {
         buf[index] = ch;
-    }
-
-    public virtual ICharSequence SubSequence(int start, int end)
-    {
-        // todo
-        throw new NotSupportedException();
     }
 
     public virtual void UnsafeWrite(char b)
@@ -171,13 +161,13 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return new string(buf, 0, Count);
     }
 
-    public IAppendable Append(string? value)
+    public OpenStringBuilder Append(string? value)
     {
         Write(value ?? "null");
         return this;
     }
 
-    public IAppendable Append(string? value, int startIndex, int count)
+    public OpenStringBuilder Append(string? value, int startIndex, int count)
     {
         string s = value ?? "null";
         Objects.CheckFromIndexSize(startIndex, count, s.Length);
@@ -187,7 +177,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return this;
     }
 
-    public IAppendable Append(StringBuilder? value)
+    public OpenStringBuilder Append(StringBuilder? value)
     {
         if (value == null)
         {
@@ -197,7 +187,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return Append(value, 0, value.Length);
     }
 
-    public IAppendable Append(StringBuilder? value, int startIndex, int count)
+    public OpenStringBuilder Append(StringBuilder? value, int startIndex, int count)
     {
         if (value == null)
             return Append((string?)null, startIndex, count);
@@ -208,7 +198,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return this;
     }
 
-    public IAppendable Append(char[]? value)
+    public OpenStringBuilder Append(char[]? value)
     {
         if (value == null)
         {
@@ -219,7 +209,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return this;
     }
 
-    public IAppendable Append(char[]? value, int startIndex, int count)
+    public OpenStringBuilder Append(char[]? value, int startIndex, int count)
     {
         if (value == null)
             return Append((string?)null, startIndex, count);
@@ -228,12 +218,5 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return this;
     }
 
-    int ICharSequence.Length => len;
-
     public char this[int index] => buf[index];
-
-    public ICharSequence Subsequence(int startIndex, int length)
-    {
-        return SubSequence(startIndex, startIndex + length);
-    }
 }

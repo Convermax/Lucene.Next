@@ -365,7 +365,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestConditions()
     {
-        CustomAnalyzer analyzer = CustomAnalyzer.CreateBuilder().WithTokenizer("whitespace").AddTokenFilter("lowercase").WhenTerm((t) => t.ToString().Contains("o")).AddTokenFilter("uppercase").AddTokenFilter(typeof(ReverseStringFilterFactory)).Endwhen().AddTokenFilter("asciifolding").Build();
+        CustomAnalyzer analyzer = CustomAnalyzer.CreateBuilder().WithTokenizer("whitespace").AddTokenFilter("lowercase").WhenTerm((t) => t.Contains('o')).AddTokenFilter("uppercase").AddTokenFilter(typeof(ReverseStringFilterFactory)).Endwhen().AddTokenFilter("asciifolding").Build();
         AssertAnalyzesTo(analyzer, "Héllo world whaT's hãppening", new string[] { "OLLEH", "DLROW", "what's", "happening" });
     }
 
@@ -377,7 +377,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestConditionsWithWrappedResourceLoader()
     {
-        CustomAnalyzer analyzer = CustomAnalyzer.CreateBuilder().WithTokenizer("whitespace").AddTokenFilter("lowercase").WhenTerm((t) => t.ToString().Contains("o") == false).AddTokenFilter("stop", "ignoreCase", "true", "words", "org/apache/lucene/analysis/custom/teststop.txt", "format", "wordset").Endwhen().Build();
+        CustomAnalyzer analyzer = CustomAnalyzer.CreateBuilder().WithTokenizer("whitespace").AddTokenFilter("lowercase").WhenTerm((t) => !t.Contains('o')).AddTokenFilter("stop", "ignoreCase", "true", "words", "org/apache/lucene/analysis/custom/teststop.txt", "format", "wordset").Endwhen().Build();
         AssertAnalyzesTo(analyzer, "foo bar baz", new string[] { "foo", "baz" });
     }
 }

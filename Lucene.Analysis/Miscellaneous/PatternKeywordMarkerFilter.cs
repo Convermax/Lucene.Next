@@ -25,7 +25,7 @@ public sealed class PatternKeywordMarkerFilter : KeywordMarkerFilter
 
     protected override bool IsKeyword()
     {
-        matcher.Reset(termAtt);
+        matcher.Reset(termAtt.ToString());
         return matcher.Matches();
     }
 }

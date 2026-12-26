@@ -19,7 +19,7 @@ public sealed class MockTokenFilter : TokenFilter
     private readonly ICharTermAttribute termAtt;
     private readonly IPositionIncrementAttribute posIncrAtt;
     private readonly ITermFrequencyAttribute termFreqAtt;
-    private readonly Func<ICharSequence, int> customTermFreq;
+    private readonly Func<ReadOnlySpan<char>, int> customTermFreq;
     private int skippedPositions;
     /// <summary>
     /// Create a new MockTokenFilter.
@@ -41,7 +41,7 @@ public sealed class MockTokenFilter : TokenFilter
     /// <param name="input">TokenStream to filter</param>
     /// <param name="filter">DFA representing the terms that should be removed.</param>
     /// <param name="customTermFreq">optional method mapping term to score</param>
-    public MockTokenFilter(TokenStream input, CharacterRunAutomaton filter, Func<ICharSequence, int> customTermFreq) : base(input)
+    public MockTokenFilter(TokenStream input, CharacterRunAutomaton filter, Func<ReadOnlySpan<char>, int> customTermFreq) : base(input)
     {
         this.filter = filter;
         this.customTermFreq = customTermFreq;
@@ -70,7 +70,7 @@ public sealed class MockTokenFilter : TokenFilter
             {
                 if (termFreqAtt != null)
                 {
-                    termFreqAtt.TermFrequency = customTermFreq.Apply(termAtt);
+                    termFreqAtt.TermFrequency = customTermFreq(termAtt.Span);
                 }
 
                 if (posIncrAtt != null)

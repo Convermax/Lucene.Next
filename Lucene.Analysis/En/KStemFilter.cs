@@ -46,7 +46,7 @@ public sealed class KStemFilter : TokenFilter
         int len = termAttribute.Length;
         if ((!keywordAtt.IsKeyword) && stemmer.Stem(term, len))
         {
-            termAttribute.SetEmpty().Append(stemmer.AsCharSequence());
+            termAttribute.SetEmpty().Append(stemmer.AsSpan());
         }
 
         return true;

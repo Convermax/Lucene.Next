@@ -54,7 +54,7 @@ public sealed class PatternReplaceFilter : TokenFilter
         this.replacement = (null == replacement) ? "" : replacement;
         this.all = all;
         this.ignoreKeywords = ignoreKeywords;
-        this.m = p.Matcher(termAtt);
+        this.m = p.Matcher("");
     }
 
     public override bool IncrementToken()
@@ -66,7 +66,7 @@ public sealed class PatternReplaceFilter : TokenFilter
             return true;
         }
 
-        m.Reset();
+        m.Reset(termAtt.ToString());
         if (m.Find())
         {
             // replaceAll/replaceFirst will reset() this previous find.

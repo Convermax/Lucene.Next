@@ -38,7 +38,7 @@ public class PatternTypingFilter : TokenFilter
         {
             foreach (PatternTypingRule rule in replacementAndFlagByPattern)
             {
-                Matcher matcher = rule.Pattern.Matcher(termAtt);
+                Matcher matcher = rule.Pattern.Matcher(termAtt.ToString());
                 if (matcher.Find())
                 {
                     // allow 2nd reset() and find() that occurs inside replaceFirst to avoid excess string

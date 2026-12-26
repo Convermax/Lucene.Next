@@ -568,17 +568,17 @@ public sealed class CustomAnalyzer : Analyzer
         ///   });
         /// </code>
         /// </summary>
-        public ConditionBuilder WhenTerm(Predicate<ICharSequence> predicate)
+        public ConditionBuilder WhenTerm(Func<ReadOnlySpan<char>, bool> predicate)
         {
             return new ConditionBuilder(new AnonymousConditionalTokenFilterFactory(Collections.EmptyMap<string, string>(), predicate), this);
         }
 
         private sealed class AnonymousConditionalTokenFilter : ConditionalTokenFilter
         {
-            private readonly Predicate<ICharSequence> predicate;
+            private readonly Func<ReadOnlySpan<char>, bool> predicate;
             internal ICharTermAttribute termAtt;
 
-            public AnonymousConditionalTokenFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory, Predicate<ICharSequence> predicate) : base(input, inputFactory)
+            public AnonymousConditionalTokenFilter(TokenStream input, Func<TokenStream, TokenStream> inputFactory, Func<ReadOnlySpan<char>, bool> predicate) : base(input, inputFactory)
             {
                 termAtt = AddAttribute<ICharTermAttribute>();
                 this.predicate = predicate;
@@ -586,15 +586,15 @@ public sealed class CustomAnalyzer : Analyzer
 
             protected override bool ShouldFilter()
             {
-                return predicate.Test(termAtt);
+                return predicate(termAtt.Span);
             }
         }
 
         private sealed class AnonymousConditionalTokenFilterFactory : ConditionalTokenFilterFactory
         {
-            private readonly Predicate<ICharSequence> predicate;
+            private readonly Func<ReadOnlySpan<char>, bool> predicate;
 
-            public AnonymousConditionalTokenFilterFactory(IDictionary<string, string> dictionary, Predicate<ICharSequence> predicate) : base(dictionary)
+            public AnonymousConditionalTokenFilterFactory(IDictionary<string, string> dictionary, Func<ReadOnlySpan<char>, bool> predicate) : base(dictionary)
             {
                 this.predicate = predicate;
             }

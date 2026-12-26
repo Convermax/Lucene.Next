@@ -129,7 +129,7 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
     /// </summary>
     protected class CompoundToken
     {
-        public readonly ICharSequence Txt;
+        public readonly string Txt;
         public readonly int StartOffset, EndOffset;
         /// <summary>
         /// Construct the compound token based on a slice of the current <c>CompoundWordTokenFilterBase.TermAtt</c>.

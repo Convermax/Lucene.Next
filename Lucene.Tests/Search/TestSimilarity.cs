@@ -177,7 +177,7 @@ public class TestSimilarity : LuceneTestCase
     {
         using (Directory store = NewDirectory())
         {
-            Func<ICharSequence, int> termFreq = (term) => term.ToString() switch
+            Func<ReadOnlySpan<char>, int> termFreq = (term) => term switch
             {
                 "a" => 17,
                 "b" => int.MaxValue,
