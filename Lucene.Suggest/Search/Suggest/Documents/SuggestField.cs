@@ -34,16 +34,16 @@ public class SuggestField : Field
     /// <summary>
     /// Default field type for suggest field
     /// </summary>
-    public static readonly FieldType fieldType = new FieldType();
+    public static readonly FieldType DefaultFieldType = new FieldType();
 
     static SuggestField()
     {
-        fieldType.IsTokenized = true;
-        fieldType.IsStored = false;
-        fieldType.StoreTermVectors = false;
-        fieldType.OmitNorms = false;
-        fieldType.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
-        fieldType.Freeze();
+        DefaultFieldType.IsTokenized = true;
+        DefaultFieldType.IsStored = false;
+        DefaultFieldType.StoreTermVectors = false;
+        DefaultFieldType.OmitNorms = false;
+        DefaultFieldType.IndexOptions = IndexOptions.DocsAndFreqsAndPositions;
+        DefaultFieldType.Freeze();
     }
 
     internal static readonly byte Type = 0;
@@ -59,7 +59,7 @@ public class SuggestField : Field
     /// <param name="weight">field weight</param>
     /// <exception cref="ArgumentException">if either the name or value is null, if value is an empty
     ///     string, if the weight is negative, if value contains any reserved characters</exception>
-    public SuggestField(string name, string value, int weight) : base(name, value, fieldType)
+    public SuggestField(string name, string value, int weight) : base(name, value, DefaultFieldType)
     {
         if (weight < 0)
         {
