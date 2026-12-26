@@ -41,7 +41,12 @@ sealed partial class Twins
     public (string Target, string Space, string Sibling) Home(string path)
     {
         string project = Project(path)!, module = Modules.Of(path)!;
-        string[] below = [.. path.Split("/src/")[1].Split('/')[(module == "core" ? 4 : 5)..^1].Select(Modules.Package)]; // java/org/apache/lucene/..
+        string[] rawSegs = path.Split("/src/")[1].Split('/')[4..^1]; // java/org/apache/lucene/..
+        string projectSuffix = Modules.Projects[module].StartsWith("Lucene.", StringComparison.Ordinal)
+            ? Modules.Projects[module]["Lucene.".Length..]
+            : "";
+        int skip = module != "core" && rawSegs.Length > 0 && Modules.Package(rawSegs[0]).Equals(projectSuffix, StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+        string[] below = [.. rawSegs.Skip(skip).Select(Modules.Package)];
 
         // how many folders at the end of a path of ours are those of Java
         int Shared(string file) => file.Split('/')[..^1].Reverse().Zip(below.Reverse()).TakeWhile(pair => pair.First.Equals(pair.Second, StringComparison.OrdinalIgnoreCase)).Count();
@@ -49,7 +54,7 @@ sealed partial class Twins
         string[] ofProject = [.. files.Where(entry => entry.Key.Project == project).SelectMany(entry => entry.Value)];
         string name = $"{Path.GetFileNameWithoutExtension(path)}.cs";
         if (ofProject.MaxBy(Shared) is { } near && Shared(near) > 0) return ($"{near[..near.LastIndexOf('/')]}/{name}", Space(near)!, near);
-        string space = string.Join('.', [Modules.Projects[module].Replace("TestFramework", "Tests").Replace("QueryParser", "QueryParsers"), .. below]);
+        string space = "Lucene." + string.Join('.', rawSegs.Select(Modules.Package));
         return (string.Join('/', [project, .. below, name]), space, ofProject.Length > 0 ? ofProject[0] : "");
     }
 

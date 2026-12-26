@@ -45,7 +45,6 @@ Regex topInterfaceRx = new(@"(?m)^(?:public |protected |private |static |sealed 
 Regex importRx = new(@"(?m)^import\s+(static\s+)?org\.apache\.lucene\.([\w.*]+);");
 Regex rootPkgRx = new(@"^lucene/[^/]+/src/(?:java|test)/org/apache/lucene/(.+)/[^/]+\.java$");
 string projectSuffix = mainProject["Lucene.".Length..];
-string rootNamespaceBase = mainProject.Replace("QueryParser", "QueryParsers");
 
 foreach (var (srcDir, project) in targets)
 {
@@ -64,7 +63,7 @@ foreach (var (srcDir, project) in targets)
         string[] subSegs = [.. rawSegs.Skip(skip).Select(Modules.Package)];
         string csName = Path.GetFileNameWithoutExtension(javaPath) + ".cs";
         string targetPath = string.Join('/', [project, .. subSegs, csName]);
-        string space = string.Join('.', [rootNamespaceBase, .. subSegs]);
+        string space = string.Join('.', ["Lucene", .. rawSegs.Select(Modules.Package)]);
         string source = Git("-C", lucene, "show", $"{commit}:{javaPath}").Replace("\r\n", "\n");
         files.Add((javaPath, targetPath, space, source));
 
