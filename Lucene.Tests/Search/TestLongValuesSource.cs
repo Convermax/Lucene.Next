@@ -112,7 +112,7 @@ public class TestLongValuesSource : LuceneTestCase
             new SortField("int", SortFieldType.Int, reversed),
             new SortField("long", SortFieldType.Long, reversed)
         };
-        Collections.Shuffle(Arrays.AsList(fields), Random());
+        Collections.Shuffle(fields, Random());
         int numSorts = TestUtil.NextInt(Random(), 1, fields.Length);
         return new Sort(ArrayUtil.CopyOfSubArray(fields, 0, numSorts));
     }

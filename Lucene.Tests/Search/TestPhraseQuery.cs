@@ -663,7 +663,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         string[] docs = ArrayUtil.CopyArray(Docs);
-        Collections.Shuffle(Arrays.AsList(docs), Random());
+        Collections.Shuffle(docs, Random());
         foreach (string value in Docs)
         {
             Document doc = new Document();

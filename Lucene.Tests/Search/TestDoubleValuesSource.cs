@@ -142,7 +142,7 @@ public class TestDoubleValuesSource : LuceneTestCase
             new SortField("double", SortFieldType.Double, reversed),
             new SortField("score", SortFieldType.Score)
         };
-        Collections.Shuffle(Arrays.AsList(fields), Random());
+        Collections.Shuffle(fields, Random());
         int numSorts = TestUtil.NextInt(Random(), 1, fields.Length);
         return new Sort(ArrayUtil.CopyOfSubArray(fields, 0, numSorts));
     }

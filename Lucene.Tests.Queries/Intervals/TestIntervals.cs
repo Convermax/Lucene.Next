@@ -380,7 +380,7 @@ public class TestIntervals : LuceneTestCase
          HashMap, so will be reordered anyway); but it might matter if the internal implementation of
          DisjunctionIntervalsSource changes.
          */
-        Collections.Shuffle(Arrays.AsList(terms), Random());
+        Collections.Shuffle(terms, Random());
         IntervalsSource source = Intervals.Or(Arrays.Stream(terms).Map(Intervals.Term).ToArray());
         AssertEquals(expected, source.ToString());
     }

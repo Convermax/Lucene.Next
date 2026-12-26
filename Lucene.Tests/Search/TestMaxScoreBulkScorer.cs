@@ -719,7 +719,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         quick.maxScoreUpTo = 999;
         fox.docID = 10;
         fox.maxScoreUpTo = 1200;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(scorer.allScorers, Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // all clauses are essential
@@ -728,7 +728,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(3, scorer.firstRequiredScorer);
         // less than the minimum score of every clause
         scorer.scorable.minCompetitiveScore = 0.09F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(scorer.allScorers, Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // all clauses are still essential
@@ -737,7 +737,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(3, scorer.firstRequiredScorer);
         // equal to the maximum score of `the`
         scorer.scorable.minCompetitiveScore = 0.1F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(scorer.allScorers, Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // all clauses are still essential
@@ -746,7 +746,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(3, scorer.firstRequiredScorer);
         // gt than the minimum score of `the`
         scorer.scorable.minCompetitiveScore = 0.11F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(scorer.allScorers, Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the is non essential
@@ -756,7 +756,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(the, scorer.allScorers[0].Scorer);
         // equal to the sum of the max scores of the and quick
         scorer.scorable.minCompetitiveScore = 1.1F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(scorer.allScorers, Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the is non essential
@@ -766,7 +766,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(the, scorer.allScorers[0].Scorer);
         // greater than the sum of the max scores of the and quick
         scorer.scorable.minCompetitiveScore = 1.11F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(scorer.allScorers, Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -778,7 +778,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].Scorer);
         // equal to the sum of the max scores of the and fox
         scorer.scorable.minCompetitiveScore = 1.2F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(scorer.allScorers, Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -790,7 +790,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].Scorer);
         // greater than the sum of the max scores of the and fox
         scorer.scorable.minCompetitiveScore = 1.21F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(scorer.allScorers, Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -802,7 +802,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].Scorer);
         // equal to the sum of the max scores of quick and fox
         scorer.scorable.minCompetitiveScore = 2.1F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(scorer.allScorers, Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -814,7 +814,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].Scorer);
         // greater than the sum of the max scores of quick and fox
         scorer.scorable.minCompetitiveScore = 2.11F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(scorer.allScorers, Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -826,7 +826,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].Scorer);
         // greater than the sum of the max scores of quick and fox
         scorer.scorable.minCompetitiveScore = 2.11F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(scorer.allScorers, Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -838,7 +838,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].Scorer);
         // equal to the sum of the max scores of all terms
         scorer.scorable.minCompetitiveScore = 2.2F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(scorer.allScorers, Random());
         scorer.UpdateMaxWindowScores(4, 100);
         AssertTrue(scorer.PartitionScorers());
         // the and quick are non essential
@@ -850,7 +850,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertSame(fox, scorer.allScorers[2].Scorer);
         // greater than the sum of the max scores of all terms
         scorer.scorable.minCompetitiveScore = 2.21F;
-        Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
+        Collections.Shuffle(scorer.allScorers, Random());
         scorer.UpdateMaxWindowScores(4, 100);
         // no possible match in this window
         AssertFalse(scorer.PartitionScorers());

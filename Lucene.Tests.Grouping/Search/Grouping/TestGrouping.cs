@@ -679,7 +679,7 @@ public class TestGrouping : LuceneTestCase
     private DirectoryReader GetDocBlockReader(Directory dir, GroupDoc[] groupDocs)
     {
         // Coalesce by group, but in random order:
-        Collections.Shuffle(Arrays.AsList(groupDocs), Random());
+        Collections.Shuffle(groupDocs, Random());
         Dictionary<NullableKey<BytesRef>, IList<GroupDoc>> groupMap = new Dictionary<NullableKey<BytesRef>, IList<GroupDoc>>();
         IList<BytesRef> groupValues = new List<BytesRef>();
 
