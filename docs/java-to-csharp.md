@@ -105,6 +105,7 @@ How Java became C# here, where the translation goes wrong, and what is different
 | `s.matches(regex)` | `Regex.IsMatch`, which is content with a part of the text | `s.Matches(regex)`: the whole text |
 | A pattern with `\p{Space}`, `\p{IsAlphabetic}`, `\p{IsLetter}` | The same pattern, which .NET refuses | `[ \t\n\x0B\f\r]`, `[\p{L}\p{Nl}]`, `\p{L}` |
 | `sb.appendCodePoint(c)` | `sb.Append((char)c)`, which cuts a character beyond U+FFFF in half | `sb.AppendCodePoint(c)` |
+| `Charset.forName(name)` | `Encoding.GetEncoding(name)`, which finds the old code pages only in a program that registers them, and does not know names like `ISO8859-2` | `Charset.ForName(name)` |
 | `s.replaceAll(regex, "\\\\W")` | `Regex.Replace` with the same replacement | Java reads a backslash there as an escape, .NET does not |
 | A class or method name in a string, or looked up on the stack | The Java name, so nothing ever matches | The C# name; `NoInlining` on a method that is looked up |
 | `reader.read(chars)` until it returns -1 | A test for -1, or for fewer characters than asked | `TextReader.Read` returns 0 at the end, and before it any number of characters it likes. The same goes for `Stream.Read` |

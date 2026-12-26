@@ -180,8 +180,7 @@ public sealed class IOUtils
     /// <returns>a wrapping reader</returns>
     public static StreamReader GetDecodingReader(Stream stream, Encoding charSet)
     {
-        var resEncoding = Encoding.GetEncoding(charSet.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
-        return new StreamReader(stream, resEncoding);
+        return new StreamReader(stream, Lucene.Support.Charset.With(charSet, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback));
     }
 
     /// <summary>

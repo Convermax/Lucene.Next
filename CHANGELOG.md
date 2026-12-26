@@ -57,6 +57,7 @@ Repaired:
 - Numbers in a text with a comma in them, such as the boost in `word|1,5` or the setting of a filter: an error, as in Java. `1,5` was 15. The slop in `"a b"~2,` is none, as in Java.
 - A wrong query with a character beside the error that is not ASCII, such as `"日本`: the classic and the surround parser threw `ArgumentOutOfRangeException` instead of their `ParseException`.
 - The surround parser took the closing quote for a part of a quoted word, so it found nothing.
+- Hunspell dictionaries in any character set but UTF-8 and ISO 8859-1 could not be loaded, such as those in ISO 8859-2, KOI8-R and Windows-1251, nor could hyphenation patterns.
 - Documents that are added while another thread commits could get into that commit although it had begun before them. A race, which Java has too.
 - Segments with more than 2,147,482,624 documents: their deletions can be written, and `CheckIndex` does not call them broken any more. Java fails there.
 

@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Hunspell\ISO8859_14Decoder.cs" />
     <Compile Remove="Miscellaneous\DateRecognizerFilter.cs" />
     <Compile Remove="Miscellaneous\DateRecognizerFilterFactory.cs" />
   </ItemGroup>
@@ -114,7 +113,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Hunspell\ISO8859_14Decoder.cs" />
     <None Include="Miscellaneous\DateRecognizerFilter.cs" />
     <None Include="Miscellaneous\DateRecognizerFilterFactory.cs" />
   </ItemGroup>

@@ -82,19 +82,21 @@ public class PatternParser
             {
                 if (!string.IsNullOrEmpty(source.Encoding))
                 {
-                    ownedReader = new StreamReader(byteStream, Encoding.GetEncoding(source.Encoding!), detectEncodingFromByteOrderMarks: true, leaveOpen: true);
+                    ownedReader = new StreamReader(byteStream, Charset.ForName(source.Encoding!), detectEncodingFromByteOrderMarks: true, leaveOpen: true);
                     reader = XmlReader.Create(ownedReader, settings, baseUri);
                 }
                 else
                 {
-                    reader = XmlReader.Create(byteStream, settings, baseUri);
+                    ownedReader = OpenDeclared(byteStream);
+                    reader = XmlReader.Create(ownedReader, settings, baseUri);
                 }
             }
             else if (source.SystemId is string sysId)
             {
                 string path = Uri.TryCreate(sysId, UriKind.Absolute, out Uri? uri) && uri.IsFile ? uri.LocalPath : sysId;
                 ownedStream = File.OpenRead(path);
-                reader = XmlReader.Create(ownedStream, settings, sysId);
+                ownedReader = OpenDeclared(ownedStream);
+                reader = XmlReader.Create(ownedReader, settings, sysId);
             }
             else
             {
@@ -127,6 +129,19 @@ public class PatternParser
             ownedReader?.Dispose();
             ownedStream?.Dispose();
         }
+    }
+
+    /// <summary>
+    /// Reads a file in the character set that its first line declares, as Java's parser does. <see cref="XmlReader"/> does not find the old code pages.
+    /// </summary>
+    private static StreamReader OpenDeclared(Stream stream)
+    {
+        MemoryStream file = new MemoryStream();
+        stream.CopyTo(file);
+        string start = Encoding.Latin1.GetString(file.GetBuffer(), 0, (int)Math.Min(file.Length, 200));
+        Match declared = Regex.Match(start, "^<\\?xml[^>]*\\sencoding\\s*=\\s*[\"']([^\"']+)[\"']", RegexOptions.CultureInvariant);
+        file.Position = 0;
+        return new StreamReader(file, declared.Success ? Charset.ForName(declared.Groups[1].Value) : Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
     }
 
     private void ParseNode(XmlReader node)

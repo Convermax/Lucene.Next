@@ -1002,7 +1002,7 @@ public class Dictionary
     {
         if ("ISO8859-14".Equals(encoding))
         {
-            return Encoding.GetEncoding("ISO-8859-14");
+            return new ISO8859_14Decoder();
         }
 
         string? canon = CharsetAliases.GetValueOrDefaultNullable(encoding);
@@ -1011,12 +1011,12 @@ public class Dictionary
             encoding = canon;
         }
 
-        return ReplacingDecoder(Encoding.GetEncoding(encoding));
+        return ReplacingDecoder(Lucene.Support.Charset.ForName(encoding));
     }
 
     private static Encoding ReplacingDecoder(Encoding charset)
     {
-        return Encoding.GetEncoding(charset.CodePage, EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
+        return Lucene.Support.Charset.With(charset, EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
     }
 
     /// <summary>

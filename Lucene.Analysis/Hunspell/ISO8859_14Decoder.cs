@@ -1,135 +1,51 @@
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.Analysis.Hunspell;
 
-internal sealed class ISO8859_14Decoder : CharsetDecoder
+// many hunspell dictionaries use this encoding, yet neither java nor .NET has it
+internal sealed class ISO8859_14Decoder : Encoding
 {
-    internal static readonly char[] table = new char[]
-    {
-        0x00A0,
-        0x1E02,
-        0x1E03,
-        0x00A3,
-        0x010A,
-        0x010B,
-        0x1E0A,
-        0x00A7,
-        0x1E80,
-        0x00A9,
-        0x1E82,
-        0x1E0B,
-        0x1EF2,
-        0x00AD,
-        0x00AE,
-        0x0178,
-        0x1E1E,
-        0x1E1F,
-        0x0120,
-        0x0121,
-        0x1E40,
-        0x1E41,
-        0x00B6,
-        0x1E56,
-        0x1E81,
-        0x1E57,
-        0x1E83,
-        0x1E60,
-        0x1EF3,
-        0x1E84,
-        0x1E85,
-        0x1E61,
-        0x00C0,
-        0x00C1,
-        0x00C2,
-        0x00C3,
-        0x00C4,
-        0x00C5,
-        0x00C6,
-        0x00C7,
-        0x00C8,
-        0x00C9,
-        0x00CA,
-        0x00CB,
-        0x00CC,
-        0x00CD,
-        0x00CE,
-        0x00CF,
-        0x0174,
-        0x00D1,
-        0x00D2,
-        0x00D3,
-        0x00D4,
-        0x00D5,
-        0x00D6,
-        0x1E6A,
-        0x00D8,
-        0x00D9,
-        0x00DA,
-        0x00DB,
-        0x00DC,
-        0x00DD,
-        0x0176,
-        0x00DF,
-        0x00E0,
-        0x00E1,
-        0x00E2,
-        0x00E3,
-        0x00E4,
-        0x00E5,
-        0x00E6,
-        0x00E7,
-        0x00E8,
-        0x00E9,
-        0x00EA,
-        0x00EB,
-        0x00EC,
-        0x00ED,
-        0x00EE,
-        0x00EF,
-        0x0175,
-        0x00F1,
-        0x00F2,
-        0x00F3,
-        0x00F4,
-        0x00F5,
-        0x00F6,
-        0x1E6B,
-        0x00F8,
-        0x00F9,
-        0x00FA,
-        0x00FB,
-        0x00FC,
-        0x00FD,
-        0x0177,
-        0x00FF
-    };
-    internal ISO8859_14Decoder() : base(StandardCharsets.Iso8859_1, 1F, 1F)
+    internal static readonly char[] table =
+    [
+        '\u00A0', '\u1E02', '\u1E03', '\u00A3', '\u010A', '\u010B', '\u1E0A', '\u00A7',
+        '\u1E80', '\u00A9', '\u1E82', '\u1E0B', '\u1EF2', '\u00AD', '\u00AE', '\u0178',
+        '\u1E1E', '\u1E1F', '\u0120', '\u0121', '\u1E40', '\u1E41', '\u00B6', '\u1E56',
+        '\u1E81', '\u1E57', '\u1E83', '\u1E60', '\u1EF3', '\u1E84', '\u1E85', '\u1E61',
+        '\u00C0', '\u00C1', '\u00C2', '\u00C3', '\u00C4', '\u00C5', '\u00C6', '\u00C7',
+        '\u00C8', '\u00C9', '\u00CA', '\u00CB', '\u00CC', '\u00CD', '\u00CE', '\u00CF',
+        '\u0174', '\u00D1', '\u00D2', '\u00D3', '\u00D4', '\u00D5', '\u00D6', '\u1E6A',
+        '\u00D8', '\u00D9', '\u00DA', '\u00DB', '\u00DC', '\u00DD', '\u0176', '\u00DF',
+        '\u00E0', '\u00E1', '\u00E2', '\u00E3', '\u00E4', '\u00E5', '\u00E6', '\u00E7',
+        '\u00E8', '\u00E9', '\u00EA', '\u00EB', '\u00EC', '\u00ED', '\u00EE', '\u00EF',
+        '\u0175', '\u00F1', '\u00F2', '\u00F3', '\u00F4', '\u00F5', '\u00F6', '\u1E6B',
+        '\u00F8', '\u00F9', '\u00FA', '\u00FB', '\u00FC', '\u00FD', '\u0177', '\u00FF'
+    ];
+
+    internal ISO8859_14Decoder() : base(28604, EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback)
     {
     }
 
-    protected CoderResult DecodeLoop(ByteBuffer @in, CharBuffer @out)
-    {
-        while (@in.HasRemaining() && @out.HasRemaining())
-        {
-            char ch = (char)((@in.Get() & 0xff));
-            if (ch >= 0xA0)
-            {
-                ch = table[ch - 0xA0];
-            }
+    public override string WebName => "iso-8859-14";
 
-            @out.Put(ch);
+    public override int GetCharCount(byte[] bytes, int index, int count) => count;
+
+    public override int GetChars(byte[] bytes, int byteIndex, int byteCount, char[] chars, int charIndex)
+    {
+        for (int i = 0; i < byteCount; i++)
+        {
+            byte ch = bytes[byteIndex + i];
+            chars[charIndex + i] = ch >= 0xA0 ? table[ch - 0xA0] : (char)ch;
         }
 
-        return @in.HasRemaining() ? CoderResult.OVERFLOW : CoderResult.UNDERFLOW;
+        return byteCount;
     }
+
+    public override int GetMaxCharCount(int byteCount) => byteCount;
+
+    public override int GetMaxByteCount(int charCount) => charCount;
+
+    // Dictionaries are only read
+    public override int GetByteCount(char[] chars, int index, int count) => throw new NotSupportedException();
+
+    public override int GetBytes(char[] chars, int charIndex, int charCount, byte[] bytes, int byteIndex) => throw new NotSupportedException();
 }

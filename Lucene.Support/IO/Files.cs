@@ -182,7 +182,7 @@ public static class Files
     public static StreamReader NewBufferedReader(FileSystemInfo path, Encoding charset)
     {
         // Java reports malformed input and keeps a byte order mark as a character.
-        var encoding = charset is UTF8Encoding ? new UTF8Encoding(false, true) : Encoding.GetEncoding(charset.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
+        var encoding = charset is UTF8Encoding ? new UTF8Encoding(false, true) : Charset.With(charset, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
         return new StreamReader(NewInputStream(path), encoding, detectEncodingFromByteOrderMarks: false);
     }
 
@@ -193,7 +193,7 @@ public static class Files
 
     public static TextWriter NewBufferedWriter(FileSystemInfo path, Encoding charset)
     {
-        var encoding = charset is UTF8Encoding ? new UTF8Encoding(false, true) : Encoding.GetEncoding(charset.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
+        var encoding = charset is UTF8Encoding ? new UTF8Encoding(false, true) : Charset.With(charset, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
         return new StreamWriter(new BufferedStream(NewOutputStream(path)), encoding);
     }
 
