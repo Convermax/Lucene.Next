@@ -21,6 +21,9 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
     private readonly SimpleScorable scorable = new SimpleScorable();
     private readonly double[] sumOfOtherClauses;
     private readonly int maxDoc;
+    // Whether the words are looked up and scored many documents at a time. Then that is quicker from the beginning, where Java first takes the documents that
+    // have all words one by one, until there are enough hits
+    private readonly bool byBlock;
     private readonly DocAndFloatFeatureBuffer docAndScoreBuffer = new DocAndFloatFeatureBuffer();
     private readonly DocAndScoreAccBuffer docAndScoreAccBuffer = new DocAndScoreAccBuffer();
     internal BlockMaxConjunctionBulkScorer(int maxDoc, IList<Scorer> scorers)
@@ -38,6 +41,11 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
         this.sumOfOtherClauses = new double[this.scorers.Length];
         Arrays.Fill(sumOfOtherClauses, double.PositiveInfinity);
         this.maxDoc = maxDoc;
+        byBlock = true;
+        for (int i = 1; i < iterators.Length; i++)
+        {
+            byBlock &= scorables[i] is TermScorer word && word.CanAddScores(iterators[i]);
+        }
     }
 
     private float ComputeMaxScore(int windowMin, int windowMax)
@@ -68,7 +76,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
         max = Math.Min(max, maxDoc);
         collector.SetScorer(scorable);
         int windowMin = Math.Max(lead.DocID, min);
-        if (scorable.minCompetitiveScore == 0)
+        if (scorable.minCompetitiveScore == 0 && !byBlock)
         {
             windowMin = ScoreDocFirstUntilDynamicPruning(collector, acceptDocs, min, max);
         }

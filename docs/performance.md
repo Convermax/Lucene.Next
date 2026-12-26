@@ -34,7 +34,7 @@ HotSpot makes one loop of an iterator, the values behind it and whoever counts o
 | --- | --- | --- | --- |
 | `Lucene104PostingsReader`, `PostingsBytes`, `ForUtil`, `PForUtil` | Reads each number of a block through the input | One protection of the mapped memory for a block. `Intersect` and `IntersectBlock` find many documents at once, `AllPositions` gives the positions of a document as an array | `TestPostingsOfAnyDensity` |
 | `CommonPostings`, `ConjunctionDISI`, `ExactPhraseMatcher` | Asks one word after the other for its next document and its next position | The blocks of all words are intersected, the positions compared as vectors | `TestPhrasesByBlock` |
-| `TermScorer`, `BM25Scorer`, `NormsAhead`, `ScorerUtil`, `MaxScoreBulkScorer`, `BatchScoreBulkScorer`, `FilteredBlockBulkScorer` | A score for each document | Frequencies, norms and scores of a block | `TestBestHitsByBlock` |
+| `TermScorer`, `BM25Scorer`, `NormsAhead`, `ScorerUtil`, `MaxScoreBulkScorer`, `BatchScoreBulkScorer`, `FilteredBlockBulkScorer`, `BlockMaxConjunctionBulkScorer` | A score for each document; documents that have all words one by one, until there are enough hits | Frequencies, norms and scores of a block, from the beginning | `TestBestHitsByBlock` |
 | `TopFieldCollector`, `BlockComparator`, `TopScoreDocCollector` | Compares each document with the last of the best ones | Looks for the next better one in a block of values. What cannot be better is only counted | `TestBestHitsByBlock` |
 | `FixedBitSet`, `DocIdSetBuilder` | A bit after the other; HotSpot vectorizes some loops | Vectors, and bits to documents through a table | `TestFixedBitSet`, which is Java's |
 | `DirectBlock`, `DirectRange`, `DirectMonotonicReader`, `DocValuesRangeIterator`, `Lucene90DocValuesProducer` | Unpacks one number | 64 at once, or compares them without unpacking, or picks many out of the file | `TestDirectBlock`, `TestRangesOfDenseValues`, `TestFacetsByBlock` |
@@ -94,7 +94,7 @@ To compare how fast they index, leave out the vectors, which 4.8 does not have: 
 Tried, measured and dropped:
 
 - **Finding the first of several clauses with vectors** instead of a heap. The processor cannot load eight numbers at once right after one of them was written, and waits every time.
-- **Asking a block of postings that is a bit set for one document without decoding it.** When a rare word leads, most blocks of the other one are decoded for nothing. But decoding is not what takes the time there.
+- **Asking a block of postings that is a bit set for one document without decoding it.** When a rare word leads, most blocks of the other one are decoded for nothing. It takes 7 percent off such a search, which is not enough for one more kind of step.
 - **A quicker `NextDoc()` for values that every document has.** It costs what it costs to read back the document it has just written, about six cycles. Java keeps it in a register and needs four. Whoever has the document in a variable calls `Advance(doc + 1)`, or takes many with `LongValues`.
 
 Not true any more, now that both are done with vectors: that scoring a stretch of postings at once does not pay, and that a block of postings that is a bit set should not be made an array before it is walked.
