@@ -44,7 +44,7 @@ public class GroupedFacetResult
         FacetEntry facetEntry = new FacetEntry(facetValue, count);
         if (facetEntries.Count == maxSize)
         {
-            if (facetEntries.Count > 0 && facetEntries.Comparer.Compare(facetEntry, facetEntries.Max) >= 0)
+            if (facetEntries.Count == 0 || facetEntries.Comparer.Compare(facetEntry, facetEntries.Max) >= 0)
             {
                 return;
             }

@@ -69,7 +69,7 @@ public abstract class GroupReducer<T, C> : GroupReducer<T> where C : ICollector
     /// </summary>
     public C GetCollector(T value)
     {
-        return groups.TryGetValue(value, out GroupCollector collector) ? collector.collector : default;
+        return groups[value].collector;
     }
 
     /// <summary>
