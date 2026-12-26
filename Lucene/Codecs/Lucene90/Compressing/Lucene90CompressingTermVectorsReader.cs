@@ -356,11 +356,13 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 
         // read field numbers and flags
         int[] fieldNumOffs = new int[numFields];
-        LongValues flags;
+        // Numbers, and the same for numTerms, where Java unpacks each of them every time it is needed
+        int[] flags = new int[totalFields];
         {
             int bitsPerOff = DirectWriter.BitsRequired(fieldNums.Length - 1);
             LongValues allFieldNumOffs = DirectReader.GetInstance(Slice(vectorsStream), bitsPerOff);
             int flagsFormat = vectorsStream.ReadVInt();
+            LongValues packedFlags;
             switch (flagsFormat)
             {
                 case 0:
@@ -376,14 +378,19 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     }
 
                     writer.Finish();
-                    flags = DirectReader.GetInstance(@out.ToDataInput(), FlagsBits);
+                    packedFlags = DirectReader.GetInstance(@out.ToDataInput(), FlagsBits);
                     break;
 
                 case 1:
-                    flags = DirectReader.GetInstance(Slice(vectorsStream), FlagsBits);
+                    packedFlags = DirectReader.GetInstance(Slice(vectorsStream), FlagsBits);
                     break;
                 default:
                     throw new InvalidOperationException("Unknown flags format: " + flagsFormat + " in " + vectorsStream);
+            }
+
+            for (int i = 0; i < totalFields; ++i)
+            {
+                flags[i] = (int)packedFlags[i];
             }
 
             for (int i = 0; i < numFields; ++i)
@@ -393,15 +400,16 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         }
 
         // number of terms per field for all fields
-        LongValues numTerms;
+        int[] numTerms = new int[totalFields];
         int totalTerms;
         {
             int bitsRequired = vectorsStream.ReadVInt();
-            numTerms = DirectReader.GetInstance(Slice(vectorsStream), bitsRequired);
+            LongValues packedNumTerms = DirectReader.GetInstance(Slice(vectorsStream), bitsRequired);
             int sum = 0;
             for (int i = 0; i < totalFields; ++i)
             {
-                sum += (int)numTerms[i];
+                numTerms[i] = (int)packedNumTerms[i];
+                sum += numTerms[i];
             }
 
             totalTerms = sum;
@@ -418,14 +426,14 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             int toSkip = 0;
             for (int i = 0; i < skip; ++i)
             {
-                toSkip += (int)numTerms[i];
+                toSkip += numTerms[i];
             }
 
             reader.Skip(toSkip);
             // read prefix lengths
             for (int i = 0; i < numFields; ++i)
             {
-                int termCount = (int)numTerms[skip + i];
+                int termCount = numTerms[skip + i];
                 int[] fieldPrefixLengths = new int[termCount];
                 prefixLengths[i] = fieldPrefixLengths;
                 for (int j = 0; j < termCount;)
@@ -452,7 +460,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 
             for (int i = 0; i < numFields; ++i)
             {
-                int termCount = (int)numTerms[skip + i];
+                int termCount = numTerms[skip + i];
                 int[] fieldSuffixLengths = new int[termCount];
                 suffixLengths[i] = fieldSuffixLengths;
                 for (int j = 0; j < termCount;)
@@ -496,8 +504,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         int totalPositions = 0, totalOffsets = 0, totalPayloads = 0;
         for (int i = 0, termIndex = 0; i < totalFields; ++i)
         {
-            int f = (int)flags[i];
-            int termCount = (int)numTerms[i];
+            int f = flags[i];
+            int termCount = numTerms[i];
             for (int j = 0; j < termCount; ++j)
             {
                 int freq = termFreqs[termIndex++];
@@ -562,7 +570,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     int[] fPrefixLengths = prefixLengths[i];
                     int[] fSuffixLengths = suffixLengths[i];
                     int[] fLengths = lengths[i];
-                    for (int j = 0, end = (int)numTerms[skip + i]; j < end; ++j)
+                    for (int j = 0, end = numTerms[skip + i]; j < end; ++j)
                     {
                         // delta-decode start offsets and  patch lengths using term lengths
                         int termLength = fPrefixLengths[j] + fSuffixLengths[j];
@@ -590,7 +598,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                 int[] fpositionIndex = positionIndex[i];
                 if (fPositions != null)
                 {
-                    for (int j = 0, end = (int)numTerms[skip + i]; j < end; ++j)
+                    for (int j = 0, end = numTerms[skip + i]; j < end; ++j)
                     {
                         // delta-decode start offsets
                         for (int k = fpositionIndex[j] + 1; k < fpositionIndex[j + 1]; ++k)
@@ -614,8 +622,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             int termIndex = 0;
             for (int i = 0; i < skip; ++i)
             {
-                int f = (int)flags[i];
-                int termCount = (int)numTerms[i];
+                int f = flags[i];
+                int termCount = numTerms[i];
                 if ((f & Payloads) != 0)
                 {
                     for (int j = 0; j < termCount; ++j)
@@ -636,8 +644,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             // read doc payload lengths
             for (int i = 0; i < numFields; ++i)
             {
-                int f = (int)flags[skip + i];
-                int termCount = (int)numTerms[skip + i];
+                int f = flags[skip + i];
+                int termCount = numTerms[skip + i];
                 if ((f & Payloads) != 0)
                 {
                     int totalFreq = positionIndex[i][termCount];
@@ -666,8 +674,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             totalPayloadLength += payloadLen;
             for (int i = skip + numFields; i < totalFields; ++i)
             {
-                int f = (int)flags[i];
-                int termCount = (int)numTerms[i];
+                int f = flags[i];
+                int termCount = numTerms[i];
                 if ((f & Payloads) != 0)
                 {
                     for (int j = 0; j < termCount; ++j)
@@ -702,13 +710,13 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         int[] fieldFlags = new int[numFields];
         for (int i = 0; i < numFields; ++i)
         {
-            fieldFlags[i] = (int)flags[skip + i];
+            fieldFlags[i] = flags[skip + i];
         }
 
         int[] fieldNumTerms = new int[numFields];
         for (int i = 0; i < numFields; ++i)
         {
-            fieldNumTerms[i] = (int)numTerms[skip + i];
+            fieldNumTerms[i] = numTerms[skip + i];
         }
 
         int[][] fieldTermFreqs = new int[numFields][];
@@ -716,12 +724,12 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             int termIdx = 0;
             for (int i = 0; i < skip; ++i)
             {
-                termIdx += (int)numTerms[i];
+                termIdx += numTerms[i];
             }
 
             for (int i = 0; i < numFields; ++i)
             {
-                int termCount = (int)numTerms[skip + i];
+                int termCount = numTerms[skip + i];
                 fieldTermFreqs[i] = new int[termCount];
                 for (int j = 0; j < termCount; ++j)
                 {
@@ -736,19 +744,19 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
     }
 
     // field -> term index -> position index
-    private int[][] PositionIndex(int skip, int numFields, LongValues numTerms, int[] termFreqs)
+    private int[][] PositionIndex(int skip, int numFields, int[] numTerms, int[] termFreqs)
     {
         int[][] positionIndex = new int[numFields][];
         int termIndex = 0;
         for (int i = 0; i < skip; ++i)
         {
-            int termCount = (int)numTerms[i];
+            int termCount = numTerms[i];
             termIndex += termCount;
         }
 
         for (int i = 0; i < numFields; ++i)
         {
-            int termCount = (int)numTerms[skip + i];
+            int termCount = numTerms[skip + i];
             positionIndex[i] = new int[termCount + 1];
             for (int j = 0; j < termCount; ++j)
             {
@@ -762,7 +770,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         return positionIndex;
     }
 
-    private int[][] ReadPositions(int skip, int numFields, LongValues flags, LongValues numTerms, int[] termFreqs, int flag, int totalPositions, int[][] positionIndex)
+    private int[][] ReadPositions(int skip, int numFields, int[] flags, int[] numTerms, int[] termFreqs, int flag, int totalPositions, int[][] positionIndex)
     {
         int[][] positions = new int[numFields][];
         reader.Reset(vectorsStream, totalPositions);
@@ -771,8 +779,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         int termIndex = 0;
         for (int i = 0; i < skip; ++i)
         {
-            int f = (int)flags[i];
-            int termCount = (int)numTerms[i];
+            int f = flags[i];
+            int termCount = numTerms[i];
             if ((f & flag) != 0)
             {
                 for (int j = 0; j < termCount; ++j)
@@ -789,8 +797,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         // read doc positions
         for (int i = 0; i < numFields; ++i)
         {
-            int f = (int)flags[skip + i];
-            int termCount = (int)numTerms[skip + i];
+            int f = flags[skip + i];
+            int termCount = numTerms[skip + i];
             if ((f & flag) != 0)
             {
                 int totalFreq = positionIndex[i][termCount];
