@@ -22,6 +22,10 @@ import org.apache.lucene.facet.taxonomy.*;
 import org.apache.lucene.facet.taxonomy.directory.*;
 import org.apache.lucene.index.*;
 import org.apache.lucene.search.*;
+import org.apache.lucene.search.grouping.GroupingSearch;
+import org.apache.lucene.search.grouping.TopGroups;
+import org.apache.lucene.search.join.QueryBitSetProducer;
+import org.apache.lucene.search.join.ToParentBlockJoinQuery;
 import org.apache.lucene.search.similarities.ClassicSimilarity;
 import org.apache.lucene.search.uhighlight.UnifiedHighlighter;
 import org.apache.lucene.store.*;
@@ -139,7 +143,23 @@ public class SpeedCheck {
     StandardAnalyzer analyzer = new StandardAnalyzer();
     measure("analysis", () -> { int sum = 0; try (TokenStream stream = analyzer.tokenStream("text", page)) { stream.reset(); while (stream.incrementToken()) sum++; stream.end(); } return sum; });
     facets(path, reader, searcher, leaf, term(often), mapped);
+    measure("grouping, sorted field", () -> {
+      GroupingSearch gs = new GroupingSearch("brand").setGroupDocsLimit(3);
+      TopGroups<BytesRef> groups = gs.search(searcher, term(often), 0, 20);
+      return groups.groups.length + groups.totalGroupedHitCount;
+    });
     highlight(Path.of(path + ".texts"), mapped, analyzer, often, medium);
+    join(Path.of(path + ".join"), mapped, often);
+  }
+
+  static void join(Path path, boolean mapped, String often) throws IOException {
+    if (!Files.isDirectory(path)) return;
+    try (Directory directory = open(path, mapped); DirectoryReader reader = DirectoryReader.open(directory)) {
+      IndexSearcher searcher = new IndexSearcher(reader);
+      searcher.setQueryCache(null);
+      Query parentQuery = new ToParentBlockJoinQuery(new TermQuery(new Term("text", often)), new QueryBitSetProducer(new TermQuery(new Term("type", "parent"))), org.apache.lucene.search.join.ScoreMode.Max);
+      measure("join, parent", () -> searcher.search(parentQuery, 20).scoreDocs.length);
+    }
   }
 
   static void highlight(Path path, boolean mapped, StandardAnalyzer analyzer, String often, String medium) throws IOException {

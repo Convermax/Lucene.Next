@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -32,7 +33,24 @@ import org.apache.lucene.facet.taxonomy.directory.*;
 import org.apache.lucene.index.*;
 import org.apache.lucene.index.memory.MemoryIndex;
 import org.apache.lucene.search.*;
+import org.apache.lucene.search.grouping.BlockGroupingCollectorManager;
+import org.apache.lucene.search.grouping.GroupDocs;
+import org.apache.lucene.search.grouping.GroupedFacetResult;
+import org.apache.lucene.search.grouping.GroupingSearch;
+import org.apache.lucene.search.grouping.TermGroupFacetCollectorManager;
+import org.apache.lucene.search.grouping.TopGroups;
 import org.apache.lucene.search.highlight.Highlighter;
+import org.apache.lucene.search.highlight.QueryScorer;
+import org.apache.lucene.search.highlight.SimpleFragmenter;
+import org.apache.lucene.search.highlight.SimpleHTMLFormatter;
+import org.apache.lucene.search.join.BitSetProducer;
+import org.apache.lucene.search.join.CheckJoinIndex;
+import org.apache.lucene.search.join.JoinUtil;
+import org.apache.lucene.search.join.ParentChildrenBlockJoinQuery;
+import org.apache.lucene.search.join.QueryBitSetProducer;
+import org.apache.lucene.search.join.ToChildBlockJoinQuery;
+import org.apache.lucene.search.join.ToParentBlockJoinQuery;
+import org.apache.lucene.search.join.ToParentBlockJoinSortField;
 import org.apache.lucene.search.highlight.QueryScorer;
 import org.apache.lucene.search.highlight.SimpleFragmenter;
 import org.apache.lucene.search.highlight.SimpleHTMLFormatter;
@@ -46,6 +64,7 @@ import org.apache.lucene.search.vectorhighlight.SimpleFragListBuilder;
 import org.apache.lucene.search.vectorhighlight.SimpleFragmentsBuilder;
 import org.apache.lucene.store.*;
 import org.apache.lucene.util.*;
+import org.apache.lucene.util.packed.PackedInts;
 import org.apache.lucene.util.quantization.QuantizedByteVectorValues.ScalarEncoding;
 
 public class IndexCheck {
@@ -54,8 +73,8 @@ public class IndexCheck {
 
   public static void main(String[] args) throws Exception {
     switch (args[0]) {
-      case "write" -> { for (String kind : new String[] {"plain", "sorted"}) write(Path.of(args[1], kind), kind.equals("sorted")); writeFacets(Path.of(args[1], "facets")); writeHighlight(Path.of(args[1], "highlight")); }
-      case "read" -> { for (String kind : new String[] {"plain", "sorted"}) { out.println("=== " + kind); read(Path.of(args[1], kind)); } out.println("=== facets"); readFacets(Path.of(args[1], "facets")); out.println("=== highlight"); readHighlight(Path.of(args[1], "highlight")); }
+      case "write" -> { for (String kind : new String[] {"plain", "sorted"}) write(Path.of(args[1], kind), kind.equals("sorted")); writeFacets(Path.of(args[1], "facets")); writeHighlight(Path.of(args[1], "highlight")); writeJoin(Path.of(args[1], "join")); }
+      case "read" -> { for (String kind : new String[] {"plain", "sorted"}) { out.println("=== " + kind); read(Path.of(args[1], kind)); } out.println("=== facets"); readFacets(Path.of(args[1], "facets")); out.println("=== highlight"); readHighlight(Path.of(args[1], "highlight")); out.println("=== join"); readJoin(Path.of(args[1], "join")); }
       case "analyze" -> analyze(Path.of(args[1]));
       default -> throw new IllegalArgumentException(args[0]);
     }
@@ -689,6 +708,164 @@ public class IndexCheck {
             float score = mi.search(nq.query());
             out.println("memory-" + idx + "-" + nq.name() + " " + String.format(Locale.ROOT, "%08x", Float.floatToIntBits(score)));
           }
+        }
+      }
+    }
+  }
+
+  // ---- join and grouping
+
+  static List<Document> joinBlock(int i, Dice d, int tagSeed) {
+    int childCount = 1 + d.next(6);
+    String[] colors = {"red", "blue", "green", "black", "white"};
+    String[] words = {"alpha", "beta", "gamma", "delta", "epsilon", "zeta"};
+    String key = "k" + (i % 40);
+    List<Document> block = new ArrayList<>(childCount + 1);
+    for (int c = 0; c < childCount; c++) {
+      Document child = new Document();
+      String color = colors[d.next(colors.length)];
+      int size = 1 + d.next(50);
+      child.add(new StringField("type", "child", Field.Store.NO));
+      child.add(new StringField("block_id", Integer.toString(i), Field.Store.NO));
+      child.add(new StringField("color", color, Field.Store.NO));
+      child.add(new SortedDocValuesField("color", new BytesRef(color)));
+      child.add(new IntPoint("size", size));
+      child.add(new NumericDocValuesField("size", size));
+      child.add(new TextField("text", words[d.next(words.length)] + " " + words[d.next(words.length)], Field.Store.NO));
+      child.add(new StringField("join_key", key, Field.Store.NO));
+      child.add(new SortedDocValuesField("join_key", new BytesRef(key)));
+      block.add(child);
+    }
+    Document parent = new Document();
+    parent.add(new StringField("type", "parent", Field.Store.NO));
+    parent.add(new StringField("block_id", Integer.toString(i), Field.Store.NO));
+    parent.add(new StringField("id", Integer.toString(i + tagSeed), Field.Store.YES));
+    if (i % 13 != 0) {
+      String brand = "brand" + d.next(10);
+      parent.add(new StringField("brand", brand, Field.Store.NO));
+      parent.add(new SortedDocValuesField("brand", new BytesRef(brand)));
+    }
+    String category = "cat" + d.next(8);
+    parent.add(new StringField("category", category, Field.Store.NO));
+    parent.add(new SortedDocValuesField("category", new BytesRef(category)));
+    int price = 10 + d.next(500);
+    parent.add(new IntPoint("price", price));
+    parent.add(new NumericDocValuesField("price", price));
+    parent.add(new TextField("text", words[d.next(words.length)], Field.Store.NO));
+    parent.add(new StringField("join_key", key, Field.Store.NO));
+    parent.add(new SortedDocValuesField("join_key", new BytesRef(key)));
+    block.add(parent);
+    return block;
+  }
+
+  static void writeJoin(Path path) throws IOException {
+    Dice d = new Dice(23);
+    try (Directory dir = FSDirectory.open(path); IndexWriter w = writer(dir, false)) {
+      for (int i = 0; i < 200; i++) {
+        w.addDocuments(joinBlock(i, d, 0));
+        if (i == 99) w.commit();
+      }
+      w.commit();
+      for (int i = 10; i < 200; i += 37) w.deleteDocuments(new Term("block_id", Integer.toString(i)));
+      for (int i = 15; i < 180; i += 41) w.updateDocuments(new Term("block_id", Integer.toString(i)), joinBlock(i, d, 1000));
+      w.commit();
+    }
+  }
+
+  static void printHits(String tag, IndexSearcher s, Query q, int n, Sort sort) throws IOException {
+    TopDocs top = sort == null ? s.search(q, n) : s.search(q, n, sort);
+    StringBuilder line = new StringBuilder(tag).append(' ').append(s.count(q)).append(':');
+    for (ScoreDoc hit : top.scoreDocs)
+      line.append(' ').append(hit.doc).append('/').append(sort == null ? String.format(Locale.ROOT, "%08x", Float.floatToRawIntBits(hit.score)) : "s");
+    out.println(line);
+  }
+
+  static void printGroups(String tag, TopGroups<BytesRef> groups, Collection<BytesRef> allGroups, Bits heads) {
+    out.println(tag + " hits=" + groups.totalHitCount + " grouped=" + groups.totalGroupedHitCount + " groups=" + groups.groups.length + " totalGroups=" + (groups.totalGroupCount == null ? "null" : groups.totalGroupCount));
+    for (GroupDocs<BytesRef> g : groups.groups) {
+      StringBuilder line = new StringBuilder("  ").append(g.groupValue() == null ? "<null>" : g.groupValue().utf8ToString()).append(" total=").append(g.totalHits().value()).append(" max=").append(Float.isNaN(g.maxScore()) ? "NaN" : String.format(Locale.ROOT, "%08x", Float.floatToRawIntBits(g.maxScore()))).append(':');
+      for (ScoreDoc sd : g.scoreDocs()) line.append(' ').append(sd.doc);
+      out.println(line);
+    }
+    if (allGroups != null) out.println(tag + "-all-groups " + allGroups.size());
+    if (heads != null) {
+      int count = 0;
+      for (int i = 0; i < heads.length(); i++) if (heads.get(i)) count++;
+      out.println(tag + "-heads " + count);
+    }
+  }
+
+  static void readJoin(Path path) throws IOException {
+    try (Directory dir = FSDirectory.open(path)) {
+      try (CheckIndex check = new CheckIndex(dir)) { out.println("clean-join " + check.checkIndex().clean); }
+      try (DirectoryReader reader = DirectoryReader.open(dir)) {
+        BitSetProducer parentsFilter = new QueryBitSetProducer(new TermQuery(new Term("type", "parent")));
+        BitSetProducer childrenFilter = new QueryBitSetProducer(new TermQuery(new Term("type", "child")));
+        CheckJoinIndex.check(reader, parentsFilter);
+        out.println("join docs=" + reader.numDocs() + " maxDoc=" + reader.maxDoc());
+
+        IndexSearcher s = new IndexSearcher(reader);
+        s.setQueryCache(null);
+        Query childQuery = new BooleanQuery.Builder()
+            .add(new TermQuery(new Term("type", "child")), BooleanClause.Occur.FILTER)
+            .add(new BooleanQuery.Builder()
+                .add(new TermQuery(new Term("text", "alpha")), BooleanClause.Occur.SHOULD)
+                .add(new TermQuery(new Term("color", "red")), BooleanClause.Occur.SHOULD)
+                .build(), BooleanClause.Occur.MUST)
+            .build();
+        Query parentTypeQuery = new TermQuery(new Term("type", "parent"));
+
+        for (org.apache.lucene.search.join.ScoreMode mode : new org.apache.lucene.search.join.ScoreMode[] {
+            org.apache.lucene.search.join.ScoreMode.None,
+            org.apache.lucene.search.join.ScoreMode.Avg,
+            org.apache.lucene.search.join.ScoreMode.Max,
+            org.apache.lucene.search.join.ScoreMode.Total,
+            org.apache.lucene.search.join.ScoreMode.Min}) {
+          printHits("parent-" + mode, s, new ToParentBlockJoinQuery(childQuery, parentsFilter, mode), 10, null);
+        }
+
+        Query parentMax = new ToParentBlockJoinQuery(childQuery, parentsFilter, org.apache.lucene.search.join.ScoreMode.Max);
+        printHits("parent-sort-size-min", s, parentMax, 10, new Sort(new ToParentBlockJoinSortField("size", SortField.Type.INT, false, false, parentsFilter, childrenFilter), SortField.FIELD_DOC));
+        printHits("parent-sort-size-max", s, parentMax, 10, new Sort(new ToParentBlockJoinSortField("size", SortField.Type.INT, true, true, parentsFilter, childrenFilter), SortField.FIELD_DOC));
+        printHits("parent-sort-color-min", s, parentMax, 10, new Sort(new ToParentBlockJoinSortField("color", SortField.Type.STRING, false, false, parentsFilter, childrenFilter), SortField.FIELD_DOC));
+        printHits("parent-sort-color-max", s, parentMax, 10, new Sort(new ToParentBlockJoinSortField("color", SortField.Type.STRING, true, true, parentsFilter, childrenFilter), SortField.FIELD_DOC));
+
+        Query parentBrand = new BooleanQuery.Builder()
+            .add(parentTypeQuery, BooleanClause.Occur.MUST)
+            .add(new TermQuery(new Term("brand", "brand1")), BooleanClause.Occur.MUST)
+            .build();
+        printHits("to-child", s, new ToChildBlockJoinQuery(parentBrand, parentsFilter), 15, null);
+
+        TopDocs oneParent = s.search(new TermQuery(new Term("id", "20")), 1);
+        int parentDocId = oneParent.scoreDocs[0].doc;
+        printHits("parent-children", s, new ParentChildrenBlockJoinQuery(parentsFilter, childQuery, parentDocId), 10, null);
+
+        Query fromQuery = new TermQuery(new Term("color", "blue"));
+        printHits("join-terms-none", s, JoinUtil.createJoinQuery("join_key", false, "join_key", fromQuery, s, org.apache.lucene.search.join.ScoreMode.None), 10, null);
+        printHits("join-terms-avg", s, JoinUtil.createJoinQuery("join_key", false, "join_key", fromQuery, s, org.apache.lucene.search.join.ScoreMode.Avg), 10, null);
+
+        SortedDocValues[] leafDvs = new SortedDocValues[reader.leaves().size()];
+        for (int i = 0; i < leafDvs.length; i++) leafDvs[i] = DocValues.getSorted(reader.leaves().get(i).reader(), "join_key");
+        OrdinalMap ordinalMap = OrdinalMap.build(null, leafDvs, PackedInts.DEFAULT);
+        printHits("join-ord-none", s, JoinUtil.createJoinQuery("join_key", fromQuery, parentTypeQuery, s, org.apache.lucene.search.join.ScoreMode.None, ordinalMap), 10, null);
+        printHits("join-ord-max", s, JoinUtil.createJoinQuery("join_key", fromQuery, parentTypeQuery, s, org.apache.lucene.search.join.ScoreMode.Max, ordinalMap), 10, null);
+
+        GroupingSearch gsRel = new GroupingSearch("brand").setGroupDocsLimit(3).setAllGroups(true).setAllGroupHeads(true);
+        printGroups("group-rel", gsRel.search(s, parentTypeQuery, 0, 12), gsRel.getAllMatchingGroups(), gsRel.getAllGroupHeads());
+
+        GroupingSearch gsPrice = new GroupingSearch("brand").setGroupSort(new Sort(new SortField("price", SortField.Type.INT), SortField.FIELD_DOC)).setSortWithinGroup(new Sort(new SortField("price", SortField.Type.INT, true), SortField.FIELD_DOC)).setGroupDocsLimit(3).setAllGroups(true).setAllGroupHeads(true);
+        printGroups("group-price", gsPrice.search(s, parentTypeQuery, 0, 12), gsPrice.getAllMatchingGroups(), gsPrice.getAllGroupHeads());
+
+        Weight endDocsWeight = s.createWeight(s.rewrite(parentTypeQuery), ScoreMode.COMPLETE_NO_SCORES, 1);
+        BlockGroupingCollectorManager<BytesRef> blockMgr = new BlockGroupingCollectorManager<>(new Sort(new SortField("price", SortField.Type.INT), SortField.FIELD_DOC), 0, 10, false, endDocsWeight, Sort.INDEXORDER, 0, 3);
+        printGroups("group-block", s.search(childQuery, blockMgr), null, null);
+
+        for (boolean byCount : new boolean[] {true, false}) {
+          GroupedFacetResult gfr = s.search(parentTypeQuery, new TermGroupFacetCollectorManager("brand", "category", false, null, 20, 0, byCount));
+          StringBuilder line = new StringBuilder("group-facet-").append(byCount).append(" total=").append(gfr.getTotalCount()).append(" missing=").append(gfr.getTotalMissingCount()).append(':');
+          for (GroupedFacetResult.FacetEntry entry : gfr.getFacetEntries(0, 20))
+            line.append(' ').append(entry.value().utf8ToString()).append('=').append(entry.count());
+          out.println(line);
         }
       }
     }

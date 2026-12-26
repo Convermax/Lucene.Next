@@ -3,6 +3,8 @@
 #:project ../../Lucene.Facet/Lucene.Facet.csproj
 #:project ../../Lucene.Memory/Lucene.Memory.csproj
 #:project ../../Lucene.Highlighter/Lucene.Highlighter.csproj
+#:project ../../Lucene.Join/Lucene.Join.csproj
+#:project ../../Lucene.Grouping/Lucene.Grouping.csproj
 #:include shared/Speed.cs
 
 // Measures how long indexing and the usual searches take, on made-up products whose words are distributed as in real text.
@@ -29,6 +31,8 @@ using Lucene.Facet.Taxonomy;
 using Lucene.Facet.Taxonomy.Directories;
 using Lucene.Index;
 using Lucene.Search;
+using Lucene.Search.Grouping;
+using Lucene.Search.Join;
 using Lucene.Search.Similarities;
 using Lucene.Search.UHighlight;
 using Lucene.Store;
@@ -52,7 +56,7 @@ if (args is ["compare", var before, var after])
 }
 
 Begin($"Lucene {typeof(IndexWriter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion}",
-    [.. AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name!.StartsWith("Lucene")), typeof(IndexWriter).Assembly, typeof(FastTaxonomyFacetCounts).Assembly, typeof(UnifiedHighlighter).Assembly, typeof(Lucene.Index.Memory.MemoryIndex).Assembly, typeof(Lucene.Support.Arrays).Assembly]);
+    [.. AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name!.StartsWith("Lucene")), typeof(IndexWriter).Assembly, typeof(FastTaxonomyFacetCounts).Assembly, typeof(UnifiedHighlighter).Assembly, typeof(Lucene.Index.Memory.MemoryIndex).Assembly, typeof(ToParentBlockJoinQuery).Assembly, typeof(GroupingSearch).Assembly, typeof(Lucene.Support.Arrays).Assembly]);
 string? keep = Option("--index"); bool ready = keep != null && System.IO.Directory.Exists(keep), withVectors = !Has("--no-vectors");
 string folder = keep ?? Path.Combine(Path.GetTempPath(), $"speed-check-{Environment.ProcessId}");
 string taxoFolder = folder + ".taxo";
@@ -103,7 +107,7 @@ using (LDir directory = Open(folder))
     })
         Measure($"one by one, {name}", () =>
         {
-            Scorer scorer = one.CreateWeight(one.Rewrite(query), ScoreMode.Complete, 1).GetScorer(reader.Leaves[0]); DocIdSetIterator docs = scorer.GetIterator(); float sum = 0;
+            Scorer scorer = one.CreateWeight(one.Rewrite(query), Lucene.Search.ScoreMode.Complete, 1).GetScorer(reader.Leaves[0]); DocIdSetIterator docs = scorer.GetIterator(); float sum = 0;
             for (int doc = docs.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = docs.NextDoc()) sum += scorer.Score();
             return (int)sum;
         });
@@ -194,8 +198,47 @@ using (LDir directory = Open(folder))
         });
     }
 
+    Measure("grouping, sorted field", () =>
+    {
+        GroupingSearch gs = new GroupingSearch("brand").SetGroupDocsLimit(3);
+        TopGroups<Lucene.Util.BytesRef> groups = gs.Search<Lucene.Util.BytesRef>(searcher, oftenQuery, 0, 20);
+        return groups.Groups.Length + groups.TotalGroupedHitCount;
+    });
     if (Only.IsMatch("highlight, stored text") || Only.IsMatch("highlight, postings offsets")) Highlight(folder + ".texts");
+    if (Only.IsMatch("join, parent")) Join(folder + ".join");
     if (keep != null && Only.IsMatch("index again")) Again();
+
+    // Parent-child blocks, in an index of their own: four products and a parent document make a block
+    void Join(string path)
+    {
+        if (!System.IO.Directory.Exists(path))
+        {
+            var blockConfig = new IndexWriterConfig(new StandardAnalyzer()) { OpenMode = OpenMode.Create, RAMBufferSizeMB = 64, MergeScheduler = new SerialMergeScheduler() };
+            using LDir made = Open(path); using var writer = new IndexWriter(made, blockConfig);
+            foreach (Product[] five in Products(Documents).Chunk(5))
+            {
+                List<Doc> block = new(five.Length);
+                for (int i = 0; i < five.Length - 1; i++)
+                {
+                    Product p = five[i];
+                    Doc child = new();
+                    child.Add(new TextField("text", p.Text, Field.Store.No));
+                    block.Add(child);
+                }
+
+                Doc parent = new();
+                parent.Add(new StringField("type", "parent", Field.Store.No));
+                block.Add(parent);
+                writer.AddDocuments(block);
+            }
+
+            writer.ForceMerge(1);
+        }
+
+        using LDir blocks = Open(path); using var opened = DirectoryReader.Open(blocks); var search = new IndexSearcher(opened); search.QueryCache = null!;
+        Query parentQuery = new ToParentBlockJoinQuery(new TermQuery(new Term("text", often)), new QueryBitSetProducer(new TermQuery(new Term("type", "parent"))), Lucene.Search.Join.ScoreMode.Max);
+        Measure("join, parent", () => search.Search(parentQuery, 20).ScoreDocs.Length);
+    }
 
     // Longer texts, in an index of their own: ten products make one, each of them a sentence
     void Highlight(string path)
@@ -270,7 +313,7 @@ using (LDir directory = Open(folder))
 
 if (keep == null)
 {
-    foreach (string made in new[] { folder, taxoFolder, folder + ".texts" }) if (System.IO.Directory.Exists(made)) System.IO.Directory.Delete(made, true);
+    foreach (string made in new[] { folder, taxoFolder, folder + ".texts", folder + ".join" }) if (System.IO.Directory.Exists(made)) System.IO.Directory.Delete(made, true);
 }
 End();
 

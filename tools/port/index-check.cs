@@ -4,6 +4,8 @@
 #:project ../../Lucene.Queries/Lucene.Queries.csproj
 #:project ../../Lucene.Memory/Lucene.Memory.csproj
 #:project ../../Lucene.Highlighter/Lucene.Highlighter.csproj
+#:project ../../Lucene.Join/Lucene.Join.csproj
+#:project ../../Lucene.Grouping/Lucene.Grouping.csproj
 
 // Compares this library with Java's own Lucene, by the files of an index and by what is found in them. index-check/IndexCheck.java is the same
 // program in Java: both write 6,000 made-up documents with every kind of field, once plain, once sorted, compressed and merged into one compound
@@ -35,22 +37,26 @@ using Lucene.Facet.Taxonomy.Directories;
 using Lucene.Index;
 using Lucene.Index.Memory;
 using Lucene.Search;
+using Lucene.Search.Grouping;
 using Lucene.Search.Highlight;
+using Lucene.Search.Join;
 using Lucene.Search.MatchHighlight;
 using Lucene.Search.UHighlight;
 using Lucene.Search.VectorHighlight;
 using Lucene.Store;
 using Lucene.Support;
 using Lucene.Util;
+using Lucene.Util.Packed;
 using Lucene.Util.Quantization;
+using JoinScoreMode = Lucene.Search.Join.ScoreMode;
 using LDir = Lucene.Store.Directory;
 using IODir = System.IO.Directory;
 
 Console.OutputEncoding = Encoding.UTF8;
 switch (args)
 {
-    case ["write", var folder]: foreach (string kind in new[] { "plain", "sorted" }) Writing.Write(Path.Combine(folder, kind), kind == "sorted"); Writing.WriteFacets(Path.Combine(folder, "facets")); Writing.WriteHighlight(Path.Combine(folder, "highlight")); return 0;
-    case ["read", var folder]: foreach (string kind in new[] { "plain", "sorted" }) { Console.WriteLine("=== " + kind); Reading.Read(Path.Combine(folder, kind)); } Console.WriteLine("=== facets"); Reading.ReadFacets(Path.Combine(folder, "facets")); Console.WriteLine("=== highlight"); Reading.ReadHighlight(Path.Combine(folder, "highlight")); return 0;
+    case ["write", var folder]: foreach (string kind in new[] { "plain", "sorted" }) Writing.Write(Path.Combine(folder, kind), kind == "sorted"); Writing.WriteFacets(Path.Combine(folder, "facets")); Writing.WriteHighlight(Path.Combine(folder, "highlight")); Writing.WriteJoin(Path.Combine(folder, "join")); return 0;
+    case ["read", var folder]: foreach (string kind in new[] { "plain", "sorted" }) { Console.WriteLine("=== " + kind); Reading.Read(Path.Combine(folder, kind)); } Console.WriteLine("=== facets"); Reading.ReadFacets(Path.Combine(folder, "facets")); Console.WriteLine("=== highlight"); Reading.ReadHighlight(Path.Combine(folder, "highlight")); Console.WriteLine("=== join"); Reading.ReadJoin(Path.Combine(folder, "join")); return 0;
     case ["analyze", var file]: Reading.Analyze(file); return 0;
     case ["java", var jdk, var lucene, var folder]: return Both.Compare(jdk, lucene, folder);
     default: Console.Error.WriteLine("index-check write | read | analyze | java"); return 1;
@@ -327,6 +333,71 @@ static class Writing
         }
 
         for (int i = 0; i < 30; i += 11) w.DeleteDocuments(new Term("id", $"{i}"));
+        w.Commit();
+    }
+
+    private static List<Document> JoinBlock(int i, Dice d, int tagSeed = 0)
+    {
+        int childCount = 1 + d.Next(6);
+        string[] colors = ["red", "blue", "green", "black", "white"];
+        string[] words = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta"];
+        string key = "k" + (i % 40);
+        List<Document> block = new(childCount + 1);
+        for (int c = 0; c < childCount; c++)
+        {
+            Document child = new();
+            string color = colors[d.Next(colors.Length)];
+            int size = 1 + d.Next(50);
+            child.Add(new StringField("type", "child", Field.Store.No));
+            child.Add(new StringField("block_id", $"{i}", Field.Store.No));
+            child.Add(new StringField("color", color, Field.Store.No));
+            child.Add(new SortedDocValuesField("color", new BytesRef(color)));
+            child.Add(new IntPoint("size", size));
+            child.Add(new NumericDocValuesField("size", size));
+            child.Add(new TextField("text", words[d.Next(words.Length)] + " " + words[d.Next(words.Length)], Field.Store.No));
+            child.Add(new StringField("join_key", key, Field.Store.No));
+            child.Add(new SortedDocValuesField("join_key", new BytesRef(key)));
+            block.Add(child);
+        }
+
+        Document parent = new();
+        parent.Add(new StringField("type", "parent", Field.Store.No));
+        parent.Add(new StringField("block_id", $"{i}", Field.Store.No));
+        parent.Add(new StringField("id", $"{i + tagSeed}", Field.Store.Yes));
+        if (i % 13 != 0)
+        {
+            string brand = "brand" + d.Next(10);
+            parent.Add(new StringField("brand", brand, Field.Store.No));
+            parent.Add(new SortedDocValuesField("brand", new BytesRef(brand)));
+        }
+
+        string category = "cat" + d.Next(8);
+        parent.Add(new StringField("category", category, Field.Store.No));
+        parent.Add(new SortedDocValuesField("category", new BytesRef(category)));
+        int price = 10 + d.Next(500);
+        parent.Add(new IntPoint("price", price));
+        parent.Add(new NumericDocValuesField("price", price));
+        parent.Add(new TextField("text", words[d.Next(words.Length)], Field.Store.No));
+        parent.Add(new StringField("join_key", key, Field.Store.No));
+        parent.Add(new SortedDocValuesField("join_key", new BytesRef(key)));
+        block.Add(parent);
+        return block;
+    }
+
+    public static void WriteJoin(string path)
+    {
+        Dice d = new(23);
+        using LDir dir = FSDirectory.Open(new DirectoryInfo(path));
+        using IndexWriter w = Writer(dir, false);
+        for (int i = 0; i < 200; i++)
+        {
+            w.AddDocuments(JoinBlock(i, d));
+            if (i == 99) w.Commit();
+        }
+
+        w.Commit();
+        for (int i = 10; i < 200; i += 37) w.DeleteDocuments(new Term("block_id", $"{i}"));
+        for (int i = 15; i < 180; i += 41) w.UpdateDocuments(new Term("block_id", $"{i}"), JoinBlock(i, d, 1000));
         w.Commit();
     }
 }
@@ -710,6 +781,102 @@ static class Reading
             }
         }
     }
+
+    private static void PrintHits(string tag, IndexSearcher s, Query q, int n, Sort? sort = null)
+    {
+        TopDocs top = sort == null ? s.Search(q, n) : s.Search(q, n, sort);
+        StringBuilder line = new($"{tag} {s.Count(q)}:");
+        foreach (ScoreDoc hit in top.ScoreDocs)
+            line.Append($" {hit.Doc}/{(sort == null ? BitConverter.SingleToInt32Bits(hit.Score).ToString("x8") : "s")}");
+        Console.WriteLine(line);
+    }
+
+    private static void PrintGroups(string tag, TopGroups<BytesRef> groups, ICollection<BytesRef>? allGroups = null, IBits? heads = null)
+    {
+        Console.WriteLine($"{tag} hits={groups.TotalHitCount} grouped={groups.TotalGroupedHitCount} groups={groups.Groups.Length} totalGroups={groups.TotalGroupCount?.ToString() ?? "null"}");
+        foreach (GroupDocs<BytesRef> g in groups.Groups)
+        {
+            StringBuilder line = new($"  {(g.GroupValue == null ? "<null>" : g.GroupValue.Utf8ToString())} total={g.TotalHits.Value} max={(float.IsNaN(g.MaxScore) ? "NaN" : BitConverter.SingleToInt32Bits(g.MaxScore).ToString("x8"))}:");
+            foreach (ScoreDoc sd in g.ScoreDocs) line.Append($" {sd.Doc}");
+            Console.WriteLine(line);
+        }
+
+        if (allGroups != null) Console.WriteLine($"{tag}-all-groups {allGroups.Count}");
+        if (heads != null)
+        {
+            int count = 0;
+            for (int i = 0; i < heads.Length; i++) if (heads.Get(i)) count++;
+            Console.WriteLine($"{tag}-heads {count}");
+        }
+    }
+
+    public static void ReadJoin(string path)
+    {
+        using LDir dir = FSDirectory.Open(new DirectoryInfo(path));
+        using (CheckIndex check = new(dir)) Console.WriteLine("clean-join " + Java(check.DoCheckIndex().Clean));
+        using DirectoryReader reader = DirectoryReader.Open(dir);
+        IBitSetProducer parentsFilter = new QueryBitSetProducer(new TermQuery(new Term("type", "parent")));
+        IBitSetProducer childrenFilter = new QueryBitSetProducer(new TermQuery(new Term("type", "child")));
+        CheckJoinIndex.Check(reader, parentsFilter);
+        Console.WriteLine($"join docs={reader.NumDocs} maxDoc={reader.MaxDoc}");
+
+        IndexSearcher s = new(reader) { QueryCache = null! };
+        Query childQuery = new BooleanQuery.Builder()
+            .Add(new TermQuery(new Term("type", "child")), Occur.Filter)
+            .Add(new BooleanQuery.Builder()
+                .Add(new TermQuery(new Term("text", "alpha")), Occur.Should)
+                .Add(new TermQuery(new Term("color", "red")), Occur.Should)
+                .Build(), Occur.Must)
+            .Build();
+        Query parentTypeQuery = new TermQuery(new Term("type", "parent"));
+
+        foreach (JoinScoreMode mode in new[] { JoinScoreMode.None, JoinScoreMode.Avg, JoinScoreMode.Max, JoinScoreMode.Total, JoinScoreMode.Min })
+            PrintHits($"parent-{mode}", s, new ToParentBlockJoinQuery(childQuery, parentsFilter, mode), 10);
+
+        Query parentMax = new ToParentBlockJoinQuery(childQuery, parentsFilter, JoinScoreMode.Max);
+        PrintHits("parent-sort-size-min", s, parentMax, 10, new Sort(new ToParentBlockJoinSortField("size", SortFieldType.Int, false, false, parentsFilter, childrenFilter), SortField.FieldDoc));
+        PrintHits("parent-sort-size-max", s, parentMax, 10, new Sort(new ToParentBlockJoinSortField("size", SortFieldType.Int, true, true, parentsFilter, childrenFilter), SortField.FieldDoc));
+        PrintHits("parent-sort-color-min", s, parentMax, 10, new Sort(new ToParentBlockJoinSortField("color", SortFieldType.String, false, false, parentsFilter, childrenFilter), SortField.FieldDoc));
+        PrintHits("parent-sort-color-max", s, parentMax, 10, new Sort(new ToParentBlockJoinSortField("color", SortFieldType.String, true, true, parentsFilter, childrenFilter), SortField.FieldDoc));
+
+        Query parentBrand = new BooleanQuery.Builder()
+            .Add(parentTypeQuery, Occur.Must)
+            .Add(new TermQuery(new Term("brand", "brand1")), Occur.Must)
+            .Build();
+        PrintHits("to-child", s, new ToChildBlockJoinQuery(parentBrand, parentsFilter), 15);
+
+        TopDocs oneParent = s.Search(new TermQuery(new Term("id", "20")), 1);
+        int parentDocId = oneParent.ScoreDocs[0].Doc;
+        PrintHits("parent-children", s, new ParentChildrenBlockJoinQuery(parentsFilter, childQuery, parentDocId), 10);
+
+        Query fromQuery = new TermQuery(new Term("color", "blue"));
+        PrintHits("join-terms-none", s, JoinUtil.CreateJoinQuery("join_key", false, "join_key", fromQuery, s, JoinScoreMode.None), 10);
+        PrintHits("join-terms-avg", s, JoinUtil.CreateJoinQuery("join_key", false, "join_key", fromQuery, s, JoinScoreMode.Avg), 10);
+
+        SortedDocValues[] leafDvs = [.. reader.Leaves.Select(l => Lucene.Index.DocValues.GetSorted(l.Reader, "join_key"))];
+        OrdinalMap ordinalMap = OrdinalMap.Build(null, leafDvs, PackedInts.Default);
+        PrintHits("join-ord-none", s, JoinUtil.CreateJoinQuery("join_key", fromQuery, parentTypeQuery, s, JoinScoreMode.None, ordinalMap), 10);
+        PrintHits("join-ord-max", s, JoinUtil.CreateJoinQuery("join_key", fromQuery, parentTypeQuery, s, JoinScoreMode.Max, ordinalMap), 10);
+
+        GroupingSearch gsRel = new GroupingSearch("brand").SetGroupDocsLimit(3).SetAllGroups(true).SetAllGroupHeads(true);
+        PrintGroups("group-rel", gsRel.Search<BytesRef>(s, parentTypeQuery, 0, 12), gsRel.GetAllMatchingGroups<BytesRef>(), gsRel.AllGroupHeads);
+
+        GroupingSearch gsPrice = new GroupingSearch("brand").SetGroupSort(new Sort(new SortField("price", SortFieldType.Int), SortField.FieldDoc)).SetSortWithinGroup(new Sort(new SortField("price", SortFieldType.Int, true), SortField.FieldDoc)).SetGroupDocsLimit(3).SetAllGroups(true).SetAllGroupHeads(true);
+        PrintGroups("group-price", gsPrice.Search<BytesRef>(s, parentTypeQuery, 0, 12), gsPrice.GetAllMatchingGroups<BytesRef>(), gsPrice.AllGroupHeads);
+
+        Weight endDocsWeight = s.CreateWeight(s.Rewrite(parentTypeQuery), Lucene.Search.ScoreMode.CompleteNoScores, 1);
+        BlockGroupingCollectorManager<BytesRef> blockMgr = new(new Sort(new SortField("price", SortFieldType.Int), SortField.FieldDoc), 0, 10, false, endDocsWeight, Sort.Indexorder, 0, 3);
+        PrintGroups("group-block", s.Search(childQuery, blockMgr));
+
+        foreach (bool byCount in new[] { true, false })
+        {
+            GroupedFacetResult gfr = s.Search(parentTypeQuery, new TermGroupFacetCollectorManager("brand", "category", false, null, 20, 0, byCount));
+            StringBuilder line = new($"group-facet-{Java(byCount)} total={gfr.TotalCount} missing={gfr.TotalMissingCount}:");
+            foreach (GroupedFacetResult.FacetEntry entry in gfr.GetFacetEntries(0, 20))
+                line.Append($" {entry.Value.Utf8ToString()}={entry.Count}");
+            Console.WriteLine(line);
+        }
+    }
 }
 
 // ---- both languages in turn
@@ -733,8 +900,9 @@ static class Both
     {
         string core = Path.Combine(lucene, "lucene", "core", "src"), facet = Path.Combine(lucene, "lucene", "facet", "src"),
             queries = Path.Combine(lucene, "lucene", "queries", "src"), memory = Path.Combine(lucene, "lucene", "memory", "src"),
-            highlighter = Path.Combine(lucene, "lucene", "highlighter", "src"), list = classes + ".txt";
-        File.WriteAllLines(list, new[] { Path.Combine(core, "java"), Path.Combine(core, "java25"), Path.Combine(facet, "java"), Path.Combine(queries, "java"), Path.Combine(memory, "java"), Path.Combine(highlighter, "java") }
+            highlighter = Path.Combine(lucene, "lucene", "highlighter", "src"), join = Path.Combine(lucene, "lucene", "join", "src"),
+            grouping = Path.Combine(lucene, "lucene", "grouping", "src"), list = classes + ".txt";
+        File.WriteAllLines(list, new[] { Path.Combine(core, "java"), Path.Combine(core, "java25"), Path.Combine(facet, "java"), Path.Combine(queries, "java"), Path.Combine(memory, "java"), Path.Combine(highlighter, "java"), Path.Combine(join, "java"), Path.Combine(grouping, "java") }
             .SelectMany(dir => IODir.GetFiles(dir, "*.java", SearchOption.AllDirectories))
             .Where(file => Path.GetFileName(file) is not ("module-info.java" or "package-info.java")).Select(file => '"' + file.Replace('\\', '/') + '"'));
         Run(Path.Combine(jdk, "bin", "javac"), "-nowarn", "-proc:none", "--add-modules", "jdk.incubator.vector,jdk.management,java.logging", "-encoding", "UTF-8", "-d", classes, "@" + list);
@@ -774,6 +942,7 @@ static class Both
         Files("facets/index", Path.Combine(byJava, "facets", "index"), Path.Combine(byUs, "facets", "index"));
         Files("facets/taxo", Path.Combine(byJava, "facets", "taxo"), Path.Combine(byUs, "facets", "taxo"));
         Files("highlight", Path.Combine(byJava, "highlight"), Path.Combine(byUs, "highlight"));
+        Files("join", Path.Combine(byJava, "join"), Path.Combine(byUs, "join"));
         Console.WriteLine(different == 0 ? "ALL THE SAME" : $"{different} lines differ");
         return different == 0 ? 0 : 1;
     }

@@ -18,7 +18,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 if (args.Length == 0) throw Usage();
 string root = Path.GetFullPath(args[0]);
-string[] libraries = ["Lucene", "Lucene.Analysis", "Lucene.Codecs", "Lucene.Facet", "Lucene.Highlighter", "Lucene.Memory", "Lucene.Misc", "Lucene.Queries", "Lucene.QueryParser"];
+string[] libraries = ["Lucene", "Lucene.Analysis", "Lucene.Codecs", "Lucene.Facet", "Lucene.Grouping", "Lucene.Highlighter", "Lucene.Join", "Lucene.Memory", "Lucene.Misc", "Lucene.Queries", "Lucene.QueryParser"];
 CSharpParseOptions parse = new(LanguageVersion.Preview);
 string framework = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
 string aspNet = framework.Replace("Microsoft.NETCore.App", "Microsoft.AspNetCore.App");
