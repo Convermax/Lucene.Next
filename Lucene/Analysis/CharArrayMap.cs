@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Text;
-using Lucene.Util;
 
 namespace Lucene.Analysis;
 
@@ -87,15 +86,27 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// </summary>
     public virtual bool ContainsKey(char[] text, int off, int len)
     {
-        return keys[GetSlot(text, off, len)] != null;
+        if (text == null)
+            throw new NullReferenceException();
+        return keys[GetSlot(text.AsSpan(off, len))] != null;
     }
 
     /// <summary>
-    /// true if the <c>CharSequence</c> is in the <see cref="KeySet()"/>
+    /// true if the <c>text</c> is in the <see cref="KeySet()"/>
+    /// </summary>
+    public virtual bool ContainsKey(ReadOnlySpan<char> text)
+    {
+        return keys[GetSlot(text)] != null;
+    }
+
+    /// <summary>
+    /// true if the <c>string</c> is in the <see cref="KeySet()"/>
     /// </summary>
     public virtual bool ContainsKey(string cs)
     {
-        return keys[GetSlot(cs)] != null;
+        if (cs == null)
+            throw new NullReferenceException();
+        return ContainsKey(cs.AsSpan());
     }
 
     public override bool ContainsKey(object o)
@@ -114,7 +125,17 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// </summary>
     public virtual bool TryGetValue(char[] text, int off, int len, out V? val)
     {
-        var slotId = GetSlot(text, off, len);
+        if (text == null)
+            throw new NullReferenceException();
+        return TryGetValue(text.AsSpan(off, len), out val);
+    }
+
+    /// <summary>
+    /// returns the value of the mapping of the chars inside this span
+    /// </summary>
+    public virtual bool TryGetValue(ReadOnlySpan<char> text, out V? val)
+    {
+        var slotId = GetSlot(text);
         var hasSlot = keys[slotId] != null;
         if (!hasSlot)
         {
@@ -126,19 +147,21 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     }
 
     /// <summary>
-    /// returns the value of the mapping of the chars inside this <c>CharSequence</c>
+    /// returns the value of the mapping of the chars inside this span, or <c>default</c> if absent
+    /// </summary>
+    public virtual V? Get(ReadOnlySpan<char> text)
+    {
+        return TryGetValue(text, out V? val) ? val : default;
+    }
+
+    /// <summary>
+    /// returns the value of the mapping of the chars inside this <c>string</c>
     /// </summary>
     public virtual bool TryGetValue(string cs, out V? val)
     {
-        var slotId = GetSlot(cs);
-        var hasSlot = keys[slotId] != null;
-        if (!hasSlot)
-        {
-            val = default;
-            return false;
-        }
-        val = values[slotId];
-        return true;
+        if (cs == null)
+            throw new NullReferenceException();
+        return TryGetValue(cs.AsSpan(), out val);
     }
 
     public override bool TryGetValue(object o, out V? val)
@@ -150,30 +173,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         return TryGetValue(o.ToString(), out val);
     }
 
-    private int GetSlot(char[] text, int off, int len)
-    {
-        int code = GetHashCode(text, off, len);
-        int pos = code & (keys.Length - 1);
-        char[] text2 = keys[pos];
-        if (text2 != null && !Equals(text, off, len, text2))
-        {
-            int inc = ((code >> 8) + code) | 1;
-            do
-            {
-                code += inc;
-                pos = code & (keys.Length - 1);
-                text2 = keys[pos];
-            }
-            while (text2 != null && !Equals(text, off, len, text2));
-        }
-
-        return pos;
-    }
-
-    /// <summary>
-    /// Returns true if the String is in the set
-    /// </summary>
-    private int GetSlot(string text)
+    private int GetSlot(ReadOnlySpan<char> text)
     {
         int code = GetHashCode(text);
         int pos = code & (keys.Length - 1);
@@ -196,18 +196,16 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// Add the given mapping.
     /// </summary>
-    public virtual K? Put<K>(ICharSequence text, K value, K? def = null)
+    public virtual K? Put<K>(ReadOnlySpan<char> text, K value, K? def = null)
         where K : struct, V
     {
-        // could be more efficient
-        return Put(text.ToString(), value);
+        return Put<K>(text.ToArray(), value);
     }
 
-    public virtual K? Put<K>(ICharSequence text, K value)
+    public virtual K? Put<K>(ReadOnlySpan<char> text, K value)
         where K : class, V
     {
-        // could be more efficient
-        return Put(text.ToString(), value);
+        return Put<K>(text.ToArray(), value);
     }
 
     public override K? Put<K>(object o, K value, K? def = null)
@@ -280,7 +278,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             CharacterUtils.ToLowerCase(text, 0, text.Length);
         }
 
-        int slot = GetSlot(text, 0, text.Length);
+        int slot = GetSlot(text.AsSpan());
         if (keys[slot] != null)
         {
             oldValue = values[slot];
@@ -315,41 +313,14 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             if (text != null)
             {
                 // todo: could be faster... no need to compare strings on collision
-                int slot = GetSlot(text, 0, text.Length);
+                int slot = GetSlot(text.AsSpan());
                 keys[slot] = text;
                 values[slot] = oldvalues[i];
             }
         }
     }
 
-    private bool Equals(char[] text1, int off, int len, char[] text2)
-    {
-        if (len != text2.Length)
-            return false;
-        int limit = off + len;
-        if (ignoreCase)
-        {
-            for (int i = 0; i < len;)
-            {
-                int codePointAt = Character.CodePointAt(text1, off + i, limit);
-                if (CharUtils.ToLower(codePointAt) != Character.CodePointAt(text2, i, text2.Length))
-                    return false;
-                i += Character.CharCount(codePointAt);
-            }
-        }
-        else
-        {
-            for (int i = 0; i < len; i++)
-            {
-                if (text1[off + i] != text2[i])
-                    return false;
-            }
-        }
-
-        return true;
-    }
-
-    private bool Equals(string text1, char[] text2)
+    private bool Equals(ReadOnlySpan<char> text1, char[] text2)
     {
         int len = text1.Length;
         if (len != text2.Length)
@@ -358,65 +329,57 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             for (int i = 0; i < len;)
             {
-                int codePointAt = Character.CodePointAt(text1, i);
-                if (CharUtils.ToLower(codePointAt) != Character.CodePointAt(text2, i, text2.Length))
-                    return false;
-                i += Character.CharCount(codePointAt);
+                char c = text1[i];
+                if (c < 0x80)
+                {
+                    if ((c >= 'A' && c <= 'Z' ? (char)(c | 0x20) : c) != text2[i])
+                        return false;
+                    i++;
+                }
+                else
+                {
+                    int codePointAt = Character.CodePointAt(text1, i);
+                    if (CharUtils.ToLower(codePointAt) != Character.CodePointAt(text2, i, text2.Length))
+                        return false;
+                    i += Character.CharCount(codePointAt);
+                }
             }
         }
         else
         {
-            for (int i = 0; i < len; i++)
-            {
-                if (text1.CharAt(i) != text2[i])
-                    return false;
-            }
+            return text1.SequenceEqual(text2);
         }
 
         return true;
     }
 
-    private int GetHashCode(char[] text, int offset, int len)
+    private int GetHashCode(ReadOnlySpan<char> text)
     {
-        if (text == null)
-            throw new NullReferenceException();
-        if (ignoreCase)
-        {
-            int stop = offset + len;
-            int code = 0;
-            for (int i = offset; i < stop;)
-            {
-                int codePointAt = Character.CodePointAt(text, i, stop);
-                code = code * 31 + CharUtils.ToLower(codePointAt);
-                i += Character.CharCount(codePointAt);
-            }
-
-            return code;
-        }
-
-        return CharsRef.StringHashCode(text, offset, len);
-    }
-
-    private int GetHashCode(string text)
-    {
-        if (text == null)
-            throw new NullReferenceException();
         int code = 0;
         int len = text.Length;
         if (ignoreCase)
         {
             for (int i = 0; i < len;)
             {
-                int codePointAt = Character.CodePointAt(text, i);
-                code = code * 31 + CharUtils.ToLower(codePointAt);
-                i += Character.CharCount(codePointAt);
+                char c = text[i];
+                if (c < 0x80)
+                {
+                    code = code * 31 + (c >= 'A' && c <= 'Z' ? (c | 0x20) : c);
+                    i++;
+                }
+                else
+                {
+                    int codePointAt = Character.CodePointAt(text, i);
+                    code = code * 31 + CharUtils.ToLower(codePointAt);
+                    i += Character.CharCount(codePointAt);
+                }
             }
         }
         else
         {
             for (int i = 0; i < len; i++)
             {
-                code = code * 31 + text.CharAt(i);
+                code = code * 31 + text[i];
             }
         }
 
@@ -788,13 +751,13 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             throw new NotSupportedException();
         }
 
-        public override K? Put<K>(ICharSequence text, K value, K? def = null)
+        public override K? Put<K>(ReadOnlySpan<char> text, K value, K? def = null)
             where K : struct
         {
             throw new NotSupportedException();
         }
 
-        public override K? Put<K>(ICharSequence text, K value)
+        public override K? Put<K>(ReadOnlySpan<char> text, K value)
             where K : class
         {
             throw new NotSupportedException();
@@ -864,6 +827,11 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return false;
         }
 
+        public override bool ContainsKey(ReadOnlySpan<char> text)
+        {
+            return false;
+        }
+
         public override bool ContainsKey(string cs)
         {
             if (cs == null)
@@ -882,6 +850,12 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             if (text == null)
                 throw new NullReferenceException();
+            val = default;
+            return false;
+        }
+
+        public override bool TryGetValue(ReadOnlySpan<char> text, out V val)
+        {
             val = default;
             return false;
         }

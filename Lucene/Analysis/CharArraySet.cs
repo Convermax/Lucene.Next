@@ -82,7 +82,15 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     }
 
     /// <summary>
-    /// true if the <c>CharSequence</c> is in the set
+    /// true if the <c>text</c> is in the set
+    /// </summary>
+    public virtual bool Contains(ReadOnlySpan<char> text)
+    {
+        return map.ContainsKey(text);
+    }
+
+    /// <summary>
+    /// true if the <c>string</c> is in the set
     /// </summary>
     public virtual bool Contains(string cs)
     {
@@ -100,9 +108,9 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     }
 
     /// <summary>
-    /// Add this CharSequence into the set
+    /// Add this span into the set
     /// </summary>
-    public virtual bool Add(ICharSequence text)
+    public virtual bool Add(ReadOnlySpan<char> text)
     {
         return map.Put(text, Placeholder) == null;
     }
