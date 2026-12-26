@@ -3,7 +3,7 @@ static class Modules
 {
     public static readonly OrderedDictionary<string, string> Projects = new()
     {
-        ["core"] = "Lucene", ["codecs"] = "Lucene.Codecs", ["facet"] = "Lucene.Facet", ["highlighter"] = "Lucene.Highlighter", ["memory"] = "Lucene.Memory", ["misc"] = "Lucene.Misc",
+        ["core"] = "Lucene", ["codecs"] = "Lucene.Codecs", ["facet"] = "Lucene.Facet", ["grouping"] = "Lucene.Grouping", ["highlighter"] = "Lucene.Highlighter", ["join"] = "Lucene.Join", ["memory"] = "Lucene.Memory", ["misc"] = "Lucene.Misc",
         ["queries"] = "Lucene.Queries", ["queryparser"] = "Lucene.QueryParser", ["analysis/common"] = "Lucene.Analysis",
         ["test-framework"] = "Lucene.TestFramework",
     };
