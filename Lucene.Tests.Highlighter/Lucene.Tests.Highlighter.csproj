@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Lucene</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="xunit.runner.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="xunit.runner.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Search\UHighlight\CambridgeMA.utf8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Lucene.Analysis\Lucene.Analysis.csproj" />
+    <ProjectReference Include="..\Lucene.Highlighter\Lucene.Highlighter.csproj" />
+    <ProjectReference Include="..\Lucene.Memory\Lucene.Memory.csproj" />
+    <ProjectReference Include="..\Lucene.Queries\Lucene.Queries.csproj" />
+    <ProjectReference Include="..\Lucene.QueryParser\Lucene.QueryParser.csproj" />
+    <ProjectReference Include="..\Lucene.TestFramework\Lucene.TestFramework.csproj" />
+    <ProjectReference Include="..\Lucene\Lucene.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>
