@@ -548,7 +548,7 @@ public class MemoryIndex
             if (obj == null)
                 throw new ArgumentException("keyword must not be null");
 
-            string term = obj.ToString();
+            string term = JavaText.Format(obj);
             ClearAttributes();
             termAtt.SetEmpty().Append(term);
             offsetAtt.SetOffset(start, start + termAtt.Length);
@@ -936,7 +936,8 @@ public class MemoryIndex
 
         try
         {
-            using (TokenStream stream = tokenStream)
+            TokenStream stream = tokenStream;
+            try
             {
                 ITermToBytesRefAttribute termAtt = stream.GetAttribute<ITermToBytesRefAttribute>();
                 IPositionIncrementAttribute posIncrAttribute = stream.AddAttribute<IPositionIncrementAttribute>();
@@ -1002,6 +1003,13 @@ public class MemoryIndex
                     info.lastOffset = offsetAtt.EndOffset + offset;
                 }
             }
+            catch (Exception t)
+            {
+                IOUtils.CloseWhileSuppressingExceptions(t, stream);
+                throw;
+            }
+
+            stream.Dispose();
         }
         catch (IOException e)
         {
