@@ -8,6 +8,7 @@
 #:project ../../Lucene.Analysis/Lucene.Analysis.csproj
 #:project ../../Lucene.Suggest/Lucene.Suggest.csproj
 #:project ../../Lucene.QueryParser/Lucene.QueryParser.csproj
+#:project ../../Lucene.Queries/Lucene.Queries.csproj
 #:include shared/Speed.cs
 
 // Measures how long indexing and the usual searches take, on made-up products whose words are distributed as in real text.
@@ -35,6 +36,8 @@ using Lucene.Facet.SortedSet;
 using Lucene.Facet.Taxonomy;
 using Lucene.Facet.Taxonomy.Directories;
 using Lucene.Index;
+using Lucene.Queries.Function;
+using Lucene.Queries.Spans;
 using Lucene.QueryParsers.Classic;
 using Lucene.Search;
 using Lucene.Search.Grouping;
@@ -101,6 +104,11 @@ using (LDir directory = Open(folder))
     Search("phrase, slop 3", new PhraseQuery(3, "text", often, often2));
     Search("prefix", new PrefixQuery(new Term("text", medium[..3])));
     Search("fuzzy", new FuzzyQuery(new Term("text", medium), 1));
+    Search("wildcard, in the middle", new WildcardQuery(new Term("text", $"*{medium[1..4]}*")));
+    Search("regexp", new RegexpQuery(new Term("text", $"{often[0]}[aeiou].*[{medium[0]}{rare[0]}].")));
+    Search("terms in set, 500", new TermInSetQuery("text", [.. Words[1000..1500].Select(word => new Lucene.Util.BytesRef(word))]));
+    Search("span near", new SpanNearQuery([new SpanTermQuery(new Term("text", often)), new SpanTermQuery(new Term("text", often2))], 5, false));
+    Search("score by field", FunctionScoreQuery.BoostByValue(Term(often), DoubleValuesSource.FromIntField("price")));
     Search("range, points", IntPoint.NewRangeQuery("price", 1000, 3000));
     Search("range, doc values", NumericDocValuesField.NewSlowRangeQuery("price", 1000, 3000));
     Search("filter and term", new BooleanQuery.Builder().Add(IntPoint.NewRangeQuery("price", 1000, 30000), Occur.Filter).Add(Term(often), Occur.Must).Build());
@@ -216,11 +224,27 @@ using (LDir directory = Open(folder))
         TopGroups<Lucene.Util.BytesRef> groups = gs.Search<Lucene.Util.BytesRef>(searcher, oftenQuery, 0, 20);
         return groups.Groups.Length + groups.TotalGroupedHitCount;
     });
+    Measure("open the index", () => { using DirectoryReader opened = DirectoryReader.Open(directory); return opened.MaxDoc; });
+    if (Only.IsMatch("add and find")) AddAndFind();
     if (Only.IsMatch("highlight, stored text") || Only.IsMatch("highlight, postings offsets")) Highlight(folder + ".texts");
     if (Only.IsMatch("join, parent")) Join(folder + ".join");
     if (Only.IsMatch("suggest, completion")) SuggestCompletion(folder + ".suggest");
     if (Only.IsMatch("suggest, infix")) SuggestInfix(folder + ".infix");
     if (keep != null && Only.IsMatch("index again")) Again();
+
+    // One document after the other takes the place of an older one, and is searched for at once, without a commit
+    void AddAndFind()
+    {
+        using var memory = new ByteBuffersDirectory(); using var writer = new IndexWriter(memory, new IndexWriterConfig(analyzer) { MergeScheduler = new SerialMergeScheduler() });
+        Product[] some = [.. Products(100)]; int turn = 0; DirectoryReader opened = DirectoryReader.Open(writer);
+        Measure("add and find", () =>
+        {
+            var id = new Term("id", (++turn % some.Length).ToString()); var doc = new Doc { new StringField("id", id.Text, Field.Store.Yes), new TextField("text", some[turn % some.Length].Text, Field.Store.Yes) };
+            writer.UpdateDocument(id, doc); DirectoryReader newer = DirectoryReader.OpenIfChanged(opened, writer)!; opened.Dispose(); opened = newer;
+            return new IndexSearcher(opened) { QueryCache = null! }.Search(new TermQuery(id), 1).ScoreDocs.Length;
+        });
+        opened.Dispose();
+    }
 
     void SuggestCompletion(string path)
     {
@@ -318,15 +342,18 @@ using (LDir directory = Open(folder))
     void Again()
     {
         Doc[] made = [.. Products(Documents).Select(Document)];
-        foreach (string name in new[] { "index again, first run", "index again" })
+        // merging takes some rounds until the compiler has settled
+        foreach (string name in Enumerable.Repeat("index again", 4).Prepend("index again, first run"))
         {
             string other = keep + ".again"; using LDir copy = Open(other);
             GC.Collect(); var clock = Stopwatch.StartNew();
             using (var writer = new IndexWriter(copy, Config()))
             {
-                foreach (Doc doc in made) writer.AddDocument(doc);
+                Together((from, step) => { for (int i = from; i < made.Length; i += step) writer.AddDocument(made[i]); });
+                int segments; using (DirectoryReader written = DirectoryReader.Open(writer)) segments = written.Leaves.Count;
                 double adding = clock.Elapsed.TotalSeconds; writer.ForceMerge(1);
                 Report(name + ", per document", adding * 1e6 / Documents, 0, 0); Report(name + ", merge", (clock.Elapsed.TotalSeconds - adding) * 1e6 / Documents, 0, 0);
+                Console.WriteLine($"{"",36}{segments,10} segments merged");
             }
 
             System.IO.Directory.Delete(other, true);
@@ -352,7 +379,7 @@ using (LDir directory = Open(folder))
                 number++;
             }
 
-            taxoWriter.Commit();
+            taxoWriter.Commit(); DirectoryReader.Open(writer).Dispose();
             double adding = clock.Elapsed.TotalSeconds; writer.ForceMerge(1); merging = clock.Elapsed.TotalSeconds - adding;
             Report(name + ", per document", adding * 1e6 / count, (GC.GetAllocatedBytesForCurrentThread() - bytes) / count, 0);
         }
@@ -376,9 +403,10 @@ FacetsConfig CreateFacetsConfig()
     return config;
 }
 
+// in eight segments, so that there is something to merge. What is still in memory is written before the time of merging begins
 IndexWriterConfig Config()
 {
-    var config = new IndexWriterConfig(new StandardAnalyzer()); config.OpenMode = OpenMode.Create; config.RAMBufferSizeMB = 64; config.MergeScheduler = new SerialMergeScheduler();
+    var config = new IndexWriterConfig(new StandardAnalyzer()); config.OpenMode = OpenMode.Create; config.RAMBufferSizeMB = 64; config.MaxBufferedDocs = Documents / 8; config.MergeScheduler = new SerialMergeScheduler();
     if (Has("--sorted")) config.IndexSort = new Sort(new SortField("price", SortFieldType.Int));
     return config;
 }

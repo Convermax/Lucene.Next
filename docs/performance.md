@@ -4,11 +4,11 @@ The Java is written for HotSpot. Translated line by line it is correct and often
 
 ## How to work
 
-1. **Measure.** `speed-check` indexes made-up products and times indexing and forty searches. The same program runs against a checkout or a published package:
+1. **Measure.** `speed-check` indexes made-up products and times indexing and some fifty searches. The same program runs against a checkout or a published package:
 
    ```
    dotnet build tools/port/speed-check.cs -o .tmp/speed/new
-   dotnet build tools/port/speed-check.cs -o .tmp/speed/old -p:LucenePackage=11.0.0-beta.2
+   dotnet build tools/port/speed-check.cs -o .tmp/speed/old -p:LucenePackage=11.0.0-beta.3
    dotnet .tmp/speed/new/speed-check.dll --docs 60000 --mmap --out new-1.tsv
    dotnet .tmp/speed/new/speed-check.dll compare old-1.tsv,old-2.tsv new-1.tsv,new-2.tsv
    ```
@@ -69,7 +69,7 @@ dotnet build tools/port/speed-check-4.8.cs -o .tmp/speed/4.8
 dotnet .tmp/speed/4.8/speed-check-4.8.dll --index .tmp/speed/index-4.8 --mmap --out 4.8-1.tsv
 ```
 
-To compare how fast they index, leave out the vectors, which 4.8 does not have: give `speed-check` an index of its own with `--no-vectors --only "index again"`, and `SpeedCheck` that index.
+To compare how fast they index, leave out the vectors, which 4.8 does not have: give `speed-check` an index of its own with `--no-vectors --only "index again"`, and `SpeedCheck` that index. With `--threads 8` eight threads share the documents, or ask the same at once.
 
 ## What the JIT leaves undone
 

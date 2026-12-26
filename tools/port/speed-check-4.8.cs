@@ -2,7 +2,13 @@
 #:package Lucene.Net@4.8.0-beta00018
 #:package Lucene.Net.Analysis.Common@4.8.0-beta00018
 #:package Lucene.Net.Facet@4.8.0-beta00018
+#:package Lucene.Net.Grouping@4.8.0-beta00018
+#:package Lucene.Net.Highlighter@4.8.0-beta00018
+#:package Lucene.Net.ICU@4.8.0-beta00018
+#:package Lucene.Net.Join@4.8.0-beta00018
+#:package Lucene.Net.Queries@4.8.0-beta00018
 #:package Lucene.Net.QueryParser@4.8.0-beta00018
+#:package Lucene.Net.Suggest@4.8.0-beta00018
 #:include shared/Speed.cs
 
 // Lucene.NET 4.8 beside speed-check.cs: the same measures, by the same names, on an index of the same products. The measures that need something
@@ -24,9 +30,18 @@ using Lucene.Net.Facet.SortedSet;
 using Lucene.Net.Facet.Taxonomy;
 using Lucene.Net.Facet.Taxonomy.Directory;
 using Lucene.Net.Index;
+using Lucene.Net.Queries;
+using Lucene.Net.Queries.Function;
+using Lucene.Net.Queries.Function.ValueSources;
 using Lucene.Net.QueryParsers.Classic;
 using Lucene.Net.Search;
+using Lucene.Net.Search.Grouping;
+using Lucene.Net.Search.Join;
+using Lucene.Net.Search.PostingsHighlight;
 using Lucene.Net.Search.Similarities;
+using Lucene.Net.Search.Spans;
+using Lucene.Net.Search.Suggest;
+using Lucene.Net.Search.Suggest.Analyzing;
 using Lucene.Net.Store;
 using Lucene.Net.Util;
 using Doc = Lucene.Net.Documents.Document;
@@ -47,13 +62,14 @@ using (LDir directory = Open(keep))
     if (!ready)
     {
         using var categories = new DirectoryTaxonomyWriter(taxonomy);
-        Index(directory, "index", Products(Documents).Select((product, number) =>
+        var products = Products(Documents).Select((product, number) =>
         {
             Doc doc = Document(product, number);
             doc.Add(new FacetField("brand", product.Brand)); doc.Add(new FacetField("category", $"c{number % 16}", $"s{number % 128}"));
             doc.Add(new SortedSetDocValuesFacetField("ssdv_brand", product.Brand)); doc.Add(new SortedSetDocValuesFacetField("ssdv_cat", $"c{number % 16}"));
             return facets.Build(categories, doc);
-        }));
+        });
+        Index(directory, "index", writer => { foreach (Doc doc in products) writer.AddDocument(doc); });
     }
 
     using var reader = DirectoryReader.Open(directory);
@@ -80,6 +96,11 @@ using (LDir directory = Open(keep))
     Search("phrase, slop 3", Phrase(3));
     Search("prefix", new PrefixQuery(prefix));
     Search("fuzzy", new FuzzyQuery(new Term("text", medium), 1));
+    Search("wildcard, in the middle", new WildcardQuery(new Term("text", $"*{medium[1..4]}*")));
+    Search("regexp", new RegexpQuery(new Term("text", $"{often[0]}[aeiou].*[{medium[0]}{rare[0]}].")));
+    Search("terms in set, 500", new ConstantScoreQuery(new TermsFilter("text", [.. Words[1000..1500].Select(word => new BytesRef(word))])));
+    Search("span near", new SpanNearQuery([new SpanTermQuery(new Term("text", often)), new SpanTermQuery(new Term("text", often2))], 5, false));
+    Search("score by field", new CustomScoreQuery(Term(often), new FunctionQuery(new Int32FieldSource("price"))));
     Search("range, points", NumericRangeQuery.NewInt32Range("price", 1000, 3000, true, true));
     Search("range, doc values", new ConstantScoreQuery(FieldCacheRangeFilter.NewInt32Range("price", 1000, 3000, true, true)));
     Filter price = NumericRangeFilter.NewInt32Range("price", 1000, 30000, true, true); Query word1 = Term(often);
@@ -100,6 +121,7 @@ using (LDir directory = Open(keep))
             return (int)sum;
         });
     Measure("count, and", () => { var count = new TotalHitCountCollector(); searcher.Search(Bool(Occur.MUST, often, often2), count); return count.TotalHits; });
+    Measure("count, one word", () => { var count = new TotalHitCountCollector(); searcher.Search(Term(often), count); return count.TotalHits; });
     Measure("doc values, numbers", () =>
     {
         NumericDocValues values = leaf.GetNumericDocValues("price"); long sum = 0;
@@ -152,29 +174,91 @@ using (LDir directory = Open(keep))
     Measure("facets, drill sideways", () => { DrillSidewaysResult result = sideways.Search(drillDown, 20); return result.Hits.ScoreDocs.Length + result.Facets.GetTopChildren(10, "brand").ChildCount; });
     var state = new DefaultSortedSetDocValuesReaderState(reader, "$facets.ssdv");
     Measure("facets, sorted set", () => { var counts = new SortedSetDocValuesFacetCounts(state, Hits()); return counts.GetTopChildren(10, "ssdv_brand").ChildCount + counts.GetTopChildren(10, "ssdv_cat").ChildCount; });
+    Measure("grouping, sorted field", () => { var grouping = new GroupingSearch("brand"); grouping.SetGroupDocsLimit(3); ITopGroups<BytesRef> groups = grouping.Search<BytesRef>(searcher, Term(often), 0, 20); return groups.Groups.Length + groups.TotalGroupedHitCount; });
+    Measure("open the index", () => { using DirectoryReader opened = DirectoryReader.Open(directory); return opened.MaxDoc; });
+    if (Only.IsMatch("add and find")) AddAndFind();
+    if (Only.IsMatch("highlight, postings offsets")) Highlight(keep + ".texts");
+    if (Only.IsMatch("join, parent")) Join(keep + ".join");
+    if (Only.IsMatch("suggest, infix")) SuggestInfix(keep + ".infix");
+
+    void AddAndFind()
+    {
+        using var memory = new RAMDirectory(); using var writer = new IndexWriter(memory, new IndexWriterConfig(LuceneVersion.LUCENE_48, analyzer) { MergeScheduler = new SerialMergeScheduler() });
+        Product[] some = [.. Products(100)]; int turn = 0; DirectoryReader opened = DirectoryReader.Open(writer, true);
+        Measure("add and find", () =>
+        {
+            var id = new Term("id", (++turn % some.Length).ToString()); Doc doc = [new StringField("id", id.Text, Field.Store.YES), new TextField("text", some[turn % some.Length].Text, Field.Store.YES)];
+            writer.UpdateDocument(id, doc); DirectoryReader newer = DirectoryReader.OpenIfChanged(opened, writer, true); opened.Dispose(); opened = newer;
+            return new IndexSearcher(opened).Search(new TermQuery(id), 1).ScoreDocs.Length;
+        });
+        opened.Dispose();
+    }
+
+    void SuggestInfix(string path)
+    {
+        bool made = System.IO.Directory.Exists(path); using var suggester = new AnalyzingInfixSuggester(LuceneVersion.LUCENE_48, Open(path), analyzer, analyzer, 4);
+        if (!made) suggester.Build(new ProductItems(Products(20_000)));
+        Measure("suggest, infix", () => suggester.DoLookup(often[..3], 10, true, true).Count);
+    }
+
+    void Join(string path)
+    {
+        bool made = System.IO.Directory.Exists(path); using LDir blocks = Open(path);
+        if (!made)
+        {
+            using var writer = new IndexWriter(blocks, new IndexWriterConfig(LuceneVersion.LUCENE_48, analyzer) { RAMBufferSizeMB = 64, MergeScheduler = new SerialMergeScheduler() });
+            foreach (Product[] five in Products(Documents).Chunk(5))
+                writer.AddDocuments([.. five[..^1].Select(product => new Doc { new TextField("text", product.Text, Field.Store.NO) }), new Doc { new StringField("type", "parent", Field.Store.NO) }]);
+            writer.ForceMerge(1);
+        }
+
+        using var opened = DirectoryReader.Open(blocks); var search = new IndexSearcher(opened) { Similarity = new BM25Similarity() };
+        var parents = new FixedBitSetCachingWrapperFilter(new QueryWrapperFilter(new TermQuery(new Term("type", "parent")))); Query parentQuery = new ToParentBlockJoinQuery(Term(often), parents, ScoreMode.Max);
+        Measure("join, parent", () => search.Search(parentQuery, 20).ScoreDocs.Length);
+    }
+
+    void Highlight(string path)
+    {
+        bool made = System.IO.Directory.Exists(path); using LDir texts = Open(path);
+        if (!made)
+        {
+            var withOffsets = new FieldType(TextField.TYPE_STORED) { IndexOptions = IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS }; withOffsets.Freeze();
+            using var writer = new IndexWriter(texts, new IndexWriterConfig(LuceneVersion.LUCENE_48, analyzer) { RAMBufferSizeMB = 64, MergeScheduler = new SerialMergeScheduler() });
+            foreach (Product[] ten in Products(20_000).Chunk(10))
+                writer.AddDocument([new Field("offsets", string.Join(". ", ten.Select(product => char.ToUpperInvariant(product.Text[0]) + product.Text[1..])) + ".", withOffsets)]);
+            writer.ForceMerge(1);
+        }
+
+        using var opened = DirectoryReader.Open(texts); var search = new IndexSearcher(opened) { Similarity = new BM25Similarity() };
+        Query query = new BooleanQuery { { new TermQuery(new Term("offsets", often)), Occur.SHOULD }, { new TermQuery(new Term("offsets", medium)), Occur.SHOULD } };
+        TopDocs hits = search.Search(query, 20); var highlighter = new ICUPostingsHighlighter();
+        Measure("highlight, postings offsets", () => highlighter.Highlight("offsets", query, search, hits, 2).Sum(text => text.Length));
+    }
 }
 
 if (Only.IsMatch("index again"))
 {
     Doc[] made = [.. Products(Documents).Select(Document)];
-    foreach (string name in new[] { "index again, first run", "index again" })
+    foreach (string name in Enumerable.Repeat("index again", 4).Prepend("index again, first run"))
     {
         string other = keep + ".again"; GC.Collect();
-        using (LDir copy = Open(other)) Index(copy, name, made);
+        using (LDir copy = Open(other)) Index(copy, name, writer => Together((from, step) => { for (int i = from; i < made.Length; i += step) writer.AddDocument(made[i]); }));
         System.IO.Directory.Delete(other, true);
     }
 }
 
 End();
 
-void Index(LDir directory, string name, IEnumerable<Doc> products)
+void Index(LDir directory, string name, Action<IndexWriter> add)
 {
-    var config = new IndexWriterConfig(LuceneVersion.LUCENE_48, analyzer) { OpenMode = OpenMode.CREATE, RAMBufferSizeMB = 64, MergeScheduler = new SerialMergeScheduler(), Similarity = new BM25Similarity() };
+    var config = new IndexWriterConfig(LuceneVersion.LUCENE_48, analyzer) { OpenMode = OpenMode.CREATE, RAMBufferSizeMB = 64, MaxBufferedDocs = Documents / 8, MergeScheduler = new SerialMergeScheduler(), Similarity = new BM25Similarity() };
     var clock = Stopwatch.StartNew();
     using var writer = new IndexWriter(directory, config);
-    foreach (Doc doc in products) writer.AddDocument(doc);
+    add(writer);
+    int segments; using (DirectoryReader written = DirectoryReader.Open(writer, true)) segments = written.Leaves.Count;
     double adding = clock.Elapsed.TotalSeconds; writer.ForceMerge(1);
     Report(name + ", per document", adding * 1e6 / Documents, 0, 0); Report(name + ", merge", (clock.Elapsed.TotalSeconds - adding) * 1e6 / Documents, 0, 0);
+    Console.WriteLine($"{"",36}{segments,10} segments merged");
 }
 
 Doc Document(Product product, int number) =>
@@ -184,3 +268,16 @@ Doc Document(Product product, int number) =>
     new Int32Field("price", product.Price, Field.Store.NO), new NumericDocValuesField("price", product.Price),
     new SortedDocValuesField("brand", new BytesRef(product.Brand)),
 ];
+
+sealed class ProductItems(IEnumerable<Product> products) : IInputEnumerator
+{
+    private readonly IEnumerator<Product> items = products.GetEnumerator(); private int n = -1;
+    public bool MoveNext() { if (!items.MoveNext()) return false; n++; Current = new BytesRef(items.Current.Text); return true; }
+    public BytesRef Current { get; private set; } = null!;
+    public IComparer<BytesRef> Comparer => null!;
+    public long Weight => 1 + n % 1000;
+    public BytesRef Payload => null!;
+    public bool HasPayloads => false;
+    public ICollection<BytesRef> Contexts => null!;
+    public bool HasContexts => false;
+}

@@ -73,6 +73,13 @@ static class Speed
         if (Option("--out") is { } file) File.WriteAllLines(file, results);
     }
 
+    /// <summary>Does a part of the work on each thread that was asked for: from which piece on, and every how manieth.</summary>
+    public static void Together(Action<int, int> part)
+    {
+        var others = Enumerable.Range(1, searching - 1).Select(from => new Thread(() => part(from, searching))).ToList(); others.ForEach(thread => thread.Start());
+        part(0, searching); others.ForEach(thread => thread.Join());
+    }
+
     /// <summary>Warms up until the compiler has settled, then takes the fastest of fifteen rounds.</summary>
     public static void Measure(string name, Func<int> action)
     {

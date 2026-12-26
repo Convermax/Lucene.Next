@@ -1,10 +1,11 @@
 // The Java side of speed-check.cs: the same measures, by the same names, on an index that speed-check.cs has built and kept with --index.
 //
-// java -cp <classes> SpeedCheck <index> [--only <regex>] [--mmap] [--sorted] [--out <file.tsv>]
+// java -cp <classes> SpeedCheck <index> [--only <regex>] [--mmap] [--sorted] [--threads 1] [--out <file.tsv>]
 //
 // Warms up longer than the C# does, because the second compiler of Java starts later. What it allocates and reads is not measured.
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,6 +22,8 @@ import org.apache.lucene.facet.sortedset.*;
 import org.apache.lucene.facet.taxonomy.*;
 import org.apache.lucene.facet.taxonomy.directory.*;
 import org.apache.lucene.index.*;
+import org.apache.lucene.queries.function.FunctionScoreQuery;
+import org.apache.lucene.queries.spans.*;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.*;
 import org.apache.lucene.search.grouping.GroupingSearch;
@@ -41,7 +44,8 @@ public class SpeedCheck {
 
   static Pattern only;
   static final List<String> results = new ArrayList<>();
-  static int next;
+  static int next, threads;
+  static volatile boolean stop;
 
   static String option(String[] args, String name, String otherwise) { int i = Arrays.asList(args).indexOf(name); return i < 0 ? otherwise : args[i + 1]; }
 
@@ -49,6 +53,7 @@ public class SpeedCheck {
     Path path = Path.of(args[0]);
     boolean mapped = Arrays.asList(args).contains("--mmap");
     only = Pattern.compile(option(args, "--only", ""));
+    threads = Integer.parseInt(option(args, "--threads", "1"));
     Thread.currentThread().setPriority(Thread.MAX_PRIORITY);
     try (Directory directory = open(path, mapped); DirectoryReader reader = DirectoryReader.open(directory)) {
       System.out.println("Java's Lucene on Java " + Runtime.version() + ", " + reader.maxDoc() + " documents, process " + ProcessHandle.current().pid());
@@ -97,6 +102,11 @@ public class SpeedCheck {
     hits("phrase, slop 3", searcher, new PhraseQuery(3, "text", often, often2));
     hits("prefix", searcher, new PrefixQuery(new Term("text", medium.substring(0, 3))));
     hits("fuzzy", searcher, new FuzzyQuery(new Term("text", medium), 1));
+    hits("wildcard, in the middle", searcher, new WildcardQuery(new Term("text", "*" + medium.substring(1, 4) + "*")));
+    hits("regexp", searcher, new RegexpQuery(new Term("text", often.charAt(0) + "[aeiou].*[" + medium.charAt(0) + rare.charAt(0) + "].")));
+    hits("terms in set, 500", searcher, new TermInSetQuery("text", Arrays.stream(words, 1000, 1500).map(BytesRef::new).toList()));
+    hits("span near", searcher, new SpanNearQuery(new SpanQuery[] {new SpanTermQuery(new Term("text", often)), new SpanTermQuery(new Term("text", often2))}, 5, false));
+    hits("score by field", searcher, FunctionScoreQuery.boostByValue(term(often), DoubleValuesSource.fromIntField("price")));
     hits("range, points", searcher, IntPoint.newRangeQuery("price", 1000, 3000));
     hits("range, doc values", searcher, NumericDocValuesField.newSlowRangeQuery("price", 1000, 3000));
     hits("filter and term", searcher, new BooleanQuery.Builder().add(IntPoint.newRangeQuery("price", 1000, 30000), filter).add(term(often), must).build());
@@ -156,10 +166,40 @@ public class SpeedCheck {
       TopGroups<BytesRef> groups = gs.search(searcher, term(often), 0, 20);
       return groups.groups.length + groups.totalGroupedHitCount;
     });
+    Directory directory = reader.directory();
+    measure("open the index", () -> { try (DirectoryReader opened = DirectoryReader.open(directory)) { return opened.maxDoc(); } });
+    addAndFind(reader, analyzer);
     highlight(Path.of(path + ".texts"), mapped, analyzer, often, medium);
     join(Path.of(path + ".join"), mapped, often);
     suggestCompletion(Path.of(path + ".suggest"), mapped, often);
     suggestInfix(Path.of(path + ".infix"), mapped, analyzer, often);
+  }
+
+  static DirectoryReader newest;
+
+  static void addAndFind(DirectoryReader reader, StandardAnalyzer analyzer) throws IOException {
+    if (only.matcher("add and find").find() == false) return;
+    String[] texts = new String[100];
+    for (int i = 0; i < texts.length; i++) texts[i] = reader.storedFields().document(i).get("text");
+    IndexWriterConfig config = new IndexWriterConfig(analyzer);
+    config.setMergeScheduler(new SerialMergeScheduler());
+    try (Directory memory = new ByteBuffersDirectory(); IndexWriter writer = new IndexWriter(memory, config)) {
+      newest = DirectoryReader.open(writer);
+      measure("add and find", () -> {
+        Term id = new Term("id", Integer.toString(++next % texts.length));
+        Document doc = new Document();
+        doc.add(new StringField("id", id.text(), Field.Store.YES));
+        doc.add(new TextField("text", texts[next % texts.length], Field.Store.YES));
+        writer.updateDocument(id, doc);
+        DirectoryReader newer = DirectoryReader.openIfChanged(newest, writer);
+        newest.close();
+        newest = newer;
+        IndexSearcher searcher = new IndexSearcher(newest);
+        searcher.setQueryCache(null);
+        return searcher.search(new TermQuery(id), 1).scoreDocs.length;
+      });
+      newest.close();
+    }
   }
 
   static void suggestCompletion(Path path, boolean mapped, String often) throws IOException {
@@ -291,27 +331,38 @@ public class SpeedCheck {
       }
       made[i] = doc;
     }
-    for (String name : new String[] {"index again, first run", "index again"}) {
+    for (String name : new String[] {"index again, first run", "index again", "index again", "index again", "index again"}) {
       Path other = Path.of(path + ".again");
       try (Directory copy = open(other, mapped)) {
         IndexWriterConfig config = new IndexWriterConfig(new StandardAnalyzer());
         config.setOpenMode(IndexWriterConfig.OpenMode.CREATE);
         config.setRAMBufferSizeMB(64);
+        config.setMaxBufferedDocs(documents / 8);
         config.setMergeScheduler(new SerialMergeScheduler());
         if (sorted) config.setIndexSort(new Sort(new SortField("price", SortField.Type.INT)));
         System.gc();
         long start = System.nanoTime(), added;
         try (IndexWriter writer = new IndexWriter(copy, config)) {
-          for (Document doc : made) writer.addDocument(doc);
+          Thread[] others = new Thread[threads - 1];
+          for (int t = 0; t < others.length; t++) { int from = t + 1; others[t] = new Thread(() -> addSome(writer, made, from)); others[t].start(); }
+          addSome(writer, made, 0);
+          for (Thread helper : others) try { helper.join(); } catch (InterruptedException e) { throw new IOException(e); }
+          int segments;
+          try (DirectoryReader written = DirectoryReader.open(writer)) { segments = written.leaves().size(); }
           added = System.nanoTime();
           writer.forceMerge(1);
           report(name + ", per document", (added - start) / 1e3 / documents);
           report(name + ", merge", (System.nanoTime() - added) / 1e3 / documents);
+          System.out.println(String.format(java.util.Locale.ROOT, "%-36s%10d segments merged", "", segments));
         }
         for (String file : copy.listAll()) copy.deleteFile(file);
       }
       Files.deleteIfExists(other);
     }
+  }
+
+  static void addSome(IndexWriter writer, Document[] made, int from) {
+    try { for (int i = from; i < made.length; i += threads) writer.addDocument(made[i]); } catch (IOException e) { throw new UncheckedIOException(e); }
   }
 
   static void report(String name, double microseconds) {
@@ -328,12 +379,17 @@ public class SpeedCheck {
     start = System.nanoTime();
     sink += action.run();
     int perRound = (int) Math.max(1, 0.08e9 / (System.nanoTime() - start));
+    stop = false;
+    Thread[] others = new Thread[threads - 1];
+    for (int i = 0; i < others.length; i++) { others[i] = new Thread(() -> { try { while (stop == false) action.run(); } catch (IOException e) { throw new UncheckedIOException(e); } }); others[i].start(); }
     double best = Double.MAX_VALUE;
     for (int r = 0; r < 15; r++) {
       start = System.nanoTime();
       for (int i = 0; i < perRound; i++) sink += action.run();
       best = Math.min(best, (System.nanoTime() - start) / 1e3 / perRound);
     }
+    stop = true;
+    for (Thread helper : others) try { helper.join(); } catch (InterruptedException e) { throw new IOException(e); }
     report(name, best);
     if (sink == Integer.MIN_VALUE) System.out.println();
   }
