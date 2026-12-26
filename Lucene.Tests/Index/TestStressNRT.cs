@@ -132,7 +132,7 @@ public class TestStressNRT : LuceneTestCase
                             Dictionary<int, long> newCommittedModel;
                             long version;
                             DirectoryReader oldReader;
-                            lock (this)
+                            lock (this.pclass)
                             {
                                 // take a snapshot
                                 newCommittedModel = new Dictionary<int, long>(this.pclass.model);
@@ -191,7 +191,7 @@ public class TestStressNRT : LuceneTestCase
                             }
 
                             oldReader.DecRef();
-                            lock (this)
+                            lock (this.pclass)
                             {
                                 // install the new reader if it's newest (and check the current version
                                 // since another reader may have already been installed)
@@ -394,7 +394,7 @@ public class TestStressNRT : LuceneTestCase
                     int id = rand.NextInt(100) < 25 ? this.pclass.lastId : rand.NextInt(ndocs);
                     long val;
                     DirectoryReader r;
-                    lock (this)
+                    lock (this.pclass)
                     {
                         val = this.pclass.committedModel[id];
                         r = this.pclass.reader;

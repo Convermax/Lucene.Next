@@ -326,7 +326,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 try
                 {
                     // TODO: make this sync finer, i.e. just the segment + schemaGen
-                    lock (this)
+                    lock (this.pclass)
                     {
                         if (Debug)
                             JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": TEST: now close parallel parLeafReader dir=" + dir + " segIDGen=" + segIDGen);
